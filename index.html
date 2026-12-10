@@ -71,6 +71,16 @@ body.side-c .stog{justify-content:center;padding:8px 0}body.side-c .stog svg{tra
 .ainfo div{display:flex;gap:10px;align-items:center}.ainfo svg{flex:none}
 .ainfo .rl{color:var(--ink);font-weight:700;letter-spacing:.02em}
 .aitems{padding:8px}
+.lg{display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid transparent;border-radius:999px;padding:2px 8px;font-size:12px;color:var(--mute);min-height:28px;cursor:pointer}
+.lg:hover{border-color:var(--line);color:var(--ink);background:var(--panel)}.lg.on{border-color:var(--pri);color:var(--ink);background:var(--panel);font-weight:700}
+.sum .lg{font-size:14px;color:var(--ink);padding:3px 10px}
+.clk{cursor:pointer}.clk:hover{filter:brightness(.93);box-shadow:0 0 0 1.5px rgba(20,35,58,.35)}
+.itbar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;background:var(--panel);border:2px solid var(--pri);border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:14px}
+.itbar .btn{margin-left:auto;min-height:34px;padding:4px 12px}
+.dim{opacity:.28}.hit{box-shadow:inset 0 0 0 2px var(--orange)}
+td.cell.dim:hover{opacity:.7}
+#chipPop{position:fixed;z-index:60;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(20,35,58,.3);padding:6px;width:250px}
+#chipPop .ait{font-size:14px;min-height:42px;gap:10px;padding:8px 10px}#chipPop .ait .chip,#chipPop .ait .lieu{margin-left:4px}
 .sum{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:14px}
 .sumi{display:inline-flex;gap:6px;align-items:center}
 .agw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
@@ -434,9 +444,45 @@ function chips(e,noL){
   return h;
 }
 function legend(){
-  return `<div class="legend">${Object.entries(GRP).filter(([k])=>k!=='A').map(([,v])=>`<span><span class="sw" style="background:${v[0]}"></span> ${v[1]}</span>`).join('')}
-  <span>· Absences :</span>${(cfg.absences||[]).map(a=>`<span><span class="sw" style="background:${PAL[a.coul]}"></span> ${esc(a.nom)}</span>`).join('')}
-  <span>· Lieux :</span>${(cfg.lieux||[]).map(l=>`<span><span class="sw" style="background:${PAL[l.coul]}"></span> ${esc(l.nom)}</span>`).join('')}</div>`;
+  const B=(k,v,sw,t)=>`<button type="button" class="lg${ui.it&&ui.it.k===k&&ui.it.v===v?' on':''}" data-it="${k}|${esc(v)}" title="Filtrer sur « ${esc(t)} »"><span class="sw" style="background:${sw}"></span> ${esc(t)}</button>`;
+  return `<div class="legend">${Object.entries(GRP).filter(([k])=>k!=='A').map(([g,v])=>B('grp',g,v[0],v[1])).join('')}
+  <span>· Absences :</span>${(cfg.absences||[]).map(a=>B('code',a.nom,PAL[a.coul],a.nom)).join('')}
+  <span>· Lieux :</span>${(cfg.lieux||[]).map(l=>B('lieu',l.nom,PAL[l.coul],l.nom)).join('')}</div>`;
+}
+/* ---------- filtre par élément (code, famille, lieu…) ---------- */
+ui.it=null;
+function itMatch(e){const it=ui.it;if(!it)return true;const v=it.v;
+  if(it.k==='lieu')return !e.ab&&e.lieu===v;
+  if(it.k==='code')return e.x.some(x=>x.code===v)||(e.pI&&v===INACT());
+  if(it.k==='absany')return e.ab&&!e.pI&&!(e.x[0]&&isInact(e.x[0].code));
+  if(it.k==='fam')return e.x.some(x=>info(x.code)?.fam===v)||(v==='Absences'&&e.ab);
+  if(it.k==='grp')return e.x.some(x=>info(x.code)?.grp===v)||(v==='A'&&e.ab);
+  return true}
+function itChip(){const it=ui.it,v=it.v;
+  if(it.k==='lieu')return `<span class="lieu" style="background:${lieuBg(v)}">${esc(v)}</span>`;
+  if(it.k==='code')return `<span class="chip" style="background:${bg(v)}">${esc(v)}</span> <span class="muted">${esc(info(v)?.lib&&info(v).lib!==v?info(v).lib:'')}</span>`;
+  if(it.k==='absany')return '<b>Toutes les absences</b>';
+  if(it.k==='grp')return `<span class="sw" style="background:${GRP[v]?.[0]}"></span> <b>${esc(GRP[v]?.[1]||v)}</b>`;
+  return `<span class="sw" style="background:${GRP[(cfg.familles||[]).find(f=>f.nom===v)?.grp]?.[0]||'#ddd'}"></span> <b>${esc(v)}</b>`}
+function setIt(it){ui.it=ui.it&&it&&ui.it.k===it.k&&ui.it.v===it.v?null:it;$('#chipPop')?.remove();body()}
+function itApply(){
+  const b=$('#body');if(!b||!['aujourdhui','semaine','mois','agenda','bilan'].includes(route))return;
+  b.querySelectorAll('.chip:not([data-it]),.c1,.lieu').forEach(c=>c.classList.add('clk'));
+  if(!ui.it)return;
+  let n=0,unit='agent(s)';
+  if(route==='bilan'){
+    const it=ui.it;b.querySelectorAll('#tBi tbody tr:not(.tot)').forEach(tr=>{const code=tr.cells[0].textContent.trim(),i=info(code);
+      const ok=it.k==='code'?code===it.v:it.k==='fam'?i?.fam===it.v:it.k==='grp'?i?.grp===it.v:it.k==='absany'?(i?.abs&&!isInact(code)):true;tr.hidden=!ok;if(ok)n++});unit='code(s)';
+  }else{
+    b.querySelectorAll('[data-ag][data-d][data-dj]').forEach(td=>{const ok=itMatch(eff(td.dataset.ag,td.dataset.d,td.dataset.dj));td.classList.toggle('hit',ok);td.classList.toggle('dim',!ok)});
+    b.querySelectorAll('[data-agc]').forEach(h=>{const [a,s2,dj]=h.dataset.agc.split('|');const ok=itMatch(eff(a,s2,dj));h.classList.toggle('hit',ok);h.classList.toggle('dim',!ok);if(ok)n++});
+    b.querySelectorAll('[data-agd]').forEach(td=>{const ok=['M','A'].some(dj=>itMatch(eff(ui.ag.id,td.dataset.agd,dj)));td.classList.toggle('hit',ok);td.classList.toggle('dim',!ok);if(ok)n++});
+    if(route==='agenda')unit=ui.ag.mode==='w'?'demi-journée(s)':'jour(s)';
+    else b.querySelectorAll('tbody tr').forEach(tr=>{if(!tr.querySelector('[data-ag][data-d]'))return;const ok=!!tr.querySelector('.hit');tr.hidden=!ok;if(ok)n++});
+  }
+  const bar=document.createElement('div');bar.className='itbar';
+  bar.innerHTML=`<span>Filtre :</span> ${itChip()} <span class="muted">· ${n} ${unit}</span><button type="button" class="btn" data-itclr>Effacer le filtre</button>`;
+  b.prepend(bar);
 }
 /* sélection de plusieurs agents */
 const MP={q:{get:()=>ui.q,set:v=>{ui.q=v;body()},all:'Tous les agents'},fa:{get:()=>F.ags,set:v=>{F.ags=v;fDone=false;fPreview()},all:"Toute l'équipe (agents actifs)"},tb:{get:()=>ui.tb.ags,set:v=>{ui.tb.ags=v;body()},all:'Tous'}};
@@ -519,6 +565,30 @@ V.mois.ctl=()=>`<h2>${MOIS[ui.month-1]} ${cfg.annee}</h2>
   <div class="grp"><button class="btn" data-go="month:-1" aria-label="Mois précédent">‹</button><button class="btn" data-go="month:1" aria-label="Mois suivant">›</button></div>
   <label>Mois<select id="mSel">${MOIS.map((x,i)=>`<option value="${i+1}" ${i+1===ui.month?'selected':''}>${x}</option>`).join('')}</select></label>${search()}`;
 
+document.addEventListener('click',e=>{
+  if(e.target.closest('#chipPop'))return;
+  const l=e.target.closest('[data-it]');if(l){const [k,...r]=l.dataset.it.split('|');setIt({k,v:r.join('|')});return}
+  if(e.target.closest('[data-itclr]')){ui.it=null;body();return}
+  const ch=e.target.closest('.chip,.c1,.lieu');const host=ch&&ch.closest('[data-ag][data-d],.agh,[data-agweek]');
+  $('#chipPop')?.remove();
+  if(!ch||!host)return;
+  e.stopPropagation();e.preventDefault();
+  const val=ch.textContent.trim(),isL=ch.classList.contains('lieu'),it=isL?{k:'lieu',v:val}:{k:'code',v:val};
+  const pop=document.createElement('div');pop.id='chipPop';pop.setAttribute('role','menu');
+  const act=host.matches('[data-agweek]')?'Voir cette semaine':canW?'Ouvrir la demi-journée':'Voir le détail';
+  pop.innerHTML=`<button type="button" class="ait" data-pf>${svg('<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',18)}<span>Filtrer sur ${isL?`<span class="lieu" style="background:${lieuBg(val)}">${esc(val)}</span>`:`<span class="chip" style="background:${bg(val)}">${esc(val)}</span>`}</span></button>
+   ${ui.it&&ui.it.k===it.k&&ui.it.v===it.v?`<button type="button" class="ait" data-pc>${svg('<path d="M6 6l12 12M18 6L6 18"/>',18)}Enlever ce filtre</button>`:''}
+   <button type="button" class="ait" data-po>${svg('<path d="M4 20h4L19 9l-4-4L4 16v4z"/>',18)}${act}</button>`;
+  (host.closest('dialog')||document.body).appendChild(pop);
+  const x=Math.min(e.clientX,innerWidth-260),y=Math.min(e.clientY+8,innerHeight-160);pop.style.left=Math.max(8,x)+'px';pop.style.top=y+'px';
+  pop.querySelector('[data-pf]').onclick=()=>setIt(it);
+  pop.querySelector('[data-pc]')?.addEventListener('click',()=>{ui.it=null;pop.remove();body()});
+  pop.querySelector('[data-po]').onclick=()=>{pop.remove();host.click()};
+  pop.querySelector('button').focus();
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#chipPop')?.remove()});
+document.addEventListener('scroll',()=>$('#chipPop')?.remove(),true);
+
 /* ---------- agenda d'un agent ---------- */
 ui.ag={id:null,mode:'w',week:null,month:null};
 function agState(){const g=ui.ag;if(!g.id||!AG[g.id])g.id=(myAgent()||agents()[0]||{}).id;if(!g.week)g.week=monday(ui.day||defDay());if(!g.month)g.month=+(ui.day||defDay()).slice(5,7);return g}
@@ -531,10 +601,11 @@ function agSummary(id,days){
     if(e.lieu&&e.lieu!==e.a.lieu)lieux[e.lieu]=(lieux[e.lieu]||0)+.5;
     for(const x of e.x){const f=info(x.code)?.fam||'Autres';fam[f]=(fam[f]||0)+1;tot++}}}
   const fc=f=>GRP[(cfg.familles||[]).find(z=>z.nom===f)?.grp]?.[0]||'#eee';
-  const items=[...Object.entries(lieux).map(([l,n])=>`<span class="sumi"><span class="lieu" style="background:${lieuBg(l)}">${esc(l)}</span> ${nf(n)} j</span>`),
-    ...Object.entries(fam).sort((a,b)=>b[1]-a[1]).map(([f,n])=>`<span class="sumi"><span class="sw" style="background:${fc(f)}"></span> ${esc(f)} <b>${n}</b></span>`),
-    ab?`<span class="sumi"><span class="sw" style="background:${bg('Maladie')}"></span> Absences <b>${nf(ab)} j</b>${cong?` (dont congés ${nf(cong)} j)`:''}</span>`:'',
-    ina?`<span class="sumi"><span class="sw" style="background:${bg(INACT())}"></span> Inactivité <b>${nf(ina)} j</b></span>`:''].filter(Boolean);
+  const on=(k,v)=>ui.it&&ui.it.k===k&&ui.it.v===v?' on':'';
+  const items=[...Object.entries(lieux).map(([l,n])=>`<button type="button" class="sumi lg${on('lieu',l)}" data-it="lieu|${esc(l)}"><span class="lieu" style="background:${lieuBg(l)}">${esc(l)}</span> ${nf(n)} j</button>`),
+    ...Object.entries(fam).sort((a,b)=>b[1]-a[1]).map(([f,n])=>`<button type="button" class="sumi lg${on('fam',f)}" data-it="fam|${esc(f)}"><span class="sw" style="background:${fc(f)}"></span> ${esc(f)} <b>${n}</b></button>`),
+    ab?`<button type="button" class="sumi lg${on('absany','')}" data-it="absany|"><span class="sw" style="background:${bg('Maladie')}"></span> Absences <b>${nf(ab)} j</b>${cong?` (dont congés ${nf(cong)} j)`:''}</button>`:'',
+    ina?`<button type="button" class="sumi lg${on('code',INACT())}" data-it="code|${esc(INACT())}"><span class="sw" style="background:${bg(INACT())}"></span> Inactivité <b>${nf(ina)} j</b></button>`:''].filter(Boolean);
   return `<div class="sum"><b>En résumé</b>${items.join('')||'<span class="muted">Rien d\'encodé sur cette période.</span>'}${tot?`<span class="sumi muted">${tot} activité(s) au total</span>`:''}</div>`;
 }
 function agHalf(id,s,dj){
@@ -558,7 +629,7 @@ V.agenda=()=>{
   const mini=(s,dj)=>{const e=eff(id,s,dj);const c=e.x[0]?`<span class="chip" style="background:${bg(e.x[0].code)}">${esc(e.x[0].code)}</span>${e.x.length>1?`<span class="muted">+${e.x.length-1}</span>`:''}`:e.pI?`<span class="chip virt" style="background:${bg(INACT())}">${esc(INACT())}</span>`:'<span class="muted">·</span>';
     const l=!e.ab&&e.lieu&&e.lieu!==e.a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${esc(e.lieu)}</span>`:'';return `<div class="mm"><span class="mk">${dj==='M'?'M':'AM'}</span>${c}${l}</div>`};
   return emptyNote()+agSummary(id,all)+`<div class="wrap" style="max-height:none"><table class="agm"><thead><tr>${['Lundi','Mardi','Mercredi','Jeudi','Vendredi'].map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${weeks.map(w=>`<tr>${[0,1,2,3,4].map(i=>{const s=addD(w,i),inm=s.slice(0,7)===first.slice(0,7);
-    return `<td class="${inm?'':'out'}${s===TODAY?' today':''}${isWork(s)?'':' fer'}" ${inm?`data-agweek="${w}" tabindex="0" title="Voir la semaine"`:''}><div class="dn">${+s.slice(8)}${FER[s]&&inm?` <small>${esc(FER[s])}</small>`:''}</div>${inm&&isWork(s)?mini(s,'M')+mini(s,'A'):''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="muted hint" style="margin-top:8px">Touchez un jour pour voir sa semaine en détail.</p>`;
+    return `<td class="${inm?'':'out'}${s===TODAY?' today':''}${isWork(s)?'':' fer'}" ${inm?`data-agweek="${w}" data-agd="${s}" tabindex="0" title="Voir la semaine"`:''}><div class="dn">${+s.slice(8)}${FER[s]&&inm?` <small>${esc(FER[s])}</small>`:''}</div>${inm&&isWork(s)?mini(s,'M')+mini(s,'A'):''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="muted hint" style="margin-top:8px">Touchez un jour pour voir sa semaine en détail.</p>`;
 };
 V.agenda.ctl=()=>{const g=agState(),a=AG[g.id];
   const title=g.mode==='w'?`Semaine du ${fmt(g.week,{day:'numeric',month:'long'})} au ${fmt(addD(g.week,4),{day:'numeric',month:'long'})}`:`${MOIS[g.month-1]} ${cfg.annee}`;
@@ -1143,6 +1214,7 @@ V.aide=()=>{
     <dt>Les colonnes grises étroites</dt><dd>Week-ends et jours fériés (survolez ou touchez pour voir lequel).</dd>
     <dt>Toucher ou cliquer une case</dt><dd>Affiche le détail complet : libellés, infos, lieu.</dd>
    </dl>
+   <div class="tip"><b>Filtrer en un geste.</b> Touchez un élément de la légende (une famille, une absence, un lieu), un élément du résumé de l'agenda, ou une pastille dans une case (puis « Filtrer sur… ») : seules les cases concernées restent en évidence (cadre orange), les autres s'estompent, et seuls les agents concernés restent affichés. Le filtre suit d'une vue à l'autre ; « Effacer le filtre » le retire.</div>
    <div class="ex">${legend().replace('class="legend"','class="legend" style="margin:0"')}</div></section>
 
   <section><h3>3. Les vues ${tag('lecteur')}</h3>
@@ -1256,11 +1328,11 @@ function render(full){
   if(!cfg){$('#view').innerHTML=cfgLoaded?`<div class="empty">Le planning n'est pas encore configuré.${canA?'':' Demandez à l\'administrateur de l\'initialiser.'}</div>`:'<div class="empty">Chargement…</div>';return}
   if(rt!==route||full){route=rt;$('#view').innerHTML=`<div class="ctl" id="ctl">${V[rt].ctl()}</div>${rt==='encoder'||rt==='parametres'||rt==='aide'?'':roNote()}<div id="body"></div>`}
   else if(rt==='encoder'||rt==='parametres'){if(rt==='encoder')fPreview();return}
-  $('#body').innerHTML=V[rt]();
+  $('#body').innerHTML=V[rt]();itApply();
   if(rt==='encoder')fPreview();
   if(rt==='parametres')loadAcc();
 }
-const body=()=>{if(cfg&&$('#body')){$('#body').innerHTML=V[route]();if(route==='parametres')loadAcc()}};
+const body=()=>{if(cfg&&$('#body')){$('#body').innerHTML=V[route]();if(route==='parametres')loadAcc();itApply()}};
 let rq=0;function schedule(){cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{build();render(false)})}
 function flash(t,bad){const s=$('#status');s.textContent=t;s.classList.toggle('err',!!bad);clearTimeout(flash.t);flash.t=setTimeout(status,4000)}
 function status(){const s=$('#status');s.classList.remove('err');s.textContent=!db?'Connexion requise':ready?`Synchronisé · ${canA?'vous pouvez encoder et régler les paramètres':canW?'vous pouvez encoder':'consultation seule'}`:'Chargement du planning…'}
