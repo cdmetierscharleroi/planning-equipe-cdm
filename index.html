@@ -1626,8 +1626,9 @@ let route='',loggedIn=false;
 function render(full){
   if(!loggedIn){return}
   let r=(location.hash.slice(1)||'aujourdhui');if(r==='semaine'||r==='mois'){ui.eq=r==='mois'?'m':'w';r='equipe';history.replaceState(null,'','#equipe')}
-  const rt=V[r]&&ROUTES.some(x=>x[0]===r)?r:'aujourdhui';
-  $('#nav').innerHTML=ROUTES.map(([k,t])=>`<a href="#${k}" title="${t}" ${k===rt?'aria-current="page"':''}>${svg(ICO[k])}<span class="lbl">${t}</span></a>`).join('');
+  const vis=k=>k==='parametres'?canA:k==='encoder'?canW:true;
+  const rt=V[r]&&ROUTES.some(x=>x[0]===r)&&vis(r)?r:'aujourdhui';if(r!==rt&&location.hash)history.replaceState(null,'','#'+rt);
+  $('#nav').innerHTML=ROUTES.filter(([k])=>vis(k)).map(([k,t])=>`<a href="#${k}" title="${t}" ${k===rt?'aria-current="page"':''}>${svg(ICO[k])}<span class="lbl">${t}</span></a>`).join('');
   $('#pgTitle').textContent=(ROUTES.find(x=>x[0]===rt)||[])[1]||'';document.body.classList.remove('side-o');$('#scrim').hidden=true;
   if(!cfg){$('#view').innerHTML=cfgLoaded?`<div class="empty">Le planning n'est pas encore configuré.${canA?'':' Demandez à l\'administrateur de l\'initialiser.'}</div>`:'<div class="empty">Chargement…</div>';return}
   if(rt!==route||full){route=rt;$('#view').innerHTML=`<div class="ctl" id="ctl">${V[rt].ctl()}</div>${rt==='encoder'||rt==='parametres'||rt==='aide'?'':roNote()}<div id="body"></div>`}
