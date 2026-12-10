@@ -90,6 +90,13 @@ body.side-c .stog{justify-content:center;padding:8px 0}body.side-c .stog svg{tra
 .dc{border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .dct{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 12px;background:var(--soft);font-size:15px}
 .dct small{flex-basis:100%;color:var(--mute);font-size:12px;margin-left:26px;margin-top:-4px}
+details.dc>summary{list-style:none;cursor:pointer;min-height:44px}details.dc>summary::-webkit-details-marker{display:none}
+details.dc.dvide>summary{cursor:default;opacity:.75}
+.dct .chev{display:inline-flex;transition:transform .15s;color:var(--mute)}details.dc[open] .chev{transform:rotate(180deg)}
+.dprev{flex-basis:100%;margin-left:26px;margin-top:-2px;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dprev i{font-style:normal;color:#4f8fd6}
+details.dc[open] .dprev{display:none}
+.dsub{margin:2px 0 4px;font-size:12px;color:var(--mute)}
+.dtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;font-size:13px}.dtools .btn{min-height:34px;padding:4px 12px}
 .dcn{margin-left:auto;background:var(--pri);color:var(--prink);border-radius:999px;font-size:12px;font-weight:800;padding:1px 9px}
 .dc-tel .dct{background:color-mix(in srgb,#f7c6da 55%,var(--panel))}.dc-miti .dct{background:color-mix(in srgb,#ffe3a8 60%,var(--panel))}.dc-bo .dct{background:color-mix(in srgb,#d9ecf8 70%,var(--panel))}.dc-occ .dct{opacity:.85}
 .dcl{padding:6px 10px;display:grid;gap:2px}
@@ -692,13 +699,19 @@ function dHalf(s,dj){
   return `<section class="dh${now?' now':''}"><h3>${dji(dj,22)} ${dj==='M'?'Matin':'Après-midi'}${now?' <span class="nowb">en ce moment</span>':''}</h3>
    <div class="dps">${pill('cdm','au CDM',pres.cdm,'cdm')}${pill('tad','en TAD',pres.tad,'tad')}${pill('aut','ailleurs',pres.aut,'aut')}${pill('abs','absents',pres.abs,'abs')}</div>
    ${DCAT.map(c=>{const L=cats[c.k].sort((x,y)=>ord(x)-ord(y)||x.a.nom.localeCompare(y.a.nom,'fr'));
-     return `<div class="dc dc-${c.k}"><div class="dct">${svg(c.ico,18)}<b>${c.t}</b><span class="dcn">${L.length}</span>${c.sub?`<small>${c.sub}</small>`:''}</div>
-     <div class="dcl">${L.map(o=>`<div class="dag">${nm(o)}${lieuB(o)}<span class="dcodes">${grpX(o.xs).map(g=>chipG(g)).join('')}</span>${o.xs.some(x=>x.info)?`<small class="muted">${esc(o.xs.filter(x=>x.info).map(x=>x.info).join(' · '))}</small>`:''}</div>`).join('')||'<span class="muted">Personne</span>'}</div></div>`}).join('')}
+     const key=c.k+'|'+dj,op=L.length&&ui.dOpen[key];
+     const prev=L.length?L.map(o=>`${esc(o.a.nom)}${(o.e.lieu||o.a.lieu)==='TAD'?' <i>(TAD)</i>':''}`).join(' · '):'Personne';
+     return `<details class="dc dc-${c.k}${L.length?'':' dvide'}" data-dk="${key}" ${op?'open':''}><summary class="dct" ${L.length?'':'tabindex="-1"'}>${svg(c.ico,18)}<b>${c.t}</b><span class="dcn">${L.length}</span>${L.length?`<span class="chev">${svg('<path d="M6 9l6 6 6-6"/>',18)}</span>`:''}<span class="dprev">${prev}</span></summary>
+     ${L.length?`<div class="dcl">${c.sub?`<p class="dsub">${c.sub}</p>`:''}${L.map(o=>`<div class="dag">${nm(o)}${lieuB(o)}<span class="dcodes">${grpX(o.xs).map(g=>chipG(g)).join('')}</span>${o.xs.some(x=>x.info)?`<small class="muted">${esc(o.xs.filter(x=>x.info).map(x=>x.info).join(' · '))}</small>`:''}</div>`).join('')}</div>`:''}</details>`}).join('')}
    ${pres.ne.length?`<p class="muted" style="font-size:12px;margin:6px 0 0">Sans encodage : ${pres.ne.map(o=>esc(o.a.nom)).join(', ')}</p>`:''}</section>`;
 }
+ui.dOpen={};
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details[data-dk]'))ui.dOpen[d.dataset.dk]=d.open},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dall]');if(!b)return;const o=b.dataset.dall==='1';document.querySelectorAll('details[data-dk]:not(.dvide)').forEach(d=>{d.open=o;ui.dOpen[d.dataset.dk]=o})});
+document.addEventListener('click',e=>{const s=e.target.closest('details.dvide>summary');if(s)e.preventDefault()});
 V.accueil=()=>{const s=ui.day;
   if(!isWork(s))return `<div class="empty">${esc(fmt(s))} : ${esc(FER[s]||'jour non ouvré')}.</div>`;
-  return emptyNote()+`<div class="dgrid">${dHalf(s,'M')}${dHalf(s,'A')}</div>`};
+  return emptyNote()+`<div class="dtools"><button type="button" class="btn" data-dall="1">Tout déplier</button><button type="button" class="btn" data-dall="0">Tout replier</button><span class="muted">Touchez un intitulé pour voir le détail.</span></div><div class="dgrid">${dHalf(s,'M')}${dHalf(s,'A')}</div>`};
 V.accueil.ctl=()=>`<h2>${esc(fmt(ui.day,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</h2>
   <div class="grp"><button class="btn" data-go="day:-1" aria-label="Jour précédent">‹</button><button class="btn" data-go="day:0">Aujourd'hui</button><button class="btn" data-go="day:1" aria-label="Jour suivant">›</button></div>
   <label>Date<input type="date" id="dDay" value="${ui.day}"></label>${search()}`;
