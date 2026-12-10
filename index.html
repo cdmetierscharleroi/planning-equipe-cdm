@@ -254,6 +254,11 @@ kbd{font-family:inherit;font-size:12px;font-weight:700;border:1px solid var(--li
 .actf>summary input,.actl input{width:18px;height:18px;min-height:auto;flex:none}
 .actl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 14px;padding:0 0 10px 28px}
 .actl label{display:flex;gap:8px;align-items:center;font-size:13px;min-height:28px}.actl .chip{flex:none}.actl .muted{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.actmod{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 18px 10px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.actml{font-weight:800;font-size:13px}.actmod select{min-width:240px;flex:1 1 240px;max-width:360px}.actsp{flex:1}
+.actmf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}.actmf input#actModName{flex:1 1 220px}
+.actmod [hidden]{display:none!important}
 </style>
 <style>
 /* --- mise en page : panneau latéral + barre du haut + menu de compte --- */
@@ -619,6 +624,9 @@ dialog{border-top:5px solid var(--blue)}
 
 <dialog id="actDlg" class="actd"><div class="actw"><div class="remh"><h3 id="actT"></h3><button type="button" class="btn" id="actX" aria-label="Fermer">✕</button></div>
 <p class="muted" style="margin:4px 18px 8px;font-size:13.5px">Cochez les activités que cet agent peut recevoir. Une activité décochée ne pourra plus lui être encodée (pinceau, case, encodage répétitif) ni lui être proposée en remplacement. Les absences restent toujours possibles. Une nouvelle activité créée plus tard est attribuée à tout le monde.</p>
+<div class="actmod"><span class="actml">Modèle</span><select id="actMod" aria-label="Modèle d'activités"></select><button type="button" class="btn sm pri" id="actModApply">Appliquer le modèle</button><span class="actsp"></span><button type="button" class="btn sm" id="actModSave">Enregistrer ces choix comme modèle…</button><button type="button" class="btn sm" id="actModDel" hidden>Supprimer le modèle</button>
+ <div id="actModForm" class="actmf" hidden><input id="actModName" placeholder="Nom du modèle (ex. Classique)" aria-label="Nom du modèle"><label class="icc" style="font-size:13px"><input type="checkbox" id="actModDef"> Modèle des nouveaux agents</label><button type="button" class="btn sm pri" id="actModOk">Enregistrer</button><button type="button" class="btn sm" id="actModCancel">Annuler</button></div>
+ <p id="actModMsg" class="muted" style="margin:0;width:100%;font-size:12.5px"></p></div>
 <div class="actbar"><button type="button" class="btn sm" data-actall="1">Tout cocher</button><button type="button" class="btn sm" data-actall="0">Tout décocher</button><label class="muted" style="font-size:13px;display:flex;gap:6px;align-items:center">Reprendre les choix de<select id="actCopy"></select></label><span id="actN" class="muted" style="margin-left:auto;font-size:13px"></span></div>
 <div id="actB" class="actb"></div>
 <div class="dact" style="padding:10px 18px 14px"><span class="muted" style="font-size:12.5px">N'oubliez pas ensuite « Enregistrer les paramètres ».</span><button type="button" class="btn pri" id="actOk">Terminé</button></div></div></dialog>
@@ -1800,7 +1808,7 @@ const TB={
 };
 function field(t,i,[k,,type],v,row){
   const a=`data-t="${t}" data-i="${i}" data-k="${k}" ${canA?'':'disabled'}`;
-  if(type==='acts'){const n=(row.no||[]).filter(c=>(draft.codes||[]).some(x=>x.code===c)).length,T=(draft.codes||[]).length;return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-size:13px">${n?`${T-n} sur ${T}`:'Toutes'}</span><button type="button" class="btn" data-acts="${i}" ${canA?'':'disabled'}>Choisir</button></div>`}
+  if(type==='acts'){const n=(row.no||[]).filter(c=>(draft.codes||[]).some(x=>x.code===c)).length,T=(draft.codes||[]).length;const md=modOf(row);return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-size:13px">${md&&md.d===0?`<b>${esc(md.m.nom)}</b>`:md&&md.d<=10?`${esc(md.m.nom)} <span class="muted">(${md.plus?'+'+md.plus:''}${md.plus&&md.minus?' / ':''}${md.minus?'−'+md.minus:''})</span>`:n?`${T-n} sur ${T}`:'Toutes'}</span><button type="button" class="btn" data-acts="${i}" ${canA?'':'disabled'}>Choisir</button></div>`}
   if(type==='hor')return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-size:13px">${esc(horSum(row))}</span><button type="button" class="btn" data-hor="${i}" ${canA?'':'disabled'}>${(row.hor||[]).length?'Modifier':'Définir'}</button></div>`;
   if(type==='bool')return `<select ${a}><option value="1" ${v!==false?'selected':''}>Oui</option><option value="0" ${v===false?'selected':''}>Non</option></select>`;
   if(type==='lieu')return `<select ${a}>${(draft.lieux||[]).map(l=>`<option ${l.nom===v?'selected':''}>${esc(l.nom)}</option>`).join('')}</select>`;
@@ -1852,10 +1860,33 @@ function actRender(){const a=draft.agents[actI],no=new Set(a.no||[]),C=draft.cod
     <div class="actl">${L.map(c=>`<label><input type="checkbox" data-actcode="${esc(c.code)}" ${no.has(c.code)?'':'checked'}><span class="chip" style="background:${GRP[(draft.familles||[]).find(x=>x.nom===c.fam)?.grp]?.[0]||'#eee'}">${esc(c.code)}</span><span class="muted">${esc(c.lib||'')}</span></label>`).join('')}</div></details>`}).join('');
   document.querySelectorAll('[data-actfam]').forEach(x=>{const L=C.filter(c=>c.fam===x.dataset.actfam),k=L.filter(c=>!no.has(c.code)).length;x.indeterminate=k>0&&k<L.length});
   $('#actCopy').innerHTML='<option value="">—</option>'+draft.agents.map((o,j)=>j===actI?'':`<option value="${j}">${esc(o.nom)}</option>`).join('');
+  modSync();
 }
+
+/* modèles d'activités : draft.modeles = [{nom, ok:[codes attribués], def:bool}] */
+const okOf=a=>{const no=new Set(a.no||[]);return (draft.codes||[]).map(c=>c.code).filter(c=>!no.has(c))};
+const sameSet=(x,y)=>x.length===y.length&&x.every(v=>y.includes(v));
+function modOf(a){const ok=okOf(a);if(ok.length===(draft.codes||[]).length&&!(draft.modeles||[]).some(m=>sameSet(m.ok,ok)))return null;
+  let best=null;for(const m of draft.modeles||[]){const M=new Set(m.ok);const plus=ok.filter(c=>!M.has(c)).length,minus=m.ok.filter(c=>!ok.includes(c)&&(draft.codes||[]).some(x=>x.code===c)).length;const d=plus+minus;if(!best||d<best.d)best={m,d,plus,minus}}return best}
+function modSync(){const L=draft.modeles||[],sel=$('#actMod'),cur=sel.value;
+  sel.innerHTML=L.length?L.map((m,j)=>`<option value="${j}">${esc(m.nom)}${m.def?' (nouveaux agents)':''} · ${m.ok.length} activités</option>`).join(''):'<option value="">Aucun modèle pour l\'instant</option>';
+  if(cur&&L[+cur])sel.value=cur;else{const b=modOf(draft.agents[actI]);if(b&&b.d===0)sel.value=String(L.indexOf(b.m))}
+  $('#actModApply').disabled=!L.length;$('#actModDel').hidden=!L.length;
+  const b=modOf(draft.agents[actI]);$('#actModMsg').textContent=b?(b.d===0?`Correspond exactement au modèle « ${b.m.nom} ».`:`Proche du modèle « ${b.m.nom} » (${b.plus?'+'+b.plus:''}${b.plus&&b.minus?' / ':''}${b.minus?'−'+b.minus:''}).`):(L.length?'':'Astuce : réglez les activités d\'un agent type, puis « Enregistrer ces choix comme modèle » pour l\'appliquer en un clic aux autres.')}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest?.('#actDlg'))return;
+  if(t.id==='actModApply'){const m=(draft.modeles||[])[+$('#actMod').value];if(!m)return;const ok=new Set(m.ok);draft.agents[actI].no=(draft.codes||[]).map(c=>c.code).filter(c=>!ok.has(c));actRender();$('#actModMsg').textContent=`Modèle « ${m.nom} » appliqué. Ajoutez ou retirez ensuite ce qui convient.`;return}
+  if(t.id==='actModSave'){$('#actModForm').hidden=false;const m=(draft.modeles||[])[+$('#actMod').value];$('#actModName').value=m?m.nom:((draft.modeles||[]).length?'':'Classique');$('#actModDef').checked=!!m?.def||!(draft.modeles||[]).length;$('#actModName').focus();return}
+  if(t.id==='actModCancel'){$('#actModForm').hidden=true;return}
+  if(t.id==='actModOk'){const n=$('#actModName').value.trim();if(!n){$('#actModName').focus();return}
+    const L=draft.modeles=draft.modeles||[];let m=L.find(x=>x.nom.toLowerCase()===n.toLowerCase());if(!m){m={nom:n};L.push(m)}m.ok=okOf(draft.agents[actI]);
+    if($('#actModDef').checked)L.forEach(x=>x.def=x===m);else m.def=false;
+    $('#actModForm').hidden=true;$('#actMod').value=String(L.indexOf(m));modSync();$('#actModMsg').textContent=`Modèle « ${m.nom} » enregistré (${m.ok.length} activités). Pensez à « Enregistrer les paramètres ».`;return}
+  if(t.id==='actModDel'){const L=draft.modeles||[],j=+$('#actMod').value;if(!L[j])return;const n=L[j].nom;L.splice(j,1);$('#actMod').value='';modSync();$('#actModMsg').textContent=`Modèle « ${n} » supprimé (les agents gardent leurs choix).`;return}
+});
+document.addEventListener('keydown',e=>{if(e.target.id==='actModName'&&e.key==='Enter'){e.preventDefault();$('#actModOk').click()}});
 const actSet=(code,on)=>{const a=draft.agents[actI],no=new Set(a.no||[]);if(on)no.delete(code);else no.add(code);a.no=[...no]};
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-acts]');if(b){actI=+b.dataset.acts;actRender();$('#actDlg').showModal();return}
+  const b=e.target.closest('[data-acts]');if(b){actI=+b.dataset.acts;$('#actModForm').hidden=true;$('#actMod').innerHTML='';actRender();$('#actDlg').showModal();return}
   if(!e.target.closest('#actDlg'))return;
   const al=e.target.closest('[data-actall]');if(al){draft.agents[actI].no=al.dataset.actall==='1'?[]:(draft.codes||[]).map(c=>c.code);actRender();return}
   if(e.target.id==='actOk'||e.target.id==='actX'){$('#actDlg').close();return}
@@ -1936,6 +1967,7 @@ async function xRead(file){
     if(NS){const rows=XLSX.utils.sheet_to_json(NS,{header:1,raw:true,defval:null}).slice(1);out.agents.forEach(a=>{a.no=rows.filter(r=>r[0]===a.nom&&r[1]).map(r=>String(r[1]))})}
     else out.agents.forEach(a=>{if(oldN[a.nom])a.no=oldN[a.nom]});
     if(cfg.couv&&!out.couv)out.couv=cfg.couv;
+    if(cfg.modeles&&!out.modeles)out.modeles=cfg.modeles;
     const byName={};out.agents.forEach(a=>byName[a.nom]=a);
     const h=D[0].map(x=>String(x||''));const ix=n=>h.indexOf(n);
     const [iD,iA,iJ,iL,iC,iR,iI]=['Date','Agent','Demi-journée','Lieu','Code','Rang','Info'].map(ix);
@@ -2491,7 +2523,7 @@ V.aide=()=>{
   const B2=`
 
   <section><h3>Activités attribuées par agent ${tag('admin')}</h3>
-   <p><b>Paramètres → Agents → Activités attribuées → Choisir</b> : cochez les activités que l'agent peut recevoir (par famille ou une par une, ou « Reprendre les choix de » un collègue). Une activité non attribuée ne peut plus lui être encodée : le pinceau l'ignore (cases hachurées en rouge), la case et l'encodage répétitif la refusent, et elle ne lui est jamais proposée en remplacement. Si son planning en contient déjà, l'encadré « À vérifier » le signale. Les absences restent toujours possibles, et une nouvelle activité est attribuée à tout le monde par défaut.</p></section>
+   <p><b>Paramètres → Agents → Activités attribuées → Choisir</b> : cochez les activités que l'agent peut recevoir (par famille ou une par une, ou « Reprendre les choix de » un collègue). <b>Modèles</b> : réglez un agent type, puis « Enregistrer ces choix comme modèle… » (par exemple « Classique ») ; ensuite, pour n'importe quel agent, choisissez le modèle et « Appliquer le modèle », puis ajoutez ou retirez ce qui convient. Le modèle coché « nouveaux agents » est appliqué automatiquement à chaque agent ajouté. La colonne affiche le modèle de chaque agent (et les écarts, par exemple « Classique (+2) »). Une activité non attribuée ne peut plus lui être encodée : le pinceau l'ignore (cases hachurées en rouge), la case et l'encodage répétitif la refusent, et elle ne lui est jamais proposée en remplacement. Si son planning en contient déjà, l'encadré « À vérifier » le signale. Les absences restent toujours possibles, et une nouvelle activité est attribuée à tout le monde par défaut.</p></section>
   <section><h3>Couverture minimale et historique ${tag('admin')}</h3>
    <p><b>Paramètres → Couverture minimale par demi-journée</b> : nombre de personnes souhaité au téléphone, en MITI, à l'accueil sur place et en back-office (0 = pas de suivi). Ces minimums alimentent les pastilles et les alertes.</p>
    <p><b>Activer l'historique (une seule fois)</b> : dans Supabase → SQL Editor, collez et exécutez le fichier <b>journal-setup.sql</b>. Dès lors, chaque modification du planning est notée automatiquement (un peu plus d'un an d'historique est conservé).</p></section>
@@ -2578,7 +2610,7 @@ document.addEventListener('click',e=>{
     return render(true)}
   if(t.dataset.copy){const tb=document.getElementById(t.dataset.copy);const txt=[...tb.rows].map(r=>[...r.cells].map(c=>c.textContent.trim()).join('\t')).join('\n');
     navigator.clipboard.writeText(txt).then(()=>flash('Tableau copié : collez-le dans Excel.'),()=>flash('Copie refusée par le navigateur.',true));return}
-  if(t.dataset.add){draft[t.dataset.add].push(TB[t.dataset.add].add());return body()}
+  if(t.dataset.add){const row=TB[t.dataset.add].add();if(t.dataset.add==='agents'){const m=(draft.modeles||[]).find(x=>x.def);if(m){const ok=new Set(m.ok);row.no=(draft.codes||[]).map(c=>c.code).filter(c=>!ok.has(c))}}draft[t.dataset.add].push(row);return body()}
   if(t.dataset.del){const [k,i]=t.dataset.del.split(':');draft[k].splice(+i,1);return body()}
   if(t.id==='fGo'||t.id==='fErase'){e.preventDefault();t.disabled=true;fApply(t.id==='fErase').finally(()=>t.disabled=!canW);return}
   if(t.id==='pSave')return pSave();
