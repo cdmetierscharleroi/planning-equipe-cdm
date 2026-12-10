@@ -105,6 +105,12 @@ body.side-c .stog{justify-content:center;padding:8px 0}body.side-c .stog svg{tra
 .seg2 button{border:0;background:transparent;padding:7px 4px;font-size:12px;font-weight:600;color:var(--mute);min-height:34px}.seg2 button+button{border-left:1px solid var(--line)}.seg2 button.on{background:var(--pri);color:var(--prink)}
 #palQ{width:100%}
 .ptools{display:flex;flex-wrap:wrap;gap:4px}
+.psrch{position:relative}.psrch input{width:100%;border:2px solid var(--blue);font-size:15px}
+.psug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:40;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 36px rgba(20,35,58,.25);max-height:340px;overflow:auto;padding:4px}
+.psug[hidden]{display:none}
+.so{display:flex;gap:8px;align-items:center;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:13px}
+.so.on,.so:hover{background:var(--soft)}.so .chip,.so .lieu{flex:none;margin:0}
+.sl{display:flex;flex-direction:column;line-height:1.25;min-width:0}.sl small{color:var(--mute);font-size:11px}
 .plist{overflow:auto;flex:1;min-height:120px;margin:0 -4px;padding:0 4px}
 .ps{font-size:12px;font-weight:800;margin:10px 0 4px;display:flex;align-items:center;gap:6px;position:sticky;top:0;background:var(--panel);padding:3px 0;z-index:1}
 .pg{display:grid;gap:2px}
@@ -828,7 +834,7 @@ function brushHtml(){const b=PZ.brush;
   if(b.t==='lieu')return `<span class="lieu bz" style="background:${lieuBg(b.v)}">${esc(b.v)}</span><span class="muted">lieu de la demi-journée</span>`;
   const i=info(b.code);return `<span class="chip bz" style="background:${bg(b.code)}">${esc(b.code)}</span><span class="bl">${esc(i?.lib||'')}${i?.abs?' <span class="muted">(absence)</span>':''}</span>`}
 function palList(){
-  const q=norm(PZ.q),m=c=>!q||norm(c.code+' '+c.lib+' '+(c.fam||'')).includes(q);
+  const q=norm(PZ.q).trim(),qw=q.split(/\s+/).filter(Boolean),m=c=>{if(!qw.length)return true;const W=norm(c.code+' '+c.lib+' '+(c.fam||'')).split(/[^a-z0-9]+/).filter(Boolean);return qw.every(x=>W.some(y=>y.startsWith(x)))};
   const on=(t,v)=>PZ.brush&&PZ.brush.t===t&&(PZ.brush.code===v||PZ.brush.v===v)?' on':'';
   const pc=c=>`<button type="button" class="pk${on('code',c.code)}" data-pb="code|${esc(c.code)}" title="${esc(c.lib)}"><span class="chip" style="background:${bg(c.code)}">${esc(c.code)}</span><span class="pl">${esc(c.lib)}</span></button>`;
   let h='';
@@ -855,10 +861,10 @@ V.encoder=()=>{
   const seg=(k,t)=>`<button type="button" class="btn${PZ.scope===k?' pri':''}" data-pzs="${k}">${t}</button>`;
   return `<div class="pz">
   <aside class="pal" aria-label="Palette">
+    <div class="psrch"><label for="palQ" class="pt" style="display:block;margin-bottom:4px">Rechercher une activité</label><input id="palQ" type="search" placeholder="Tapez : entretien, atelier, tel, congé…" value="${esc(PZ.q)}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="palSug" aria-autocomplete="list"><div id="palSug" class="psug" role="listbox" hidden></div></div>
     <div class="pbrush"><div class="pt">Pinceau</div><div id="pzBrush" class="pbv">${brushHtml()}</div>
      <label class="pinf">Info ajoutée (facultatif)<input id="pzInfo" value="${esc(PZ.info)}" placeholder="Salle, partenaire…" autocomplete="off"></label>
      <div class="seg2" role="group" aria-label="Mode"><button type="button" data-pzm="add" class="${PZ.mode==='add'?'on':''}">Ajouter à la case</button><button type="button" data-pzm="rep" class="${PZ.mode==='rep'?'on':''}">Remplacer la case</button></div></div>
-    <input id="palQ" type="search" placeholder="Chercher un code…" value="${esc(PZ.q)}" autocomplete="off" aria-label="Chercher un code">
     <div class="ptools"><button type="button" class="pk${PZ.brush?.t==='erase'?' on':''}" data-pb="erase|">${svg('<path d="M20 20H8l-5-5 10-10 8 8-5 5"/><path d="M6 11l7 7"/>',16)} Gomme</button>${(cfg.lieux||[]).map(l=>`<button type="button" class="pk${PZ.brush?.t==='lieu'&&PZ.brush.v===l.nom?' on':''}" data-pb="lieu|${esc(l.nom)}"><span class="lieu" style="background:${lieuBg(l.nom)}">${esc(l.nom)}</span></button>`).join('')}</div>
     <div id="palList" class="plist">${palList()}</div>
   </aside>
@@ -935,7 +941,25 @@ document.addEventListener('click',e=>{
   if(t.dataset.prow)days.forEach(s=>['M','A'].forEach(dj=>L.push({ag:t.dataset.prow,s,dj})));
   if(L.length)pzApply(L);
 });
-document.addEventListener('input',e=>{if(e.target.id==='palQ'){PZ.q=e.target.value;$('#palList').innerHTML=palList()}if(e.target.id==='pzInfo')PZ.info=e.target.value});
+let sugL=[],sugI=0;
+function sugBuild(){
+  const q=norm(PZ.q).trim(),box=$('#palSug'),inp=$('#palQ');if(!box)return;
+  if(!q){box.hidden=true;inp.setAttribute('aria-expanded','false');return}
+  const w=q.split(/\s+/);
+  const all=[...(cfg.codes||[]).map(c=>({t:'code',v:c.code,lib:c.lib,fam:c.fam})),...(cfg.absences||[]).map(a=>({t:'code',v:a.nom,lib:'Absence',fam:'Absences'})),...(cfg.lieux||[]).map(l=>({t:'lieu',v:l.nom,lib:'Lieu',fam:'Lieux'}))];
+  const wd=o=>norm(o.v+' '+o.lib+' '+o.fam).split(/[^a-z0-9]+/).filter(Boolean);
+  sugL=all.filter(o=>{const W=wd(o);return w.every(x=>W.some(y=>y.startsWith(x)))}).map(o=>{const c=norm(o.v),l=norm(o.lib);return {...o,sc:c.startsWith(q)?0:c.includes(q)?1:l.startsWith(q)?2:l.includes(q)?3:4}}).sort((a,b)=>a.sc-b.sc||a.v.localeCompare(b.v,'fr')).slice(0,10);
+  sugI=0;
+  box.innerHTML=sugL.length?sugL.map((o,i)=>`<div class="so${i===sugI?' on':''}" role="option" data-si="${i}">${o.t==='lieu'?`<span class="lieu" style="background:${lieuBg(o.v)}">${esc(o.v)}</span>`:`<span class="chip" style="background:${bg(o.v)}">${esc(o.v)}</span>`}<span class="sl">${esc(o.lib)}<small>${esc(o.fam)}</small></span></div>`).join(''):'<div class="none muted" style="padding:10px">Aucune activité ne correspond.</div>';
+  box.hidden=false;inp.setAttribute('aria-expanded','true');
+}
+function sugPick(i){const o=sugL[i];if(!o)return;pzSetBrush(o.t==='lieu'?{t:'lieu',v:o.v}:{t:'code',code:o.v});PZ.q='';const inp=$('#palQ');inp.value='';$('#palSug').hidden=true;inp.setAttribute('aria-expanded','false');$('#palList').innerHTML=palList();pzMsg(`Pinceau prêt : ${o.v}. Touchez les demi-journées à remplir.`)}
+document.addEventListener('input',e=>{if(e.target.id==='palQ'){PZ.q=e.target.value;$('#palList').innerHTML=palList();sugBuild()}if(e.target.id==='pzInfo')PZ.info=e.target.value});
+document.addEventListener('keydown',e=>{if(e.target.id!=='palQ'||$('#palSug').hidden)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!sugL.length)return;sugI=(sugI+(e.key==='ArrowDown'?1:-1)+sugL.length)%sugL.length;document.querySelectorAll('#palSug .so').forEach((x,i)=>x.classList.toggle('on',i===sugI));$('#palSug .so.on')?.scrollIntoView({block:'nearest'})}
+  else if(e.key==='Enter'){e.preventDefault();sugPick(sugI)}else if(e.key==='Escape'){$('#palSug').hidden=true}});
+document.addEventListener('mousedown',e=>{const o=e.target.closest('#palSug .so');if(o){e.preventDefault();sugPick(+o.dataset.si)}else if(!e.target.closest('.psrch')&&$('#palSug'))$('#palSug').hidden=true});
+document.addEventListener('focusin',e=>{if(e.target.id==='palQ'&&PZ.q)sugBuild()});
 let fDone=false;
 function fPreview(){
   const el=$('#fRes');if(!el||fDone)return;
@@ -1510,7 +1534,7 @@ V.aide=()=>{
 
   <section><h3>6. Encoder le planning « au pinceau » ${tag('encodeur')}</h3>
    <p>L'écran <b>Encoder le planning</b> sert à remplir vite le planning de toute l'équipe.</p>
-   <ol><li><b>Choisissez le pinceau</b> dans la palette à gauche : un code (cherchez-le en tapant quelques lettres, ou prenez-le dans « Récents »), un <b>lieu</b> (TAD, Mission…) ou la <b>gomme</b>. Ajoutez si besoin une info (salle, partenaire…).</li>
+   <ol><li><b>Choisissez le pinceau</b> dans la palette à gauche : un code — tapez quelques lettres dans « Rechercher une activité » (par exemple « entretien », « tel », « congé ») et choisissez dans les propositions, avec la souris ou les flèches puis Entrée — ou prenez-le dans « Récents », un <b>lieu</b> (TAD, Mission…) ou la <b>gomme</b>. Ajoutez si besoin une info (salle, partenaire…).</li>
    <li><b>Choisissez la période</b> : Jour, Semaine ou Mois, avec les flèches ‹ ›. Le menu « Agents » limite la grille à certaines personnes.</li>
    <li><b>Touchez les demi-journées</b> à remplir. Avec la souris, <b>maintenez et glissez</b> pour en peindre plusieurs d'un coup.</li>
    <li>Raccourcis : touchez une <b>date</b> en haut pour toute l'équipe ce jour-là, « <b>Matin</b> » ou « <b>Ap.-midi</b> » pour toute l'équipe sur cette demi-journée, ou un <b>nom</b> pour cette personne sur toute la période affichée.</li></ol>
