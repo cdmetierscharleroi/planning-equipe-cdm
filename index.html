@@ -240,6 +240,8 @@ kbd{font-family:inherit;font-size:12px;font-weight:700;border:1px solid var(--li
 .remtxt{white-space:pre-wrap;font-family:inherit;font-size:14px;background:var(--soft);border-radius:10px;padding:12px 14px;margin:0 0 8px}
 #remGo:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:720px){.remf{grid-template-columns:1fr 1fr}.remr{grid-template-columns:1fr}}
+
+.hsep{display:flex;align-items:center;gap:8px;margin:22px 0 10px;padding:6px 12px;border-radius:8px;background:var(--c-s);color:var(--c-t);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.04em;border-left:5px solid var(--c)}
 </style>
 <style>
 /* --- mise en page : panneau latéral + barre du haut + menu de compte --- */
@@ -2298,10 +2300,10 @@ V.aide=()=>{
   const anyAct=(cfg.codes||[])[0]?.code||'ACC',ent=(cfg.codes||[]).find(c=>CODE[c.code]?.grp==='E')?.code||'EI-ORI1',col=(cfg.codes||[]).find(c=>CODE[c.code]?.grp==='C')?.code||'ATELIER ORI',
         acc=(cfg.codes||[]).find(c=>CODE[c.code]?.grp==='P')?.code||'ACC',intn=(cfg.codes||[]).find(c=>CODE[c.code]?.grp==='I')?.code||'VEILLE',ab=(cfg.absences||[])[1]?.nom||'Congé',l2=(cfg.lieux||[])[0]?.nom||'TAD';
   let h=`<div class="help" style="--hc:${TAGC[r]}">
-  <p class="muted" style="margin:0 0 10px">Choisissez un rôle pour voir l'aide qui le concerne. Seule l'aide propre à ce rôle s'affiche ; les bases communes à tous sont dans « Lecteur ».${me.role?` Votre rôle : <b>${esc(ROLES[me.role])}</b>.`:''}</p>
+  <p class="muted" style="margin:0 0 10px">Choisissez un rôle : vous voyez tout ce qui le concerne, d'abord ce qui lui est propre, puis ce qu'il partage avec les autres rôles.${me.role?` Votre rôle : <b>${esc(ROLES[me.role])}</b>.`:''}</p>
   <div class="roles">${Object.entries(ROLES).map(([k,t])=>`<button class="btn r-${k}${k===r?' on':''}" data-hr="${k}" aria-pressed="${k===r}">${svg(RLI[k],16)}${t}</button>`).join('')}</div>
-  <div class="hrole r-${r}">${svg(RLI[r],18)}<span><b>Aide ${r==='lecteur'?'Lecteur':r==='encodeur'?'Contributeur':'Administrateur'}</b> — ${r==='lecteur'?'consulter et lire le planning (utile à tout le monde).':r==='encodeur'?'encoder le planning. Pour la lecture des vues, voyez l\'aide Lecteur.':'paramétrer l\'app, gérer les accès et les sauvegardes. Pour l\'encodage, voyez l\'aide Contributeur.'}</span></div>`;
-  if(lvl===0)h+=`
+  <div class="hrole r-${r}">${svg(RLI[r],18)}<span><b>Aide ${r==='lecteur'?'Lecteur':r==='encodeur'?'Contributeur':'Administrateur'}</b> — ${r==='lecteur'?'consulter et lire le planning.':r==='encodeur'?'encoder le planning, et tout ce qui sert aussi aux lecteurs.':'paramétrer l\'app, gérer les accès et les sauvegardes, et tout ce qui sert aussi aux contributeurs et aux lecteurs.'}</span></div>`;
+  const B0=`
 
 
   <section><h3>1. Se connecter et s'installer ${tag('lecteur')}</h3>
@@ -2376,7 +2378,7 @@ V.aide=()=>{
     <li>Les week-ends et jours fériés ne sont jamais comptés.</li></ul></div>
    <div class="tip"><b>Tout est cliquable.</b> Touchez un chiffre du haut pour voir son détail par agent (classé du plus haut au plus bas). Touchez un agent pour filtrer tout le tableau de bord sur lui ; ses absences et congés s'affichent alors date par date, et toucher une date ouvre la vue Aujourd'hui de ce jour. Touchez une famille pour voir le détail de ses codes.</div>
    <div class="tip">Le planning encodé à l'avance compte déjà dans « Planifié ». Pour suivre ce qui a vraiment eu lieu, regardez « dont réalisé ».</div></section>`;
-  if(lvl===1)h+=`
+  const B1=`
 
   <section><h3>Absence imprévue et remplacements ${tag('encodeur')}</h3>
    <ol><li>Bouton rouge <b>Absence imprévue</b> (dans Aujourd'hui, le Dispatch, l'Agenda par agent ou Encoder).</li>
@@ -2428,13 +2430,13 @@ V.aide=()=>{
    <p>Le nombre de demi-journées concernées s'affiche avant d'encoder. <b>Encoder</b> applique ; <b>Effacer cette ligne sur la période</b> vide la ligne choisie.</p>
    <div class="tip">Exemple : réunion d'équipe chaque mardi matin de février → Agent : Toute l'équipe · Du 01/02 au 28/02 · Moment : Matin · Répétition : Chaque mardi · Ligne : Activité 1 · Code : Réunion CDM.</div>
    <div class="warn">Vérifiez le résultat dans l'Agenda de l'équipe : vos collègues le voient immédiatement.</div></section>`;
-  if(lvl===2)h+=`
+  const B2=`
 
   <section><h3>Couverture minimale et historique ${tag('admin')}</h3>
    <p><b>Paramètres → Couverture minimale par demi-journée</b> : nombre de personnes souhaité au téléphone, en MITI, à l'accueil sur place et en back-office (0 = pas de suivi). Ces minimums alimentent les pastilles et les alertes.</p>
    <p><b>Activer l'historique (une seule fois)</b> : dans Supabase → SQL Editor, collez et exécutez le fichier <b>journal-setup.sql</b>. Dès lors, chaque modification du planning est notée automatiquement (un peu plus d'un an d'historique est conservé).</p></section>
   <section><h3>Voir l'app comme un autre rôle ${tag('admin')}</h3>
-   <p>Dans le menu de votre compte (vos initiales en haut à droite), « <b>Voir l'app comme</b> » : <b>Lecteur</b>, <b>Contributeur</b> ou <b>Admin</b>. L'app s'affiche alors exactement comme pour ce rôle (boutons d'encodage, paramètres, aide…). Un bandeau orange rappelle que vous êtes en aperçu ; « Revenir à la vue administrateur » le referme. Vos droits réels ne changent pas.</p></section>
+   <p>Dans le menu de votre compte (vos initiales en haut à droite), « <b>Voir l'app comme</b> » : <b>Lecteur</b>, <b>Contributeur</b> ou <b>Admin</b>. L'app s'affiche alors exactement comme pour ce rôle (boutons d'encodage, paramètres, aide…). Un bandeau de la couleur du rôle (bleu, vert ou orange) rappelle que vous êtes en aperçu ; « Revenir à la vue administrateur » le referme. Vos droits réels ne changent pas.</p></section>
   <section><h3>8. Paramètres ${tag('admin')}</h3>
    <ul><li><b>Agents</b> : ajoutez un agent avec « + Ajouter ». Ne supprimez jamais un agent qui part : mettez <b>Actif = Non</b>, il reste dans les bilans.</li>
    <li><b>Horaire type</b> (colonne des agents → « Définir » ou « Modifier ») : pour chaque jour et chaque demi-journée, choisissez <i>Normal</i>, <i>TAD</i> (ou un autre lieu) ou <i>Inactivité (temps partiel)</i>. C'est appliqué automatiquement à toutes les semaines à partir de la date « Valable à partir du ». Un changement de régime en cours d'année ? « + Nouvel horaire à partir d'une date » : les semaines d'avant gardent l'ancien horaire.</li>
@@ -2455,6 +2457,10 @@ V.aide=()=>{
    <li><b>Importer depuis Excel</b> : remplace les paramètres et tout le planning de l'année par ceux du fichier (votre Excel d'origine ou une sauvegarde).</li>
    <li><b>Nouvelle année</b> : changez l'année dans Paramètres, mettez à jour les fériés, enregistrez. Le planning de l'année précédente reste en base.</li></ul>
    <div class="warn">Supabase (version gratuite) met en pause un projet inutilisé pendant 7 jours, par exemple pendant les vacances. Si vous recevez son e-mail d'avertissement, ouvrez le projet dans Supabase pour l'éviter. Un projet en pause se relance depuis le tableau de bord Supabase, sans perte de données.</div></section>`;
+  const sep=(k,t)=>`<div class="hsep r-${k}">${svg(RLI[k],16)}<span>${t}</span></div>`;
+  if(lvl===2)h+=sep('admin','Propre aux administrateurs')+B2+sep('encodeur','Commun aux contributeurs et aux administrateurs')+B1+sep('lecteur','Pour tout le monde')+B0;
+  else if(lvl===1)h+=sep('encodeur','Propre aux contributeurs (et aux administrateurs)')+B1+sep('lecteur','Pour tout le monde')+B0;
+  else h+=B0;
   h+=`
   <section><h3>Questions fréquentes</h3>
    <details><summary>Je ne peux pas modifier les cases.</summary><p>Votre rôle est « Lecteur ». Demandez à un administrateur si vous devez encoder.</p></details>
