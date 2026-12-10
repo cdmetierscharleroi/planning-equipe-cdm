@@ -237,8 +237,9 @@ td.cell:hover{outline:2px solid var(--blue);outline-offset:-2px}
 td.off,th.off{background:var(--we)!important;color:var(--mute)}
 th.off.n,td.off.n{width:16px;min-width:16px;max-width:16px;padding:3px 1px;font-size:10px;text-align:center}
 .wk td.cell{min-width:118px;max-width:170px}
-.mo td.cell{width:58px;min-width:58px;max-width:58px;padding:2px;height:30px}
-.mo .c1{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:3px;padding:0 3px;font-size:11px;line-height:18px;color:#1b1b1b}
+.mo td.cell{width:58px;min-width:58px;max-width:58px;padding:2px;height:30px;vertical-align:top}
+.mo .c1{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:3px;padding:0 3px;font-size:11px;line-height:17px;color:#1b1b1b;margin-bottom:2px}
+.xn{font-weight:800;margin:0 2px;font-size:.95em}
 .mo .more{font-size:10px;color:var(--mute)}
 .lieu{display:inline-block;font-size:11px;padding:0 5px;border-radius:3px;color:#1b1b1b;border:1px solid rgba(0,0,0,.25)}
 .mo .lb{display:block;height:4px;border-radius:2px;margin-bottom:2px}
@@ -471,8 +472,10 @@ function defDay(){
 const monday=s=>{const w=pd(s).getDay()||7;return addD(s,1-w)};
 
 /* ---------- rendering helpers ---------- */
+function grpX(x){const m=[];for(const a of x){const g=m.find(z=>z.code===a.code);if(g){g.n++;if(a.info)g.infos.push(a.info)}else m.push({code:a.code,n:1,infos:a.info?[a.info]:[]})}return m}
+const chipG=(g,cls='chip',extra='')=>`<span class="${cls}" data-code="${esc(g.code)}" style="background:${bg(g.code)}" title="${esc((info(g.code)?.lib||'Code inconnu')+(g.n>1?' ×'+g.n:'')+(g.infos.length?' — '+g.infos.join(' · '):''))}"${extra}>${cls==='c1'&&g.n>1?`<b class="xn">${g.n}×</b>`:''}${esc(g.code)}${cls!=='c1'&&g.n>1?`<b class="xn">×${g.n}</b>`:''}</span>`;
 function chips(e,noL){
-  let h=e.x.map(x=>`<span class="chip" style="background:${bg(x.code)}" title="${esc((info(x.code)?.lib||'Code inconnu')+(x.info?' — '+x.info:''))}">${esc(x.code)}</span>`).join('');
+  let h=grpX(e.x).map(g=>chipG(g)).join('');
   if(e.pI)h+=`<span class="chip virt" style="background:${bg(INACT())}" title="Horaire type : temps partiel">${esc(INACT())}</span>`;
   if(!noL&&e.lieu&&e.lieu!==e.a.lieu)h+=` <span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}" title="${e.lieuV?'Horaire type':'Lieu encodé'}">${esc(e.lieu)}</span>`;
   const inf=e.x.filter(x=>x.info).map(x=>x.info).join(' · ');
@@ -592,8 +595,8 @@ V.mois=()=>{
       const e=eff(a.id,s,dj),x=e.x,unus=e.lieu&&e.lieu!==a.lieu;if(!x.length&&!e.pI&&!unus)return `<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}"></td>`;
       const tip=x.map(z=>z.code+' — '+(info(z.code)?.lib||'?')+(z.info?' ('+z.info+')':'')).join('\n')+(e.pI?INACT()+' (horaire type)':'')+(unus?'\nLieu : '+e.lieu+(e.lieuV?' (horaire type)':''):'');
       const lb=unus?`<span class="lb${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}"></span>`:'';
-      const c1=x[0]?`<span class="c1" style="background:${bg(x[0].code)}">${esc(x[0].code)}</span>`:e.pI?`<span class="c1 virt" style="background:${bg(INACT())}">${esc(INACT())}</span>`:'';
-      return `<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}" title="${esc(tip)}">${lb}${c1}${x.length>1?`<span class="more">+${x.length-1}</span>`:''}</td>`;
+      const c1=x[0]?grpX(x).map(g=>chipG(g,'c1')).join(''):e.pI?`<span class="c1 virt" style="background:${bg(INACT())}">${esc(INACT())}</span>`:'';
+      return `<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}" title="${esc(tip)}">${lb}${c1}</td>`;
     }).join(''):`<td class="off n"></td>`).join('')}</tr>`).join('');
   return emptyNote()+legend()+`<div class="wrap"><table class="g mo"><thead><tr><th class="ag" rowspan="2">Agent</th>${head}</tr><tr>${head2}</tr></thead><tbody>${rows}</tbody></table></div><p class="muted" style="font-size:13px">Barre de couleur au-dessus d'une case = lieu inhabituel. Pastille ou barre en pointillé = issue de l'horaire type de l'agent. Touchez une date en haut pour ouvrir sa semaine. Survolez une case pour le détail, cliquez pour modifier.</p>`;
 };
@@ -609,7 +612,7 @@ document.addEventListener('click',e=>{
   $('#chipPop')?.remove();
   if(!ch||!host)return;
   e.stopPropagation();e.preventDefault();
-  const val=ch.textContent.trim(),isL=ch.classList.contains('lieu'),it=isL?{k:'lieu',v:val}:{k:'code',v:val};
+  const val=ch.dataset.code||ch.textContent.trim(),isL=ch.classList.contains('lieu'),it=isL?{k:'lieu',v:val}:{k:'code',v:val};
   const pop=document.createElement('div');pop.id='chipPop';pop.setAttribute('role','menu');
   const act=host.matches('[data-agweek]')?'Voir cette semaine':canW?'Ouvrir la demi-journée':'Voir le détail';
   pop.innerHTML=`<button type="button" class="ait" data-pf>${svg('<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',18)}<span>Filtrer sur ${isL?`<span class="lieu" style="background:${lieuBg(val)}">${esc(val)}</span>`:`<span class="chip" style="background:${bg(val)}">${esc(val)}</span>`}</span></button>
@@ -674,7 +677,7 @@ function agHalf(id,s,dj){
   if(e.x[0]&&e.ab)h=`<div class="aga big"><span class="chip" style="background:${bg(e.x[0].code)}">${esc(e.x[0].code)}</span></div>`;
   else if(e.pI)h=`<div class="aga big"><span class="chip virt" style="background:${bg(INACT())}">${esc(INACT())}</span><span class="muted"> temps partiel</span></div>`;
   else h=(e.lieu?`<div class="agl${e.lieu!==e.a.lieu?' un':''}">${pin}<span class="${e.lieuV?'lieu virt':e.lieu!==e.a.lieu?'lieu':''}" ${e.lieu!==e.a.lieu?`style="background:${lieuBg(e.lieu)}"`:''}>${esc(e.lieu)}</span></div>`:'')+
-    (e.x.length?e.x.map(x=>`<div class="aga"><span class="chip" style="background:${bg(x.code)}">${esc(x.code)}</span><span class="agt">${esc(info(x.code)?.lib||'')}${x.info?`<small>${esc(x.info)}</small>`:''}</span></div>`).join(''):'<div class="muted aga">Rien d\'encodé</div>');
+    (e.x.length?grpX(e.x).map(g=>`<div class="aga">${chipG(g)}<span class="agt">${esc(info(g.code)?.lib||'')}${g.infos.length?`<small>${esc(g.infos.join(' · '))}</small>`:''}</span></div>`).join(''):'<div class="muted aga">Rien d\'encodé</div>');
   return `<div class="agh" data-agc="${id}|${s}|${dj}" tabindex="0" role="button" aria-label="${esc(lab+' — '+fmt(s))}"><div class="agk">${lab}</div>${h}</div>`;
 }
 V.agenda=()=>{
@@ -686,7 +689,7 @@ V.agenda=()=>{
   const y=cfg.annee,m=g.month,first=y+'-'+pad(m)+'-01',last=y+'-'+pad(m)+'-'+pad(new Date(y,m,0).getDate());
   const weeks=[];for(let w=monday(first);w<=last;w=addD(w,7))weeks.push(w);
   const all=[];weeks.forEach(w=>[0,1,2,3,4].forEach(i=>{const s=addD(w,i);if(s.slice(0,7)===first.slice(0,7))all.push(s)}));
-  const mini=(s,dj)=>{const e=eff(id,s,dj);const c=e.x[0]?`<span class="chip" style="background:${bg(e.x[0].code)}">${esc(e.x[0].code)}</span>${e.x.length>1?`<span class="muted">+${e.x.length-1}</span>`:''}`:e.pI?`<span class="chip virt" style="background:${bg(INACT())}">${esc(INACT())}</span>`:'<span class="muted">·</span>';
+  const mini=(s,dj)=>{const e=eff(id,s,dj);const c=e.x[0]?grpX(e.x).map(g=>chipG(g)).join(''):e.pI?`<span class="chip virt" style="background:${bg(INACT())}">${esc(INACT())}</span>`:'<span class="muted">·</span>';
     const l=!e.ab&&e.lieu&&e.lieu!==e.a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${esc(e.lieu)}</span>`:'';return `<div class="mm"><span class="mk">${dj==='M'?'M':'AM'}</span>${c}${l}</div>`};
   return emptyNote()+agSummary(id,all)+`<div class="wrap" style="max-height:none"><table class="agm"><thead><tr>${['Lundi','Mardi','Mercredi','Jeudi','Vendredi'].map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${weeks.map(w=>`<tr>${[0,1,2,3,4].map(i=>{const s=addD(w,i),inm=s.slice(0,7)===first.slice(0,7);
     return `<td class="${inm?'':'out'}${s===TODAY?' today':''}${isWork(s)?'':' fer'}" ${inm?`data-agweek="${w}" data-agd="${s}" tabindex="0" title="Voir la semaine"`:''}><div class="dn">${+s.slice(8)}${FER[s]&&inm?` <small>${esc(FER[s])}</small>`:''}</div>${inm&&isWork(s)?mini(s,'M')+mini(s,'A'):''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="muted hint" style="margin-top:8px">Touchez un jour pour voir sa semaine en détail.</p>`;
@@ -782,7 +785,7 @@ function pzGrid(){
   const head2=days.map(s=>['M','A'].map(dj=>`<th class="pdh2${isWork(s)?'':' off'}" ${isWork(s)?`data-pcol="${s}|${dj}" title="Appliquer à toute l'équipe ce ${dj==='M'?'matin':'après-midi'}"`:''}>${dj==='M'?'Matin':'Ap.-midi'}</th>`).join('')).join('');
   const rows=ags.map(a=>`<tr><th class="ag prow" data-prow="${a.id}" title="Appliquer à ${esc(a.nom)} sur toute la période">${esc(a.nom)}</th>${days.map(s=>['M','A'].map(dj=>{
     if(!isWork(s))return '<td class="pc off"></td>';
-    const e=eff(a.id,s,dj);return `<td class="pc" data-ag="${a.id}" data-d="${s}" data-dj="${dj}">${e.x.map(x=>`<span class="chip" style="background:${bg(x.code)}">${esc(x.code)}</span>`).join('')}${e.pI?`<span class="chip virt" style="background:${bg(INACT())}">${esc(INACT())}</span>`:''}${!e.ab&&e.lieu&&e.lieu!==a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${esc(e.lieu)}</span>`:''}</td>`}).join('')).join('')}</tr>`).join('');
+    const e=eff(a.id,s,dj);return `<td class="pc" data-ag="${a.id}" data-d="${s}" data-dj="${dj}">${grpX(e.x).map(g=>chipG(g)).join('')}${e.pI?`<span class="chip virt" style="background:${bg(INACT())}">${esc(INACT())}</span>`:''}${!e.ab&&e.lieu&&e.lieu!==a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${esc(e.lieu)}</span>`:''}</td>`}).join('')).join('')}</tr>`).join('');
   return `<table class="g pzg ${PZ.scope}"><thead><tr><th class="ag">Agent</th>${head}</tr><tr><th class="ag"></th>${head2}</tr></thead><tbody>${rows}</tbody></table>`;
 }
 function pzTitle(){return PZ.scope==='d'?fmt(ui.day,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):PZ.scope==='w'?`Semaine du ${fmt(ui.week,{day:'numeric',month:'long'})} au ${fmt(addD(ui.week,4),{day:'numeric',month:'long'})}`:`${MOIS[ui.month-1]} ${cfg.annee}`}
