@@ -63,6 +63,13 @@ button{cursor:pointer}
 :root[data-theme=dark] .vbar{background:color-mix(in srgb,var(--rc) 25%,#14233a)!important;color:#fff!important}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .vbar{background:color-mix(in srgb,var(--rc) 25%,#14233a)!important;color:#fff!important}}
 @media(max-width:600px){.thsw button{width:32px;height:32px}.thsw{padding:2px}}
+
+.help{counter-reset:hs}.help section:not(:last-child) h3::before{counter-increment:hs;content:counter(hs) ". "}
+.help .roles .btn{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line)}
+.help .roles .btn:hover{border-color:var(--c)}
+.help .roles .btn.on{background:var(--c)!important;border-color:var(--c)!important;color:#14233a!important;box-shadow:0 3px 0 color-mix(in srgb,var(--c) 60%,#000)}
+.hrole{display:flex;gap:10px;align-items:center;margin:0 0 16px;padding:10px 14px;border-radius:10px;background:var(--c-s);color:var(--c-t);border-left:5px solid var(--c);font-size:14px}
+.help section{border-top:4px solid var(--hc,var(--line))}
 </style>
 <style>
 /* --- mise en page : panneau latéral + barre du haut + menu de compte --- */
@@ -1541,15 +1548,17 @@ V.aide=()=>{
   const r=ui.hr||me.view||me.role||'lecteur',lvl={lecteur:0,encodeur:1,admin:2}[r];
   const anyAct=(cfg.codes||[])[0]?.code||'ACC',ent=(cfg.codes||[]).find(c=>CODE[c.code]?.grp==='E')?.code||'EI-ORI1',col=(cfg.codes||[]).find(c=>CODE[c.code]?.grp==='C')?.code||'ATELIER ORI',
         acc=(cfg.codes||[]).find(c=>CODE[c.code]?.grp==='P')?.code||'ACC',intn=(cfg.codes||[]).find(c=>CODE[c.code]?.grp==='I')?.code||'VEILLE',ab=(cfg.absences||[])[1]?.nom||'Congé',l2=(cfg.lieux||[])[0]?.nom||'TAD';
-  let h=`<div class="help">
-  <p class="muted" style="margin:0 0 10px">Choisissez un rôle pour voir l'aide qui le concerne. Chaque rôle reprend aussi l'aide des rôles précédents.${me.role?` Votre rôle : <b>${esc(ROLES[me.role])}</b>.`:''}</p>
-  <div class="roles">${Object.entries(ROLES).map(([k,t])=>`<button class="btn${k===r?' on':''}" data-hr="${k}">${t}</button>`).join('')}</div>
+  let h=`<div class="help" style="--hc:${TAGC[r]}">
+  <p class="muted" style="margin:0 0 10px">Choisissez un rôle pour voir l'aide qui le concerne. Seule l'aide propre à ce rôle s'affiche ; les bases communes à tous sont dans « Lecteur ».${me.role?` Votre rôle : <b>${esc(ROLES[me.role])}</b>.`:''}</p>
+  <div class="roles">${Object.entries(ROLES).map(([k,t])=>`<button class="btn r-${k}${k===r?' on':''}" data-hr="${k}" aria-pressed="${k===r}">${svg(RLI[k],16)}${t}</button>`).join('')}</div>
+  <div class="hrole r-${r}">${svg(RLI[r],18)}<span><b>Aide ${r==='lecteur'?'Lecteur':r==='encodeur'?'Contributeur':'Administrateur'}</b> — ${r==='lecteur'?'consulter et lire le planning (utile à tout le monde).':r==='encodeur'?'encoder le planning. Pour la lecture des vues, voyez l\'aide Lecteur.':'paramétrer l\'app, gérer les accès et les sauvegardes. Pour l\'encodage, voyez l\'aide Contributeur.'}</span></div>`;
+  if(lvl===0)h+=`
 
   <section><h3>1. Se connecter et s'installer ${tag('lecteur')}</h3>
    <ol><li>Ouvrez l'adresse de l'app et entrez votre <b>e-mail</b> et votre <b>mot de passe</b>. La première fois, c'est un mot de passe provisoire donné par l'administrateur : changez-le aussitôt : touchez <b>vos initiales en haut à droite</b>, puis <b>« Mon mot de passe »</b>.</li>
    <li>L'app fonctionne sur ordinateur, tablette et téléphone. Sur téléphone, ajoutez-la à l'écran d'accueil (menu du navigateur → « Ajouter à l'écran d'accueil ») pour l'ouvrir comme une application.</li>
    <li>Le <b>menu de votre compte</b> (vos initiales en haut à droite) affiche votre <b>horaire type</b> (jour de TAD, demi-journées d'inactivité) votre <b>rôle</b> (pastille de couleur : bleu = Lecteur, vert = Contributeur, orange = Administrateur), un raccourci vers <b>Mon agenda</b>, et permet de vous déconnecter.</li>
-   <li>Le <b>thème</b> se change en haut à droite avec le <b>soleil</b> (clair) et la <b>lune</b> (sombre). Par défaut, l'app suit le réglage de votre appareil ; cliquez une seconde fois sur l'icône active pour revenir à ce mode automatique. « Auto » suit le réglage de votre appareil ; votre choix est retenu sur cet appareil.</li>
+   <li>Le <b>thème</b> se change en haut à droite avec le <b>soleil</b> (clair) et la <b>lune</b> (sombre). Par défaut, l'app suit le réglage de votre appareil ; cliquez une seconde fois sur l'icône active pour revenir à ce mode automatique. Votre choix est retenu sur cet appareil.</li>
    <li>Le <b>menu de gauche</b> donne accès aux vues. Sur ordinateur, « Replier le menu » (en bas) le réduit à de simples icônes ; sur téléphone, il s'ouvre avec le bouton ☰ en haut à gauche.</li>
    <li>Tout est mis à jour en direct : ce qu'un collègue encode apparaît chez vous sans recharger la page.</li></ol></section>
 
@@ -1600,7 +1609,7 @@ V.aide=()=>{
     <li>Les week-ends et jours fériés ne sont jamais comptés.</li></ul></div>
    <div class="tip"><b>Tout est cliquable.</b> Touchez un chiffre du haut pour voir son détail par agent (classé du plus haut au plus bas). Touchez un agent pour filtrer tout le tableau de bord sur lui ; ses absences et congés s'affichent alors date par date, et toucher une date ouvre la vue Aujourd'hui de ce jour. Touchez une famille pour voir le détail de ses codes.</div>
    <div class="tip">Le planning encodé à l'avance compte déjà dans « Planifié ». Pour suivre ce qui a vraiment eu lieu, regardez « dont réalisé ».</div></section>`;
-  if(lvl>=1)h+=`
+  if(lvl===1)h+=`
   <section><h3>5. Encoder une demi-journée ${tag('encodeur')}</h3>
    <ol><li>Dans <b>Aujourd'hui</b>, l'<b>Agenda de l'équipe</b> ou l'<b>Agenda par agent</b>, touchez la case voulue.</li>
    <li>Dans la fenêtre, touchez la ligne 1 : la <b>liste des codes</b> s'ouvre, rangée par famille. Tapez quelques lettres pour filtrer (ex. « perm tel », « cong »), puis choisissez avec le doigt, la souris ou les flèches + Entrée.</li>
@@ -1638,7 +1647,7 @@ V.aide=()=>{
    <p>Le nombre de demi-journées concernées s'affiche avant d'encoder. <b>Encoder</b> applique ; <b>Effacer cette ligne sur la période</b> vide la ligne choisie.</p>
    <div class="tip">Exemple : réunion d'équipe chaque mardi matin de février → Agent : Toute l'équipe · Du 01/02 au 28/02 · Moment : Matin · Répétition : Chaque mardi · Ligne : Activité 1 · Code : Réunion CDM.</div>
    <div class="warn">Vérifiez le résultat dans l'Agenda de l'équipe : vos collègues le voient immédiatement.</div></section>`;
-  if(lvl>=2)h+=`
+  if(lvl===2)h+=`
   <section><h3>Voir l'app comme un autre rôle ${tag('admin')}</h3>
    <p>Dans le menu de votre compte (vos initiales en haut à droite), « <b>Voir l'app comme</b> » : <b>Lecteur</b>, <b>Contributeur</b> ou <b>Admin</b>. L'app s'affiche alors exactement comme pour ce rôle (boutons d'encodage, paramètres, aide…). Un bandeau orange rappelle que vous êtes en aperçu ; « Revenir à la vue administrateur » le referme. Vos droits réels ne changent pas.</p></section>
   <section><h3>8. Paramètres ${tag('admin')}</h3>
@@ -1670,7 +1679,7 @@ V.aide=()=>{
    <details><summary>Un code n'existe pas dans la liste.</summary><p>Seuls les administrateurs peuvent créer un code (Paramètres → Activités).</p></details>
    <details><summary>Sur téléphone, la grille du mois est trop large.</summary><p>Faites glisser le tableau de gauche à droite, ou passez l'Agenda de l'équipe en Semaine, qui s'affiche jour par jour sur téléphone.</p></details>
   </section></div>`;
-  return h;
+  return h.replace(/<h3>\d+\.\s*/g,'<h3>');
 };
 V.aide.ctl=()=>`<h2>Aide</h2>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hr]');if(b){ui.hr=b.dataset.hr;body()}});
