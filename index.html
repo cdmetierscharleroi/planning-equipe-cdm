@@ -96,6 +96,13 @@ button{cursor:pointer}
 .pgc{display:inline-flex;color:var(--mute);transition:transform .15s}.pgd[open] .pgc{transform:rotate(180deg)}
 .pgd .pg{padding:0 0 8px}
 .pgtools{display:flex;gap:6px;justify-content:flex-end;margin:4px 0 2px}.pgtools button{border:0;background:transparent;color:var(--mute);font-size:12px;font-weight:600;cursor:pointer;padding:2px 4px;min-height:auto;text-decoration:underline}.pgtools button:hover{color:var(--ink)}
+
+.pfav{margin:2px 0 6px}.pfav .pt{margin-bottom:4px}
+.pgd.plieu{border:1.5px dashed #4f8fd6;border-radius:10px;background:color-mix(in srgb,#4f8fd6 8%,var(--panel));margin:6px 0 4px;padding:0 6px}
+.pgd.plieu>summary.ps{color:#1f5fa8;background:transparent}:root[data-theme=dark] .pgd.plieu>summary.ps{color:#9cc5f2}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pgd.plieu>summary.ps{color:#9cc5f2}}
+.preq{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;background:#4f8fd6;color:#fff;border-radius:999px;padding:1px 7px;margin-left:4px}
+.plh{margin:0 4px 6px;font-size:12px;color:var(--mute);line-height:1.35}.plx{padding:0 0 8px}
 </style>
 <style>
 /* --- mise en page : panneau latéral + barre du haut + menu de compte --- */
@@ -949,11 +956,15 @@ function brushHtml(){const b=PZ.brush;
   if(b.t==='erase')return `<span class="bz er">${svg('<path d="M20 20H8l-5-5 10-10 8 8-5 5"/><path d="M6 11l7 7"/>',18)} Gomme</span><span class="muted">vide les demi-journées</span>`;
   if(b.t==='lieu')return `<span class="lieu bz" style="background:${lieuBg(b.v)}">${esc(b.v)}</span><span class="muted">lieu de la demi-journée</span>`;
   const i=info(b.code);return `<span class="chip bz" style="background:${bg(b.code)}">${esc(b.code)}</span><span class="bl">${esc(i?.lib||'')}${i?.abs?' <span class="muted">(absence)</span>':''}</span>`}
+const FAV_DEF=['EI-ORI1','EI-ORI2','INFO & CONSEIL-P','INFO & CONSEIL-D','ATELIER ORI','AT-ORI SANTE','ORI LIGHT','BACK-OFF','PERM','TEL'];
+const favCodes=()=>(cfg.favoris&&cfg.favoris.length?cfg.favoris:FAV_DEF).filter(c=>CODE[c]||ABS[c]);
 function palList(){
   const q=norm(PZ.q).trim(),qw=q.split(/\s+/).filter(Boolean),m=c=>{if(!qw.length)return true;const W=norm(c.code+' '+c.lib+' '+(c.fam||'')).split(/[^a-z0-9]+/).filter(Boolean);return qw.every(x=>W.some(y=>y.startsWith(x)))};
   const on=(t,v)=>PZ.brush&&PZ.brush.t===t&&(PZ.brush.code===v||PZ.brush.v===v)?' on':'';
   const pc=c=>`<button type="button" class="pk${on('code',c.code)}" data-pb="code|${esc(c.code)}" title="${esc(c.lib)}"><span class="chip" style="background:${bg(c.code)}">${esc(c.code)}</span><span class="pl">${esc(c.lib)}</span></button>`;
-  let h='';PZ.open=PZ.open||{rec:true};
+  let h='';PZ.open=PZ.open||{rec:true,lieu:true};
+  const LX=(cfg.lieux||[]).filter(l=>!qw.length||qw.every(x=>norm(l.nom+' lieu').split(/[^a-z0-9]+/).some(y=>y.startsWith(x))));
+  if(LX.length)h+=`<details class="pgd plieu" data-pgk="lieu" ${q||PZ.open.lieu?'open':''}><summary class="ps">${svg('<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',16)} Lieu<span class="preq">à préciser</span><span class="pgn">${LX.length}</span><span class="pgc">${svg('<path d="M6 9l6 6 6-6"/>',16)}</span></summary><p class="plh">Indiquez où se trouve l'agent s'il n'est pas à son lieu habituel. Le pinceau « lieu » change seulement le lieu de la demi-journée, sans toucher aux activités.</p><div class="ptools plx">${LX.map(l=>`<button type="button" class="pk${on('lieu',l.nom)}" data-pb="lieu|${esc(l.nom)}"><span class="lieu" style="background:${lieuBg(l.nom)}">${esc(l.nom)}</span></button>`).join('')}</div></details>`;
   const grp=(k,title,L)=>{const op=q||PZ.open[k];return `<details class="pgd" data-pgk="${esc(k)}" ${op?'open':''}><summary class="ps">${title}<span class="pgn">${L.length}</span><span class="pgc">${svg('<path d="M6 9l6 6 6-6"/>',16)}</span></summary><div class="pg">${L.map(pc).join('')}</div></details>`};
   const rec=RECENT.filter(c=>info(c)).map(c=>({code:c,lib:info(c).lib,fam:info(c).fam})).filter(m);
   if(rec.length&&!q)h+=grp('rec','Récents',rec);
@@ -985,7 +996,7 @@ V.encoder=()=>{
     <div class="pbrush"><div class="pt">Pinceau</div><div id="pzBrush" class="pbv">${brushHtml()}</div>
      <label class="pinf">Info ajoutée (facultatif)<input id="pzInfo" value="${esc(PZ.info)}" placeholder="Salle, partenaire…" autocomplete="off"></label>
      <div class="seg2" role="group" aria-label="Mode"><button type="button" data-pzm="add" class="${PZ.mode==='add'?'on':''}">Ajouter à la case</button><button type="button" data-pzm="rep" class="${PZ.mode==='rep'?'on':''}">Remplacer la case</button></div></div>
-    <div class="ptools"><button type="button" class="pk${PZ.brush?.t==='erase'?' on':''}" data-pb="erase|">${svg('<path d="M20 20H8l-5-5 10-10 8 8-5 5"/><path d="M6 11l7 7"/>',16)} Gomme</button>${(cfg.lieux||[]).map(l=>`<button type="button" class="pk${PZ.brush?.t==='lieu'&&PZ.brush.v===l.nom?' on':''}" data-pb="lieu|${esc(l.nom)}"><span class="lieu" style="background:${lieuBg(l.nom)}">${esc(l.nom)}</span></button>`).join('')}</div>
+    <div class="pfav"><div class="pt">Activités fréquentes</div><div class="ptools"><button type="button" class="pk${PZ.brush?.t==='erase'?' on':''}" data-pb="erase|">${svg('<path d="M20 20H8l-5-5 10-10 8 8-5 5"/><path d="M6 11l7 7"/>',16)} Gomme</button>${favCodes().map(c=>`<button type="button" class="pk${PZ.brush?.t==='code'&&PZ.brush.code===c?' on':''}" data-pb="code|${esc(c)}" title="${esc(info(c)?.lib||'')}"><span class="chip" style="background:${bg(c)};margin:0">${esc(c)}</span></button>`).join('')}</div></div>
     <div id="palList" class="plist">${palList()}</div>
   </aside>
   <section class="pmain">
@@ -999,7 +1010,7 @@ V.encoder=()=>{
   <details class="rep"><summary>Encodage répétitif : une période, « chaque mardi »…</summary>${encForm()}</details>`;
 };
 V.encoder.ctl=()=>`<h2>Encoder le planning</h2><span class="muted" style="font-size:14px;max-width:560px">Choisissez un code dans la palette, puis touchez les demi-journées. Tout est enregistré aussitôt et visible par l'équipe.</span>`;
-function pzSetBrush(b){PZ.brush=b;$('#pzBrush').innerHTML=brushHtml();$('#palList').innerHTML=palList();document.querySelectorAll('.ptools .pk').forEach(x=>x.classList.toggle('on',x.dataset.pb===(b.t==='erase'?'erase|':b.t==='lieu'?'lieu|'+b.v:'')));
+function pzSetBrush(b){PZ.brush=b;$('#pzBrush').innerHTML=brushHtml();$('#palList').innerHTML=palList();document.querySelectorAll('.ptools .pk').forEach(x=>x.classList.toggle('on',x.dataset.pb===(b.t==='erase'?'erase|':b.t==='lieu'?'lieu|'+b.v:'code|'+b.code)));
   $('#pgrid').style.setProperty('--bc',b.t==='code'?bg(b.code):b.t==='lieu'?lieuBg(b.v):'#f39008')}
 function pzNext(c,a){ // nouvelle valeur d'une demi-journée selon le pinceau ; undefined = inchangé
   const b=PZ.brush,cur={l:c?.l||'',a:(c?.a||[]).map(x=>[x?.[0]||'',x?.[1]||'']).filter(x=>x[0]),x:c?.x?1:0};
@@ -1793,7 +1804,7 @@ V.aide=()=>{
 
   <section><h3>6. Encoder le planning « au pinceau » ${tag('encodeur')}</h3>
    <p>L'écran <b>Encoder le planning</b> sert à remplir vite le planning de toute l'équipe.</p>
-   <ol><li><b>Choisissez le pinceau</b> dans la palette à gauche (les familles — Absences, Entretiens individuels… — se déplient et se replient d'un clic ; « Tout déplier / Tout replier » au-dessus) : un code — tapez quelques lettres dans « Rechercher une activité » (par exemple « entretien », « tel », « congé ») et choisissez dans les propositions, avec la souris ou les flèches puis Entrée — ou prenez-le dans « Récents », un <b>lieu</b> (TAD, Mission…) ou la <b>gomme</b>. Ajoutez si besoin une info (salle, partenaire…).</li>
+   <ol><li><b>Choisissez le pinceau</b> dans la palette à gauche (les familles — Absences, Entretiens individuels… — se déplient et se replient d'un clic ; « Tout déplier / Tout replier » au-dessus). Les <b>activités fréquentes</b> (entretiens orientation, info & conseil, ateliers ORI, santé et light, back-office, permanences, téléphone) sont en raccourci tout en haut, à côté de la gomme. Le bloc <b>Lieu</b>, encadré en bleu, sert à indiquer où se trouve l'agent quand il n'est pas à son lieu habituel : un code — tapez quelques lettres dans « Rechercher une activité » (par exemple « entretien », « tel », « congé ») et choisissez dans les propositions, avec la souris ou les flèches puis Entrée — ou prenez-le dans « Récents », un <b>lieu</b> (TAD, Mission…) ou la <b>gomme</b>. Ajoutez si besoin une info (salle, partenaire…).</li>
    <li><b>Choisissez la période</b> : Jour, Semaine ou Mois, avec les flèches ‹ ›. Le menu « Agents » limite la grille à certaines personnes.</li>
    <li><b>Touchez les demi-journées</b> à remplir. Avec la souris, <b>maintenez et glissez</b> pour en peindre plusieurs d'un coup.</li>
    <li>Raccourcis : touchez une <b>date</b> en haut pour toute l'équipe ce jour-là, « <b>Matin</b> » ou « <b>Ap.-midi</b> » pour toute l'équipe sur cette demi-journée, ou un <b>nom</b> pour cette personne sur toute la période affichée.</li></ol>
