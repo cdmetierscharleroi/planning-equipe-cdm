@@ -817,7 +817,6 @@ function pzNext(c,a){ // nouvelle valeur d'une demi-journée selon le pinceau ; 
   if(b.t==='lieu'){cur.l=b.v;return cur}
   const i=info(b.code),it=[b.code,PZ.info.trim()];
   if(i?.abs||PZ.mode==='rep'||(cur.a[0]&&info(cur.a[0][0])?.abs)){cur.a=[it];if(i?.abs)cur.l='';return cur}
-  if(cur.a.some(x=>x[0]===b.code))return undefined;
   if(cur.a.length>=4)return undefined;
   cur.a.push(it);return cur;
 }
@@ -832,12 +831,12 @@ async function pzApply(cells){
     if(!groups.has(id))groups.set(id,{ag,ym,p:{}});
     groups.get(id).p[k]=nc;undo.push({ag,ym,k,prev:c?{l:c.l||'',a:c.a||[],x:c.x?1:0}:null});n++;
   }
-  if(!n){pzMsg(skip?'Rien à changer : ces cases contiennent déjà ce code (ou 4 activités).':'Aucune demi-journée ouvrée sélectionnée.');return}
+  if(!n){pzMsg(skip?'Rien à changer : ces cases sont pleines (4 activités au maximum).':'Aucune demi-journée ouvrée sélectionnée.');return}
   PZ.busy=true;pzMsg(`Enregistrement de ${n} demi-journée(s)…`);
   try{for(const g of groups.values())await saveCells(g.ag,g.ym,g.p);
     PZ.undo.push(undo);if(PZ.undo.length>30)PZ.undo.shift();$('#pzUndo').disabled=false;
     if(PZ.brush.t==='code'){RECENT=[PZ.brush.code,...RECENT.filter(x=>x!==PZ.brush.code)].slice(0,10);try{localStorage.setItem('cdm-recent',JSON.stringify(RECENT))}catch{}}
-    pzMsg(`✓ ${n} demi-journée(s) enregistrée(s)${skip?` · ${skip} déjà à jour`:''}.`);
+    pzMsg(`✓ ${n} demi-journée(s) enregistrée(s)${skip?` · ${skip} déjà pleine(s) (4 activités)`:''}.`);
   }catch{pzMsg('Une partie n\'a pas pu être enregistrée. Réessayez.',true)}
   PZ.busy=false;
 }
@@ -1450,7 +1449,7 @@ V.aide=()=>{
    <li><b>Choisissez la période</b> : Jour, Semaine ou Mois, avec les flèches ‹ ›. Le menu « Agents » limite la grille à certaines personnes.</li>
    <li><b>Touchez les demi-journées</b> à remplir. Avec la souris, <b>maintenez et glissez</b> pour en peindre plusieurs d'un coup.</li>
    <li>Raccourcis : touchez une <b>date</b> en haut pour toute l'équipe ce jour-là, « <b>Matin</b> » ou « <b>Ap.-midi</b> » pour toute l'équipe sur cette demi-journée, ou un <b>nom</b> pour cette personne sur toute la période affichée.</li></ol>
-   <dl><dt>Ajouter à la case</dt><dd>Le code s'ajoute aux activités déjà présentes (4 au maximum ; un code déjà présent n'est pas doublé).</dd>
+   <dl><dt>Ajouter à la case</dt><dd>Le code s'ajoute aux activités déjà présentes, jusqu'à 4 par demi-journée. Le même code peut être posé plusieurs fois (par exemple deux entretiens le même matin) : touchez simplement la case une seconde fois.</dd>
    <dt>Remplacer la case</dt><dd>Le code remplace tout le contenu de la demi-journée. Une absence remplace toujours le contenu.</dd>
    <dt>Annuler</dt><dd>Défait la dernière action, même si elle portait sur toute une semaine.</dd></dl>
    <div class="tip">Tout est enregistré aussitôt et apparaît chez les collègues. Le message au-dessus de la grille confirme le nombre de demi-journées enregistrées.</div></section>
