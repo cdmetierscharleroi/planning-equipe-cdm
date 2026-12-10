@@ -103,6 +103,15 @@ button{cursor:pointer}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pgd.plieu>summary.ps{color:#9cc5f2}}
 .preq{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;background:#4f8fd6;color:#fff;border-radius:999px;padding:1px 7px;margin-left:4px}
 .plh{margin:0 4px 6px;font-size:12px;color:var(--mute);line-height:1.35}.plx{padding:0 0 8px}
+
+.pbrush{padding:7px 8px!important;gap:5px!important;border-width:1.5px!important;border-radius:8px!important}
+.pbh{display:flex;align-items:center;gap:8px;min-width:0}.pbh .pt{flex:none}
+.pbv{min-height:24px!important;font-size:12px!important;gap:4px 6px!important;min-width:0;flex-wrap:nowrap!important;overflow:hidden}
+.pbv .bl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.bz{font-size:13px!important;padding:1px 7px!important}
+.pinf2{min-height:30px!important;height:30px;font-size:13px!important;padding:3px 8px!important}
+.pbrush .seg2 button{min-height:28px!important;padding:3px 4px!important}
+.pbv>span:not(.bz){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:12px}.pbv .bz{flex:none;line-height:1.3}
 </style>
 <style>
 /* --- mise en page : panneau latéral + barre du haut + menu de compte --- */
@@ -993,9 +1002,9 @@ V.encoder=()=>{
   return `<div class="pz">
   <aside class="pal" aria-label="Palette">
     <div class="psrch"><label for="palQ" class="pt" style="display:block;margin-bottom:4px">Rechercher une activité</label><input id="palQ" type="search" placeholder="Tapez : entretien, atelier, tel, congé…" value="${esc(PZ.q)}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="palSug" aria-autocomplete="list"><div id="palSug" class="psug" role="listbox" hidden></div></div>
-    <div class="pbrush"><div class="pt">Pinceau</div><div id="pzBrush" class="pbv">${brushHtml()}</div>
-     <label class="pinf">Info ajoutée (facultatif)<input id="pzInfo" value="${esc(PZ.info)}" placeholder="Salle, partenaire…" autocomplete="off"></label>
-     <div class="seg2" role="group" aria-label="Mode"><button type="button" data-pzm="add" class="${PZ.mode==='add'?'on':''}">Ajouter à la case</button><button type="button" data-pzm="rep" class="${PZ.mode==='rep'?'on':''}">Remplacer la case</button></div></div>
+    <div class="pbrush"><div class="pbh"><span class="pt">Pinceau</span><div id="pzBrush" class="pbv">${brushHtml()}</div></div>
+     <input id="pzInfo" class="pinf2" value="${esc(PZ.info)}" placeholder="Info facultative : salle, partenaire…" aria-label="Info ajoutée (facultatif)" autocomplete="off">
+     <div class="seg2" role="group" aria-label="Mode"><button type="button" data-pzm="add" class="${PZ.mode==='add'?'on':''}" title="Ajoute l'activité à ce qui est déjà dans la case">Ajouter</button><button type="button" data-pzm="rep" class="${PZ.mode==='rep'?'on':''}" title="Remplace tout le contenu de la case">Remplacer</button></div></div>
     <div class="pfav"><div class="pt">Activités fréquentes</div><div class="ptools"><button type="button" class="pk${PZ.brush?.t==='erase'?' on':''}" data-pb="erase|">${svg('<path d="M20 20H8l-5-5 10-10 8 8-5 5"/><path d="M6 11l7 7"/>',16)} Gomme</button>${favCodes().map(c=>`<button type="button" class="pk${PZ.brush?.t==='code'&&PZ.brush.code===c?' on':''}" data-pb="code|${esc(c)}" title="${esc(info(c)?.lib||'')}"><span class="chip" style="background:${bg(c)};margin:0">${esc(c)}</span></button>`).join('')}</div></div>
     <div id="palList" class="plist">${palList()}</div>
   </aside>
@@ -1808,8 +1817,8 @@ V.aide=()=>{
    <li><b>Choisissez la période</b> : Jour, Semaine ou Mois, avec les flèches ‹ ›. Le menu « Agents » limite la grille à certaines personnes.</li>
    <li><b>Touchez les demi-journées</b> à remplir. Avec la souris, <b>maintenez et glissez</b> pour en peindre plusieurs d'un coup.</li>
    <li>Raccourcis : touchez une <b>date</b> en haut pour toute l'équipe ce jour-là, « <b>Matin</b> » ou « <b>Ap.-midi</b> » pour toute l'équipe sur cette demi-journée, ou un <b>nom</b> pour cette personne sur toute la période affichée.</li></ol>
-   <dl><dt>Ajouter à la case</dt><dd>Le code s'ajoute aux activités déjà présentes, jusqu'à 4 par demi-journée. Le même code peut être posé plusieurs fois (par exemple deux entretiens le même matin) : touchez simplement la case une seconde fois.</dd>
-   <dt>Remplacer la case</dt><dd>Le code remplace tout le contenu de la demi-journée. Une absence remplace toujours le contenu.</dd>
+   <dl><dt>Ajouter</dt><dd>Le code s'ajoute aux activités déjà présentes, jusqu'à 4 par demi-journée. Le même code peut être posé plusieurs fois (par exemple deux entretiens le même matin) : touchez simplement la case une seconde fois.</dd>
+   <dt>Remplacer</dt><dd>Le code remplace tout le contenu de la demi-journée. Une absence remplace toujours le contenu.</dd>
    <dt>Annuler</dt><dd>Défait la dernière action, même si elle portait sur toute une semaine.</dd></dl>
    <div class="tip">Tout est enregistré aussitôt et apparaît chez les collègues. Le message au-dessus de la grille confirme le nombre de demi-journées enregistrées.</div></section>
 
