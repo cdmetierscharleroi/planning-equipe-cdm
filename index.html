@@ -221,6 +221,25 @@ kbd{font-family:inherit;font-size:12px;font-weight:700;border:1px solid var(--li
 }
 @media print{.bnav,.qsb{display:none!important}}
 .amenu{max-height:calc(100vh - 84px);overflow-y:auto!important;overscroll-behavior:contain}
+
+.rmb{display:inline-flex;gap:6px;align-items:center;border-color:#e5484d!important;color:#b4232a!important}
+:root[data-theme=dark] .rmb{color:#ff9a9a!important}
+.remd{padding:0;border:0;border-radius:14px;width:min(920px,96vw);max-height:92vh;background:var(--panel);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.remd::backdrop{background:rgba(12,21,36,.45)}
+.remw{display:flex;flex-direction:column;max-height:92vh}
+.remh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 0}.remh h3{margin:0;font-size:19px}
+.rems{margin:4px 18px 10px;font-size:13.5px}
+.remf{display:grid;grid-template-columns:1fr 1.7fr 1.7fr .9fr;gap:10px;padding:0 18px 12px;border-bottom:1px solid var(--line)}
+.remf label{display:grid;gap:4px;font-size:13px;color:var(--mute)}.remdt{display:flex;gap:6px}.remdt input{flex:1;min-width:140px}.remdt select{width:auto;flex:none}
+.remb{overflow:auto;padding:10px 18px;flex:1;min-height:120px}
+.remg{margin-bottom:12px}.remg h4{margin:0 0 6px;font-size:14px;display:flex;gap:6px;align-items:center}
+.remr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:var(--bg)}
+.remc{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.35}.remc .chip{flex:none}
+.remsel select{width:100%;font-size:13.5px}
+.remft{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 18px;border-top:1px solid var(--line)}.remft .icprev{flex:1 1 300px}
+.remtxt{white-space:pre-wrap;font-family:inherit;font-size:14px;background:var(--soft);border-radius:10px;padding:12px 14px;margin:0 0 8px}
+#remGo:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:720px){.remf{grid-template-columns:1fr 1fr}.remr{grid-template-columns:1fr}}
 </style>
 <style>
 /* --- mise en page : panneau latéral + barre du haut + menu de compte --- */
@@ -621,6 +640,18 @@ dialog{border-top:5px solid var(--blue)}
 </tbody></table><div class="dact"><span></span><button type="button" class="btn pri" id="kbClose">Fermer</button></div></div></dialog>
 <div id="tour" class="tour" hidden><div class="tspot"></div><div class="tbub" role="dialog" aria-live="polite"><p class="tstep"></p><h4></h4><p class="ttxt"></p><div class="tact"><button type="button" class="btn" id="tSkip">Passer</button><span></span><button type="button" class="btn" id="tPrev">Précédent</button><button type="button" class="btn pri" id="tNext">Suivant</button></div></div></div>
 <nav id="bnav" class="bnav" aria-label="Navigation rapide"></nav>
+<dialog id="remDlg" class="remd" aria-labelledby="remT"><div class="remw">
+<div class="remh"><h3 id="remT">Absence imprévue et remplacements</h3><button type="button" class="btn" id="remX" aria-label="Fermer">✕</button></div>
+<p class="muted rems">Indiquez l'absence : l'app retrouve les activités prévues pendant cette période et propose qui peut les reprendre.</p>
+<div class="remf">
+ <label>Agent absent<select id="remAg"></select></label>
+ <label>Du<span class="remdt"><input type="date" id="remD1"><select id="remM1"><option value="M">matin</option><option value="A">après-midi</option></select></span></label>
+ <label>Au<span class="remdt"><input type="date" id="remD2"><select id="remM2"><option value="M">matin</option><option value="A" selected>après-midi</option></select></span></label>
+ <label>Motif<select id="remMot"></select></label>
+</div>
+<div id="remBody" class="remb"></div>
+<div class="remft"><div id="remSum" class="icprev"></div><label class="icc"><input type="checkbox" id="remKeep" checked> Noter les activités prévues dans l'info de l'absence</label><button type="button" class="btn pri" id="remGo">Appliquer</button></div>
+</div></dialog>
 <dialog id="pwDlg"><form id="pwForm" style="padding:18px;display:grid;gap:10px"><h3>Changer mon mot de passe</h3>
 <label class="muted" style="display:grid;gap:4px;font-size:13px">Nouveau mot de passe (8 caractères minimum)<input type="password" id="pw1" autocomplete="new-password" minlength="8" required></label>
 <label class="muted" style="display:grid;gap:4px;font-size:13px">Confirmer<input type="password" id="pw2" autocomplete="new-password" minlength="8" required></label>
@@ -889,7 +920,7 @@ V.aujourdhui=()=>{
 };
 V.aujourdhui.ctl=()=>`<h2>${esc(fmt(ui.day,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</h2>
   <div class="grp"><button class="btn" data-go="day:-1" aria-label="Jour précédent">‹</button><button class="btn" data-go="day:0">Aujourd'hui</button><button class="btn" data-go="day:1" aria-label="Jour suivant">›</button></div>
-  <label>Date<input type="date" id="dDay" value="${ui.day}"></label>${search()}`;
+  <label>Date<input type="date" id="dDay" value="${ui.day}"></label>${search()}${canW?`<button type="button" class="btn rmb" data-rem="">${svg('<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',16)} Absence imprévue</button>`:''}`;
 
 V.semaine=()=>{
   const days=[0,1,2,3,4].map(i=>addD(ui.week,i));
@@ -1032,7 +1063,7 @@ V.accueil=()=>{const s=ui.day;
   return emptyNote()+`<div class="dtools"><button type="button" class="btn" data-dall="1">Tout déplier</button><button type="button" class="btn" data-dall="0">Tout replier</button><span class="muted">Touchez un intitulé pour voir le détail.</span></div><div class="dgrid">${dHalf(s,'M')}${dHalf(s,'A')}</div>`};
 V.accueil.ctl=()=>`<h2>${esc(fmt(ui.day,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</h2>
   <div class="grp"><button class="btn" data-go="day:-1" aria-label="Jour précédent">‹</button><button class="btn" data-go="day:0">Aujourd'hui</button><button class="btn" data-go="day:1" aria-label="Jour suivant">›</button></div>
-  <label>Date<input type="date" id="dDay" value="${ui.day}"></label>${search()}`;
+  <label>Date<input type="date" id="dDay" value="${ui.day}"></label>${search()}${canW?`<button type="button" class="btn rmb" data-rem="">${svg('<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',16)} Absence imprévue</button>`:''}`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dag]');if(!b)return;ui.ag.id=b.dataset.dag;ui.ag.mode='w';ui.ag.week=monday(ui.day);location.hash='agenda'});
 
 /* ---------- agenda de l'équipe (semaine / mois) ---------- */
@@ -1108,7 +1139,7 @@ V.agenda.ctl=()=>{const g=agState(),a=AG[g.id];
   <div class="grp"><button class="btn${g.mode==='w'?' pri':''}" data-agmode="w">Semaine</button><button class="btn${g.mode==='m'?' pri':''}" data-agmode="m">Mois</button></div>
   <div class="grp"><button class="btn" data-agnav="-1" aria-label="Précédent">‹</button><button class="btn" data-agnav="0">Aujourd'hui</button><button class="btn" data-agnav="1" aria-label="Suivant">›</button></div>
   <label>Agent<select id="agSel">${agents().map(x=>`<option value="${esc(x.id)}" ${x.id===g.id?'selected':''}>${esc(x.nom)}</option>`).join('')}</select></label>
-  <button class="btn" id="agPrint" type="button">Imprimer</button>
+  <button class="btn" id="agPrint" type="button">Imprimer</button>${canW?`<button type="button" class="btn rmb" data-rem="${esc(g.id)}">${svg('<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',16)} Absence imprévue</button>`:''}
   <button class="btn" type="button" data-ics="${esc(g.id||'')}" title="Télécharger ce planning pour Outlook">${svg('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',16)} Outlook</button>`};
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-agmode],[data-agnav],[data-agweek],[data-agc],#agPrint');if(!t)return;const g=ui.ag;
@@ -1222,7 +1253,7 @@ V.encoder=()=>{
     <div class="ptop"><div class="grp">${seg('d','Jour')}${seg('w','Semaine')}${seg('m','Mois')}</div>
      <div class="grp"><button class="btn" data-pzn="-1" aria-label="Précédent">‹</button><button class="btn" data-pzn="0">Aujourd'hui</button><button class="btn" data-pzn="1" aria-label="Suivant">›</button></div>
      <b class="ptt">${esc(pzTitle())}</b>${agPick('q','Agents')}
-     <button type="button" class="btn" id="pzUndo" ${PZ.undo.length?'':'disabled'}>${svg('<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',16)} Annuler</button></div>
+     ${canW?`<button type="button" class="btn rmb" data-rem="">${svg('<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',16)} Absence imprévue</button>`:''}<button type="button" class="btn" id="pzUndo" ${PZ.undo.length?'':'disabled'}>${svg('<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',16)} Annuler</button></div>
     <div id="pzMsg" class="pmsg" aria-live="polite">${esc(PZ.msg)||'Touchez une case pour appliquer le pinceau · glissez avec la souris pour en peindre plusieurs · touchez un jour, « Matin »/« Ap.-midi » ou un nom pour toute la ligne ou la colonne.'}</div>
     <div id="pzAl">${pzAlertsHtml()}</div>
     <div class="wrap pwrap" id="pgrid" style="--bc:${PZ.brush?.t==='code'?bg(PZ.brush.code):PZ.brush?.t==='lieu'?lieuBg(PZ.brush.v):'#f39008'}">${pzGrid()}</div>
@@ -1316,7 +1347,7 @@ $('#qsRes').addEventListener('click',e=>{const b=e.target.closest('[data-qs]');i
 $('#qsDlg').addEventListener('click',e=>{if(e.target.id==='qsDlg')$('#qsDlg').close()});
 /* ---------- raccourcis clavier ---------- */
 function navStep(n){const v=$('#view');if(!v)return false;const b=v.querySelector(n<0?'[aria-label*="récédent" i]':'[aria-label*="uivant" i]');if(b&&!b.disabled){b.click();return true}return false}
-function navToday(){const b=$('#view')?.querySelector('[data-go$=":0"],[data-mjn="0"],[data-pzn="0"]');if(b){b.click();return true}return false}
+function navToday(){const b=$('#view')?.querySelector('[data-go$=":0"],[data-mjn="0"],[data-pzn="0"],[data-agnav="0"]');if(b){b.click();return true}return false}
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();qsOpen();return}
   const t=e.target;if(t.closest?.('input,textarea,select,[contenteditable]')||document.querySelector('dialog[open]')||!loggedIn||!cfg)return;
@@ -1442,6 +1473,94 @@ document.addEventListener('click',async e=>{
   b.disabled=true;
   try{await saveCells(r.agent,r.mois,patch);flash(`${Object.keys(patch).length} demi-journée(s) rétablie(s)${conf.length?` · ${conf.length} ignorée(s) car modifiée(s) depuis`:''}.`);jrSoon()}catch{b.disabled=false}
 });
+
+/* ---------- absence imprévue : réattribution des activités ---------- */
+const REM={ag:null,d1:null,m1:'M',d2:null,m2:'A',mot:'',rows:[],sel:{},done:null,undo:null,txt:''};
+const isBO=c=>info(c)?.fam==='Back-office & divers';
+const noRepl=c=>['Back-office & divers','Réunions','Formation & observation'].includes(info(c)?.fam);
+function remHalves(){const L=[];if(!REM.d1||!REM.d2)return L;
+  for(let s=REM.d1;s<=REM.d2;s=addD(s,1)){if(!isWork(s))continue;for(const dj of ['M','A']){
+    if(s===REM.d1&&REM.m1==='A'&&dj==='M')continue;if(s===REM.d2&&REM.m2==='M'&&dj==='A')continue;L.push({s,dj})}}return L}
+let HAB=null;function habit(code,ag){if(!HAB){HAB={};for(const e of ENT){if(e.abs)continue;(HAB[e.code]=HAB[e.code]||{})[e.ag]=(HAB[e.code][e.ag]||0)+1}}return HAB[code]?.[ag]||0}
+function remCands(s,dj,code,load,cnt={}){const L=[];
+  for(const a of agents()){if(a.id===REM.ag)continue;const e=eff(a.id,s,dj);if(e.ab||e.pI)continue;
+    const n=load[a.id+s+dj]||0,bo=e.x.length&&e.x.every(x=>isBO(x.code));
+    const st=n?'pris':!e.x.length?'libre':bo?'bo':'occ';
+    L.push({a,e,st,h:habit(code,a.id),k:cnt[a.id]||0,tadW:e.lieu==='TAD'&&isOnSite(code)})}
+  const rk={libre:0,bo:1,pris:2,occ:3};
+  return L.sort((x,y)=>rk[x.st]-rk[y.st]||x.tadW-y.tadW||(y.h>0)-(x.h>0)||x.k-y.k||y.h-x.h||x.a.nom.localeCompare(y.a.nom,'fr'))}
+function remBuild(){HAB=null;REM.rows=[];REM.sel={};const load={},cnt={};
+  if(!REM.ag||!REM.d1||!REM.d2||REM.d2<REM.d1)return;
+  for(const {s,dj} of remHalves()){const e=eff(REM.ag,s,dj);if(e.ab)continue;
+    e.x.forEach((x,i)=>{const id=`${s}|${dj}|${i}`,c=remCands(s,dj,x.code,load,cnt),best=c.find(z=>(z.st==='libre'||z.st==='bo')&&!z.tadW);
+      REM.rows.push({id,s,dj,x,lieu:e.lieu,cands:c});
+      if(best&&!noRepl(x.code)){REM.sel[id]=best.a.id;load[best.a.id+s+dj]=1;cnt[best.a.id]=(cnt[best.a.id]||0)+1}else REM.sel[id]=''})}}
+function remLabel(z){const t={libre:'libre',bo:'back-office (sera remplacé)',pris:'déjà un remplacement proposé',occ:'occupé·e : '+grpX(z.e.x).map(g=>g.code).join(', ')}[z.st];
+  return `${z.a.nom} — ${t} · ${z.e.lieu||z.a.lieu}${z.tadW?' ⚠ en TAD':''}${z.h?` · ★ ${z.h}× cette année`:''}`}
+function remRender(){const B=$('#remBody');
+  if(!REM.ag||!REM.d1||!REM.d2){B.innerHTML='';return remSum()}
+  if(REM.d2<REM.d1){B.innerHTML='<p class="muted">La date de fin est avant la date de début.</p>';return remSum()}
+  const H=remHalves();
+  if(!H.length){B.innerHTML='<p class="muted">Aucune demi-journée ouvrée sur cette période.</p>';return remSum()}
+  if(!REM.rows.length){B.innerHTML=`<div class="pzal ok">${svg('<path d="M20 6L9 17l-5-5"/>',16)} Aucune activité prévue pendant cette absence : il suffit d'enregistrer l'absence (${H.length} demi-journée${H.length>1?'s':''}).</div>`;return remSum()}
+  let h='<p class="muted" style="margin:0 0 10px;font-size:13px">Les propositions sont classées : d\'abord les agents <b>libres</b>, puis ceux en <b>back-office</b>, en privilégiant ceux qui font souvent cette activité (★). Changez librement chaque choix.</p>',k='';
+  for(const r of REM.rows){const kk=r.s+r.dj;if(kk!==k){if(k)h+='</div>';k=kk;h+=`<div class="remg"><h4>${esc(fmt(r.s,{weekday:'long',day:'numeric',month:'long'}))} · ${dji(r.dj,14)} ${r.dj==='M'?'matin':'après-midi'} <span class="muted">(${esc(r.lieu||'')})</span></h4>`}
+    const i=info(r.x.code);
+    h+=`<div class="remr"><span class="remc"><span class="chip" style="background:${bg(r.x.code)}">${esc(r.x.code)}</span><span><b>${esc(i?.lib&&i.lib!==r.x.code?i.lib:r.x.code)}</b>${r.x.info?`<br><small class="muted">${esc(r.x.info)}</small>`:''}${noRepl(r.x.code)?'<br><small class="muted">réunion, formation ou back-office : pas proposé par défaut</small>':''}</span></span>
+     <label class="remsel"><span class="sr">Confier à</span><select data-remsel="${r.id}"><option value="">${noRepl(r.x.code)?'— Pas de remplacement':'— Ne pas réattribuer (à reprogrammer)'}</option>${r.cands.map(z=>`<option value="${esc(z.a.id)}" ${REM.sel[r.id]===z.a.id?'selected':''}>${esc(remLabel(z))}</option>`).join('')}</select></label></div>`}
+  B.innerHTML=h+'</div>';remSum()}
+function remSum(){const H=remHalves(),n=REM.rows.filter(r=>REM.sel[r.id]||!noRepl(r.x.code)).length,a=REM.rows.filter(r=>REM.sel[r.id]).length,ok=H.length&&REM.ag&&REM.d2>=REM.d1;
+  $('#remSum').innerHTML=REM.done?REM.done:ok?`<b>${H.length}</b> demi-journée(s) d'absence · <b>${a}</b> activité(s) confiée(s)${n-a?` · <b>${n-a}</b> à reprogrammer`:''}`:'<span class="muted">Choisissez l\'agent et la période.</span>';
+  $('#remGo').disabled=!!REM.done||!(ok&&REM.mot);$('#remGo').textContent=REM.done?'Appliqué':'Appliquer'}
+function remOpen(ag){if(!canW)return;REM.done=null;REM.undo=null;
+  const d=route==='aujourdhui'||route==='accueil'?ui.day:route==='majournee'?(ui.mj||defDay()):isWork(TODAY)&&TODAY.startsWith(String(cfg.annee))?TODAY:defDay();
+  REM.ag=ag&&AG[ag]?ag:(ui.q.length===1?ui.q[0]:'');REM.d1=REM.d2=d;REM.m1='M';REM.m2='A';
+  const abs=(cfg.absences||[]).filter(a=>!isInact(a.nom));REM.mot=abs.find(a=>/maladie/i.test(a.nom))?.nom||abs[0]?.nom||'';
+  $('#remAg').innerHTML='<option value="">Choisir…</option>'+agents().map(a=>`<option value="${esc(a.id)}">${esc(a.nom)}</option>`).join('');$('#remAg').value=REM.ag;
+  $('#remMot').innerHTML=abs.map(a=>`<option>${esc(a.nom)}</option>`).join('');$('#remMot').value=REM.mot;
+  const y=cfg.annee;['remD1','remD2'].forEach(i=>{$('#'+i).min=y+'-01-01';$('#'+i).max=y+'-12-31'});
+  $('#remD1').value=REM.d1;$('#remD2').value=REM.d2;$('#remM1').value='M';$('#remM2').value='A';
+  remBuild();remRender();$('#remDlg').showModal()}
+async function remApply(){const H=remHalves();if(!H.length||!REM.ag)return;
+  const W=new Map(),undo=[];
+  const get=(ag,s,dj)=>{const k=ag+'|'+s+'|'+dj;if(!W.has(k)){const c=getCell(ag,s,dj);W.set(k,{ag,s,dj,bo:false,prev:c?{l:c.l||'',a:c.a||[],x:c.x?1:0}:null,c:c?{l:c.l||'',a:(c.a||[]).filter(x=>x?.[0]).map(x=>[x[0],x[1]||'']),x:c.x?1:0}:{l:'',a:[],x:0}})}return W.get(k)};
+  const nom=AG[REM.ag].nom,rec=[];
+  for(const r of REM.rows){const to=REM.sel[r.id];const when=`${fmt(r.s,{weekday:'short',day:'numeric',month:'short'})} ${r.dj==='M'?'matin':'après-midi'}`;
+    if(!to){rec.push(`- ${when} : ${r.x.code}${r.x.info?' ('+r.x.info+')':''} → ${noRepl(r.x.code)?'pas de remplacement':'à reprogrammer'}`);continue}
+    const w=get(to,r.s,r.dj),e=eff(to,r.s,r.dj);
+    if(!w.bo&&e.x.length&&e.x.every(x=>isBO(x.code))){w.c.a=w.c.a.filter(x=>!isBO(x[0]));w.bo=true}
+    w.c.a.push([r.x.code,(r.x.info?r.x.info+' · ':'')+'remplace '+nom]);
+    rec.push(`- ${when} : ${r.x.code}${r.x.info?' ('+r.x.info+')':''} → ${AG[to].nom}`)}
+  for(const {s,dj} of H){const e=eff(REM.ag,s,dj),w=get(REM.ag,s,dj);
+    const planned=e.ab?'':grpX(e.x).map(g=>g.code+(g.n>1?' ×'+g.n:'')).join(', ');
+    w.c.a=[[REM.mot,$('#remKeep').checked&&planned?'Prévu : '+planned:'']];w.c.l=''}
+  const groups=new Map();
+  for(const w of W.values()){const ym=w.s.slice(0,7),id=docId(w.ag,ym),k=w.s.slice(8)+w.dj;if(!groups.has(id))groups.set(id,{ag:w.ag,ym,p:{}});groups.get(id).p[k]=w.c;undo.push({ag:w.ag,ym,k,prev:w.prev})}
+  const b=$('#remGo');b.disabled=true;b.textContent='Enregistrement…';
+  try{for(const g of groups.values())await saveCells(g.ag,g.ym,g.p);
+    PZ.undo.push(undo);$('#pzUndo')&&($('#pzUndo').disabled=false);REM.undo=undo;
+    const per=REM.d1===REM.d2?`le ${fmt(REM.d1,{weekday:'long',day:'numeric',month:'long'})}${REM.m1===REM.m2?(REM.m1==='M'?' (matin)':' (après-midi)'):''}`:`du ${fmt(REM.d1,{weekday:'long',day:'numeric',month:'long'})}${REM.m1==='A'?' après-midi':''} au ${fmt(REM.d2,{weekday:'long',day:'numeric',month:'long'})}${REM.m2==='M'?' matin':''}`;
+    REM.txt=`Absence de ${nom} (${REM.mot}) ${per}.`+(rec.length?`\nActivités prévues :\n${rec.join('\n')}`:'\nAucune activité n\'était prévue.');
+    REM.done=`<b style="color:var(--ink)">✓ Enregistré.</b> <button type="button" class="btn sm" id="remCopy">Copier le récapitulatif</button> <button type="button" class="btn sm" id="remUndo">↶ Annuler</button>`;
+    $('#remBody').innerHTML=`<pre class="remtxt">${esc(REM.txt)}</pre><p class="muted" style="font-size:13px">Collez ce récapitulatif dans un e-mail ou Teams pour prévenir les collègues concernés. Les activités confiées portent la mention « remplace ${esc(nom)} » dans leur info.</p>`;
+  }catch{REM.done=null;flash('Une partie n\'a pas pu être enregistrée. Réessayez.',true)}
+  remSum()}
+document.addEventListener('click',async e=>{
+  const o=e.target.closest('[data-rem]');if(o){e.preventDefault();remOpen(o.dataset.rem);return}
+  if(!e.target.closest('#remDlg'))return;
+  if(e.target.id==='remX'||e.target===$('#remDlg')){$('#remDlg').close();return}
+  if(e.target.id==='remGo')return remApply();
+  if(e.target.id==='remCopy'){navigator.clipboard.writeText(REM.txt).then(()=>flash('Récapitulatif copié.'),()=>flash('Copie refusée par le navigateur.',true));return}
+  if(e.target.id==='remUndo'&&REM.undo){const u=REM.undo,groups=new Map();for(const {ag,ym,k,prev} of u){const id=docId(ag,ym);if(!groups.has(id))groups.set(id,{ag,ym,p:{}});groups.get(id).p[k]=prev}
+    try{for(const g of groups.values())await saveCells(g.ag,g.ym,g.p);REM.undo=null;PZ.undo=PZ.undo.filter(x=>x!==u);REM.done='<b style="color:var(--ink)">↶ Annulé : le planning est revenu comme avant.</b>';remSum()}catch{}}
+});
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest?.('#remDlg'))return;
+  if(t.dataset.remsel!==undefined){REM.sel[t.dataset.remsel]=t.value;return remSum()}
+  if(t.id==='remKeep')return;
+  REM.done=null;REM.undo=null;
+  REM.ag=$('#remAg').value;REM.d1=$('#remD1').value;REM.d2=$('#remD2').value;REM.m1=$('#remM1').value;REM.m2=$('#remM2').value;REM.mot=$('#remMot').value;
+  if(t.id==='remD1'&&REM.d2<REM.d1){REM.d2=REM.d1;$('#remD2').value=REM.d1}
+  remBuild();remRender()});
 /* ---------- copier une semaine ---------- */
 const CW={open:false,src:null,from:null,to:null,step:1,mode:'fill',abs:false,ags:[]};
 MP.cw={get:()=>CW.ags,set:v=>{CW.ags=v;cwPreview()},all:'Tous les agents'};
@@ -2259,6 +2378,12 @@ V.aide=()=>{
    <div class="tip">Le planning encodé à l'avance compte déjà dans « Planifié ». Pour suivre ce qui a vraiment eu lieu, regardez « dont réalisé ».</div></section>`;
   if(lvl===1)h+=`
 
+  <section><h3>Absence imprévue et remplacements ${tag('encodeur')}</h3>
+   <ol><li>Bouton rouge <b>Absence imprévue</b> (dans Aujourd'hui, le Dispatch, l'Agenda par agent ou Encoder).</li>
+   <li>Choisissez l'<b>agent</b>, la période (du … matin/après-midi au … matin/après-midi) et le <b>motif</b>.</li>
+   <li>L'app liste les <b>activités prévues</b> pendant l'absence et propose pour chacune un remplaçant : d'abord les agents <b>libres</b>, puis ceux en <b>back-office</b> (leur back-office est alors remplacé), en privilégiant ceux qui font souvent cette activité (★) et en répartissant la charge. Un agent en TAD est signalé (⚠) pour une permanence sur place. Les réunions, formations et le back-office ne sont pas réattribués par défaut.</li>
+   <li>Changez librement chaque choix, ou laissez « à reprogrammer », puis <b>Appliquer</b>.</li></ol>
+   <p>L'absence est encodée (avec, dans son info, les activités qui étaient prévues), les activités confiées portent la mention « remplace … », et un <b>récapitulatif</b> prêt à copier dans un e-mail ou Teams s'affiche. « <b>↶ Annuler</b> » remet tout comme avant.</p></section>
   <section><h3>Copier une semaine ${tag('encodeur')}</h3>
    <p>Dans <b>Encoder le planning</b>, sous la grille : « <b>Copier une semaine vers d'autres semaines</b> ». Choisissez la semaine à copier, la période visée (chaque semaine, une sur deux, toutes les 4 semaines) et les agents. Par défaut, seules les <b>demi-journées vides</b> sont complétées ; « <b>Remplacer tout</b> » recopie la semaine à l'identique. Les absences ne sont ni copiées ni écrasées, sauf si vous cochez la case. Le nombre de demi-journées concernées s'affiche avant de copier, et « <b>Annuler</b> » défait la copie.</p></section>
   <section><h3>Alertes « À vérifier » ${tag('encodeur')}</h3>
