@@ -71,6 +71,7 @@ body.side-c .stog{justify-content:center;padding:8px 0}body.side-c .stog svg{tra
 .ainfo div{display:flex;gap:10px;align-items:center}.ainfo svg{flex:none}
 .ainfo .rl{color:var(--ink);font-weight:700;letter-spacing:.02em}
 .aitems{padding:8px}
+th.thk{cursor:pointer}th.thk:hover{color:var(--ink);text-decoration:underline}
 .lg{display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid transparent;border-radius:999px;padding:2px 8px;font-size:12px;color:var(--mute);min-height:28px;cursor:pointer}
 .lg:hover{border-color:var(--line);color:var(--ink);background:var(--panel)}.lg.on{border-color:var(--pri);color:var(--ink);background:var(--panel);font-weight:700}
 .sum .lg{font-size:14px;color:var(--ink);padding:3px 10px}
@@ -346,9 +347,9 @@ const GRP={E:['#dccfee','Entretiens'],C:['#c3ebd9','Collectif'],P:['#fcd3d5','Ac
 const MOIS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 const MC=['janv','févr','mars','avr','mai','juin','juil','août','sept','oct','nov','déc'];
 const JOURS=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
-const ROUTES=[['aujourdhui',"Aujourd'hui"],['agenda','Agenda par agent'],['semaine','Semaine'],['mois','Mois'],['encoder','Encoder une période'],['tableau','Tableau de bord'],['bilan','Bilan'],['parametres','Paramètres'],['aide','Aide']];
+const ROUTES=[['aujourdhui',"Aujourd'hui"],['equipe',"Agenda de l'équipe"],['agenda','Agenda par agent'],['encoder','Encoder une période'],['tableau','Tableau de bord'],['bilan','Bilan'],['parametres','Paramètres'],['aide','Aide']];
 const narrow=()=>matchMedia('(max-width:820px)').matches;
-const ICO={agenda:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><circle cx="12" cy="14.5" r="2"/><path d="M8.5 19.5c.8-1.6 2-2.3 3.5-2.3s2.7.7 3.5 2.3"/>',aujourdhui:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',semaine:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 14h10"/>',mois:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h1M11 13h1M15 13h1M7 17h1M11 17h1M15 17h1"/>',encoder:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/>',tableau:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',bilan:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',parametres:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',aide:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>'};
+const ICO={equipe:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.6-3.3 3-5 6-5s5.4 1.7 6 5M14.5 14.5c.8-.4 1.6-.5 2.5-.5 2.3 0 4 1.4 4.5 4"/>',agenda:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><circle cx="12" cy="14.5" r="2"/><path d="M8.5 19.5c.8-1.6 2-2.3 3.5-2.3s2.7.7 3.5 2.3"/>',aujourdhui:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',semaine:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 14h10"/>',mois:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h1M11 13h1M15 13h1M7 17h1M11 17h1M15 17h1"/>',encoder:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/>',tableau:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',bilan:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',parametres:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',aide:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>'};
 const svg=(d,w=20)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 
 const $=s=>document.querySelector(s);
@@ -466,7 +467,7 @@ function itChip(){const it=ui.it,v=it.v;
   return `<span class="sw" style="background:${GRP[(cfg.familles||[]).find(f=>f.nom===v)?.grp]?.[0]||'#ddd'}"></span> <b>${esc(v)}</b>`}
 function setIt(it){ui.it=ui.it&&it&&ui.it.k===it.k&&ui.it.v===it.v?null:it;$('#chipPop')?.remove();body()}
 function itApply(){
-  const b=$('#body');if(!b||!['aujourdhui','semaine','mois','agenda','bilan'].includes(route))return;
+  const b=$('#body');if(!b||!['aujourdhui','equipe','agenda','bilan'].includes(route))return;
   b.querySelectorAll('.chip:not([data-it]),.c1,.lieu').forEach(c=>c.classList.add('clk'));
   if(!ui.it)return;
   let n=0,unit='agent(s)';
@@ -550,7 +551,7 @@ V.semaine.ctl=()=>`<h2>Semaine du ${esc(fmt(ui.week,{day:'numeric',month:'long'}
 V.mois=()=>{
   const y=cfg.annee,m=ui.month,n=new Date(y,m,0).getDate();
   const ds=[...Array(n)].map((_,i)=>y+'-'+pad(m)+'-'+pad(i+1));
-  const head=ds.map(s=>isWork(s)?`<th colspan="2">${JOURS[pd(s).getDay()]} ${+s.slice(8)}</th>`:`<th class="off n" rowspan="2" title="${esc(FER[s]||'Week-end')}">${+s.slice(8)}</th>`).join('');
+  const head=ds.map(s=>isWork(s)?`<th colspan="2" class="thk" data-eqweek="${s}" title="Voir cette semaine">${JOURS[pd(s).getDay()]} ${+s.slice(8)}</th>`:`<th class="off n" rowspan="2" title="${esc(FER[s]||'Week-end')}">${+s.slice(8)}</th>`).join('');
   const head2=ds.filter(isWork).map(()=>'<th>M</th><th>AM</th>').join('');
   const rows=shown().map(a=>`<tr><td class="ag">${esc(a.nom)}</td>${ds.map(s=>isWork(s)?['M','A'].map(dj=>{
       const e=eff(a.id,s,dj),x=e.x,unus=e.lieu&&e.lieu!==a.lieu;if(!x.length&&!e.pI&&!unus)return `<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}"></td>`;
@@ -559,7 +560,7 @@ V.mois=()=>{
       const c1=x[0]?`<span class="c1" style="background:${bg(x[0].code)}">${esc(x[0].code)}</span>`:e.pI?`<span class="c1 virt" style="background:${bg(INACT())}">${esc(INACT())}</span>`:'';
       return `<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}" title="${esc(tip)}">${lb}${c1}${x.length>1?`<span class="more">+${x.length-1}</span>`:''}</td>`;
     }).join(''):`<td class="off n"></td>`).join('')}</tr>`).join('');
-  return emptyNote()+legend()+`<div class="wrap"><table class="g mo"><thead><tr><th class="ag" rowspan="2">Agent</th>${head}</tr><tr>${head2}</tr></thead><tbody>${rows}</tbody></table></div><p class="muted" style="font-size:13px">Barre de couleur au-dessus d'une case = lieu inhabituel. Pastille ou barre en pointillé = issue de l'horaire type de l'agent. Survolez une case pour le détail, cliquez pour modifier.</p>`;
+  return emptyNote()+legend()+`<div class="wrap"><table class="g mo"><thead><tr><th class="ag" rowspan="2">Agent</th>${head}</tr><tr>${head2}</tr></thead><tbody>${rows}</tbody></table></div><p class="muted" style="font-size:13px">Barre de couleur au-dessus d'une case = lieu inhabituel. Pastille ou barre en pointillé = issue de l'horaire type de l'agent. Touchez une date en haut pour ouvrir sa semaine. Survolez une case pour le détail, cliquez pour modifier.</p>`;
 };
 V.mois.ctl=()=>`<h2>${MOIS[ui.month-1]} ${cfg.annee}</h2>
   <div class="grp"><button class="btn" data-go="month:-1" aria-label="Mois précédent">‹</button><button class="btn" data-go="month:1" aria-label="Mois suivant">›</button></div>
@@ -589,13 +590,37 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#chipPop')?.remove()});
 document.addEventListener('scroll',()=>$('#chipPop')?.remove(),true);
 
+/* ---------- agenda de l'équipe (semaine / mois) ---------- */
+ui.eq='w';
+V.equipe=()=>{
+  let days;
+  if(ui.eq==='w')days=[0,1,2,3,4].map(i=>addD(ui.week,i));
+  else{const y=cfg.annee,n=new Date(y,ui.month,0).getDate();days=[...Array(n)].map((_,i)=>y+'-'+pad(ui.month)+'-'+pad(i+1))}
+  const sum=agSummary(shown().map(a=>a.id),days);
+  const body=ui.eq==='w'?V.semaine():V.mois();
+  const i=body.indexOf('<div class="legend">');
+  return i>=0?body.slice(0,i)+sum+body.slice(i):sum+body;
+};
+V.equipe.ctl=()=>{
+  const t=ui.eq==='w'?`Semaine du ${esc(fmt(ui.week,{day:'numeric',month:'long'}))} au ${esc(fmt(addD(ui.week,4),{day:'numeric',month:'long',year:'numeric'}))}`:`${MOIS[ui.month-1]} ${cfg.annee}`;
+  const nav=ui.eq==='w'?`<button class="btn" data-go="week:-7" aria-label="Semaine précédente">‹</button><button class="btn" data-go="week:0">Cette semaine</button><button class="btn" data-go="week:7" aria-label="Semaine suivante">›</button>`
+    :`<button class="btn" data-go="month:-1" aria-label="Mois précédent">‹</button><button class="btn" data-go="month:0">Ce mois</button><button class="btn" data-go="month:1" aria-label="Mois suivant">›</button>`;
+  return `<h2>${t}</h2><div class="grp"><button class="btn${ui.eq==='w'?' pri':''}" data-eqmode="w">Semaine</button><button class="btn${ui.eq==='m'?' pri':''}" data-eqmode="m">Mois</button></div><div class="grp">${nav}</div>${search()}`;
+};
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-eqmode],[data-eqweek]');if(!t)return;
+  if(t.dataset.eqmode){ui.eq=t.dataset.eqmode;if(ui.eq==='m')ui.month=+addD(ui.week,2).slice(5,7);else if(+addD(ui.week,2).slice(5,7)!==ui.month){let d=cfg.annee+'-'+pad(ui.month)+'-01';while(!isWork(d)&&d.slice(5,7)===pad(ui.month))d=addD(d,1);ui.week=monday(d)}ui.wday=null;return render(true)}
+  if(t.dataset.eqweek){ui.week=monday(t.dataset.eqweek);ui.wday=null;ui.eq='w';return render(true)}
+});
+
 /* ---------- agenda d'un agent ---------- */
 ui.ag={id:null,mode:'w',week:null,month:null};
 function agState(){const g=ui.ag;if(!g.id||!AG[g.id])g.id=(myAgent()||agents()[0]||{}).id;if(!g.week)g.week=monday(ui.day||defDay());if(!g.month)g.month=+(ui.day||defDay()).slice(5,7);return g}
 const pin=svg('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',14);
-function agSummary(id,days){
+function agSummary(ids,days){
+  if(!Array.isArray(ids))ids=[ids];const team=ids.length>1;
   const fam={},lieux={};let ab=0,ina=0,cong=0,tot=0;
-  for(const s of days){if(!isWork(s))continue;for(const dj of ['M','A']){const e=eff(id,s,dj);
+  for(const id of ids)for(const s of days){if(!isWork(s))continue;for(const dj of ['M','A']){const e=eff(id,s,dj);
     if(e.pI||(e.x[0]&&isInact(e.x[0].code))){ina+=.5;continue}
     if(e.x[0]&&e.ab){ab+=.5;if(e.x[0].code==='Congé')cong+=.5;continue}
     if(e.lieu&&e.lieu!==e.a.lieu)lieux[e.lieu]=(lieux[e.lieu]||0)+.5;
@@ -606,7 +631,7 @@ function agSummary(id,days){
     ...Object.entries(fam).sort((a,b)=>b[1]-a[1]).map(([f,n])=>`<button type="button" class="sumi lg${on('fam',f)}" data-it="fam|${esc(f)}"><span class="sw" style="background:${fc(f)}"></span> ${esc(f)} <b>${n}</b></button>`),
     ab?`<button type="button" class="sumi lg${on('absany','')}" data-it="absany|"><span class="sw" style="background:${bg('Maladie')}"></span> Absences <b>${nf(ab)} j</b>${cong?` (dont congés ${nf(cong)} j)`:''}</button>`:'',
     ina?`<button type="button" class="sumi lg${on('code',INACT())}" data-it="code|${esc(INACT())}"><span class="sw" style="background:${bg(INACT())}"></span> Inactivité <b>${nf(ina)} j</b></button>`:''].filter(Boolean);
-  return `<div class="sum"><b>En résumé</b>${items.join('')||'<span class="muted">Rien d\'encodé sur cette période.</span>'}${tot?`<span class="sumi muted">${tot} activité(s) au total</span>`:''}</div>`;
+  return `<div class="sum"><b>En résumé${team?` · ${ids.length} agents (jours cumulés)`:''}</b>${items.join('')||'<span class="muted">Rien d\'encodé sur cette période.</span>'}${tot?`<span class="sumi muted">${tot} activité(s) au total</span>`:''}</div>`;
 }
 function agHalf(id,s,dj){
   const e=eff(id,s,dj),lab=dj==='M'?'Matin':'Après-midi';
@@ -1182,7 +1207,7 @@ document.body.classList.toggle('side-c',sideC);
 $('#sideTog').addEventListener('click',()=>{sideC=!sideC;document.body.classList.toggle('side-c',sideC);const b=$('#sideTog');b.title=b.ariaLabel=sideC?'Déplier le menu':'Replier le menu';b.querySelector('.lbl').textContent=sideC?'Déplier le menu':'Replier le menu';try{localStorage.setItem('cdm-side',sideC?'c':'o')}catch{}});
 $('#burger').addEventListener('click',()=>{document.body.classList.add('side-o');$('#scrim').hidden=false;$('#side nav a[aria-current]')?.focus()});
 $('#scrim').addEventListener('click',()=>{document.body.classList.remove('side-o');$('#scrim').hidden=true});
-matchMedia('(max-width:820px)').addEventListener('change',()=>{if(route==='semaine'||route==='aide')body()});
+matchMedia('(max-width:820px)').addEventListener('change',()=>{if(route==='equipe'||route==='aide')body()});
 ui.hr=null;
 const ch=(code,txt)=>`<span class="chip" style="background:${bg(code)}">${esc(txt||code)}</span>`;
 const lieuEx=l=>`<span class="lieu" style="background:${lieuBg(l)}">${esc(l)}</span>`;
@@ -1221,8 +1246,9 @@ V.aide=()=>{
    <dl>
     <dt>Aujourd'hui</dt><dd>Qui est là le matin et l'après-midi, où, et sur quoi. En haut : nombre de présents, d'absents (au moins une demi-journée), d'agents en inactivité (temps partiel) et d'agents sans encodage. <b>Touchez un chiffre</b> pour n'afficher que ces agents ; « Tout afficher » revient à toute l'équipe. Les flèches ‹ › passent au jour ouvré précédent ou suivant.</dd>
     <dt>Agenda par agent</dt><dd>Le récapitulatif d'<b>une seule personne</b>, comme un agenda : par <b>semaine</b> (une carte par jour, matin et après-midi, avec le lieu, chaque activité en toutes lettres et ses infos) ou par <b>mois</b> (un calendrier ; touchez un jour pour ouvrir sa semaine). En haut, un résumé : jours de TAD, nombre d'activités par famille, absences, inactivité. Il s'ouvre sur votre propre agenda ; « Imprimer » donne une version papier.</dd>
-    <dt>Semaine</dt><dd>La grille du lundi au vendredi. <b>Sur téléphone</b>, choisissez le jour avec les boutons en haut. Le menu « Agents » permet de n'afficher qu'une ou plusieurs personnes : cochez celles que vous voulez voir.</dd>
-    <dt>Mois</dt><dd>Tout le mois d'un coup d'œil : <b>M</b> = matin, <b>AM</b> = après-midi. Chaque case montre la première activité ; <b>+1</b>, <b>+2</b> signale d'autres activités. Une fine barre de couleur au-dessus = lieu inhabituel. Faites défiler de gauche à droite ; les noms restent visibles.</dd>
+    <dt>Agenda de l'équipe</dt><dd>Toute l'équipe, au choix par <b>Semaine</b> ou par <b>Mois</b> (boutons en haut), avec un résumé de la période (jours de TAD, activités par famille, absences, inactivité, en jours cumulés pour les agents affichés).</dd>
+    <dt>· en Semaine</dt><dd>La grille du lundi au vendredi. <b>Sur téléphone</b>, choisissez le jour avec les boutons en haut. Le menu « Agents » permet de n'afficher qu'une ou plusieurs personnes : cochez celles que vous voulez voir.</dd>
+    <dt>· en Mois</dt><dd>Tout le mois d'un coup d'œil (touchez une date pour ouvrir sa semaine) : <b>M</b> = matin, <b>AM</b> = après-midi. Chaque case montre la première activité ; <b>+1</b>, <b>+2</b> signale d'autres activités. Une fine barre de couleur au-dessus = lieu inhabituel. Faites défiler de gauche à droite ; les noms restent visibles.</dd>
     <dt>Tableau de bord</dt><dd>Les chiffres de l'équipe, d'un agent ou de plusieurs agents cochés ensemble, sur l'année ou un mois (voir point 4).</dd>
     <dt>Bilan</dt><dd>Un tableau <b>code × agent</b> : combien de fois chaque activité a été encodée par chacun. Filtrez par période et par famille ; « Copier pour Excel » permet de coller le tableau dans Excel.</dd>
    </dl></section>
@@ -1250,7 +1276,7 @@ V.aide=()=>{
    <div class="tip">Le planning encodé à l'avance compte déjà dans « Planifié ». Pour suivre ce qui a vraiment eu lieu, regardez « dont réalisé ».</div></section>`;
   if(lvl>=1)h+=`
   <section><h3>5. Encoder une demi-journée ${tag('encodeur')}</h3>
-   <ol><li>Dans <b>Aujourd'hui</b>, <b>Semaine</b> ou <b>Mois</b>, touchez la case voulue.</li>
+   <ol><li>Dans <b>Aujourd'hui</b>, l'<b>Agenda de l'équipe</b> ou l'<b>Agenda par agent</b>, touchez la case voulue.</li>
    <li>Dans la fenêtre, touchez la ligne 1 : la <b>liste des codes</b> s'ouvre, rangée par famille. Tapez quelques lettres pour filtrer (ex. « perm tel », « cong »), puis choisissez avec le doigt, la souris ou les flèches + Entrée.</li>
    <li>Ajoutez si besoin une <b>info</b> (salle, partenaire…) et d'autres activités sur les lignes 2 à 4.</li>
    <li>Choisissez un <b>lieu</b> seulement si l'agent n'est pas à son lieu habituel.</li>
@@ -1273,7 +1299,7 @@ V.aide=()=>{
    </dl>
    <p>Le nombre de demi-journées concernées s'affiche avant d'encoder. <b>Encoder</b> applique ; <b>Effacer cette ligne sur la période</b> vide la ligne choisie.</p>
    <div class="tip">Exemple : réunion d'équipe chaque mardi matin de février → Agent : Toute l'équipe · Du 01/02 au 28/02 · Moment : Matin · Répétition : Chaque mardi · Ligne : Activité 1 · Code : Réunion CDM.</div>
-   <div class="warn">Vérifiez le résultat dans la vue Semaine ou Mois : vos collègues le voient immédiatement.</div></section>`;
+   <div class="warn">Vérifiez le résultat dans l'Agenda de l'équipe : vos collègues le voient immédiatement.</div></section>`;
   if(lvl>=2)h+=`
   <section><h3>7. Paramètres ${tag('admin')}</h3>
    <ul><li><b>Agents</b> : ajoutez un agent avec « + Ajouter ». Ne supprimez jamais un agent qui part : mettez <b>Actif = Non</b>, il reste dans les bilans.</li>
@@ -1302,7 +1328,7 @@ V.aide=()=>{
    <details><summary>Mon compte « n'a pas encore accès au planning ».</summary><p>Votre compte existe mais aucun rôle ne lui est attribué. L'administrateur doit ajouter votre e-mail dans Paramètres → Accès.</p></details>
    <details><summary>J'ai oublié mon mot de passe.</summary><p>Adressez-vous à l'administrateur : il vous donnera un nouveau mot de passe provisoire.</p></details>
    <details><summary>Un code n'existe pas dans la liste.</summary><p>Seuls les administrateurs peuvent créer un code (Paramètres → Activités).</p></details>
-   <details><summary>Sur téléphone, la grille du mois est trop large.</summary><p>Faites glisser le tableau de gauche à droite, ou utilisez la vue Semaine, qui s'affiche jour par jour sur téléphone.</p></details>
+   <details><summary>Sur téléphone, la grille du mois est trop large.</summary><p>Faites glisser le tableau de gauche à droite, ou passez l'Agenda de l'équipe en Semaine, qui s'affiche jour par jour sur téléphone.</p></details>
   </section></div>`;
   return h;
 };
@@ -1322,7 +1348,8 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 let route='',loggedIn=false;
 function render(full){
   if(!loggedIn){return}
-  const r=(location.hash.slice(1)||'aujourdhui');const rt=V[r]?r:'aujourdhui';
+  let r=(location.hash.slice(1)||'aujourdhui');if(r==='semaine'||r==='mois'){ui.eq=r==='mois'?'m':'w';r='equipe';history.replaceState(null,'','#equipe')}
+  const rt=V[r]&&ROUTES.some(x=>x[0]===r)?r:'aujourdhui';
   $('#nav').innerHTML=ROUTES.map(([k,t])=>`<a href="#${k}" title="${t}" ${k===rt?'aria-current="page"':''}>${svg(ICO[k])}<span class="lbl">${t}</span></a>`).join('');
   $('#pgTitle').textContent=(ROUTES.find(x=>x[0]===rt)||[])[1]||'';document.body.classList.remove('side-o');$('#scrim').hidden=true;
   if(!cfg){$('#view').innerHTML=cfgLoaded?`<div class="empty">Le planning n'est pas encore configuré.${canA?'':' Demandez à l\'administrateur de l\'initialiser.'}</div>`:'<div class="empty">Chargement…</div>';return}
@@ -1345,7 +1372,7 @@ document.addEventListener('click',e=>{
     if(k==='day')ui.day=n?(()=>{let s=ui.day;do{s=addD(s,n)}while(!isWork(s)&&+s.slice(0,4)===cfg.annee);return s})():defDay();
     if(k==='week'){ui.week=n?addD(ui.week,n):monday(defDay());ui.wday=n?0:null}
     if(k==='wday'){ui.wday=n;return body()}
-    if(k==='month')ui.month=Math.min(12,Math.max(1,ui.month+n));
+    if(k==='month')ui.month=n?Math.min(12,Math.max(1,ui.month+n)):+defDay().slice(5,7);
     return render(true)}
   if(t.dataset.copy){const tb=document.getElementById(t.dataset.copy);const txt=[...tb.rows].map(r=>[...r.cells].map(c=>c.textContent.trim()).join('\t')).join('\n');
     navigator.clipboard.writeText(txt).then(()=>flash('Tableau copié : collez-le dans Excel.'),()=>flash('Copie refusée par le navigateur.',true));return}
