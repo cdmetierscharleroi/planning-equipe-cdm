@@ -86,7 +86,7 @@ body.side-c .stog{justify-content:center;padding:8px 0}body.side-c .stog svg{tra
 .dct{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 12px;background:var(--soft);font-size:15px}
 .dct small{flex-basis:100%;color:var(--mute);font-size:12px;margin-left:26px;margin-top:-4px}
 .dcn{margin-left:auto;background:var(--pri);color:var(--prink);border-radius:999px;font-size:12px;font-weight:800;padding:1px 9px}
-.dc-tel .dct{background:color-mix(in srgb,#f7c6da 55%,var(--panel))}.dc-bo .dct{background:color-mix(in srgb,#d9ecf8 70%,var(--panel))}.dc-occ .dct{opacity:.85}
+.dc-tel .dct{background:color-mix(in srgb,#f7c6da 55%,var(--panel))}.dc-miti .dct{background:color-mix(in srgb,#ffe3a8 60%,var(--panel))}.dc-bo .dct{background:color-mix(in srgb,#d9ecf8 70%,var(--panel))}.dc-occ .dct{opacity:.85}
 .dcl{padding:6px 10px;display:grid;gap:2px}
 .dag{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:5px 2px;border-bottom:1px dashed var(--line);font-size:14px}.dag:last-child{border-bottom:0}
 .dag .dn2{min-width:96px;text-align:left}.dag small{flex-basis:100%;padding-left:104px;font-size:12px}
@@ -655,11 +655,13 @@ document.addEventListener('scroll',()=>$('#chipPop')?.remove(),true);
 
 /* ---------- accueil · dispatch (vue du jour) ---------- */
 const isTel=c=>String(c).toUpperCase().split(/[\s\-./]+/).includes('TEL');
+const isMiti=c=>/^MITI\b/i.test(String(c));
 const DCAT=[
  {k:'tel',t:'Permanence téléphonique',sub:'à qui passer les appels',ico:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',m:c=>isTel(c)},
+ {k:'miti',t:'MITI',sub:'accueil, conseil, courrier, réserve',ico:'<circle cx="12" cy="8" r="3.5"/><path d="M5 21c.8-4 3.6-6 7-6s6.2 2 7 6"/><path d="M17 4l2-2M19 7h2"/>',m:c=>isMiti(c)},
  {k:'bo',t:'Back-office',sub:'disponibles pour les e-mails',ico:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',m:c=>info(c)?.fam==='Back-office & divers'},
- {k:'acc',t:'Accueil et permanences sur place',sub:'',ico:'<path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M10 21v-6h4v6"/>',m:c=>info(c)?.fam==='Accueil & permanences'&&!isTel(c)},
- {k:'occ',t:'Occupés (entretiens, ateliers, réunions…)',sub:'à ne pas déranger',ico:'<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',m:c=>!info(c)?.abs&&!isTel(c)&&!['Back-office & divers','Accueil & permanences'].includes(info(c)?.fam)}];
+ {k:'acc',t:'Accueil et permanences sur place',sub:'',ico:'<path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M10 21v-6h4v6"/>',m:c=>info(c)?.fam==='Accueil & permanences'&&!isTel(c)&&!isMiti(c)},
+ {k:'occ',t:'Occupés (entretiens, ateliers, réunions…)',sub:'à ne pas déranger',ico:'<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',m:c=>!info(c)?.abs&&!isTel(c)&&!isMiti(c)&&!['Back-office & divers','Accueil & permanences'].includes(info(c)?.fam)}];
 function dHalf(s,dj){
   const ags=shown(),pres={cdm:[],tad:[],aut:[],abs:[],ne:[]},cats={};DCAT.forEach(c=>cats[c.k]=[]);
   for(const a of ags){const e=eff(a.id,s,dj);
@@ -1464,7 +1466,7 @@ V.aide=()=>{
    <dl>
     <dt>Aujourd'hui</dt><dd>Qui est là le matin et l'après-midi, où, et sur quoi. En haut : nombre de présents, d'absents (au moins une demi-journée), d'agents en inactivité (temps partiel) et d'agents sans encodage. <b>Touchez un chiffre</b> pour n'afficher que ces agents ; « Tout afficher » revient à toute l'équipe. Les flèches ‹ › passent au jour ouvré précédent ou suivant.</dd>
     <dt>Agenda par agent</dt><dd>Le récapitulatif d'<b>une seule personne</b>, comme un agenda : par <b>semaine</b> (une carte par jour, matin et après-midi, avec le lieu, chaque activité en toutes lettres et ses infos) ou par <b>mois</b> (un calendrier ; touchez un jour pour ouvrir sa semaine). En haut, un résumé : jours de TAD, nombre d'activités par famille, absences, inactivité. Il s'ouvre sur votre propre agenda ; « Imprimer » donne une version papier.</dd>
-    <dt>Accueil · dispatch</dt><dd>La vue de l'accueil pour le jour choisi, matin et après-midi côte à côte (la demi-journée en cours est entourée en bleu). En haut : qui est <b>au CDM</b>, <b>en TAD</b>, ailleurs ou absent. Ensuite, par blocs : qui est en <b>permanence téléphonique</b> (codes TEL…, pour transférer les appels), en <b>back-office</b> (disponible pour traiter les e-mails), à l'accueil ou en permanence sur place, et qui est occupé (entretiens, ateliers, réunions). Dans chaque bloc, les agents au CDM sont listés avant ceux en TAD. Touchez un nom pour ouvrir son agenda.</dd>
+    <dt>Accueil · dispatch</dt><dd>La vue de l'accueil pour le jour choisi, matin et après-midi côte à côte (la demi-journée en cours est entourée en bleu). En haut : qui est <b>au CDM</b>, <b>en TAD</b>, ailleurs ou absent. Ensuite, par blocs : qui est en <b>permanence téléphonique</b> (codes TEL…, pour transférer les appels), en <b>MITI</b> (MITI accueil, conseil, courrier, réserve), en <b>back-office</b> (disponible pour traiter les e-mails), à l'accueil ou en permanence sur place, et qui est occupé (entretiens, ateliers, réunions). Dans chaque bloc, les agents au CDM sont listés avant ceux en TAD. Touchez un nom pour ouvrir son agenda.</dd>
     <dt>Agenda de l'équipe</dt><dd>Toute l'équipe, au choix par <b>Semaine</b> ou par <b>Mois</b> (boutons en haut), avec un résumé de la période (jours de TAD, activités par famille, absences, inactivité, en jours cumulés pour les agents affichés).</dd>
     <dt>· en Semaine</dt><dd>La grille du lundi au vendredi. <b>Sur téléphone</b>, choisissez le jour avec les boutons en haut. Le menu « Agents » permet de n'afficher qu'une ou plusieurs personnes : cochez celles que vous voulez voir.</dd>
     <dt>· en Mois</dt><dd>Tout le mois d'un coup d'œil (touchez une date pour ouvrir sa semaine) : <b>M</b> = matin, <b>AM</b> = après-midi. Chaque case montre la première activité ; <b>+1</b>, <b>+2</b> signale d'autres activités. Une fine barre de couleur au-dessus = lieu inhabituel. Faites défiler de gauche à droite ; les noms restent visibles.</dd>
