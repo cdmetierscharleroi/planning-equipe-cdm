@@ -143,6 +143,12 @@ tr.ina .ag{color:var(--mute);font-style:italic}
 .kpi:nth-child(2){border-top-color:var(--green)}.kpi:nth-child(3){border-top-color:var(--orange)}.kpi:nth-child(4){border-top-color:var(--purple)}.kpi:nth-child(5){border-top-color:var(--navy)}
 .kpi b{display:block;font-size:30px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
 .kpi span{font-size:13px;color:var(--mute)}
+button.kb{text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:44px;transition:transform .12s,box-shadow .12s}
+button.kb:hover{box-shadow:0 4px 14px rgba(20,35,58,.12);transform:translateY(-1px)}
+button.kb.on{background:var(--soft);outline:2px solid var(--pri);outline-offset:-2px}
+.fbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:-4px 0 12px;font-size:14px}
+.hint{font-size:13px;margin:-6px 0 12px}
+tr.rk{cursor:pointer}tr.rk:hover td,tr.rk:focus td{background:var(--soft)}tr.rk.sel td{background:var(--soft);font-weight:700}
 table.t{border-collapse:collapse;width:100%;background:var(--panel);font-size:14px}
 table.t th,table.t td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}
 table.t th{font-weight:500;color:var(--mute);font-size:13px;background:var(--soft)}
@@ -294,18 +300,23 @@ const roNote=()=>canW?'':`<div class="note">Vous consultez le planning (consulta
 const V={};
 V.aujourdhui=()=>{
   const s=ui.day;const ags=shown();
-  let pm=0,pa=0,ab=0,ne=0;
-  const rows=ags.map(a=>{
+  let pm=0,pa=0,ab=0,ne=0;const st={};
+  const isAb=x=>x[0]&&info(x[0].code)?.abs;
+  ags.forEach(a=>{const am=acts(getCell(a.id,s,'M')),ap=acts(getCell(a.id,s,'A'));
+    const k={pm:!!(am[0]&&!isAb(am)),pa:!!(ap[0]&&!isAb(ap)),ab:!!(isAb(am)||isAb(ap)),ne:!am[0]&&!ap[0]};st[a.id]=k;
+    if(k.pm)pm++;if(k.pa)pa++;if(k.ab)ab++;if(k.ne)ne++;});
+  const AF={pm:'présents le matin',pa:"présents l'après-midi",ab:'absents',ne:'sans encodage'};
+  const rows=ags.filter(a=>!ui.af||st[a.id][ui.af]).map(a=>{
     const m=getCell(a.id,s,'M'),p=getCell(a.id,s,'A');
     const am=acts(m),ap=acts(p);
-    const isAb=x=>x[0]&&info(x[0].code)?.abs;
-    if(am[0]&&!isAb(am))pm++;if(ap[0]&&!isAb(ap))pa++;if(isAb(am)||isAb(ap))ab++;if(!am[0]&&!ap[0])ne++;
     const L=(c,x)=>x[0]&&isAb(x)?'—':esc(c?.l||a.lieu);
     return `<tr><td class="ag">${esc(a.nom)}</td><td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="M"><span class="muted" style="font-size:12px">${L(m,am)}</span><br>${chips(m,a.id,1)||'<span class="muted">—</span>'}</td><td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="A"><span class="muted" style="font-size:12px">${L(p,ap)}</span><br>${chips(p,a.id,1)||'<span class="muted">—</span>'}</td></tr>`;
   }).join('');
-  return emptyNote()+`<div class="kpis"><div class="kpi"><b>${pm}</b><span>présents le matin</span></div><div class="kpi"><b>${pa}</b><span>présents l'après-midi</span></div><div class="kpi"><b>${ab}</b><span>absents (au moins une demi-journée)</span></div><div class="kpi"><b>${ne}</b><span>sans encodage</span></div></div>
+  const K=(k,v,t)=>`<button type="button" class="kpi kb${ui.af===k?' on':''}" data-af="${k}" aria-pressed="${ui.af===k}"><b>${v}</b><span>${t}</span></button>`;
+  return emptyNote()+`<div class="kpis">${K('pm',pm,'présents le matin')}${K('pa',pa,"présents l'après-midi")}${K('ab',ab,'absents (au moins une demi-journée)')}${K('ne',ne,'sans encodage')}</div>
+  ${ui.af?`<div class="fbar">Affichés : <b>${AF[ui.af]}</b> (${rows?ags.filter(a=>st[a.id][ui.af]).length:0}) <button type="button" class="btn" data-af="">Tout afficher</button></div>`:'<p class="muted hint">Touchez un chiffre pour n\'afficher que ces agents.</p>'}
   ${FER[s]?`<div class="note">Jour férié : ${esc(FER[s])}</div>`:''}
-  <div class="wrap"><table class="g wk" style="width:100%"><thead><tr><th class="ag">Agent</th><th style="width:45%">Matin</th><th style="width:45%">Après-midi</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  <div class="wrap"><table class="g wk" style="width:100%"><thead><tr><th class="ag">Agent</th><th style="width:45%">Matin</th><th style="width:45%">Après-midi</th></tr></thead><tbody>${rows||`<tr><td colspan="3" class="muted">Aucun agent dans ce cas.</td></tr>`}</tbody></table></div>`;
 };
 V.aujourdhui.ctl=()=>`<h2>${esc(fmt(ui.day,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</h2>
   <div class="grp"><button class="btn" data-go="day:-1" aria-label="Jour précédent">‹</button><button class="btn" data-go="day:0">Aujourd'hui</button><button class="btn" data-go="day:1" aria-label="Jour suivant">›</button></div>
@@ -421,7 +432,7 @@ async function fApply(erase){
 }
 
 /* ---------- tableau de bord ---------- */
-ui.tb={ag:'*',per:0,fam:''};
+ui.tb={ag:'*',per:0,fam:'',f:''};ui.af='';
 function filt(ag,per){return ENT.filter(e=>(ag==='*'||e.ag===ag)&&(!per||e.m===per)&&AG[e.ag])}
 V.tableau=()=>{
   const {ag,per}=ui.tb;const E=filt(ag,per);
@@ -432,19 +443,16 @@ V.tableau=()=>{
   const fams=(cfg.familles||[]).filter(f=>f.grp!=='A');
   const prorata=per?1/12:1;
   const famRows=fams.map(f=>{const p=act.filter(e=>e.fam===f.nom);const done=p.filter(e=>e.d<=TODAY).length;const ob=ag==='*'&&f.obj?Math.round(f.obj*prorata):null;const pc=ob?p.length/ob:null;
-    return `<tr><td><span class="sw" style="background:${GRP[f.grp]?.[0]}"></span> ${esc(f.nom)}</td><td class="n">${p.length}</td><td class="n">${done}</td><td class="n">${ob??'—'}</td><td class="n">${ob!=null?(p.length-ob>0?'+':'')+(p.length-ob):'—'}</td><td>${pc!=null?`<div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i style="width:${Math.min(100,pc*100)}%"></i></div><span class="n" style="width:48px">${Math.round(pc*100)} %</span></div>`:''}</td></tr>`}).join('');
+    return `<tr class="rk${f.nom===ui.tb.fam?' sel':''}" data-fam="${esc(f.nom)}" tabindex="0"><td><span class="sw" style="background:${GRP[f.grp]?.[0]}"></span> ${esc(f.nom)}</td><td class="n">${p.length}</td><td class="n">${done}</td><td class="n">${ob??'—'}</td><td class="n">${ob!=null?(p.length-ob>0?'+':'')+(p.length-ob):'—'}</td><td>${pc!=null?`<div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i style="width:${Math.min(100,pc*100)}%"></i></div><span class="n" style="width:48px">${Math.round(pc*100)} %</span></div>`:''}</td></tr>`}).join('');
   const agRows=(ag==='*'?agents(false):[AG[ag]]).map(a=>{const e=E.filter(x=>x.ag===a.id);const ea=e.filter(x=>x.abs&&x.r===1);
-    return `<tr><td>${esc(a.nom)}</td><td class="n">${nf(ea.length/2)}</td><td class="n">${nf(ea.filter(x=>x.code==='Congé').length/2)}</td><td class="n">${e.filter(x=>!x.abs&&x.r===1).length}</td>${fams.map(f=>`<td class="n">${e.filter(x=>x.fam===f.nom).length}</td>`).join('')}</tr>`}).join('');
+    return `<tr class="rk${ag===a.id?' sel':''}" data-tag="${a.id}" tabindex="0"><td>${esc(a.nom)}</td><td class="n">${nf(ea.length/2)}</td><td class="n">${nf(ea.filter(x=>x.code==='Congé').length/2)}</td><td class="n">${e.filter(x=>!x.abs&&x.r===1).length}</td>${fams.map(f=>`<td class="n">${e.filter(x=>x.fam===f.nom).length}</td>`).join('')}</tr>`}).join('');
   const fam=ui.tb.fam||fams[0]?.nom;
   const EY=filt(ag,0);
   const codeRows=(cfg.codes||[]).filter(c=>c.fam===fam).map(c=>{const m=[...Array(12)].map((_,i)=>EY.filter(e=>e.code===c.code&&e.m===i+1).length);const t=m.reduce((a,b)=>a+b,0);
     return `<tr><td>${esc(c.code)}</td><td>${esc(c.lib)}</td>${m.map(v=>`<td class="n">${v||'<span class="muted">0</span>'}</td>`).join('')}<td class="n"><b>${t}</b></td><td class="n">${c.obj||'—'}</td><td class="n">${c.obj?Math.round(100*t/c.obj)+' %':'—'}</td></tr>`}).join('');
-  return `<div class="kpis">
-   <div class="kpi"><b>${dja}</b><span>demi-journées d'activité</span></div>
-   <div class="kpi"><b>${act.length}</b><span>activités encodées (unités)</span></div>
-   <div class="kpi"><b>${nf(jab)}</b><span>jours d'absence</span></div>
-   <div class="kpi"><b>${nf(cong)} <small class="muted" style="font-size:16px">/ ${quota}</small></b><span>congés pris / quota</span></div>
-   <div class="kpi"><b>${Math.round(tx*100)} %</b><span>taux de présence</span></div></div>
+  const K=(k,v,t)=>`<button type="button" class="kpi kb${ui.tb.f===k?' on':''}" data-tf="${k}" aria-pressed="${ui.tb.f===k}"><b>${v}</b><span>${t}</span></button>`;
+  return `<div class="kpis">${K('act',dja,"demi-journées d'activité")}${K('units',act.length,'activités encodées (unités)')}${K('abs',nf(jab),"jours d'absence")}${K('cong',`${nf(cong)} <small class="muted" style="font-size:16px">/ ${quota}</small>`,'congés pris / quota')}${K('tx',Math.round(tx*100)+' %','taux de présence')}</div>
+  ${ui.tb.f?tbFocus(E,ag,per):'<p class="muted hint">Touchez un chiffre pour voir son détail. Touchez une famille ou un agent dans les tableaux pour filtrer.</p>'}
   <div class="sec"><h3>Par famille</h3><span class="muted" style="font-size:13px">« Réalisé » = jusqu'à aujourd'hui. Objectifs équipe au prorata de la période, affichés pour « Tous ».</span></div>
   <div class="wrap" style="max-height:none"><table class="t"><thead><tr><th>Famille</th><th class="n">Planifié</th><th class="n">dont réalisé</th><th class="n">Objectif équipe</th><th class="n">Écart</th><th>% objectif</th></tr></thead><tbody>${famRows}</tbody></table></div>
   <div class="sec"><h3>Par agent · unités par famille</h3><button class="btn" data-copy="tAg">Copier pour Excel</button></div>
@@ -452,6 +460,29 @@ V.tableau=()=>{
   <div class="sec"><h3>Détail par code · année ${cfg.annee}</h3><label class="muted" style="font-size:13px">Famille <select id="tbFam">${fams.map(f=>`<option ${f.nom===fam?'selected':''}>${esc(f.nom)}</option>`).join('')}</select></label><button class="btn" data-copy="tCode">Copier pour Excel</button></div>
   <div class="wrap" style="max-height:none"><table class="t" id="tCode"><thead><tr><th>Code</th><th>Libellé</th>${MC.map(m=>`<th class="n">${m}</th>`).join('')}<th class="n">Total</th><th class="n">Objectif</th><th class="n">%</th></tr></thead><tbody>${codeRows}</tbody></table></div>`;
 };
+function tbFocus(E,ag,per){
+  const ags=ag==='*'?agents(false):[AG[ag]].filter(Boolean);const pl=per?MOIS[per-1]:'année '+cfg.annee;
+  const T={act:"Demi-journées d'activité",units:'Activités encodées',abs:"Jours d'absence",cong:'Congés',tx:'Taux de présence'}[ui.tb.f];
+  const bar=(v,mx)=>`<div class="bar" style="flex:1"><i style="width:${mx?Math.min(100,100*v/mx):0}%"></i></div>`;
+  const head=`<div class="sec" id="tbF"><h3>${T} · ${ag==='*'?'par agent':esc(AG[ag]?.nom)} · ${pl}</h3>${ag!=='*'?'<button class="btn" data-tag="*">Toute l\'équipe</button>':''}<button class="btn" data-tf="">Fermer le détail</button></div>`;
+  const by=a=>E.filter(e=>e.ag===a.id);
+  if(ag!=='*'&&(ui.tb.f==='abs'||ui.tb.f==='cong')){
+    const L=by(ags[0]).filter(e=>e.abs&&e.r===1&&(ui.tb.f==='abs'||e.code==='Congé')).sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:x.dj<y.dj?1:-1);
+    const g=[];L.forEach(e=>{const last=g[g.length-1];if(last&&last.d===e.d&&last.code===e.code)last.dj='J';else g.push({...e})});
+    return head+`<div class="wrap" style="max-height:420px"><table class="t"><thead><tr><th>Date</th><th>Moment</th><th>Motif</th><th class="n">Jours</th></tr></thead><tbody>${g.map(e=>`<tr class="rk" data-day="${e.d}" tabindex="0" title="Voir ce jour"><td>${esc(fmt(e.d,{weekday:'short',day:'numeric',month:'long'}))}</td><td>${e.dj==='J'?'Journée':e.dj==='M'?'Matin':'Après-midi'}</td><td>${ch(e.code)}</td><td class="n">${nf(e.dj==='J'?1:0.5)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">Aucune absence sur la période.</td></tr>'}</tbody></table></div>`;
+  }
+  let rows=ags.map(a=>{const e=by(a),act=e.filter(x=>!x.abs),abs=e.filter(x=>x.abs&&x.r===1),dja=act.filter(x=>x.r===1).length;
+    return {a,dja,u:act.length,jab:abs.length/2,cong:abs.filter(x=>x.code==='Congé').length/2,q:+a.quota||0,tx:dja+abs.length?dja/(dja+abs.length):null,abs}});
+  const f=ui.tb.f;let cols,cell,sort;
+  if(f==='act'){const mx=Math.max(1,...rows.map(r=>r.dja));cols=['Demi-journées'];sort=(x,y)=>y.dja-x.dja;cell=r=>`<td class="n">${r.dja}</td><td>${bar(r.dja,mx)}</td>`}
+  if(f==='units'){const mx=Math.max(1,...rows.map(r=>r.u));cols=['Unités'];sort=(x,y)=>y.u-x.u;cell=r=>`<td class="n">${r.u}</td><td>${bar(r.u,mx)}</td>`}
+  if(f==='abs'){const types=(cfg.absences||[]).map(x=>x.nom);cols=['Total (jours)',...types];sort=(x,y)=>y.jab-x.jab;cell=r=>`<td class="n"><b>${nf(r.jab)}</b></td>${types.map(t=>`<td class="n">${nf(r.abs.filter(x=>x.code===t).length/2)||''}</td>`).join('')}`}
+  if(f==='cong'){cols=['Pris','Quota','Reste'];sort=(x,y)=>y.cong-x.cong;cell=r=>`<td class="n">${nf(r.cong)}</td><td class="n">${r.q}</td><td class="n">${nf(r.q-r.cong)}</td><td>${bar(r.cong,r.q)}</td>`;cols.push('')}
+  if(f==='tx'){cols=['Activité (demi-j.)','Absence (demi-j.)','Taux'];sort=(x,y)=>(x.tx??2)-(y.tx??2);cell=r=>`<td class="n">${r.dja}</td><td class="n">${r.jab*2}</td><td class="n"><b>${r.tx==null?'—':Math.round(r.tx*100)+' %'}</b></td><td>${bar(r.tx||0,1)}</td>`;cols.push('')}
+  if(f==='act'||f==='units')cols.push('');
+  rows.sort(sort);
+  return head+`<div class="wrap" style="max-height:420px"><table class="t" id="tF"><thead><tr><th>Agent</th>${cols.map(c=>`<th class="n">${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="rk" data-tag="${r.a.id}" tabindex="0" title="Filtrer sur cet agent"><td>${esc(r.a.nom)}</td>${cell(r)}</tr>`).join('')}</tbody></table></div>${ag==='*'?'<p class="muted hint">Touchez un agent pour filtrer tout le tableau de bord sur lui.</p>':''}`;
+}
 const perSel=(id,v)=>`<label>Période<select id="${id}"><option value="0">Année ${cfg.annee}</option>${MOIS.map((m,i)=>`<option value="${i+1}" ${v===i+1?'selected':''}>${m}</option>`).join('')}</select></label>`;
 V.tableau.ctl=()=>`<h2>Tableau de bord ${cfg.annee}</h2><label>Agent<select id="tbAg"><option value="*">Tous</option>${agents(false).map(a=>`<option value="${a.id}" ${ui.tb.ag===a.id?'selected':''}>${esc(a.nom)}</option>`).join('')}</select></label>${perSel('tbPer',ui.tb.per)}`;
 
@@ -800,7 +831,7 @@ V.aide=()=>{
 
   <section><h3>3. Les vues ${tag('lecteur')}</h3>
    <dl>
-    <dt>Aujourd'hui</dt><dd>Qui est là le matin et l'après-midi, où, et sur quoi. En haut : nombre de présents, d'absents (au moins une demi-journée) et d'agents sans encodage. Les flèches ‹ › passent au jour ouvré précédent ou suivant.</dd>
+    <dt>Aujourd'hui</dt><dd>Qui est là le matin et l'après-midi, où, et sur quoi. En haut : nombre de présents, d'absents (au moins une demi-journée) et d'agents sans encodage. <b>Touchez un chiffre</b> pour n'afficher que ces agents ; « Tout afficher » revient à toute l'équipe. Les flèches ‹ › passent au jour ouvré précédent ou suivant.</dd>
     <dt>Semaine</dt><dd>La grille du lundi au vendredi. <b>Sur téléphone</b>, choisissez le jour avec les boutons en haut. Le menu « Agent » permet de n'afficher qu'une personne.</dd>
     <dt>Mois</dt><dd>Tout le mois d'un coup d'œil : <b>M</b> = matin, <b>AM</b> = après-midi. Chaque case montre la première activité ; <b>+1</b>, <b>+2</b> signale d'autres activités. Une fine barre de couleur au-dessus = lieu inhabituel. Faites défiler de gauche à droite ; les noms restent visibles.</dd>
     <dt>Tableau de bord</dt><dd>Les chiffres de l'équipe ou d'un agent, sur l'année ou un mois (voir point 4).</dd>
@@ -818,6 +849,7 @@ V.aide=()=>{
     <dt>Objectif équipe</dt><dd>L'objectif annuel de la famille, ramené à la période (un mois = 1/12). Affiché seulement quand « Agent » = Tous.</dd>
     <dt>Écart et % objectif</dt><dd>Planifié moins objectif. La barre orange montre le pourcentage atteint ; elle est pleine à 100 % et plus.</dd>
    </dl>
+   <div class="tip"><b>Tout est cliquable.</b> Touchez un chiffre du haut pour voir son détail par agent (classé du plus haut au plus bas). Touchez un agent pour filtrer tout le tableau de bord sur lui ; ses absences et congés s'affichent alors date par date, et toucher une date ouvre la vue Aujourd'hui de ce jour. Touchez une famille pour voir le détail de ses codes.</div>
    <div class="tip">Le planning encodé à l'avance compte déjà dans « Planifié ». Pour suivre ce qui a vraiment eu lieu, regardez « dont réalisé ».</div></section>`;
   if(lvl>=1)h+=`
   <section><h3>5. Encoder une demi-journée ${tag('encodeur')}</h3>
@@ -874,6 +906,15 @@ V.aide=()=>{
 };
 V.aide.ctl=()=>`<h2>Aide</h2>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hr]');if(b){ui.hr=b.dataset.hr;body()}});
+function linkAct(t){
+  if(t.dataset.af!==undefined){ui.af=ui.af===t.dataset.af?'':t.dataset.af;return body()}
+  if(t.dataset.tf!==undefined){ui.tb.f=ui.tb.f===t.dataset.tf?'':t.dataset.tf;body();if(ui.tb.f)$('#tbF')?.scrollIntoView({block:'start',behavior:'smooth'});return}
+  if(t.dataset.tag!==undefined){ui.tb.ag=t.dataset.tag==='*'||ui.tb.ag===t.dataset.tag?'*':t.dataset.tag;const s=$('#tbAg');if(s)s.value=ui.tb.ag;body();$('#tbF')?.scrollIntoView({block:'start',behavior:'smooth'});return}
+  if(t.dataset.fam!==undefined){ui.tb.fam=t.dataset.fam;body();$('#tCode')?.scrollIntoView({block:'center',behavior:'smooth'});return}
+  if(t.dataset.day){ui.day=t.dataset.day;ui.af='';location.hash='aujourdhui';render(true)}
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-af],[data-tf],[data-tag],[data-fam],[data-day]');if(t)linkAct(t)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('tr.rk')){e.preventDefault();linkAct(e.target)}});
 
 /* ---------- shell ---------- */
 let route='',loggedIn=false;
