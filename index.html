@@ -244,7 +244,7 @@ const bg=c=>{const i=info(c);if(!i)return '#e5e5e5';return i.abs?(PAL[i.coul]||'
 const lieuBg=l=>PAL[LIEU[l]?.coul]||'#eee';
 const isWork=s=>{const w=pd(s).getDay();return w>0&&w<6&&!FER[s]};
 const agents=(all)=>(cfg?.agents||[]).filter(a=>all||a.actif!==false);
-const shown=()=>agents().filter(a=>!ui.q||a.nom.toLowerCase().includes(ui.q.toLowerCase()));
+const shown=()=>agents().filter(a=>!ui.q||a.id===ui.q);
 const docId=(ag,ym)=>ym+'~'+ag;
 const getCell=(ag,s,dj)=>plan.get(docId(ag,s.slice(0,7)))?.cells?.[s.slice(8)+dj]||null;
 const acts=c=>(c?.a||[]).map((x,i)=>({code:x?.[0]||'',info:x?.[1]||'',r:i+1})).filter(x=>x.code);
@@ -286,7 +286,7 @@ function legend(){
   <span>· Absences :</span>${(cfg.absences||[]).map(a=>`<span><span class="sw" style="background:${PAL[a.coul]}"></span> ${esc(a.nom)}</span>`).join('')}
   <span>· Lieux :</span>${(cfg.lieux||[]).map(l=>`<span><span class="sw" style="background:${PAL[l.coul]}"></span> ${esc(l.nom)}</span>`).join('')}</div>`;
 }
-const search=()=>`<label>Agent<input id="q" type="search" placeholder="Filtrer…" value="${esc(ui.q)}" style="width:150px"></label>`;
+const search=()=>`<label>Agent<select id="q" style="min-width:170px"><option value="">Tous les agents</option>${agents().map(a=>`<option value="${esc(a.id)}" ${ui.q===a.id?'selected':''}>${esc(a.nom)}</option>`).join('')}</select></label>`;
 const emptyNote=()=>ready&&!plan.size?`<div class="note">Aucun planning encodé pour ${cfg.annee}. Pour reprendre votre fichier Excel, allez dans <a href="#parametres">Paramètres</a> → « Importer depuis Excel ». Sinon, cliquez sur une case pour encoder.</div>`:'';
 const roNote=()=>canW?'':`<div class="note">Vous consultez le planning (consultation seule). L'encodage est réservé aux personnes désignées.</div>`;
 
@@ -801,7 +801,7 @@ V.aide=()=>{
   <section><h3>3. Les vues ${tag('lecteur')}</h3>
    <dl>
     <dt>Aujourd'hui</dt><dd>Qui est là le matin et l'après-midi, où, et sur quoi. En haut : nombre de présents, d'absents (au moins une demi-journée) et d'agents sans encodage. Les flèches ‹ › passent au jour ouvré précédent ou suivant.</dd>
-    <dt>Semaine</dt><dd>La grille du lundi au vendredi. <b>Sur téléphone</b>, choisissez le jour avec les boutons en haut. Le champ « Agent » filtre les noms.</dd>
+    <dt>Semaine</dt><dd>La grille du lundi au vendredi. <b>Sur téléphone</b>, choisissez le jour avec les boutons en haut. Le menu « Agent » permet de n'afficher qu'une personne.</dd>
     <dt>Mois</dt><dd>Tout le mois d'un coup d'œil : <b>M</b> = matin, <b>AM</b> = après-midi. Chaque case montre la première activité ; <b>+1</b>, <b>+2</b> signale d'autres activités. Une fine barre de couleur au-dessus = lieu inhabituel. Faites défiler de gauche à droite ; les noms restent visibles.</dd>
     <dt>Tableau de bord</dt><dd>Les chiffres de l'équipe ou d'un agent, sur l'année ou un mois (voir point 4).</dd>
     <dt>Bilan</dt><dd>Un tableau <b>code × agent</b> : combien de fois chaque activité a été encodée par chacun. Filtrez par période et par famille ; « Copier pour Excel » permet de coller le tableau dans Excel.</dd>
