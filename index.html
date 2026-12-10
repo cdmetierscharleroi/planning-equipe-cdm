@@ -462,7 +462,7 @@ dialog{border-top:5px solid var(--blue)}
 <div class="icrow"><span class="muted">Moments</span><div class="icseg" id="icsDj"><button type="button" data-icsdj="MA" class="on">Journée</button><button type="button" data-icsdj="M">Matin</button><button type="button" data-icsdj="A">Après-midi</button></div></div>
 <fieldset class="icf"><legend>Horaires dans Outlook</legend>
 <div class="ich"><span>Matin</span><input type="time" id="icsM1" value="08:30"><span>à</span><input type="time" id="icsM2" value="12:00"></div>
-<div class="ich"><span>Après-midi</span><input type="time" id="icsA1" value="13:00"><span>à</span><input type="time" id="icsA2" value="16:30"></div></fieldset>
+<div class="ich"><span>Après-midi</span><input type="time" id="icsA1" value="13:30"><span>à</span><input type="time" id="icsA2" value="16:00"></div></fieldset>
 <label class="icc"><input type="checkbox" id="icsAbs" checked> Inclure les absences (congé, maladie…)</label>
 <label class="icc"><input type="checkbox" id="icsLieu" checked> Inclure les demi-journées sans activité mais hors du lieu habituel (TAD…)</label>
 <div id="icsPrev" class="icprev"></div>
@@ -1613,7 +1613,7 @@ function icsDates(){
   }
   return {dates:r,lab};
 }
-const icsOpt=()=>({m1:$('#icsM1').value||'08:30',m2:$('#icsM2').value||'12:00',a1:$('#icsA1').value||'13:00',a2:$('#icsA2').value||'16:30',abs:$('#icsAbs').checked,lieu:$('#icsLieu').checked,dj:icsS.dj});
+const icsOpt=()=>({m1:$('#icsM1').value||'08:30',m2:$('#icsM2').value||'12:00',a1:$('#icsA1').value||'13:30',a2:$('#icsA2').value||'16:00',abs:$('#icsAbs').checked,lieu:$('#icsLieu').checked,dj:icsS.dj});
 function icsPanel(){
   const S=icsS,y=cfg.annee,mn=y+'-01-01',mx=y+'-12-31',el=$('#icsPx');
   $('#icsPer').value=S.per;
