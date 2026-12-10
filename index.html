@@ -77,6 +77,17 @@ button{cursor:pointer}
 .icc{display:flex;gap:10px;align-items:flex-start;font-size:14px}.icc input{width:18px;height:18px;min-height:auto;margin-top:2px;flex:none}
 .ichelp{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:13px}.ichelp summary{cursor:pointer;font-weight:700}.ichelp ol{padding-left:18px;margin:8px 0}.ichelp li{margin-bottom:6px}.ichelp p{margin:4px 0}
 @media(max-width:600px){.icg{grid-template-columns:1fr}}
+
+.icpx label{display:grid;gap:4px;font-size:13px;color:var(--mute)}.icpx:empty{display:none}
+.icnav{display:flex;gap:8px;align-items:flex-end}.icnav label{flex:1}.icnav .btn{min-height:40px}
+.icrow{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:8px;font-size:13px}.icrow[hidden]{display:none}
+.icwd,.icseg{display:flex;gap:4px;flex-wrap:wrap}
+.icwd button,.icseg button{border:1.5px solid var(--line);background:transparent;color:var(--mute);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:auto}
+.icwd button.on,.icseg button.on{background:var(--pri);border-color:var(--pri);color:var(--prink)}
+.icdays{display:flex;flex-wrap:wrap;gap:6px}.icday{display:inline-flex;align-items:center;gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 10px;font-size:13px}
+.icday button{border:0;background:transparent;color:var(--mute);font-size:16px;line-height:1;width:22px;height:22px;border-radius:50%;cursor:pointer;min-height:auto;padding:0}.icday button:hover{background:var(--line);color:var(--ink)}
+.icprev{font-size:14px;padding:8px 12px;border-radius:8px;background:var(--soft)}
+#icsGo:disabled{opacity:.5;cursor:not-allowed}
 </style>
 <style>
 /* --- mise en page : panneau latéral + barre du haut + menu de compte --- */
@@ -445,12 +456,16 @@ dialog{border-top:5px solid var(--blue)}
 <h3 style="display:flex;align-items:center;gap:8px;margin:0"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M12 13v5M9.5 15.5L12 18l2.5-2.5"/></svg>Mon planning dans Outlook</h3>
 <p class="muted" style="margin:0;font-size:13px">L'app crée un fichier agenda (.ics) avec les activités, lieux et absences de l'agent. Outlook l'importe en quelques clics.</p>
 <div class="icg"><label>Agent<select id="icsAg"></select></label>
-<label>Période<select id="icsPer"><option value="m">Ce mois-ci</option><option value="3" selected>Les 3 prochains mois</option><option value="y">D'aujourd'hui à la fin de l'année</option><option value="a">Toute l'année</option></select></label></div>
+<label>Période<select id="icsPer"><option value="j">Un jour</option><option value="w">Une semaine</option><option value="m">Un mois</option><option value="d">Des jours choisis</option><option value="p">Du … au …</option><option value="3">Les 3 prochains mois</option><option value="y">D'aujourd'hui à la fin de l'année</option><option value="a">Toute l'année</option></select></label></div>
+<div id="icsPx" class="icpx"></div>
+<div class="icrow" id="icsWdR"><span class="muted">Jours</span><div class="icwd"></div></div>
+<div class="icrow"><span class="muted">Moments</span><div class="icseg" id="icsDj"><button type="button" data-icsdj="MA" class="on">Journée</button><button type="button" data-icsdj="M">Matin</button><button type="button" data-icsdj="A">Après-midi</button></div></div>
 <fieldset class="icf"><legend>Horaires dans Outlook</legend>
 <div class="ich"><span>Matin</span><input type="time" id="icsM1" value="08:30"><span>à</span><input type="time" id="icsM2" value="12:00"></div>
 <div class="ich"><span>Après-midi</span><input type="time" id="icsA1" value="13:00"><span>à</span><input type="time" id="icsA2" value="16:30"></div></fieldset>
 <label class="icc"><input type="checkbox" id="icsAbs" checked> Inclure les absences (congé, maladie…)</label>
 <label class="icc"><input type="checkbox" id="icsLieu" checked> Inclure les demi-journées sans activité mais hors du lieu habituel (TAD…)</label>
+<div id="icsPrev" class="icprev"></div>
 <div id="icsMsg" class="muted" style="font-size:13px;min-height:18px" role="status"></div>
 <details class="ichelp"><summary>Comment l'ajouter dans Outlook ?</summary>
 <ol><li><b>Outlook sur le web / nouvel Outlook</b> : Calendrier → <b>Ajouter un calendrier</b> → <b>Charger à partir d'un fichier</b> → choisissez le fichier .ics → choisissez le calendrier de destination → Importer.</li>
@@ -1568,43 +1583,99 @@ function icsHalf(id,s,dj,o){
   if(e.lieu)d.push('Lieu : '+e.lieu);
   return {t,loc:e.lieu||'',d,busy:/^tad$/i.test(e.lieu)?'WORKINGELSEWHERE':'BUSY'};
 }
-function icsBuild(id,from,to,o){
+function icsBuild(id,dates,o){
   const a=AG[id],stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Cite des Metiers de Charleroi//Planning equipe//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+icsEsc('Planning CDM – '+a.nom),'X-WR-TIMEZONE:Europe/Brussels',...ICS_TZ];
   const T=(s,h)=>s.replace(/-/g,'')+'T'+h.replace(':','')+'00';let n=0;
   const ev=(s,uid,x,h1,h2)=>{n++;L.push('BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+stamp,'DTSTART;TZID=Europe/Brussels:'+T(s,h1),'DTEND;TZID=Europe/Brussels:'+T(s,h2),'SUMMARY:'+icsEsc(x.t),...(x.loc?['LOCATION:'+icsEsc(x.loc)]:[]),'DESCRIPTION:'+icsEsc(x.d.join('\n')+'\n\nPlanning d\'équipe – Cité des Métiers de Charleroi'),'CATEGORIES:Planning CDM','TRANSP:OPAQUE','X-MICROSOFT-CDO-BUSYSTATUS:'+x.busy,'X-MICROSOFT-CDO-INTENDEDSTATUS:'+x.busy,'END:VEVENT')};
-  for(let s=from;s<=to;s=addD(s,1)){
-    if(!isWork(s))continue;const M=icsHalf(id,s,'M',o),A=icsHalf(id,s,'A',o),base=`cdm-${icsSlug(id)}-${s.replace(/-/g,'')}`;
+  for(const s of dates){
+    if(!isWork(s))continue;const M=o.dj.includes('M')?icsHalf(id,s,'M',o):null,A=o.dj.includes('A')?icsHalf(id,s,'A',o):null,base=`cdm-${icsSlug(id)}-${s.replace(/-/g,'')}`;
     if(M&&A&&JSON.stringify(M)===JSON.stringify(A))ev(s,base+'-J@planning-cdm',M,o.m1,o.a2);
     else{if(M)ev(s,base+'-M@planning-cdm',M,o.m1,o.m2);if(A)ev(s,base+'-A@planning-cdm',A,o.a1,o.a2)}
   }
   L.push('END:VCALENDAR');return {txt:L.map(icsFold).join('\r\n')+'\r\n',n};
 }
-function icsRange(per){const y=cfg.annee,t=TODAY.slice(0,4)==String(y)?TODAY:y+'-01-01',end=y+'-12-31';
-  if(per==='a')return [y+'-01-01',end];if(per==='y')return [t,end];
-  if(per==='m')return [t.slice(0,8)+'01',t.slice(0,8)+pad(new Date(+t.slice(0,4),+t.slice(5,7),0).getDate())];
-  const d=pd(t);const e=new Date(d.getFullYear(),d.getMonth()+3,0);const ee=iso(e);return [t.slice(0,8)+'01',ee>end?end:ee]}
+const icsS={per:'w',day:null,week:null,month:null,from:null,to:null,days:[],wd:[1,2,3,4,5],dj:'MA'};
+const rangeD=(f,t)=>{const r=[];for(let s=f;s<=t;s=addD(s,1))r.push(s);return r};
+function icsDates(){
+  const S=icsS,y=cfg.annee,t=TODAY.slice(0,4)==String(y)?TODAY:y+'-01-01',end=y+'-12-31';
+  const wdf=L=>L.filter(s=>S.wd.includes(pd(s).getDay()));
+  let r,lab;
+  switch(S.per){
+    case 'j':r=S.day?[S.day]:[];lab=S.day?fmt(S.day,{weekday:'long',day:'numeric',month:'long'}):'';break;
+    case 'w':r=S.week?wdf(rangeD(S.week,addD(S.week,4))):[];lab=S.week?'semaine du '+fmt(S.week,{day:'numeric',month:'long'}):'';break;
+    case 'm':{const m=S.month||+t.slice(5,7),f=y+'-'+pad(m)+'-01';r=wdf(rangeD(f,y+'-'+pad(m)+'-'+pad(new Date(y,m,0).getDate())));lab=MOIS[m-1].toLowerCase()+' '+y;break}
+    case 'd':r=S.days.slice().sort();lab=r.length+' jour(s) choisi(s)';break;
+    case 'p':r=S.from&&S.to&&S.from<=S.to?wdf(rangeD(S.from,S.to)):[];lab=r.length?'du '+fmt(S.from,{day:'numeric',month:'short'})+' au '+fmt(S.to,{day:'numeric',month:'short'}):'';break;
+    case '3':{const d=pd(t),e=iso(new Date(d.getFullYear(),d.getMonth()+3,0));r=wdf(rangeD(t.slice(0,8)+'01',e>end?end:e));lab='3 prochains mois';break}
+    case 'y':r=wdf(rangeD(t,end));lab='jusqu\'au 31 décembre';break;
+    default:r=wdf(rangeD(y+'-01-01',end));lab='année '+y;
+  }
+  return {dates:r,lab};
+}
+const icsOpt=()=>({m1:$('#icsM1').value||'08:30',m2:$('#icsM2').value||'12:00',a1:$('#icsA1').value||'13:00',a2:$('#icsA2').value||'16:30',abs:$('#icsAbs').checked,lieu:$('#icsLieu').checked,dj:icsS.dj});
+function icsPanel(){
+  const S=icsS,y=cfg.annee,mn=y+'-01-01',mx=y+'-12-31',el=$('#icsPx');
+  $('#icsPer').value=S.per;
+  el.innerHTML=S.per==='j'?`<label>Jour<input type="date" id="icsDay" min="${mn}" max="${mx}" value="${S.day||''}"></label>`
+   :S.per==='w'?`<div class="icnav"><button type="button" class="btn" data-icsw="-1" aria-label="Semaine précédente">‹</button><label>Semaine du<input type="date" id="icsWeek" min="${mn}" max="${mx}" value="${S.week||''}"></label><button type="button" class="btn" data-icsw="1" aria-label="Semaine suivante">›</button></div>`
+   :S.per==='m'?`<label>Mois<select id="icsMonth">${MOIS.map((m,i)=>`<option value="${i+1}" ${S.month===i+1?'selected':''}>${m} ${y}</option>`).join('')}</select></label>`
+   :S.per==='p'?`<div class="icg"><label>Du<input type="date" id="icsFrom" min="${mn}" max="${mx}" value="${S.from||''}"></label><label>Au<input type="date" id="icsTo" min="${mn}" max="${mx}" value="${S.to||''}"></label></div>`
+   :S.per==='d'?`<div class="icnav"><label>Ajouter un jour<input type="date" id="icsAddD" min="${mn}" max="${mx}"></label></div><div class="icdays">${S.days.length?S.days.slice().sort().map(d=>`<span class="icday">${esc(fmt(d,{weekday:'short',day:'numeric',month:'short'}))}<button type="button" data-icsrm="${d}" aria-label="Retirer">×</button></span>`).join(''):'<span class="muted" style="font-size:13px">Choisissez une date : elle s\'ajoute à la liste. Ajoutez-en autant que nécessaire.</span>'}</div>`:'';
+  $('#icsWdR').hidden=['j','d'].includes(S.per);
+  $('#icsWdR .icwd').innerHTML=['Lun','Mar','Mer','Jeu','Ven'].map((d,i)=>`<button type="button" data-icswd="${i+1}" class="${S.wd.includes(i+1)?'on':''}" aria-pressed="${S.wd.includes(i+1)}">${d}</button>`).join('');
+  document.querySelectorAll('[data-icsdj]').forEach(b=>b.classList.toggle('on',b.dataset.icsdj===S.dj));
+  icsPreview();
+}
+function icsPreview(){
+  const id=$('#icsAg').value,{dates,lab}=icsDates(),pv=$('#icsPrev');$('#icsMsg').textContent='';
+  if(!id||!dates.length){pv.innerHTML='<span class="muted">Choisissez une période.</span>';$('#icsGo').disabled=true;return}
+  const r=icsBuild(id,dates,icsOpt());
+  pv.innerHTML=`<b>${r.n}</b> rendez-vous · ${esc(lab)}${dates.filter(isWork).length<dates.length?` <span class="muted">(week-ends et jours fériés ignorés)</span>`:''}`;$('#icsGo').disabled=!r.n;
+}
 function icsOpen(id){
   const sel=$('#icsAg');sel.innerHTML=agents().map(x=>`<option value="${esc(x.id)}">${esc(x.nom)}</option>`).join('');
   sel.value=id&&AG[id]?id:(myAgent()?.id||agents()[0]?.id||'');
   try{const o=JSON.parse(localStorage.getItem('cdm-ics')||'{}');['M1','M2','A1','A2'].forEach(k=>{if(o[k])$('#ics'+k).value=o[k]})}catch{}
-  $('#icsMsg').textContent='';$('#icsDlg').showModal();
+  const S=icsS,d=TODAY.slice(0,4)==String(cfg.annee)?TODAY:defDay();
+  if(route==='agenda'&&ui.ag){S.per=ui.ag.mode==='m'?'m':'w';S.week=ui.ag.week||monday(d);S.month=ui.ag.month||+d.slice(5,7)}
+  else{S.per='w';S.week=monday(d);S.month=+d.slice(5,7)}
+  S.day=d;S.from=d;S.to=addD(d,13);
+  icsPanel();$('#icsDlg').showModal();
 }
+document.addEventListener('change',e=>{
+  const t=e.target,S=icsS;if(!t.closest?.('#icsDlg'))return;
+  if(t.id==='icsPer'){S.per=t.value;return icsPanel()}
+  if(t.id==='icsDay')S.day=t.value||null;
+  if(t.id==='icsWeek'&&t.value){S.week=monday(t.value);t.value=S.week}
+  if(t.id==='icsMonth')S.month=+t.value;
+  if(t.id==='icsFrom')S.from=t.value||null;if(t.id==='icsTo')S.to=t.value||null;
+  if(t.id==='icsAddD'&&t.value){if(!S.days.includes(t.value))S.days.push(t.value);return icsPanel()}
+  icsPreview();
+});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-ics]');if(b){e.preventDefault();icsOpen(b.dataset.ics);return}
+  if(!e.target.closest('#icsDlg'))return;const S=icsS;
+  const w=e.target.closest('[data-icsw]');if(w){S.week=addD(S.week||monday(TODAY),7*+w.dataset.icsw);return icsPanel()}
+  const rm=e.target.closest('[data-icsrm]');if(rm){S.days=S.days.filter(d=>d!==rm.dataset.icsrm);return icsPanel()}
+  const wd=e.target.closest('[data-icswd]');if(wd){const k=+wd.dataset.icswd;S.wd=S.wd.includes(k)?S.wd.filter(x=>x!==k):[...S.wd,k];if(!S.wd.length)S.wd=[k];return icsPanel()}
+  const dj=e.target.closest('[data-icsdj]');if(dj){S.dj=dj.dataset.icsdj;return icsPanel()}
   if(e.target.id==='icsCancel'){$('#icsDlg').close();return}
   if(e.target.id==='icsGo'){
-    const id=$('#icsAg').value,o={m1:$('#icsM1').value||'08:30',m2:$('#icsM2').value||'12:00',a1:$('#icsA1').value||'13:00',a2:$('#icsA2').value||'16:30',abs:$('#icsAbs').checked,lieu:$('#icsLieu').checked};
+    const id=$('#icsAg').value,o=icsOpt();
     if(!(o.m1<o.m2&&o.m2<=o.a1&&o.a1<o.a2)){$('#icsMsg').textContent='Vérifiez les horaires : le matin doit finir avant le début de l\'après-midi.';return}
     try{localStorage.setItem('cdm-ics',JSON.stringify({M1:o.m1,M2:o.m2,A1:o.a1,A2:o.a2}))}catch{}
-    const [f,t]=icsRange($('#icsPer').value),r=icsBuild(id,f,t,o);
+    const {dates}=icsDates(),r=icsBuild(id,dates,o);
     if(!r.n){$('#icsMsg').textContent='Rien à exporter sur cette période pour cet agent.';return}
+    const f=dates[0],t=dates[dates.length-1];
     const blob=new Blob([r.txt],{type:'text/calendar;charset=utf-8'}),u=URL.createObjectURL(blob),l=document.createElement('a');
-    l.href=u;l.download=`Planning-CDM-${icsSlug(AG[id].nom)}-${f}-au-${t}.ics`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
-    $('#icsMsg').innerHTML=`<b style="color:var(--ink)">${r.n} rendez-vous</b> exportés (du ${esc(fmt(f,{day:'numeric',month:'long'}))} au ${esc(fmt(t,{day:'numeric',month:'long'}))}). Ouvrez « Comment l'ajouter dans Outlook ? » ci-dessous.`;
+    l.href=u;l.download=`Planning-CDM-${icsSlug(AG[id].nom)}-${f}${t!==f?'-au-'+t:''}.ics`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
+    $('#icsMsg').innerHTML=`<b style="color:var(--ink)">Fichier téléchargé.</b> Ouvrez « Comment l'ajouter dans Outlook ? » ci-dessous.`;
     $('#icsDlg .ichelp').open=true;
   }
 });
+document.addEventListener('input',e=>{if(e.target.closest?.('#icsDlg')&&e.target.matches('input[type=time],input[type=checkbox],#icsAg'))icsPreview()});
+document.addEventListener('change',e=>{if(e.target.matches?.('#icsAg,#icsAbs,#icsLieu,#icsDlg input[type=time]'))icsPreview()});
 /* ---------- aide ---------- */
 const THM=['auto','light','dark'],THL={auto:'Thème : auto',light:'Thème : clair',dark:'Thème : sombre'};
 let thm='auto';try{thm=localStorage.getItem('cdm-theme')||'auto'}catch{}
@@ -1670,7 +1741,7 @@ V.aide=()=>{
 
   <section><h3>Mon planning dans Outlook ${tag('lecteur')}</h3>
    <ol><li>Menu de votre compte → <b>Mon planning dans Outlook</b> (ou bouton <b>Outlook</b> dans l'Agenda par agent).</li>
-   <li>Choisissez la <b>période</b> et vérifiez les <b>horaires</b> du matin et de l'après-midi (l'app les retient), puis <b>Télécharger le fichier .ics</b>.</li>
+   <li>Choisissez la <b>période</b> : un jour, une semaine, un mois, des jours choisis un à un, une période « du … au … », ou plus long. Vous pouvez garder seulement certains <b>jours de la semaine</b> (ex. les mardis) et seulement le <b>matin</b> ou l'<b>après-midi</b>. Le nombre de rendez-vous s'affiche avant le téléchargement. Vérifiez les <b>horaires</b> du matin et de l'après-midi (l'app les retient), puis <b>Télécharger le fichier .ics</b>.</li>
    <li>Dans <b>Outlook sur le web / nouvel Outlook</b> : Calendrier → Ajouter un calendrier → Charger à partir d'un fichier. Dans <b>Outlook classique</b> : Fichier → Ouvrir et exporter → Importer/Exporter → fichier iCalendar → « Ouvrir en tant que nouveau calendrier ».</li></ol>
    <p>Chaque demi-journée devient un rendez-vous : le code et son libellé, le lieu, les infos. Une journée identique matin et après-midi devient un seul rendez-vous. Les absences apparaissent « Absent(e) », le TAD « Travaille ailleurs ». Les jours d'inactivité d'un temps partiel ne sont pas exportés.</p>
    <div class="warn">Le fichier est une <b>photo</b> du planning au moment du téléchargement : il ne se met pas à jour tout seul. Importez-le dans un calendrier séparé ; si le planning change, supprimez ce calendrier et importez un nouveau fichier.</div></section>
