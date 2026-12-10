@@ -71,6 +71,40 @@ body.side-c .stog{justify-content:center;padding:8px 0}body.side-c .stog svg{tra
 .ainfo div{display:flex;gap:10px;align-items:center}.ainfo svg{flex:none}
 .ainfo .rl{color:var(--ink);font-weight:700;letter-spacing:.02em}
 .aitems{padding:8px}
+.pz{display:grid;grid-template-columns:290px minmax(0,1fr);gap:14px;align-items:start}
+.pal{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;position:sticky;top:84px;max-height:calc(100vh - 110px);display:flex;flex-direction:column;gap:10px}
+.pbrush{background:var(--soft);border-radius:10px;padding:10px;display:grid;gap:8px;border:2px solid var(--pri)}
+.pt{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.pbv{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;min-height:30px;font-size:13px}
+.bz{font-size:15px!important;padding:3px 10px!important;font-weight:700}.bz.er{display:inline-flex;gap:6px;align-items:center;background:#fff;color:#14233a;border:1.5px dashed #14233a;border-radius:6px}
+.bl{font-weight:600;line-height:1.25}
+.pinf{display:grid;gap:3px;font-size:12px;color:var(--mute)}.pinf input{min-height:34px;font-size:14px}
+.seg2{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg2 button{border:0;background:transparent;padding:7px 4px;font-size:12px;font-weight:600;color:var(--mute);min-height:34px}.seg2 button+button{border-left:1px solid var(--line)}.seg2 button.on{background:var(--pri);color:var(--prink)}
+#palQ{width:100%}
+.ptools{display:flex;flex-wrap:wrap;gap:4px}
+.plist{overflow:auto;flex:1;min-height:120px;margin:0 -4px;padding:0 4px}
+.ps{font-size:12px;font-weight:800;margin:10px 0 4px;display:flex;align-items:center;gap:6px;position:sticky;top:0;background:var(--panel);padding:3px 0;z-index:1}
+.pg{display:grid;gap:2px}
+.pk{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:8px;padding:5px 6px;font-size:12px;color:var(--ink);min-height:34px;cursor:pointer}
+.ptools .pk{width:auto;padding:3px 8px;border-color:var(--line);font-weight:600}
+.pk:hover{background:var(--soft)}.pk.on{border-color:var(--pri);background:var(--soft);box-shadow:inset 3px 0 0 var(--orange)}
+.pk .chip{flex:none;margin:0}.pl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
+.ptop{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:end;margin-bottom:8px}.ptt{font-size:17px;font-weight:800;margin-right:auto;align-self:center}
+.pmsg{font-size:13px;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin-bottom:8px}.pmsg.bad{color:var(--acc2);border-color:var(--acc2)}
+.pzg td.pc{cursor:crosshair;min-width:84px;height:40px;user-select:none;-webkit-user-select:none}
+.pzg.m td.pc{min-width:54px;max-width:54px;width:54px;font-size:10px}.pzg.m td.pc .chip{font-size:9px;padding:0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pzg.d td.pc{min-width:260px;height:56px}
+.pzg.m td.pc .lieu{font-size:9px;padding:0 3px}
+.pzg td.pc:hover{box-shadow:inset 0 0 0 3px var(--bc);background:color-mix(in srgb,var(--bc) 18%,transparent)}
+.pzg td.pc.sel{box-shadow:inset 0 0 0 3px var(--bc);background:color-mix(in srgb,var(--bc) 35%,transparent)}
+.pzg th[data-pday],.pzg th[data-pcol],.pzg th[data-prow]{cursor:pointer}
+.pzg th[data-pday]:hover,.pzg th[data-pcol]:hover,.pzg th[data-prow]:hover{background:color-mix(in srgb,var(--bc) 30%,var(--soft));color:var(--ink)}
+.pwrap{max-height:calc(100vh - 250px)}
+details.rep{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+details.rep summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+details.rep .form{border:0;padding:12px 0 4px;max-width:620px}
+@media(max-width:900px){.pz{grid-template-columns:1fr}.pal{position:static;max-height:none}.plist{max-height:260px}.pwrap{max-height:70vh}}
 th.thk{cursor:pointer}th.thk:hover{color:var(--ink);text-decoration:underline}
 .lg{display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid transparent;border-radius:999px;padding:2px 8px;font-size:12px;color:var(--mute);min-height:28px;cursor:pointer}
 .lg:hover{border-color:var(--line);color:var(--ink);background:var(--panel)}.lg.on{border-color:var(--pri);color:var(--ink);background:var(--panel);font-weight:700}
@@ -348,7 +382,7 @@ const GRP={E:['#dccfee','Entretiens'],C:['#c3ebd9','Collectif'],P:['#fcd3d5','Ac
 const MOIS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 const MC=['janv','févr','mars','avr','mai','juin','juil','août','sept','oct','nov','déc'];
 const JOURS=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
-const ROUTES=[['aujourdhui',"Aujourd'hui"],['equipe',"Agenda de l'équipe"],['agenda','Agenda par agent'],['encoder','Encoder une période'],['tableau','Tableau de bord'],['bilan','Bilan'],['parametres','Paramètres'],['aide','Aide']];
+const ROUTES=[['aujourdhui',"Aujourd'hui"],['equipe',"Agenda de l'équipe"],['agenda','Agenda par agent'],['encoder','Encoder le planning'],['tableau','Tableau de bord'],['bilan','Bilan'],['parametres','Paramètres'],['aide','Aide']];
 const narrow=()=>matchMedia('(max-width:820px)').matches;
 const ICO={equipe:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.6-3.3 3-5 6-5s5.4 1.7 6 5M14.5 14.5c.8-.4 1.6-.5 2.5-.5 2.3 0 4 1.4 4.5 4"/>',agenda:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><circle cx="12" cy="14.5" r="2"/><path d="M8.5 19.5c.8-1.6 2-2.3 3.5-2.3s2.7.7 3.5 2.3"/>',aujourdhui:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',semaine:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 14h10"/>',mois:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h1M11 13h1M15 13h1M7 17h1M11 17h1M15 17h1"/>',encoder:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/>',tableau:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',bilan:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',parametres:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',aide:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>'};
 const svg=(d,w=20)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -702,7 +736,7 @@ function nextCell(c,a,erase){
   }
   return (!cur.l&&!cur.a.length)?null:cur;
 }
-V.encoder=()=>{
+function encForm(){
   const ab=info(F.code)?.abs;
   return `${roNote()}<div class="form" id="fForm">
   ${agPick('fa','Agent(s)',260)}
@@ -716,7 +750,129 @@ V.encoder=()=>{
   <div class="dact"><button class="btn" id="fErase" ${canW?'':'disabled'}>Effacer cette ligne sur la période</button><button class="btn pri" id="fGo" ${canW?'':'disabled'}>Encoder</button></div>
   <div class="prog" id="fProg" hidden><i></i></div></div>`;
 };
-V.encoder.ctl=()=>`<h2>Encoder une période</h2><span class="muted" style="font-size:14px;max-width:520px">Congé, formation, permanence chaque mardi… Les week-ends et jours fériés sont sautés automatiquement.</span>`;
+/* ---------- écran d'encodage au pinceau ---------- */
+const PZ=ui.pz={scope:'w',brush:null,mode:'add',info:'',q:'',undo:[],busy:false,msg:''};
+let RECENT=[];try{RECENT=JSON.parse(localStorage.getItem('cdm-recent')||'[]')}catch{}
+function pzDays(){
+  if(PZ.scope==='d')return [ui.day];
+  if(PZ.scope==='w')return [0,1,2,3,4].map(i=>addD(ui.week,i));
+  const y=cfg.annee,n=new Date(y,ui.month,0).getDate();return [...Array(n)].map((_,i)=>y+'-'+pad(ui.month)+'-'+pad(i+1)).filter(s=>{const w=pd(s).getDay();return w>0&&w<6});
+}
+function brushHtml(){const b=PZ.brush;
+  if(!b)return '<span class="muted">Choisissez un code, un lieu ou la gomme dans la palette.</span>';
+  if(b.t==='erase')return `<span class="bz er">${svg('<path d="M20 20H8l-5-5 10-10 8 8-5 5"/><path d="M6 11l7 7"/>',18)} Gomme</span><span class="muted">vide les demi-journées</span>`;
+  if(b.t==='lieu')return `<span class="lieu bz" style="background:${lieuBg(b.v)}">${esc(b.v)}</span><span class="muted">lieu de la demi-journée</span>`;
+  const i=info(b.code);return `<span class="chip bz" style="background:${bg(b.code)}">${esc(b.code)}</span><span class="bl">${esc(i?.lib||'')}${i?.abs?' <span class="muted">(absence)</span>':''}</span>`}
+function palList(){
+  const q=norm(PZ.q),m=c=>!q||norm(c.code+' '+c.lib+' '+(c.fam||'')).includes(q);
+  const on=(t,v)=>PZ.brush&&PZ.brush.t===t&&(PZ.brush.code===v||PZ.brush.v===v)?' on':'';
+  const pc=c=>`<button type="button" class="pk${on('code',c.code)}" data-pb="code|${esc(c.code)}" title="${esc(c.lib)}"><span class="chip" style="background:${bg(c.code)}">${esc(c.code)}</span><span class="pl">${esc(c.lib)}</span></button>`;
+  let h='';
+  const rec=RECENT.filter(c=>info(c)).map(c=>({code:c,lib:info(c).lib,fam:info(c).fam})).filter(m);
+  if(rec.length&&!q)h+=`<div class="ps">Récents</div><div class="pg">${rec.map(pc).join('')}</div>`;
+  const ab=(cfg.absences||[]).map(a=>({code:a.nom,lib:'Absence',fam:'Absences'})).filter(m);
+  if(ab.length)h+=`<div class="ps">Absences</div><div class="pg">${ab.map(pc).join('')}</div>`;
+  for(const f of (cfg.familles||[]).filter(f=>f.grp!=='A')){const L=(cfg.codes||[]).filter(c=>c.fam===f.nom).filter(m);if(L.length)h+=`<div class="ps"><span class="sw" style="background:${GRP[f.grp]?.[0]}"></span> ${esc(f.nom)} <span class="muted">${L.length}</span></div><div class="pg">${L.map(pc).join('')}</div>`}
+  const orph=(cfg.codes||[]).filter(c=>!(cfg.familles||[]).some(f=>f.nom===c.fam)).filter(m);if(orph.length)h+=`<div class="ps">Autres</div><div class="pg">${orph.map(pc).join('')}</div>`;
+  return h||'<p class="muted" style="padding:8px">Aucun code ne correspond.</p>';
+}
+function pzGrid(){
+  const days=pzDays(),ags=shown();
+  const head=days.map(s=>`<th colspan="2" class="pdh${isWork(s)?'':' off'}" ${isWork(s)?`data-pday="${s}" title="Appliquer à toute l'équipe ce jour-là"`:''}>${esc(fmt(s,PZ.scope==='m'?{weekday:'short',day:'numeric'}:{weekday:'long',day:'numeric',month:'short'}))}${FER[s]?' · '+esc(FER[s]):''}</th>`).join('');
+  const head2=days.map(s=>['M','A'].map(dj=>`<th class="pdh2${isWork(s)?'':' off'}" ${isWork(s)?`data-pcol="${s}|${dj}" title="Appliquer à toute l'équipe ce ${dj==='M'?'matin':'après-midi'}"`:''}>${dj==='M'?'Matin':'Ap.-midi'}</th>`).join('')).join('');
+  const rows=ags.map(a=>`<tr><th class="ag prow" data-prow="${a.id}" title="Appliquer à ${esc(a.nom)} sur toute la période">${esc(a.nom)}</th>${days.map(s=>['M','A'].map(dj=>{
+    if(!isWork(s))return '<td class="pc off"></td>';
+    const e=eff(a.id,s,dj);return `<td class="pc" data-ag="${a.id}" data-d="${s}" data-dj="${dj}">${e.x.map(x=>`<span class="chip" style="background:${bg(x.code)}">${esc(x.code)}</span>`).join('')}${e.pI?`<span class="chip virt" style="background:${bg(INACT())}">${esc(INACT())}</span>`:''}${!e.ab&&e.lieu&&e.lieu!==a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${esc(e.lieu)}</span>`:''}</td>`}).join('')).join('')}</tr>`).join('');
+  return `<table class="g pzg ${PZ.scope}"><thead><tr><th class="ag">Agent</th>${head}</tr><tr><th class="ag"></th>${head2}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+function pzTitle(){return PZ.scope==='d'?fmt(ui.day,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):PZ.scope==='w'?`Semaine du ${fmt(ui.week,{day:'numeric',month:'long'})} au ${fmt(addD(ui.week,4),{day:'numeric',month:'long'})}`:`${MOIS[ui.month-1]} ${cfg.annee}`}
+V.encoder=()=>{
+  if(!canW)return roNote()+'<div class="empty">L\'encodage est réservé aux contributeurs et aux administrateurs.</div>';
+  const seg=(k,t)=>`<button type="button" class="btn${PZ.scope===k?' pri':''}" data-pzs="${k}">${t}</button>`;
+  return `<div class="pz">
+  <aside class="pal" aria-label="Palette">
+    <div class="pbrush"><div class="pt">Pinceau</div><div id="pzBrush" class="pbv">${brushHtml()}</div>
+     <label class="pinf">Info ajoutée (facultatif)<input id="pzInfo" value="${esc(PZ.info)}" placeholder="Salle, partenaire…" autocomplete="off"></label>
+     <div class="seg2" role="group" aria-label="Mode"><button type="button" data-pzm="add" class="${PZ.mode==='add'?'on':''}">Ajouter à la case</button><button type="button" data-pzm="rep" class="${PZ.mode==='rep'?'on':''}">Remplacer la case</button></div></div>
+    <input id="palQ" type="search" placeholder="Chercher un code…" value="${esc(PZ.q)}" autocomplete="off" aria-label="Chercher un code">
+    <div class="ptools"><button type="button" class="pk${PZ.brush?.t==='erase'?' on':''}" data-pb="erase|">${svg('<path d="M20 20H8l-5-5 10-10 8 8-5 5"/><path d="M6 11l7 7"/>',16)} Gomme</button>${(cfg.lieux||[]).map(l=>`<button type="button" class="pk${PZ.brush?.t==='lieu'&&PZ.brush.v===l.nom?' on':''}" data-pb="lieu|${esc(l.nom)}"><span class="lieu" style="background:${lieuBg(l.nom)}">${esc(l.nom)}</span></button>`).join('')}</div>
+    <div id="palList" class="plist">${palList()}</div>
+  </aside>
+  <section class="pmain">
+    <div class="ptop"><div class="grp">${seg('d','Jour')}${seg('w','Semaine')}${seg('m','Mois')}</div>
+     <div class="grp"><button class="btn" data-pzn="-1" aria-label="Précédent">‹</button><button class="btn" data-pzn="0">Aujourd'hui</button><button class="btn" data-pzn="1" aria-label="Suivant">›</button></div>
+     <b class="ptt">${esc(pzTitle())}</b>${agPick('q','Agents')}
+     <button type="button" class="btn" id="pzUndo" ${PZ.undo.length?'':'disabled'}>${svg('<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',16)} Annuler</button></div>
+    <div id="pzMsg" class="pmsg" aria-live="polite">${esc(PZ.msg)||'Touchez une case pour appliquer le pinceau · glissez avec la souris pour en peindre plusieurs · touchez un jour, « Matin »/« Ap.-midi » ou un nom pour toute la ligne ou la colonne.'}</div>
+    <div class="wrap pwrap" id="pgrid" style="--bc:${PZ.brush?.t==='code'?bg(PZ.brush.code):PZ.brush?.t==='lieu'?lieuBg(PZ.brush.v):'#f39008'}">${pzGrid()}</div>
+  </section></div>
+  <details class="rep"><summary>Encodage répétitif : une période, « chaque mardi »…</summary>${encForm()}</details>`;
+};
+V.encoder.ctl=()=>`<h2>Encoder le planning</h2><span class="muted" style="font-size:14px;max-width:560px">Choisissez un code dans la palette, puis touchez les demi-journées. Tout est enregistré aussitôt et visible par l'équipe.</span>`;
+function pzSetBrush(b){PZ.brush=b;$('#pzBrush').innerHTML=brushHtml();$('#palList').innerHTML=palList();document.querySelectorAll('.ptools .pk').forEach(x=>x.classList.toggle('on',x.dataset.pb===(b.t==='erase'?'erase|':b.t==='lieu'?'lieu|'+b.v:'')));
+  $('#pgrid').style.setProperty('--bc',b.t==='code'?bg(b.code):b.t==='lieu'?lieuBg(b.v):'#f39008')}
+function pzNext(c,a){ // nouvelle valeur d'une demi-journée selon le pinceau ; undefined = inchangé
+  const b=PZ.brush,cur={l:c?.l||'',a:(c?.a||[]).map(x=>[x?.[0]||'',x?.[1]||'']).filter(x=>x[0]),x:c?.x?1:0};
+  if(b.t==='erase')return c?null:undefined;
+  if(b.t==='lieu'){cur.l=b.v;return cur}
+  const i=info(b.code),it=[b.code,PZ.info.trim()];
+  if(i?.abs||PZ.mode==='rep'||(cur.a[0]&&info(cur.a[0][0])?.abs)){cur.a=[it];if(i?.abs)cur.l='';return cur}
+  if(cur.a.some(x=>x[0]===b.code))return undefined;
+  if(cur.a.length>=4)return undefined;
+  cur.a.push(it);return cur;
+}
+async function pzApply(cells){
+  if(!PZ.brush){pzMsg('Choisissez d\'abord un code, un lieu ou la gomme dans la palette.',true);return}
+  if(PZ.busy)return;
+  const groups=new Map(),undo=[];let n=0,skip=0;
+  for(const {ag,s,dj} of cells){
+    if(!isWork(s)||!AG[ag])continue;
+    const c=getCell(ag,s,dj),nc=pzNext(c,AG[ag]);if(nc===undefined){skip++;continue}
+    const ym=s.slice(0,7),id=docId(ag,ym),k=s.slice(8)+dj;
+    if(!groups.has(id))groups.set(id,{ag,ym,p:{}});
+    groups.get(id).p[k]=nc;undo.push({ag,ym,k,prev:c?{l:c.l||'',a:c.a||[],x:c.x?1:0}:null});n++;
+  }
+  if(!n){pzMsg(skip?'Rien à changer : ces cases contiennent déjà ce code (ou 4 activités).':'Aucune demi-journée ouvrée sélectionnée.');return}
+  PZ.busy=true;pzMsg(`Enregistrement de ${n} demi-journée(s)…`);
+  try{for(const g of groups.values())await saveCells(g.ag,g.ym,g.p);
+    PZ.undo.push(undo);if(PZ.undo.length>30)PZ.undo.shift();$('#pzUndo').disabled=false;
+    if(PZ.brush.t==='code'){RECENT=[PZ.brush.code,...RECENT.filter(x=>x!==PZ.brush.code)].slice(0,10);try{localStorage.setItem('cdm-recent',JSON.stringify(RECENT))}catch{}}
+    pzMsg(`✓ ${n} demi-journée(s) enregistrée(s)${skip?` · ${skip} déjà à jour`:''}.`);
+  }catch{pzMsg('Une partie n\'a pas pu être enregistrée. Réessayez.',true)}
+  PZ.busy=false;
+}
+async function pzUndo(){
+  const u=PZ.undo.pop();if(!u)return;const groups=new Map();
+  for(const {ag,ym,k,prev} of u){const id=docId(ag,ym);if(!groups.has(id))groups.set(id,{ag,ym,p:{}});groups.get(id).p[k]=prev}
+  PZ.busy=true;pzMsg('Annulation…');try{for(const g of groups.values())await saveCells(g.ag,g.ym,g.p);pzMsg(`↶ Dernière action annulée (${u.length} demi-journée(s)).`)}catch{pzMsg('Annulation impossible.',true)}
+  PZ.busy=false;$('#pzUndo').disabled=!PZ.undo.length;
+}
+function pzMsg(t,bad){PZ.msg=t;const m=$('#pzMsg');if(m){m.textContent=t;m.classList.toggle('bad',!!bad)}}
+function pzRefresh(){const g=$('#pgrid');if(g){const sl=g.scrollLeft,st=g.scrollTop;g.innerHTML=pzGrid();g.scrollLeft=sl;g.scrollTop=st}}
+/* interactions */
+let pzDrag=null;
+document.addEventListener('pointerdown',e=>{const td=e.target.closest('#pgrid td.pc[data-ag]');if(!td||e.button>0)return;
+  pzDrag={mouse:e.pointerType==='mouse',set:new Map([[td.dataset.ag+td.dataset.d+td.dataset.dj,td]])};td.classList.add('sel');if(pzDrag.mouse)e.preventDefault()});
+document.addEventListener('pointermove',e=>{if(!pzDrag||!pzDrag.mouse)return;const td=document.elementFromPoint(e.clientX,e.clientY)?.closest('#pgrid td.pc[data-ag]');if(td){const k=td.dataset.ag+td.dataset.d+td.dataset.dj;if(!pzDrag.set.has(k)){pzDrag.set.set(k,td);td.classList.add('sel')}}});
+document.addEventListener('pointerup',()=>{if(!pzDrag)return;const L=[...pzDrag.set.values()].map(td=>({ag:td.dataset.ag,s:td.dataset.d,dj:td.dataset.dj}));pzDrag=null;pzApply(L)});
+document.addEventListener('pointercancel',()=>{if(pzDrag){pzDrag.set.forEach(td=>td.classList.remove('sel'));pzDrag=null}});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-pb],[data-pzm],[data-pzs],[data-pzn],[data-pday],[data-pcol],[data-prow],#pzUndo');if(!t||route!=='encoder')return;
+  if(t.dataset.pb!==undefined){const [k,...r]=t.dataset.pb.split('|'),v=r.join('|');pzSetBrush(k==='erase'?{t:'erase'}:k==='lieu'?{t:'lieu',v}:{t:'code',code:v});return}
+  if(t.dataset.pzm){PZ.mode=t.dataset.pzm;document.querySelectorAll('[data-pzm]').forEach(b=>b.classList.toggle('on',b===t));return}
+  if(t.dataset.pzs){PZ.scope=t.dataset.pzs;if(PZ.scope==='m')ui.month=+(addD(ui.week,2)).slice(5,7);return body()}
+  if(t.dataset.pzn!==undefined){const n=+t.dataset.pzn;
+    if(PZ.scope==='d'){if(!n)ui.day=defDay();else{let s=ui.day;do{s=addD(s,n)}while(!isWork(s)&&+s.slice(0,4)===cfg.annee);ui.day=s}ui.week=monday(ui.day)}
+    else if(PZ.scope==='w')ui.week=n?addD(ui.week,7*n):monday(defDay());
+    else ui.month=n?Math.min(12,Math.max(1,ui.month+n)):+defDay().slice(5,7);return body()}
+  if(t.id==='pzUndo')return pzUndo();
+  const days=pzDays().filter(isWork),ags=shown(),L=[];
+  if(t.dataset.pday)ags.forEach(a=>['M','A'].forEach(dj=>L.push({ag:a.id,s:t.dataset.pday,dj})));
+  if(t.dataset.pcol){const [s,dj]=t.dataset.pcol.split('|');ags.forEach(a=>L.push({ag:a.id,s,dj}))}
+  if(t.dataset.prow)days.forEach(s=>['M','A'].forEach(dj=>L.push({ag:t.dataset.prow,s,dj})));
+  if(L.length)pzApply(L);
+});
+document.addEventListener('input',e=>{if(e.target.id==='palQ'){PZ.q=e.target.value;$('#palList').innerHTML=palList()}if(e.target.id==='pzInfo')PZ.info=e.target.value});
 let fDone=false;
 function fPreview(){
   const el=$('#fRes');if(!el||fDone)return;
@@ -1288,7 +1444,19 @@ V.aide=()=>{
    <li>« Vider la demi-journée » remet la case selon l'horaire type.</li></ul>
    <div class="warn">Une <b>absence</b> se met toujours sur la <b>ligne 1</b>. Un code qui n'est pas dans la liste est refusé : demandez à un administrateur de l'ajouter.</div></section>
 
-  <section><h3>6. Encoder une période ${tag('encodeur')}</h3>
+  <section><h3>6. Encoder le planning « au pinceau » ${tag('encodeur')}</h3>
+   <p>L'écran <b>Encoder le planning</b> sert à remplir vite le planning de toute l'équipe.</p>
+   <ol><li><b>Choisissez le pinceau</b> dans la palette à gauche : un code (cherchez-le en tapant quelques lettres, ou prenez-le dans « Récents »), un <b>lieu</b> (TAD, Mission…) ou la <b>gomme</b>. Ajoutez si besoin une info (salle, partenaire…).</li>
+   <li><b>Choisissez la période</b> : Jour, Semaine ou Mois, avec les flèches ‹ ›. Le menu « Agents » limite la grille à certaines personnes.</li>
+   <li><b>Touchez les demi-journées</b> à remplir. Avec la souris, <b>maintenez et glissez</b> pour en peindre plusieurs d'un coup.</li>
+   <li>Raccourcis : touchez une <b>date</b> en haut pour toute l'équipe ce jour-là, « <b>Matin</b> » ou « <b>Ap.-midi</b> » pour toute l'équipe sur cette demi-journée, ou un <b>nom</b> pour cette personne sur toute la période affichée.</li></ol>
+   <dl><dt>Ajouter à la case</dt><dd>Le code s'ajoute aux activités déjà présentes (4 au maximum ; un code déjà présent n'est pas doublé).</dd>
+   <dt>Remplacer la case</dt><dd>Le code remplace tout le contenu de la demi-journée. Une absence remplace toujours le contenu.</dd>
+   <dt>Annuler</dt><dd>Défait la dernière action, même si elle portait sur toute une semaine.</dd></dl>
+   <div class="tip">Tout est enregistré aussitôt et apparaît chez les collègues. Le message au-dessus de la grille confirme le nombre de demi-journées enregistrées.</div></section>
+
+  <section><h3>7. Encodage répétitif ${tag('encodeur')}</h3>
+   <p>En bas de l'écran d'encodage, ouvrez <b>« Encodage répétitif »</b> pour une période avec répétition (par exemple chaque mardi).</p>
    <p>Pour un congé de plusieurs jours, une formation, ou une activité qui revient chaque semaine.</p>
    <dl>
     <dt>Agent(s)</dt><dd>Cochez un ou plusieurs agents, ou laissez « Toute l'équipe » pour tous les agents actifs.</dd>
@@ -1302,22 +1470,22 @@ V.aide=()=>{
    <div class="tip">Exemple : réunion d'équipe chaque mardi matin de février → Agent : Toute l'équipe · Du 01/02 au 28/02 · Moment : Matin · Répétition : Chaque mardi · Ligne : Activité 1 · Code : Réunion CDM.</div>
    <div class="warn">Vérifiez le résultat dans l'Agenda de l'équipe : vos collègues le voient immédiatement.</div></section>`;
   if(lvl>=2)h+=`
-  <section><h3>7. Paramètres ${tag('admin')}</h3>
+  <section><h3>8. Paramètres ${tag('admin')}</h3>
    <ul><li><b>Agents</b> : ajoutez un agent avec « + Ajouter ». Ne supprimez jamais un agent qui part : mettez <b>Actif = Non</b>, il reste dans les bilans.</li>
    <li><b>Horaire type</b> (colonne des agents → « Définir » ou « Modifier ») : pour chaque jour et chaque demi-journée, choisissez <i>Normal</i>, <i>TAD</i> (ou un autre lieu) ou <i>Inactivité (temps partiel)</i>. C'est appliqué automatiquement à toutes les semaines à partir de la date « Valable à partir du ». Un changement de régime en cours d'année ? « + Nouvel horaire à partir d'une date » : les semaines d'avant gardent l'ancien horaire.</li>
    <li><b>Activités</b> : un nouveau code se crée avec son libellé et sa famille. Le code d'une activité existante ne se modifie pas (le planning y fait référence), mais son libellé et son objectif oui.</li>
    <li><b>Lieux et absences</b> : couleur de 1 à 10 (aperçu à côté du choix).</li>
    <li><b>Familles et objectifs</b> : objectif annuel de l'équipe, et groupe de couleur (E entretiens, C collectif, P accueil/permanences, I interne, A absences).</li>
-   <li><b>Jours fériés et fermetures</b> : ils deviennent gris et sont sautés par « Encoder une période ».</li></ul>
+   <li><b>Jours fériés et fermetures</b> : ils deviennent gris et sont sautés lors de l'encodage.</li></ul>
    <div class="warn">Rien n'est appliqué tant que vous n'avez pas touché <b>Enregistrer les paramètres</b> (en bas). « Annuler les changements » revient à la version enregistrée.</div></section>
 
-  <section><h3>8. Donner un accès à un collègue ${tag('admin')}</h3>
+  <section><h3>9. Donner un accès à un collègue ${tag('admin')}</h3>
    <ol><li>Dans <b>Supabase</b> → Authentication → Users → <b>Add user</b> → Create new user : son e-mail, un mot de passe provisoire, cochez « Auto Confirm User ».</li>
    <li>Dans l'app, <b>Paramètres → Accès à l'application</b> : ajoutez le même e-mail et choisissez le rôle (Lecteur, Contributeur ou Administrateur).</li>
    <li>Communiquez-lui l'adresse de l'app et son mot de passe provisoire (de vive voix, pas dans le même e-mail que l'adresse).</li></ol>
    <p><b>Mot de passe oublié</b> : dans Supabase, supprimez l'utilisateur puis recréez-le avec un nouveau mot de passe provisoire. Son rôle est conservé, car il est lié à son e-mail. <b>Départ</b> : « Retirer » dans la liste des accès, puis supprimez son compte dans Supabase.</p></section>
 
-  <section><h3>9. Sauvegarde, import et nouvelle année ${tag('admin')}</h3>
+  <section><h3>10. Sauvegarde, import et nouvelle année ${tag('admin')}</h3>
    <ul><li><b>Télécharger une sauvegarde (.xlsx)</b> : tout le planning de l'année et les paramètres. Faites-le chaque semaine et rangez le fichier sur le serveur de l'équipe. La version gratuite de Supabase ne garde pas de sauvegarde.</li>
    <li><b>Importer depuis Excel</b> : remplace les paramètres et tout le planning de l'année par ceux du fichier (votre Excel d'origine ou une sauvegarde).</li>
    <li><b>Nouvelle année</b> : changez l'année dans Paramètres, mettez à jour les fériés, enregistrez. Le planning de l'année précédente reste en base.</li></ul>
@@ -1355,7 +1523,7 @@ function render(full){
   $('#pgTitle').textContent=(ROUTES.find(x=>x[0]===rt)||[])[1]||'';document.body.classList.remove('side-o');$('#scrim').hidden=true;
   if(!cfg){$('#view').innerHTML=cfgLoaded?`<div class="empty">Le planning n'est pas encore configuré.${canA?'':' Demandez à l\'administrateur de l\'initialiser.'}</div>`:'<div class="empty">Chargement…</div>';return}
   if(rt!==route||full){route=rt;$('#view').innerHTML=`<div class="ctl" id="ctl">${V[rt].ctl()}</div>${rt==='encoder'||rt==='parametres'||rt==='aide'?'':roNote()}<div id="body"></div>`}
-  else if(rt==='encoder'||rt==='parametres'){if(rt==='encoder')fPreview();return}
+  else if(rt==='encoder'||rt==='parametres'){if(rt==='encoder'){fPreview();pzRefresh()}return}
   $('#body').innerHTML=V[rt]();itApply();
   if(rt==='encoder')fPreview();
   if(rt==='parametres')loadAcc();
