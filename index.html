@@ -241,6 +241,7 @@ th.off.n,td.off.n{width:16px;min-width:16px;max-width:16px;padding:3px 1px;font-
 .mo td.cell{width:74px;min-width:74px;max-width:74px;padding:2px;height:30px;vertical-align:top}
 .mo .c1{display:block;white-space:normal;overflow-wrap:anywhere;border-radius:3px;padding:1px 3px;font-size:10.5px;line-height:12px;color:#1b1b1b;margin-bottom:2px}
 .xn{font-weight:800;margin:0 2px;font-size:.95em}
+.mi{display:block;flex-basis:100%;font-size:10px;line-height:12px;color:var(--mute);padding-left:24px;overflow-wrap:anywhere}.mo .mi{padding-left:2px;font-size:9.5px}
 .mo .more{font-size:10px;color:var(--mute)}
 .lieu{display:inline-block;font-size:11px;padding:0 5px;border-radius:3px;color:#1b1b1b;border:1px solid rgba(0,0,0,.25)}
 .mo .lb{display:block;height:4px;border-radius:2px;margin-bottom:2px}
@@ -597,7 +598,8 @@ V.mois=()=>{
       const tip=x.map(z=>z.code+' — '+(info(z.code)?.lib||'?')+(z.info?' ('+z.info+')':'')).join('\n')+(e.pI?INACT()+' (horaire type)':'')+(unus?'\nLieu : '+e.lieu+(e.lieuV?' (horaire type)':''):'');
       const lb=unus?`<span class="lb${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}"></span>`:'';
       const c1=x[0]?grpX(x).map(g=>chipG(g,'c1')).join(''):e.pI?`<span class="c1 virt" style="background:${bg(INACT())}">${esc(INACT())}</span>`:'';
-      return `<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}" title="${esc(tip)}">${lb}${c1}</td>`;
+      const inf=x.filter(z=>z.info).map(z=>z.info);
+      return `<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}" title="${esc(tip)}">${lb}${c1}${inf.length?`<span class="mi">${esc(inf.join(' · '))}</span>`:''}</td>`;
     }).join(''):`<td class="off n"></td>`).join('')}</tr>`).join('');
   return emptyNote()+legend()+`<div class="wrap"><table class="g mo"><thead><tr><th class="ag" rowspan="2">Agent</th>${head}</tr><tr>${head2}</tr></thead><tbody>${rows}</tbody></table></div><p class="muted" style="font-size:13px">Barre de couleur au-dessus d'une case = lieu inhabituel. Pastille ou barre en pointillé = issue de l'horaire type de l'agent. Touchez une date en haut pour ouvrir sa semaine. Survolez une case pour le détail, cliquez pour modifier.</p>`;
 };
@@ -691,7 +693,7 @@ V.agenda=()=>{
   const weeks=[];for(let w=monday(first);w<=last;w=addD(w,7))weeks.push(w);
   const all=[];weeks.forEach(w=>[0,1,2,3,4].forEach(i=>{const s=addD(w,i);if(s.slice(0,7)===first.slice(0,7))all.push(s)}));
   const mini=(s,dj)=>{const e=eff(id,s,dj);const c=e.x[0]?grpX(e.x).map(g=>chipG(g)).join(''):e.pI?`<span class="chip virt" style="background:${bg(INACT())}">${esc(INACT())}</span>`:'<span class="muted">·</span>';
-    const l=!e.ab&&e.lieu&&e.lieu!==e.a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${esc(e.lieu)}</span>`:'';return `<div class="mm"><span class="mk">${dj==='M'?'M':'AM'}</span>${c}${l}</div>`};
+    const l=!e.ab&&e.lieu&&e.lieu!==e.a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${esc(e.lieu)}</span>`:'';const inf=e.x.filter(z=>z.info).map(z=>z.info);return `<div class="mm"><span class="mk">${dj==='M'?'M':'AM'}</span>${c}${l}${inf.length?`<span class="mi">${esc(inf.join(' · '))}</span>`:''}</div>`};
   return emptyNote()+agSummary(id,all)+`<div class="wrap" style="max-height:none"><table class="agm"><thead><tr>${['Lundi','Mardi','Mercredi','Jeudi','Vendredi'].map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${weeks.map(w=>`<tr>${[0,1,2,3,4].map(i=>{const s=addD(w,i),inm=s.slice(0,7)===first.slice(0,7);
     return `<td class="${inm?'':'out'}${s===TODAY?' today':''}${isWork(s)?'':' fer'}" ${inm?`data-agweek="${w}" data-agd="${s}" tabindex="0" title="Voir la semaine"`:''}><div class="dn">${+s.slice(8)}${FER[s]&&inm?` <small>${esc(FER[s])}</small>`:''}</div>${inm&&isWork(s)?mini(s,'M')+mini(s,'A'):''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="muted hint" style="margin-top:8px">Touchez un jour pour voir sa semaine en détail.</p>`;
 };
