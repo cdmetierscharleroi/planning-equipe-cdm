@@ -93,7 +93,8 @@ body.side-c .stog{justify-content:center;padding:8px 0}body.side-c .stog svg{tra
 .ptop{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:end;margin-bottom:8px}.ptt{font-size:17px;font-weight:800;margin-right:auto;align-self:center}
 .pmsg{font-size:13px;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin-bottom:8px}.pmsg.bad{color:var(--acc2);border-color:var(--acc2)}
 .pzg td.pc{cursor:crosshair;min-width:84px;height:40px;user-select:none;-webkit-user-select:none}
-.pzg.m td.pc{min-width:54px;max-width:54px;width:54px;font-size:10px}.pzg.m td.pc .chip{font-size:9px;padding:0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pzg.m td.pc{min-width:54px;max-width:54px;width:54px;font-size:10px}.pzg.m td.pc .chip{font-size:9.5px;padding:1px 3px;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:11px;display:block;margin:0 0 2px}
+.pzg.m td.pc{min-width:70px;max-width:70px;width:70px}
 .pzg.d td.pc{min-width:260px;height:56px}
 .pzg.m td.pc .lieu{font-size:9px;padding:0 3px}
 .pzg td.pc:hover{box-shadow:inset 0 0 0 3px var(--bc);background:color-mix(in srgb,var(--bc) 18%,transparent)}
@@ -136,7 +137,7 @@ table.agm{border-collapse:collapse;width:100%;table-layout:fixed;background:var(
 .agm td:hover{background:var(--soft)}.agm td.out{background:var(--we);cursor:default;opacity:.5}.agm td.fer{background:var(--we)}
 .agm td.today{outline:2px solid var(--blue);outline-offset:-2px}
 .agm .dn{font-weight:800;font-size:14px;margin-bottom:4px}.agm .dn small{font-weight:500;color:var(--mute);font-size:11px}
-.mm{display:flex;gap:4px;align-items:center;flex-wrap:wrap;font-size:11px;margin:2px 0}.mm .mk{font-weight:700;color:var(--mute);width:20px}.mm .chip{font-size:10px;padding:0 4px;margin:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}.mm .lieu{font-size:10px;padding:0 3px}
+.mm{display:flex;gap:4px;align-items:center;flex-wrap:wrap;font-size:11px;margin:2px 0}.mm .mk{font-weight:700;color:var(--mute);width:20px}.mm .chip{font-size:10px;padding:0 4px;margin:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:13px}.mm .lieu{font-size:10px;padding:0 3px}
 @media(max-width:1100px){.agw{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
 @media(max-width:600px){.agw{grid-template-columns:1fr}.agm td{height:auto;padding:3px}.mm .chip{font-size:9px}.agm th{font-size:11px;padding:4px}}
 @media print{#side,.topbar,#scrim,.ctl .grp,.ctl label,#agPrint,.hint{display:none!important}.app,.mainc{display:block}main{padding:0}body{background:#fff}.agd,.agm td{break-inside:avoid}.wrap{max-height:none!important;overflow:visible}}
@@ -237,8 +238,8 @@ td.cell:hover{outline:2px solid var(--blue);outline-offset:-2px}
 td.off,th.off{background:var(--we)!important;color:var(--mute)}
 th.off.n,td.off.n{width:16px;min-width:16px;max-width:16px;padding:3px 1px;font-size:10px;text-align:center}
 .wk td.cell{min-width:118px;max-width:170px}
-.mo td.cell{width:58px;min-width:58px;max-width:58px;padding:2px;height:30px;vertical-align:top}
-.mo .c1{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:3px;padding:0 3px;font-size:11px;line-height:17px;color:#1b1b1b;margin-bottom:2px}
+.mo td.cell{width:74px;min-width:74px;max-width:74px;padding:2px;height:30px;vertical-align:top}
+.mo .c1{display:block;white-space:normal;overflow-wrap:anywhere;border-radius:3px;padding:1px 3px;font-size:10.5px;line-height:12px;color:#1b1b1b;margin-bottom:2px}
 .xn{font-weight:800;margin:0 2px;font-size:.95em}
 .mo .more{font-size:10px;color:var(--mute)}
 .lieu{display:inline-block;font-size:11px;padding:0 5px;border-radius:3px;color:#1b1b1b;border:1px solid rgba(0,0,0,.25)}
@@ -277,7 +278,7 @@ tr.ina .ag{color:var(--mute);font-style:italic}
  .ctl label{flex:1 1 140px}.ctl label input,.ctl label select{width:100%}
  .wrap{max-height:calc(100dvh - 200px)}
  table.g .ag{min-width:76px;max-width:96px;white-space:normal;font-size:12px}
- .mo td.cell{width:46px;min-width:46px;max-width:46px}
+ .mo td.cell{width:62px;min-width:62px;max-width:62px}.mo .c1{font-size:9.5px;line-height:11px}
  .legend{font-size:11px;gap:3px 8px}
  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:10px}.kpi b{font-size:22px}
  .help dl{grid-template-columns:1fr}.help dt{margin-top:6px}
