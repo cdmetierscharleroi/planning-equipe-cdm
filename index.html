@@ -88,6 +88,14 @@ button{cursor:pointer}
 .icday button{border:0;background:transparent;color:var(--mute);font-size:16px;line-height:1;width:22px;height:22px;border-radius:50%;cursor:pointer;min-height:auto;padding:0}.icday button:hover{background:var(--line);color:var(--ink)}
 .icprev{font-size:14px;padding:8px 12px;border-radius:8px;background:var(--soft)}
 #icsGo:disabled{opacity:.5;cursor:not-allowed}
+
+.pgd{border-bottom:1px solid var(--line)}.pgd:last-child{border-bottom:0}
+.pgd>summary.ps{list-style:none;cursor:pointer;margin:0;padding:8px 4px;border-radius:6px;font-size:13px}.pgd>summary::-webkit-details-marker{display:none}
+.pgd>summary.ps:hover{background:var(--soft)}
+.pgn{margin-left:auto;font-size:11px;font-weight:700;color:var(--mute);background:var(--soft);border-radius:999px;padding:0 7px}
+.pgc{display:inline-flex;color:var(--mute);transition:transform .15s}.pgd[open] .pgc{transform:rotate(180deg)}
+.pgd .pg{padding:0 0 8px}
+.pgtools{display:flex;gap:6px;justify-content:flex-end;margin:4px 0 2px}.pgtools button{border:0;background:transparent;color:var(--mute);font-size:12px;font-weight:600;cursor:pointer;padding:2px 4px;min-height:auto;text-decoration:underline}.pgtools button:hover{color:var(--ink)}
 </style>
 <style>
 /* --- mise en page : panneau latéral + barre du haut + menu de compte --- */
@@ -945,15 +953,19 @@ function palList(){
   const q=norm(PZ.q).trim(),qw=q.split(/\s+/).filter(Boolean),m=c=>{if(!qw.length)return true;const W=norm(c.code+' '+c.lib+' '+(c.fam||'')).split(/[^a-z0-9]+/).filter(Boolean);return qw.every(x=>W.some(y=>y.startsWith(x)))};
   const on=(t,v)=>PZ.brush&&PZ.brush.t===t&&(PZ.brush.code===v||PZ.brush.v===v)?' on':'';
   const pc=c=>`<button type="button" class="pk${on('code',c.code)}" data-pb="code|${esc(c.code)}" title="${esc(c.lib)}"><span class="chip" style="background:${bg(c.code)}">${esc(c.code)}</span><span class="pl">${esc(c.lib)}</span></button>`;
-  let h='';
+  let h='';PZ.open=PZ.open||{rec:true};
+  const grp=(k,title,L)=>{const op=q||PZ.open[k];return `<details class="pgd" data-pgk="${esc(k)}" ${op?'open':''}><summary class="ps">${title}<span class="pgn">${L.length}</span><span class="pgc">${svg('<path d="M6 9l6 6 6-6"/>',16)}</span></summary><div class="pg">${L.map(pc).join('')}</div></details>`};
   const rec=RECENT.filter(c=>info(c)).map(c=>({code:c,lib:info(c).lib,fam:info(c).fam})).filter(m);
-  if(rec.length&&!q)h+=`<div class="ps">Récents</div><div class="pg">${rec.map(pc).join('')}</div>`;
+  if(rec.length&&!q)h+=grp('rec','Récents',rec);
   const ab=(cfg.absences||[]).map(a=>({code:a.nom,lib:'Absence',fam:'Absences'})).filter(m);
-  if(ab.length)h+=`<div class="ps">Absences</div><div class="pg">${ab.map(pc).join('')}</div>`;
-  for(const f of (cfg.familles||[]).filter(f=>f.grp!=='A')){const L=(cfg.codes||[]).filter(c=>c.fam===f.nom).filter(m);if(L.length)h+=`<div class="ps"><span class="sw" style="background:${GRP[f.grp]?.[0]}"></span> ${esc(f.nom)} <span class="muted">${L.length}</span></div><div class="pg">${L.map(pc).join('')}</div>`}
-  const orph=(cfg.codes||[]).filter(c=>!(cfg.familles||[]).some(f=>f.nom===c.fam)).filter(m);if(orph.length)h+=`<div class="ps">Autres</div><div class="pg">${orph.map(pc).join('')}</div>`;
+  if(ab.length)h+=grp('abs','Absences',ab);
+  for(const f of (cfg.familles||[]).filter(f=>f.grp!=='A')){const L=(cfg.codes||[]).filter(c=>c.fam===f.nom).filter(m);if(L.length)h+=grp('f:'+f.nom,`<span class="sw" style="background:${GRP[f.grp]?.[0]}"></span> ${esc(f.nom)}`,L)}
+  const orph=(cfg.codes||[]).filter(c=>!(cfg.familles||[]).some(f=>f.nom===c.fam)).filter(m);if(orph.length)h+=grp('autres','Autres',orph);
+  if(h&&!q)h=`<div class="pgtools"><button type="button" data-pgall="1">Tout déplier</button><button type="button" data-pgall="0">Tout replier</button></div>`+h;
   return h||'<p class="muted" style="padding:8px">Aucun code ne correspond.</p>';
 }
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details.pgd')&&!norm(PZ.q||'').trim()){PZ.open=PZ.open||{};PZ.open[d.dataset.pgk]=d.open}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pgall]');if(!b)return;const o=b.dataset.pgall==='1';PZ.open=PZ.open||{};document.querySelectorAll('details.pgd').forEach(d=>{d.open=o;PZ.open[d.dataset.pgk]=o})});
 function pzGrid(){
   const days=pzDays(),ags=shown();
   const head=days.map(s=>`<th colspan="2" class="pdh${isWork(s)?'':' off'}" ${isWork(s)?`data-pday="${s}" title="Appliquer à toute l'équipe ce jour-là"`:''}>${esc(fmt(s,PZ.scope==='m'?{weekday:'short',day:'numeric'}:{weekday:'long',day:'numeric',month:'short'}))}${FER[s]?' · '+esc(FER[s]):''}</th>`).join('');
@@ -1781,7 +1793,7 @@ V.aide=()=>{
 
   <section><h3>6. Encoder le planning « au pinceau » ${tag('encodeur')}</h3>
    <p>L'écran <b>Encoder le planning</b> sert à remplir vite le planning de toute l'équipe.</p>
-   <ol><li><b>Choisissez le pinceau</b> dans la palette à gauche : un code — tapez quelques lettres dans « Rechercher une activité » (par exemple « entretien », « tel », « congé ») et choisissez dans les propositions, avec la souris ou les flèches puis Entrée — ou prenez-le dans « Récents », un <b>lieu</b> (TAD, Mission…) ou la <b>gomme</b>. Ajoutez si besoin une info (salle, partenaire…).</li>
+   <ol><li><b>Choisissez le pinceau</b> dans la palette à gauche (les familles — Absences, Entretiens individuels… — se déplient et se replient d'un clic ; « Tout déplier / Tout replier » au-dessus) : un code — tapez quelques lettres dans « Rechercher une activité » (par exemple « entretien », « tel », « congé ») et choisissez dans les propositions, avec la souris ou les flèches puis Entrée — ou prenez-le dans « Récents », un <b>lieu</b> (TAD, Mission…) ou la <b>gomme</b>. Ajoutez si besoin une info (salle, partenaire…).</li>
    <li><b>Choisissez la période</b> : Jour, Semaine ou Mois, avec les flèches ‹ ›. Le menu « Agents » limite la grille à certaines personnes.</li>
    <li><b>Touchez les demi-journées</b> à remplir. Avec la souris, <b>maintenez et glissez</b> pour en peindre plusieurs d'un coup.</li>
    <li>Raccourcis : touchez une <b>date</b> en haut pour toute l'équipe ce jour-là, « <b>Matin</b> » ou « <b>Ap.-midi</b> » pour toute l'équipe sur cette demi-journée, ou un <b>nom</b> pour cette personne sur toute la période affichée.</li></ol>
