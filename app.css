@@ -915,3 +915,19 @@ small{font-size:max(11px,.85em)}
  .hsc{width:24px;height:24px}
  .fa-sw2,.fa-agr label{min-height:44px}
 }
+
+/* anniversaires */
+.bday{display:inline-block;margin-left:4px;font-size:14px;line-height:1;cursor:help;animation:bdwig 2.4s ease-in-out infinite}
+@keyframes bdwig{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-12deg)}96%{transform:rotate(12deg)}}
+@media (prefers-reduced-motion:reduce){.bday,.bdconf i,.bdcake{animation:none!important}}
+.mjbd{margin-top:10px;padding:10px 12px;border-radius:10px;background:linear-gradient(135deg,#fff4e3,#fde7ef);color:#3a2410;font-size:13.5px}
+.mjbd p{margin:2px 0}.mjbd .muted{color:#7a5a3a}
+.fa-bd{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.fa-bd .plf{min-width:110px}
+.fa-bdok{display:flex;align-items:center;gap:8px;font-size:13.5px;min-height:40px}
+.bddlg{max-width:440px;width:calc(100vw - 32px);padding:0!important;overflow:hidden;border:0!important;border-radius:18px!important;text-align:center}
+.bdin{position:relative;padding:28px 26px 24px}.bdin h2{margin:8px 0;font-size:24px;color:#e30613}.bdin p{margin:0 0 18px;font-size:15px}
+.bdcake{font-size:64px;line-height:1;animation:bdpop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bdpop{from{transform:scale(.2) rotate(-20deg);opacity:0}}
+.bdconf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bdconf i{position:absolute;top:-12px;left:var(--x);width:8px;height:14px;background:var(--c);border-radius:2px;transform:rotate(var(--r));animation:bdfall 3.2s linear var(--d) 2 forwards}
+@keyframes bdfall{to{transform:translateY(420px) rotate(calc(var(--r) + 540deg))}}

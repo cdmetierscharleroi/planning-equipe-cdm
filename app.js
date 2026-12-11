@@ -99,6 +99,13 @@ function defDay(){
 }
 const monday=s=>{const w=pd(s).getDay()||7;return addD(s,1-w)};
 
+
+/* ---------- anniversaires (jour et mois seulement, jamais l'année) ---------- */
+function bdDay(a,y){const m=a?.annivOk!==false&&/^\d\d-\d\d$/.test(a?.anniv||'')?a.anniv:'';if(!m)return '';let d=y+'-'+m;if(m==='02-29'&&!(y%4===0&&(y%100||y%400===0)))d=y+'-02-28';
+  let g=0;while(!isWork(d)&&g++<6)d=addD(d,-1);return d}   /* fêté le jour ouvré précédent si week-end ou férié */
+const bdOn=(a,s)=>!!a&&bdDay(a,+s.slice(0,4))===s;
+function cake(a,days){const L=[].concat(days);const s=L.find(x=>bdOn(a,x));if(!s)return '';const real=(s.slice(0,4))+'-'+a.anniv;
+  return ` <span class="bday" title="${esc(`Anniversaire de ${a.nom} : ${fmt(real,{weekday:'long',day:'numeric',month:'long'})}${real!==s?` (fêté le ${fmt(s,{weekday:'long',day:'numeric'})})`:''}`)}" aria-label="Anniversaire">🎂</span>`}
 /* ---------- rendering helpers ---------- */
 function grpX(x){const m=[];for(const a of x){const g=m.find(z=>z.code===a.code);if(g){g.n++;if(a.info)g.infos.push(a.info)}else m.push({code:a.code,n:1,infos:a.info?[a.info]:[]})}return m}
 const chipG=(g,cls='chip',extra='')=>`<span class="${cls}" data-code="${esc(g.code)}" style="background:${bg(g.code)}" title="${esc(g.code+' — '+(info(g.code)?.lib||'Code inconnu')+(g.n>1?' ×'+g.n:'')+(g.infos.length?' — '+g.infos.join(' · '):''))}"${extra}>${cls==='c1'&&g.n>1?`<b class="xn">${g.n}×</b>`:''}${esc(g.code)}${cls!=='c1'&&g.n>1?`<b class="xn">×${g.n}</b>`:''}</span>`;
@@ -175,6 +182,26 @@ const roNote=()=>canW?'':`<div class="note">Vous consultez le planning (consulta
 document.addEventListener('mouseover',e=>{const c=e.target.closest?.('#tBi td,#tBi th');const t=$('#tBi');if(!t)return;t.querySelectorAll('.hc').forEach(x=>x.classList.remove('hc'));if(!c||c.cellIndex<2)return;const i=c.cellIndex;t.querySelectorAll('tr').forEach(r=>r.cells[i]?.classList.add('hc'))});
 
 /* Ma journée : avec qui je travaille, et ce qui arrive */
+function mjBd(a,s){const L=agents().filter(o=>o.id!==a.id&&bdOn(o,s)).map(o=>esc(o.nom));const me=bdOn(a,s);
+  const nx=[];for(let i=1;i<=7;i++){const d=addD(s,i);agents().forEach(o=>{if(o.id!==a.id&&bdOn(o,d))nx.push(`${esc(o.nom)} <span class="muted">(${esc(fmt(d,{weekday:'short',day:'numeric'}))})</span>`)})}
+  if(!L.length&&!me&&!nx.length)return '';
+  return `<div class="mjbd">${me?`<p><b>🎉 Joyeux anniversaire, ${esc(String(a.nom).split(/\s+/)[0])} !</b></p>`:''}${L.length?`<p>🎂 Anniversaire ${s===TODAY?'aujourd\'hui':'ce jour-là'} : <b>${L.join(', ')}</b></p>`:''}${nx.length?`<p class="muted">Bientôt : ${nx.join(', ')}</p>`:''}</div>`}
+
+/* message d'anniversaire à la connexion (une fois par jour) */
+function bdGreet(){if(!cfg||!ready)return;const k='cdm-bd-'+TODAY;let seen={};try{seen=JSON.parse(localStorage.getItem(k)||'{}')}catch{}
+  const me=myAgent();
+  if(me&&bdOn(me,TODAY)&&!seen.me){seen.me=1;bdParty(me)}
+  const L=agents().filter(o=>o.id!==me?.id&&bdOn(o,TODAY));
+  if(L.length&&!seen.team){seen.team=1;alertShow('bd',`🎂 Aujourd'hui, c'est l'anniversaire de ${L.map(o=>o.nom).join(', ').replace(/, ([^,]*)$/,' et $1')} : pensez à le lui souhaiter !`,{kind:'ok',auto:15000})}
+  try{localStorage.setItem(k,JSON.stringify(seen))}catch{}}
+function bdParty(a){let d=$('#bdDlg');if(!d){d=document.createElement('dialog');d.id='bdDlg';d.className='bddlg';document.body.append(d)}
+  const real=TODAY.slice(0,4)+'-'+a.anniv,pren=String(a.nom).split(/\s+/)[0];
+  d.innerHTML=`<div class="bdconf" aria-hidden="true">${Array.from({length:36},(_,i)=>`<i style="--x:${(i*37)%100}%;--d:${(i%7)*0.25}s;--c:${['#e30613','#f39200','#68c8f1','#5fb883','#c9b8e8','#ffd23f'][i%6]};--r:${(i*53)%360}deg"></i>`).join('')}</div>
+   <div class="bdin"><div class="bdcake" aria-hidden="true">🎂</div><h2>Joyeux anniversaire, ${esc(pren)} !</h2>
+   <p>Toute l'équipe de la Cité des Métiers vous souhaite une très belle journée${real!==TODAY?` (et un joyeux anniversaire pour ${esc(fmt(real,{weekday:'long'}))})`:''}.</p>
+   <button type="button" class="btn pri" data-bdok>Merci ! 🎉</button></div>`;
+  d.querySelector('[data-bdok]').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.showModal()}
+
 function mjWith(a,s){
   if(!isWork(s))return `<section class="mjc"><h4>Avec moi</h4><p class="muted" style="margin:0">${esc(FER[s]||'Jour non ouvré')}.</p></section>`;
   const O=agents().filter(o=>o.id!==a.id);
@@ -187,7 +214,7 @@ function mjWith(a,s){
       ${here.length?`<details class="mjwd"><summary>Aussi ${e.lieu==='TAD'?'en TAD':'sur place ('+esc(e.lieu)+')'} : ${here.length} collègue${here.length>1?'s':''}</summary><p class="mjwl">${here.join(', ')}</p></details>`:''}</div>`};
   const abs=O.filter(o=>['M','A'].some(dj=>{const f=eff(o.id,s,dj);return f.ab&&!f.pI&&!isInact(f.x[0]?.code||'')})).map(o=>esc(o.nom));
   return `<section class="mjc"><h4>Avec moi <span class="muted">${s===TODAY?'aujourd\'hui':esc(fmt(s,{weekday:'long',day:'numeric'}))}</span></h4>${part('M')}${part('A')}
-    <p class="mjwl mjab">${abs.length?`Absent${abs.length>1?'s':''} (au moins une demi-journée) : ${abs.join(', ')}`:'Aucun collègue absent.'}</p></section>`;
+    ${mjBd(a,s)}<p class="mjwl mjab">${abs.length?`Absent${abs.length>1?'s':''} (au moins une demi-journée) : ${abs.join(', ')}`:'Aucun collègue absent.'}</p></section>`;
 }
 function mjNext(a,s){
   const end=addD(s,42),FG={};(cfg.familles||[]).forEach(f=>FG[f.nom]=f.grp);
@@ -278,7 +305,7 @@ V.aujourdhui=()=>{
   const L=e=>e.ab?'—':esc(e.lieu)+(e.lieuV?' <span class="muted">(horaire type)</span>':'');
   const rows=ags.filter(a=>!ui.af||st[a.id][ui.af]).map(a=>{
     const m=eff(a.id,s,'M'),p=eff(a.id,s,'A');
-    return `<tr><td class="ag">${esc(a.nom)}</td>${[['M',m],['A',p]].map(([dj,e])=>`<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}"><span class="muted" style="font-size:12px">${L(e)}</span><br>${chips(e,1)||'<span class="muted">—</span>'}</td>`).join('')}</tr>`;
+    return `<tr><td class="ag">${esc(a.nom)}${cake(a,s)}</td>${[['M',m],['A',p]].map(([dj,e])=>`<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}"><span class="muted" style="font-size:12px">${L(e)}</span><br>${chips(e,1)||'<span class="muted">—</span>'}</td>`).join('')}</tr>`;
   }).join('');
   const K=(k,t)=>`<button type="button" class="kpi kb${ui.af===k?' on':''}" data-af="${k}" aria-pressed="${ui.af===k}"><b>${n[k]}</b><span>${t}</span></button>`;
   return emptyNote()+sideL(`
@@ -297,12 +324,12 @@ V.semaine=()=>{
     const s=days[ui.wday];
     const pick=`<div class="daypick" role="tablist">${days.map((d,i)=>`<button class="btn${i===ui.wday?' on':''}" data-go="wday:${i}" role="tab" aria-selected="${i===ui.wday}">${esc(fmt(d,{weekday:'short',day:'numeric'}))}</button>`).join('')}</div>`;
     if(!isWork(s))return emptyNote()+pick+`<div class="empty">${esc(fmt(s))} : ${esc(FER[s]||'jour non ouvré')}.</div>`;
-    const rows=shown().map(a=>`<tr><td class="ag">${esc(a.nom)}</td>${['M','A'].map(dj=>`<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}">${chips(eff(a.id,s,dj))||'<span class="muted">—</span>'}</td>`).join('')}</tr>`).join('');
+    const rows=shown().map(a=>`<tr><td class="ag">${esc(a.nom)}${cake(a,s)}</td>${['M','A'].map(dj=>`<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}">${chips(eff(a.id,s,dj))||'<span class="muted">—</span>'}</td>`).join('')}</tr>`).join('');
     return emptyNote()+pick+legend()+`<div class="wrap"><table class="g wk" style="width:100%"><thead><tr><th class="ag">Agent</th><th style="width:45%">${dji('M')} Matin</th><th style="width:45%">${dji('A')} Après-midi</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
   const head=days.map(s=>`<th colspan="2" class="${isWork(s)?'':'off'}">${esc(fmt(s,{weekday:'short',day:'numeric',month:'short'}))}${FER[s]?' · '+esc(FER[s]):''}</th>`).join('');
   const head2=days.map(s=>`<th class="${isWork(s)?'':'off'}">${dji('M',13)} Matin</th><th class="${isWork(s)?'':'off'}">${dji('A',13)} Après-midi</th>`).join('');
-  const rows=shown().map(a=>`<tr><td class="ag">${esc(a.nom)}</td>${days.map(s=>['M','A'].map(dj=>isWork(s)?`<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}">${chips(eff(a.id,s,dj))}</td>`:`<td class="off"></td>`).join('')).join('')}</tr>`).join('');
+  const rows=shown().map(a=>`<tr><td class="ag">${esc(a.nom)}${cake(a,days)}</td>${days.map(s=>['M','A'].map(dj=>isWork(s)?`<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}">${chips(eff(a.id,s,dj))}</td>`:`<td class="off"></td>`).join('')).join('')}</tr>`).join('');
   return emptyNote()+legend()+`<div class="wrap"><table class="g wk"><thead><tr><th class="ag">Agent</th>${head}</tr><tr><th class="ag"></th>${head2}</tr></thead><tbody>${rows}</tbody></table></div>`;
 };
 V.semaine.ctl=()=>`<h2>Semaine du ${esc(fmt(ui.week,{day:'numeric',month:'long'}))} au ${esc(fmt(addD(ui.week,4),{day:'numeric',month:'long',year:'numeric'}))}</h2>
@@ -313,7 +340,7 @@ V.mois=()=>{
   const ds=[...Array(n)].map((_,i)=>y+'-'+pad(m)+'-'+pad(i+1));
   const head=ds.map(s=>isWork(s)?`<th colspan="2" class="thk" data-eqweek="${s}" title="Voir cette semaine">${JOURS[pd(s).getDay()]} ${+s.slice(8)}</th>`:`<th class="off n" rowspan="2" title="${esc(FER[s]||'Week-end')}">${+s.slice(8)}</th>`).join('');
   const head2=ds.filter(isWork).map(()=>`<th title="Matin">${dji('M',13)}</th><th title="Après-midi">${dji('A',13)}</th>`).join('');
-  const rows=shown().map(a=>`<tr><td class="ag">${esc(a.nom)}</td>${ds.map(s=>isWork(s)?['M','A'].map(dj=>{
+  const rows=shown().map(a=>`<tr><td class="ag">${esc(a.nom)}${cake(a,ds)}</td>${ds.map(s=>isWork(s)?['M','A'].map(dj=>{
       const e=eff(a.id,s,dj),x=e.x,unus=e.lieu&&e.lieu!==a.lieu;if(!x.length&&!e.pI&&!unus)return `<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}"></td>`;
       const tip=x.map(z=>z.code+' — '+(info(z.code)?.lib||'?')+(z.info?' ('+z.info+')':'')).join('\n')+(e.pI?INACT()+' (horaire type)':'')+(unus?'\nLieu : '+e.lieu+(e.lieuV?' (horaire type)':''):'');
       const lb=unus?`<span class="lb${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}"></span>`:'';
@@ -503,7 +530,7 @@ V.agenda=()=>{
   const g=agState(),id=g.id;if(!id)return '<div class="empty">Aucun agent.</div>';
   if(g.mode==='w'){
     const days=[0,1,2,3,4].map(i=>addD(g.week,i));
-    return emptyNote()+sideL(`<div class="agw">${days.map(s=>`<section class="agd${s===TODAY?' today':''}${isWork(s)?'':' off'}"><h4>${esc(fmt(s,{weekday:'long',day:'numeric',month:'long'}))}</h4>${isWork(s)?agHalf(id,s,'M')+agHalf(id,s,'A'):`<div class="muted aga" style="padding:12px">${esc(FER[s]||'Jour non ouvré')}</div>`}</section>`).join('')}</div>`,agSummary(id,days,true),'Résumé');
+    return emptyNote()+sideL(`<div class="agw">${days.map(s=>`<section class="agd${s===TODAY?' today':''}${isWork(s)?'':' off'}"><h4>${esc(fmt(s,{weekday:'long',day:'numeric',month:'long'}))}${cake(AG[id],s)}</h4>${isWork(s)?agHalf(id,s,'M')+agHalf(id,s,'A'):`<div class="muted aga" style="padding:12px">${esc(FER[s]||'Jour non ouvré')}</div>`}</section>`).join('')}</div>`,agSummary(id,days,true),'Résumé');
   }
   const y=cfg.annee,m=g.month,first=y+'-'+pad(m)+'-01',last=y+'-'+pad(m)+'-'+pad(new Date(y,m,0).getDate());
   const weeks=[];for(let w=monday(first);w<=last;w=addD(w,7))weeks.push(w);
@@ -511,7 +538,7 @@ V.agenda=()=>{
   const mini=(s,dj)=>{const e=eff(id,s,dj);const c=e.x[0]?grpX(e.x).map(g=>chipG(g)).join(''):e.pI?`<span class="chip virt" style="background:${bg(INACT())}">${esc(INACT())}</span>`:'<span class="muted">·</span>';
     const l=!e.ab&&e.lieu&&e.lieu!==e.a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${esc(e.lieu)}</span>`:'';const inf=e.x.filter(z=>z.info).map(z=>z.info);return `<div class="mm"><span class="mk" title="${dj==='M'?'Matin':'Après-midi'}">${dji(dj,12)}</span>${c}${l}${inf.length?`<span class="mi">${esc(inf.join(' · '))}</span>`:''}</div>`};
   return emptyNote()+sideL(`<div class="wrap"><table class="agm"><thead><tr>${['Lundi','Mardi','Mercredi','Jeudi','Vendredi'].map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${weeks.map(w=>`<tr>${[0,1,2,3,4].map(i=>{const s=addD(w,i),inm=s.slice(0,7)===first.slice(0,7);
-    return `<td class="${inm?'':'out'}${s===TODAY?' today':''}${isWork(s)?'':' fer'}" ${inm?`data-agweek="${w}" data-agd="${s}" tabindex="0" title="Voir la semaine"`:''}><div class="dn">${+s.slice(8)}${FER[s]&&inm?` <small>${esc(FER[s])}</small>`:''}</div>${inm&&isWork(s)?mini(s,'M')+mini(s,'A'):''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="muted hint" style="margin-top:8px">Touchez un jour pour voir sa semaine en détail.</p>`,agSummary(id,all,true),'Résumé');
+    return `<td class="${inm?'':'out'}${s===TODAY?' today':''}${isWork(s)?'':' fer'}" ${inm?`data-agweek="${w}" data-agd="${s}" tabindex="0" title="Voir la semaine"`:''}><div class="dn">${+s.slice(8)}${inm?cake(AG[id],s):''}${FER[s]&&inm?` <small>${esc(FER[s])}</small>`:''}</div>${inm&&isWork(s)?mini(s,'M')+mini(s,'A'):''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="muted hint" style="margin-top:8px">Touchez un jour pour voir sa semaine en détail.</p>`,agSummary(id,all,true),'Résumé');
 };
 V.agenda.ctl=()=>{const g=agState(),a=AG[g.id];
   const title=g.mode==='w'?`Semaine du ${fmt(g.week,{day:'numeric',month:'long'})} au ${fmt(addD(g.week,4),{day:'numeric',month:'long'})}`:`${MOIS[g.month-1]} ${cfg.annee}`;
@@ -1696,6 +1723,11 @@ function agPanel(){const i=Math.min(ui.agSel,(draft.agents||[]).length-1);ui.agS
    <label class="plf"><span>E-mail du compte (relie l'agent à son compte)</span><input type="email" data-t="agents" data-i="${i}" data-k="email" value="${esc(a.email||'')}" placeholder="prenom.nom@cdmetiers.be" ${dis}></label>
    <div class="plf"><span>Statut</span><label class="fa-sw2"><input type="checkbox" data-agact="${i}" ${a.actif!==false?'checked':''} ${dis}><i></i><b>${a.actif!==false?'Actif':'Inactif'}</b></label></div>
    <div class="plf"><span>Quota de congés (jours)</span><span class="fa-stp"><button type="button" class="btn sm" data-agq="${i}|-1" aria-label="Moins" ${dis}>−</button><input type="number" data-t="agents" data-i="${i}" data-k="quota" value="${a.quota??''}" ${dis}><button type="button" class="btn sm" data-agq="${i}|1" aria-label="Plus" ${dis}>+</button></span></div></div></div>
+  <div class="fa-agcard"><h5><span aria-hidden="true">🎂</span> Anniversaire <small class="muted">jour et mois seulement</small></h5>
+   <div class="fa-bd"><label class="plf"><span>Jour</span><select data-agbd="${i}|d" ${dis}><option value="">—</option>${Array.from({length:31},(_,k)=>`<option ${a.anniv&&+a.anniv.slice(3)===k+1?'selected':''}>${k+1}</option>`).join('')}</select></label>
+   <label class="plf"><span>Mois</span><select data-agbd="${i}|m" ${dis}><option value="">—</option>${MOIS.map((m,k)=>`<option value="${k+1}" ${a.anniv&&+a.anniv.slice(0,2)===k+1?'selected':''}>${m}</option>`).join('')}</select></label>
+   <label class="fa-bdok"><input type="checkbox" data-agbdok="${i}" ${a.annivOk!==false?'checked':''} ${dis}> Afficher à l'équipe <small class="muted">(avec l'accord de l'agent)</small></label></div>
+   <p class="muted" style="font-size:12.5px;margin:6px 0 0">Un 🎂 apparaît dans le planning ce jour-là (ou le vendredi avant s'il tombe un week-end) et l'agent est accueilli par un petit message à sa connexion.</p></div>
   <div class="fa-agcard"><h5>${svg('<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',16)} Lieu habituel</h5>
    <div class="fa-agrad" role="radiogroup" aria-label="Lieu habituel">${(draft.lieux||[]).map(l=>`<label class="fa-agr"><input type="radio" name="agLieu${i}" data-t="agents" data-i="${i}" data-k="lieu" value="${esc(l.nom)}" ${l.nom===a.lieu?'checked':''} ${dis}><span style="--lc:${lieuBg(l.nom)}">${esc(l.nom)}</span></label>`).join('')}</div></div>
   <div class="fa-agcard"><h5>${svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',16)} Horaire type <small class="muted">TAD, temps partiel</small><button type="button" class="btn sm" data-hor="${i}" ${dis} style="margin-left:auto">${L.length?'Modifier':'Définir'}</button></h5>
@@ -1716,6 +1748,9 @@ document.addEventListener('click',e=>{if(route!=='parametres')return;const t=e.t
   if(t.closest('#agAdd')){const row=TB.agents.add();const m=(draft.modeles||[]).find(x=>x.def);if(m){const ok=new Set(m.ok);row.no=(draft.codes||[]).map(c=>c.code).filter(c=>!ok.has(c))}draft.agents.push(row);ui.agSel=draft.agents.length-1;ui.agF='tous';body();setTimeout(()=>document.querySelector(`[data-i="${ui.agSel}"][data-k="nom"]`)?.focus(),50);return}});
 document.addEventListener('change',e=>{const t=e.target;if(route!=='parametres')return;
   if(t.dataset.agact!==undefined){draft.agents[+t.dataset.agact].actif=t.checked;agRepaint();return}
+  if(t.dataset.agbdok!==undefined){const a=draft.agents[+t.dataset.agbdok];if(t.checked)delete a.annivOk;else a.annivOk=false;pDirtySoon();return}
+  if(t.dataset.agbd){const i=+t.dataset.agbd.split('|')[0],a=draft.agents[i],d=document.querySelector(`[data-agbd="${i}|d"]`).value,m=document.querySelector(`[data-agbd="${i}|m"]`).value;
+    if(d&&m){const max=[31,29,31,30,31,30,31,31,30,31,30,31][m-1];if(+d>max){flash(`${MOIS[m-1]} n'a que ${max} jours.`,true);t.value='';delete a.anniv;return}a.anniv=pad(m)+'-'+pad(d)}else delete a.anniv;pDirtySoon();return}
   if(t.closest?.('#agP')&&t.dataset.t==='agents')setTimeout(()=>{if(t.dataset.k==='lieu'||t.dataset.k==='nom')agRepaint();else agRefreshList()},0);
   if(t.closest?.('#actBox'))setTimeout(agRefreshList,0)});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='agQ'){ui.agQ=t.value;agRefreshList()}if(t.id==='actQ'){AQ=t.value;actRender();const q=$('#actQ');if(q&&document.activeElement!==q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}});
@@ -2568,7 +2603,7 @@ function subPlan(){
   const tm=setTimeout(()=>{if(!ready){flash('Le planning ne répond pas encore : les données affichées peuvent être incomplètes.',true);alertShow('load','Le planning met du temps à répondre : les données affichées peuvent être incomplètes.',{reload:true})}},10000);
   unsubPlan=db.collection('planning').where('mois','>=',y+'-01').where('mois','<=',y+'-12').onSnapshot(s=>{
     plan=new Map(s.docs.map(d=>[d.id,d.data()]));
-    if(!s.metadata.fromCache&&!ready){ready=true;clearTimeout(tm);status();alertHide('load')}
+    if(!s.metadata.fromCache&&!ready){ready=true;clearTimeout(tm);status();alertHide('load');setTimeout(bdGreet,1200)}
     schedule();jrSoon();
   },e=>{clearTimeout(tm);flash('Le planning ne peut pas être lu ('+(e?.code||'erreur')+').',true);alertShow('load','Le planning n\'a pas pu être chargé : '+humanErr(e?.message||e?.code||'erreur')+'. Réessayez dans un instant.',{reload:true})});
 }
