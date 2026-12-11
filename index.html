@@ -799,6 +799,31 @@ dialog{border-top:5px solid var(--blue)}
 .tbmb em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-style:normal;font-size:10.5px;color:var(--mute);white-space:nowrap;padding-bottom:2px}
 .tbml{font-size:12px;text-align:center;font-weight:600}
 .tbleg{display:flex;gap:16px;font-size:12px;color:var(--mute);margin:8px 2px}.tbleg i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:4px}.tbleg i.u{background:var(--blue)}.tbleg i.a{background:#e0726b}
+/* lisibilité : bilan */
+#tBi{font-size:14px;border-collapse:separate;border-spacing:0}
+#tBi td,#tBi th{padding:7px 12px}
+#tBi .ag{width:190px;min-width:190px;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+#tBi .bt{position:sticky;left:190px;z-index:2;background:var(--panel);box-shadow:inset -2px 0 var(--line);min-width:76px}
+#tBi thead th.bt{z-index:6;background:var(--soft)}
+#tBi tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--soft) 55%,var(--panel))}
+#tBi tbody tr:hover td{background:color-mix(in srgb,var(--blue) 14%,var(--panel))}
+#tBi td.hc,#tBi th.hc{background:color-mix(in srgb,var(--blue) 14%,var(--panel))!important}
+#tBi tbody tr:hover td.hc{background:color-mix(in srgb,var(--blue) 26%,var(--panel))!important}
+#tBi tr.tot td{font-weight:800;border-top:2px solid var(--ink);background:var(--soft)!important;position:sticky;bottom:0;z-index:2}
+#tBi tr.tot td.ag,#tBi tr.tot td.bt{z-index:4}
+.wrap:has(#tBi){max-height:calc(100vh - 190px)}
+@media(min-width:821px){
+/* lisibilité : agenda équipe (mois) */
+.mo td.cell{width:90px;min-width:90px;max-width:90px;padding:3px;height:34px}
+.mo .c1{font-size:12px;line-height:15px;padding:2px 4px;margin-bottom:3px}
+.mo .mi{font-size:11px;line-height:13px}.mo .more{font-size:11.5px}
+/* lisibilité : agenda par agent (mois) */
+.agm td{height:104px;padding:7px}
+.mm{font-size:12.5px;gap:5px;margin:3px 0}.mm .mk{width:22px}
+.mm .chip{font-size:12px;line-height:16px;padding:1px 6px}.mm .lieu{font-size:11.5px;padding:1px 5px}
+.agm .dn{font-size:15px}
+.agm td.out{height:40px}
+}
 .tbnote{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:0 0 10px}.tbnote svg{flex:none;margin-top:2px;color:var(--blue)}
 .tbfc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .tbfb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:13px;padding:5px 11px;border-radius:999px;cursor:pointer}
@@ -1105,6 +1130,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
 const emptyNote=()=>ready&&!plan.size?`<div class="note">Aucun planning encodé pour ${cfg.annee}. Pour reprendre votre fichier Excel, allez dans <a href="#parametres">Paramètres</a> → « Importer depuis Excel ». Sinon, cliquez sur une case pour encoder.</div>`:'';
 const roNote=()=>canW?'':`<div class="note">Vous consultez le planning (consultation seule). L'encodage est réservé aux personnes désignées.</div>`;
 
+document.addEventListener('mouseover',e=>{const c=e.target.closest?.('#tBi td,#tBi th');const t=$('#tBi');if(!t)return;t.querySelectorAll('.hc').forEach(x=>x.classList.remove('hc'));if(!c||c.cellIndex<2)return;const i=c.cellIndex;t.querySelectorAll('tr').forEach(r=>r.cells[i]?.classList.add('hc'))});
 /* ---------- orthographe uniforme des libellés (« Événements ») ---------- */
 let cfgFixed=false;
 const orthoTxt=t=>typeof t!=='string'?t:t.replace(/\b(?:E|É|Ê)v[eèé]nement/g,'Événement').replace(/\bEV[EÈÉ]NEMENT/g,'ÉVÉNEMENT').replace(/(^|[^\p{L}])[eé]v[eè]nement/gu,'$1événement');
@@ -2424,8 +2450,8 @@ V.bilan=()=>{
   if(ui.bi.fam)list=list.filter(c=>c.fam===ui.bi.fam);
   const colT=ags.map(()=>0);let gt=0;
   const ALL=agents(false);const rows=list.map(c=>{const v=ags.map(a=>cnt[c.code+'|'+a.id]||0);const t=canA?v.reduce((a,b)=>a+b,0):ALL.reduce((n,a)=>n+(cnt[c.code+'|'+a.id]||0),0);if(ui.bi.zero&&!t)return '';v.forEach((x,i)=>colT[i]+=x);gt+=t;
-    return `<tr><td class="ag"><span class="sw" style="background:${bg(c.code)}"></span> ${esc(c.code)}</td><td class="n"><b>${t}</b></td>${v.map(x=>`<td class="n">${x||''}</td>`).join('')}</tr>`}).join('');
-  return `<div class="wrap"><table class="t g" id="tBi" style="width:auto"><thead><tr><th class="ag">Code</th><th class="n">${canA?'Total':'Total équipe'}</th>${ags.map(a=>`<th class="n">${canA?esc(a.nom):'Moi ('+esc(a.nom)+')'}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${ags.length+2}" class="muted">Aucune donnée pour cette sélection.</td></tr>`}<tr class="tot"><td class="ag">Total</td><td class="n">${gt}</td>${colT.map(x=>`<td class="n">${x}</td>`).join('')}</tr></tbody></table></div>`;
+    return `<tr><td class="ag" title="${esc(c.lib||'')}"><span class="sw" style="background:${bg(c.code)}"></span> ${esc(c.code)}</td><td class="n bt"><b>${t}</b></td>${v.map(x=>`<td class="n">${x||''}</td>`).join('')}</tr>`}).join('');
+  return `<div class="wrap"><table class="t g" id="tBi" style="width:auto"><thead><tr><th class="ag">Code</th><th class="n bt">${canA?'Total':'Total équipe'}</th>${ags.map(a=>`<th class="n">${canA?esc(a.nom):'Moi ('+esc(a.nom)+')'}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${ags.length+2}" class="muted">Aucune donnée pour cette sélection.</td></tr>`}<tr class="tot"><td class="ag">Total</td><td class="n bt">${gt}</td>${colT.map(x=>`<td class="n">${x}</td>`).join('')}</tr></tbody></table></div>`;
 };
 V.bilan.ctl=()=>`<h2>${canA?'Bilan · code × agent':'Bilan · équipe et moi'}</h2>${perSel('biPer',ui.bi.per)}<label>Famille<select id="biFam"><option value="">Toutes</option>${(cfg.familles||[]).map(f=>`<option ${ui.bi.fam===f.nom?'selected':''}>${esc(f.nom)}</option>`).join('')}</select></label>
   <label style="display:flex;gap:6px;align-items:center;flex-direction:row;min-height:40px"><input type="checkbox" id="biZero" ${ui.bi.zero?'checked':''} style="min-height:auto"> Masquer les codes à zéro</label><button class="btn" data-copy="tBi">Copier pour Excel</button>`;
