@@ -1164,6 +1164,7 @@ function agState(){const g=ui.ag;if(!g.id||!AG[g.id])g.id=(myAgent()||agents()[0
 const pin=svg('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',14);
 function agSummary(ids,days){
   if(!Array.isArray(ids))ids=[ids];const team=ids.length>1;
+  if(!canA){const mi=myAgent()?.id;if(!(ids.length===1&&ids[0]===mi)&&ids.length<agents().length)return ''}
   const fam={},lieux={};let ab=0,ina=0,cong=0,tot=0;
   for(const id of ids)for(const s of days){if(!isWork(s))continue;for(const dj of ['M','A']){const e=eff(id,s,dj);
     if(e.pI||(e.x[0]&&isInact(e.x[0].code))){ina+=.5;continue}
@@ -1773,6 +1774,7 @@ async function fApply(erase){
 ui.tb={ags:[],per:0,fam:'',f:''};ui.af='';
 function filt(sel,per){const S=Array.isArray(sel)&&sel.length?new Set(sel):null;return ENT.filter(e=>(!S||S.has(e.ag))&&(!per||e.m===per)&&AG[e.ag])}
 V.tableau=()=>{
+  if(!canA){const mi=myAgent()?.id;ui.tb.ags=mi&&ui.tb.ags.length===1&&ui.tb.ags[0]===mi?[mi]:[]}
   const {ags:sel,per}=ui.tb;const ag=sel.length===1?sel[0]:'*',team=!sel.length,LIST=team?agents(false):sel.map(id=>AG[id]).filter(Boolean);const E=filt(sel,per);
   const act=E.filter(e=>!e.abs),abs=E.filter(e=>e.abs&&e.r===1&&!isInact(e.code)),ina=E.filter(e=>e.abs&&e.r===1&&isInact(e.code)).length/2;
   const dja=act.filter(e=>e.r===1).length,jab=abs.length/2,cong=abs.filter(e=>e.code==='Congé').length/2;
@@ -1790,20 +1792,20 @@ V.tableau=()=>{
     return `<tr><td>${esc(c.code)}</td><td>${esc(c.lib)}</td>${m.map(v=>`<td class="n">${v||'<span class="muted">0</span>'}</td>`).join('')}<td class="n"><b>${t}</b></td><td class="n">${c.obj||'—'}</td><td class="n">${c.obj?Math.round(100*t/c.obj)+' %':'—'}</td></tr>`}).join('');
   const K=(k,v,t)=>`<button type="button" class="kpi kb${ui.tb.f===k?' on':''}" data-tf="${k}" aria-pressed="${ui.tb.f===k}"><b>${v}</b><span>${t}</span></button>`;
   return `<div class="kpis">${K('act',dja,"demi-journées d'activité")}${K('units',act.length,'activités encodées (unités)')}${K('abs',nf(jab),"jours d'absence")}${K('cong',`${nf(cong)} <small class="muted" style="font-size:16px">/ ${quota}</small>`,'congés pris / quota')}${K('inact',nf(ina),'jours d\'inactivité (temps partiel)')}${K('tx',Math.round(tx*100)+' %','taux de présence')}</div>
-  ${ui.tb.f?tbFocus(E,ag,per,LIST,team):'<p class="muted hint">Touchez un chiffre pour voir son détail. Touchez une famille ou un agent dans les tableaux pour filtrer.</p>'}
+  ${!canA?`<p class="muted hint">${team?'Chiffres de toute l\'équipe.':'Vos chiffres personnels.'} Le détail par agent est réservé aux administrateurs.</p>`:''}${ui.tb.f?tbFocus(E,ag,per,LIST,team):canA?'<p class="muted hint">Touchez un chiffre pour voir son détail. Touchez une famille ou un agent dans les tableaux pour filtrer.</p>':''}
   <div class="sec"><h3>Par famille</h3><span class="muted" style="font-size:13px">« Réalisé » = jusqu'à aujourd'hui. Objectifs équipe au prorata de la période, affichés pour « Tous ».</span></div>
   <div class="wrap"><table class="t"><thead><tr><th>Famille</th><th class="n">Planifié</th><th class="n">dont réalisé</th><th class="n">Objectif équipe</th><th class="n">Écart</th><th>% objectif</th></tr></thead><tbody>${famRows}</tbody></table></div>
-  <div class="sec"><h3>Par agent · unités par famille</h3><button class="btn" data-copy="tAg">Copier pour Excel</button></div>
-  <div class="wrap"><table class="t" id="tAg"><thead><tr><th>Agent</th><th class="n">Jours d'absence</th><th class="n">dont congés</th><th class="n">Demi-j. activité</th>${fams.map(f=>`<th class="n">${esc(f.nom)}</th>`).join('')}</tr></thead><tbody>${agRows}</tbody></table></div>
+  ${canA?`<div class="sec"><h3>Par agent · unités par famille</h3><button class="btn" data-copy="tAg">Copier pour Excel</button></div>
+  <div class="wrap"><table class="t" id="tAg"><thead><tr><th>Agent</th><th class="n">Jours d'absence</th><th class="n">dont congés</th><th class="n">Demi-j. activité</th>${fams.map(f=>`<th class="n">${esc(f.nom)}</th>`).join('')}</tr></thead><tbody>${agRows}</tbody></table></div>`:''}
   <div class="sec"><h3>Détail par code · année ${cfg.annee}</h3><label class="muted" style="font-size:13px">Famille <select id="tbFam">${fams.map(f=>`<option ${f.nom===fam?'selected':''}>${esc(f.nom)}</option>`).join('')}</select></label><button class="btn" data-copy="tCode">Copier pour Excel</button></div>
   <div class="wrap"><table class="t" id="tCode"><thead><tr><th>Code</th><th>Libellé</th>${MC.map(m=>`<th class="n">${m}</th>`).join('')}<th class="n">Total</th><th class="n">Objectif</th><th class="n">%</th></tr></thead><tbody>${codeRows}</tbody></table></div>`;
 };
 function tbFocus(E,ag,per,LIST,team){
-  const ags=LIST;const pl=per?MOIS[per-1]:'année '+cfg.annee;
+  const agg=!canA&&team;const ags=agg?[{id:'*',nom:'Équipe (total)',quota:LIST.reduce((s,a)=>s+(+a.quota||0),0)}]:LIST;const pl=per?MOIS[per-1]:'année '+cfg.annee;
   const T={act:"Demi-journées d'activité",units:'Activités encodées',abs:"Jours d'absence",cong:'Congés',inact:'Inactivité (temps partiel)',tx:'Taux de présence'}[ui.tb.f];
   const bar=(v,mx)=>`<div class="bar" style="flex:1"><i style="width:${mx?Math.min(100,100*v/mx):0}%"></i></div>`;
-  const head=`<div class="sec" id="tbF"><h3>${T} · ${team?'par agent':ag!=='*'?esc(AG[ag]?.nom):LIST.length+' agents sélectionnés'} · ${pl}</h3>${!team?'<button class="btn" data-tag="*">Toute l\'équipe</button>':''}<button class="btn" data-tf="">Fermer le détail</button></div>`;
-  const by=a=>E.filter(e=>e.ag===a.id);
+  const head=`<div class="sec" id="tbF"><h3>${T} · ${agg?'toute l\'équipe':team?'par agent':ag!=='*'?esc(AG[ag]?.nom):LIST.length+' agents sélectionnés'} · ${pl}</h3>${!team&&canA?'<button class="btn" data-tag="*">Toute l\'équipe</button>':''}<button class="btn" data-tf="">Fermer le détail</button></div>`;
+  const by=a=>a.id==='*'?E:E.filter(e=>e.ag===a.id);
   if(ag!=='*'&&(ui.tb.f==='abs'||ui.tb.f==='cong'||ui.tb.f==='inact')){
     const L=by(ags[0]).filter(e=>e.abs&&e.r===1&&(ui.tb.f==='abs'?!isInact(e.code):ui.tb.f==='inact'?isInact(e.code):e.code==='Congé')).sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:x.dj<y.dj?1:-1);
     const g=[];L.forEach(e=>{const last=g[g.length-1];if(last&&last.d===e.d&&last.code===e.code)last.dj='J';else g.push({...e})});
@@ -1823,21 +1825,24 @@ function tbFocus(E,ag,per,LIST,team){
   return head+`<div class="wrap" style="max-height:420px"><table class="t" id="tF"><thead><tr><th>Agent</th>${cols.map(c=>`<th class="n">${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="rk" data-tag="${r.a.id}" tabindex="0" title="Filtrer sur cet agent"><td>${esc(r.a.nom)}</td>${cell(r)}</tr>`).join('')}</tbody></table></div>${ag==='*'?'<p class="muted hint">Touchez un agent pour filtrer tout le tableau de bord sur lui.</p>':''}`;
 }
 const perSel=(id,v)=>`<label>Période<select id="${id}"><option value="0">Année ${cfg.annee}</option>${MOIS.map((m,i)=>`<option value="${i+1}" ${v===i+1?'selected':''}>${m}</option>`).join('')}</select></label>`;
-V.tableau.ctl=()=>`<h2>Tableau de bord ${cfg.annee}</h2>${agPick('tb','Agents')}${perSel('tbPer',ui.tb.per)}`;
+V.tableau.ctl=()=>{const mi=myAgent();if(canA)return `<h2>Tableau de bord ${cfg.annee}</h2>${agPick('tb','Agents')}${perSel('tbPer',ui.tb.per)}`;
+  const me1=mi&&ui.tb.ags[0]===mi.id;
+  return `<h2>Tableau de bord ${cfg.annee}</h2><div class="grp" role="group" aria-label="Chiffres de"><button type="button" class="btn${me1?'':' pri'}" data-tbme="0">Équipe</button>${mi?`<button type="button" class="btn${me1?' pri':''}" data-tbme="1">Mes chiffres</button>`:''}</div>${perSel('tbPer',ui.tb.per)}`};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tbme]');if(!b)return;const mi=myAgent();ui.tb.ags=b.dataset.tbme==='1'&&mi?[mi.id]:[];render(true)});
 
 /* ---------- bilan ---------- */
 ui.bi={per:0,fam:'',zero:true};
 V.bilan=()=>{
-  const ags=agents(false),E=filt('*',ui.bi.per);
+  const mi=myAgent(),ags=canA?agents(false):mi?[mi]:[],E=filt('*',ui.bi.per);
   const cnt={};for(const e of E){const k=e.code+'|'+e.ag;cnt[k]=(cnt[k]||0)+1}
   let list=[...(cfg.codes||[]).map(c=>({code:c.code,lib:c.lib,fam:c.fam})),...(cfg.absences||[]).map(a=>({code:a.nom,lib:'Absence (demi-journées)',fam:'Absences'}))];
   if(ui.bi.fam)list=list.filter(c=>c.fam===ui.bi.fam);
   const colT=ags.map(()=>0);let gt=0;
-  const rows=list.map(c=>{const v=ags.map(a=>cnt[c.code+'|'+a.id]||0);const t=v.reduce((a,b)=>a+b,0);if(ui.bi.zero&&!t)return '';v.forEach((x,i)=>colT[i]+=x);gt+=t;
+  const ALL=agents(false);const rows=list.map(c=>{const v=ags.map(a=>cnt[c.code+'|'+a.id]||0);const t=canA?v.reduce((a,b)=>a+b,0):ALL.reduce((n,a)=>n+(cnt[c.code+'|'+a.id]||0),0);if(ui.bi.zero&&!t)return '';v.forEach((x,i)=>colT[i]+=x);gt+=t;
     return `<tr><td class="ag"><span class="sw" style="background:${bg(c.code)}"></span> ${esc(c.code)}</td><td class="n"><b>${t}</b></td>${v.map(x=>`<td class="n">${x||''}</td>`).join('')}</tr>`}).join('');
-  return `<div class="wrap"><table class="t g" id="tBi" style="width:auto"><thead><tr><th class="ag">Code</th><th class="n">Total</th>${ags.map(a=>`<th class="n">${esc(a.nom)}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${ags.length+2}" class="muted">Aucune donnée pour cette sélection.</td></tr>`}<tr class="tot"><td class="ag">Total</td><td class="n">${gt}</td>${colT.map(x=>`<td class="n">${x}</td>`).join('')}</tr></tbody></table></div>`;
+  return `<div class="wrap"><table class="t g" id="tBi" style="width:auto"><thead><tr><th class="ag">Code</th><th class="n">${canA?'Total':'Total équipe'}</th>${ags.map(a=>`<th class="n">${canA?esc(a.nom):'Moi ('+esc(a.nom)+')'}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${ags.length+2}" class="muted">Aucune donnée pour cette sélection.</td></tr>`}<tr class="tot"><td class="ag">Total</td><td class="n">${gt}</td>${colT.map(x=>`<td class="n">${x}</td>`).join('')}</tr></tbody></table></div>`;
 };
-V.bilan.ctl=()=>`<h2>Bilan · code × agent</h2>${perSel('biPer',ui.bi.per)}<label>Famille<select id="biFam"><option value="">Toutes</option>${(cfg.familles||[]).map(f=>`<option ${ui.bi.fam===f.nom?'selected':''}>${esc(f.nom)}</option>`).join('')}</select></label>
+V.bilan.ctl=()=>`<h2>${canA?'Bilan · code × agent':'Bilan · équipe et moi'}</h2>${perSel('biPer',ui.bi.per)}<label>Famille<select id="biFam"><option value="">Toutes</option>${(cfg.familles||[]).map(f=>`<option ${ui.bi.fam===f.nom?'selected':''}>${esc(f.nom)}</option>`).join('')}</select></label>
   <label style="display:flex;gap:6px;align-items:center;flex-direction:row;min-height:40px"><input type="checkbox" id="biZero" ${ui.bi.zero?'checked':''} style="min-height:auto"> Masquer les codes à zéro</label><button class="btn" data-copy="tBi">Copier pour Excel</button>`;
 
 /* ---------- paramètres ---------- */
@@ -2638,7 +2643,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-hr]');if(b
 function linkAct(t){
   if(t.dataset.af!==undefined){ui.af=ui.af===t.dataset.af?'':t.dataset.af;return body()}
   if(t.dataset.tf!==undefined){ui.tb.f=ui.tb.f===t.dataset.tf?'':t.dataset.tf;body();if(ui.tb.f)$('#tbF')?.scrollIntoView({block:'start',behavior:'smooth'});return}
-  if(t.dataset.tag!==undefined){const id=t.dataset.tag;ui.tb.ags=id==='*'||(ui.tb.ags.length===1&&ui.tb.ags[0]===id)?[]:[id];render(true);$('#tbF')?.scrollIntoView({block:'start',behavior:'smooth'});return}
+  if(t.dataset.tag!==undefined){const id=t.dataset.tag;if(!canA&&id!=='*'&&id!==myAgent()?.id)return;ui.tb.ags=id==='*'||(ui.tb.ags.length===1&&ui.tb.ags[0]===id)?[]:[id];render(true);$('#tbF')?.scrollIntoView({block:'start',behavior:'smooth'});return}
   if(t.dataset.fam!==undefined){ui.tb.fam=t.dataset.fam;body();$('#tCode')?.scrollIntoView({block:'center',behavior:'smooth'});return}
   if(t.dataset.day){ui.day=t.dataset.day;ui.af='';location.hash='aujourdhui';render(true)}
 }
