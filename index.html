@@ -316,6 +316,23 @@ tr.roff td{background:repeating-linear-gradient(135deg,transparent 0 8px,rgba(12
 .plfa{flex:1 1 320px}.plfa select{width:100%;max-width:520px;font-size:15px;font-weight:700}
 .plf input[type=date]{width:160px}.plq{display:flex;gap:6px}.plq input{width:80px}.plfi{flex:1 1 200px}.plfi input{width:100%}
 .plst{display:flex;gap:10px;align-items:center}.plprog{min-width:200px}.plprog span{font-size:12.5px;color:var(--ink)}.plmiss{color:#b35c00}
+
+.plc.ses{gap:8px}.plkind{display:inline-flex;gap:6px;align-items:center;font-weight:800;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;flex:1}
+.plplan{font-size:13px;padding:4px 10px;border-radius:8px;background:#e1f5ed;color:#0f5a3e}.plplan.todo{background:var(--soft);color:var(--mute)}
+.plqq{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;padding:8px 0;border-top:1px dashed var(--line)}
+.plqn{width:26px;height:26px;border-radius:50%;background:var(--pc);color:#14233a;font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+.plqb{display:grid;gap:6px;font-size:14px}.plqb>b{font-size:14.5px}
+.plin{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}.plin input[type=number]{width:70px}.plin input[type=date]{width:160px}
+.plfa2 select{max-width:520px;width:100%;font-weight:700}
+.plyn{width:max-content}.plyn button{min-width:58px}
+.pldates{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.plsub{display:grid;gap:8px;padding:8px 10px;border-left:3px solid var(--pc);background:var(--panel);border-radius:6px}
+.plinfo{max-width:520px;width:100%}
+.plr2{display:grid;grid-template-columns:200px 1fr auto;gap:12px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}.plr2.off{opacity:.5}
+.plses{display:grid;gap:6px;font-size:14px}.plses>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.plsl{display:inline-flex;gap:4px;align-items:center;background:var(--soft);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}.plsl::first-letter{text-transform:uppercase}.plsl small{font-weight:500;color:var(--mute)}
+@media(max-width:820px){.plr2{grid-template-columns:1fr}}
+.plqb>select{width:auto;min-width:200px;justify-self:start}
 </style>
 <style>
 /* --- mise en page : panneau latéral + barre du haut + menu de compte --- */
@@ -1674,11 +1691,91 @@ function plTargets(b){const T=[];if(!b.code||!b.du||!b.au||b.au<b.du)return T;
   if(b.par==='w')for(const w of plWeeks(b)){const f=w<b.du?b.du:w,t=addD(w,4)>b.au?b.au:addD(w,4);T.push({from:f,to:t,need:+b.nb||0,done:plDone(b,f,t)})}
   else T.push({from:b.du,to:b.au,need:+b.nb||0,done:plDone(b,b.du,b.au)});
   return T}
-function plCode(b,i){const fams=(cfg.familles||[]).filter(f=>f.grp!=='A');
-  return `<select data-plk="code" data-pli="${i}" aria-label="Activité"><option value="">Choisir une activité…</option>${fams.map(f=>{const L=ACT().filter(c=>c.fam===f.nom);return L.length?`<optgroup label="${esc(f.nom)}">${L.map(c=>`<option value="${esc(c.code)}" ${c.code===b.code?'selected':''}>${esc(c.code)} — ${esc(c.lib||'')}</option>`).join('')}</optgroup>`:''}).join('')}</select>`}
+
+/* ---- besoins « atelier en plusieurs séances » ---- */
+const gp=(o,p)=>p.split('.').reduce((x,k)=>x?.[k],o);
+const sp=(o,p,v)=>{const k=p.split('.');let x=o;for(let i=0;i<k.length-1;i++)x=x[k[i]]=x[k[i]]||{};x[k[k.length-1]]=v};
+const PLNUM=['nb','nbAg','nbSe','suivi.nb','suivi.dmin','suivi.dmax'];
+const plNewS=()=>{const b=plNew();return {id:b.id,type:'ses',code:'',nbAg:2,nbSe:3,fixed:false,dates:[],du:b.du,au:b.au,jours:[1,2,3,4,5],consec:true,dj:'M',same:true,suivi:{on:false,code:'',nb:1,dj:'',dmin:1,dmax:14,same:true},info:'',plan:null}};
+const yn=(i,path,v,a='Oui',b='Non')=>`<div class="aseg plyn"><button type="button" class="${v?'on':''}" data-plt="${i}|${path}|1">${a}</button><button type="button" class="${v?'':'on'}" data-plt="${i}|${path}|0">${b}</button></div>`;
+const djSel=(i,path,v,ind=true)=>`<select data-plk="${path}" data-pli="${i}">${ind?`<option value="" ${!v?'selected':''}>Indifférent</option>`:''}<option value="M" ${v==='M'?'selected':''}>Matin</option><option value="A" ${v==='A'?'selected':''}>Après-midi</option></select>`;
+const dShort=s=>fmt(s,{weekday:'short',day:'numeric',month:'short'});
+function sesCard(b,i){const S=b.suivi||{};const ag=b.code?agents().filter(a=>canDo(a.id,b.code)&&(!S.on||!S.code||!S.same||!b.same||canDo(a.id,S.code))).length:0;
+  const Q=(n,t,x)=>`<div class="plqq"><span class="plqn">${n}</span><div class="plqb"><b>${t}</b>${x}</div></div>`;
+  const st=b.plan?`<div class="plplan">✓ <b>Planifié</b> : ${b.plan.slots.map(x=>esc(dShort(x.s))+' '+(x.dj==='M'?'matin':'ap.-midi')).join(', ')}${b.plan.team?.length?` · ${b.plan.team.map(a=>esc(AG[a]?.nom||a)).join(' + ')}`:''}${b.plan.suivi?.length?` · suivi ${b.plan.suivi.map(x=>esc(dShort(x.s))).join(', ')}`:''} <button type="button" class="btn sm" data-plreset="${i}">Replanifier</button></div>`:`<div class="plplan todo">À planifier</div>`;
+  return `<div class="plc ses" style="--pc:${b.code?bg(b.code):'var(--line)'}">
+   <div class="plc1"><div class="plkind">${svg('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h3M7 17h3M14 13h3"/>',16)} Atelier en plusieurs séances</div>${st}<button type="button" class="btn sm" data-pldel="${i}" aria-label="Supprimer ce besoin" title="Supprimer ce besoin">✕</button></div>
+   ${Q(1,'Quelle activité ?',`<span class="plfa2">${plCode(b,i)}</span>${b.code?`<small class="muted">${ag} agent(s) peuvent la faire</small>`:''}`)}
+   ${Q(2,'Combien de personnes et de demi-journées ?',`<span class="plin"><input type="number" min="1" max="10" data-plk="nbAg" data-pli="${i}" value="${b.nbAg||1}"> personne(s) · <input type="number" min="1" max="20" data-plk="nbSe" data-pli="${i}" value="${b.nbSe||1}"> demi-journée(s)</span>`)}
+   ${Q(3,'Le matin ou l\'après-midi ?',djSel(i,'dj',b.dj,!b.fixed))}
+   ${Q(4,'Les dates sont-elles déjà fixées ?',yn(i,'fixed',b.fixed)+(b.fixed?`<div class="pldates">${(b.dates||[]).slice().sort().map(d=>`<span class="icday">${esc(dShort(d))}<button type="button" data-plrmd="${i}|${d}" aria-label="Retirer">×</button></span>`).join('')}<label class="plin">Ajouter une date <input type="date" data-pladd="${i}" min="${cfg.annee}-01-01" max="${cfg.annee}-12-31"></label></div>${(b.dates||[]).length&&(b.dates||[]).length!==+b.nbSe?`<small class="plmiss">${(b.dates||[]).length} date(s) pour ${b.nbSe} demi-journée(s) prévue(s)</small>`:''}`
+     :`<div class="plin">Entre le <input type="date" data-plk="du" data-pli="${i}" value="${b.du||''}"> et le <input type="date" data-plk="au" data-pli="${i}" value="${b.au||''}"></div>
+       <div class="plin">Jours possibles <span class="icwd pljd">${['Lun','Mar','Mer','Jeu','Ven'].map((d,k)=>`<button type="button" class="${(b.jours||[]).includes(k+1)?'on':''}" data-plj="${i}:${k+1}">${d}</button>`).join('')}</span></div>
+       <div class="plin">Des jours qui se suivent ? ${yn(i,'consec',b.consec)}</div>`))}
+   ${Q(5,'Toujours la ou les mêmes personnes pour chaque séance ?',yn(i,'same',b.same))}
+   ${Q(6,'Une 2<sup>e</sup> activité à prévoir (ex. entretien de suivi) ?',yn(i,'suivi.on',S.on)+(S.on?`<div class="plsub">
+      <div class="plin">Activité <span class="plfa2">${plCode(b,i,'suivi.code')}</span></div>
+      <div class="plin"><input type="number" min="1" max="10" data-plk="suivi.nb" data-pli="${i}" value="${S.nb||1}"> demi-journée(s), ${djSel(i,'suivi.dj',S.dj)}</div>
+      <div class="plin">Un autre jour, entre <input type="number" min="0" max="60" data-plk="suivi.dmin" data-pli="${i}" value="${S.dmin??1}"> et <input type="number" min="1" max="90" data-plk="suivi.dmax" data-pli="${i}" value="${S.dmax??14}"> jours après la dernière séance</div>
+      <div class="plin">Par les mêmes personnes ? ${yn(i,'suivi.same',S.same!==false)}</div></div>`:''))}
+   ${Q(7,'Une info à noter ? (facultatif)',`<input class="plinfo" data-plk="info" data-pli="${i}" value="${esc(b.info||'')}" placeholder="Salle, groupe, partenaire…">`)}
+  </div>`}
+function plAv(ag,s,dj,code,occ){if(!canDo(ag,code)||occ[ag+'|'+s+'|'+dj])return null;const e=eff(ag,s,dj);if(e.ab||e.pI)return null;if(isOnSite(code)&&e.lieu==='TAD')return null;if(!e.x.length)return 'libre';return e.x.every(x=>isBO(x.code))?'bo':null}
+function plTeam(slots,codes,k,occ,load,excl=[]){const L=[];
+  for(const a of agents()){if(excl.includes(a.id)||!codes.every(c=>canDo(a.id,c)))continue;let sc=0,ok=true;
+    for(const x of slots){const v=plAv(a.id,x.s,x.dj,x.code||codes[0],occ);if(!v){ok=false;break}sc+=v==='libre'?1:.6}
+    if(!ok)continue;sc+=Math.min(habit(codes[0],a.id),20)/10+(codes[1]?Math.min(habit(codes[1],a.id),20)/20:0)-(load[a.id]||0)*.3;L.push({ag:a.id,sc})}
+  L.sort((x,y)=>y.sc-x.sc);return L.length>=k?L.slice(0,k).map(x=>x.ag):null}
+function plTeamAlts(slots,codes,occ,team){return agents().filter(a=>!team.includes(a.id)&&codes.every(c=>canDo(a.id,c))&&slots.every(x=>plAv(a.id,x.s,x.dj,x.code||codes[0],occ))).map(a=>a.id)}
+function sesPropose(b,occ,load,start){
+  const S=b.suivi||{},k=Math.max(1,+b.nbAg||1),n=Math.max(1,+b.nbSe||1),withS=S.on&&S.code;
+  const codesT=[b.code,...(withS&&S.same!==false&&b.same?[S.code]:[])];
+  const djs=b.dj?[b.dj]:['M','A'];let sets=[];
+  if(b.fixed){const d=(b.dates||[]).slice().sort();if(!d.length)return {fail:'aucune date indiquée'};sets=[d.map(s=>({s,dj:b.dj||'M'}))]}
+  else{const days=[];for(let s=b.du<start?start:b.du;s<=b.au;s=addD(s,1))if(isWork(s)&&(b.jours||[1,2,3,4,5]).includes(pd(s).getDay()))days.push(s);
+    if(b.consec){for(const dj of djs)for(let i=0;i+n<=days.length;i++){const q=days.slice(i,i+n);if(q.every((x,j)=>!j||nextWork(q[j-1],1)===x))sets.push(q.map(s=>({s,dj})))}
+      sets.sort((x,y)=>x[0].s<y[0].s?-1:x[0].s>y[0].s?1:0)}
+    else if(b.same){for(const dj of djs){const sl=days.map(s=>({s,dj}));
+        const cand=agents().filter(a=>codesT.every(c=>canDo(a.id,c))).map(a=>({ag:a.id,av:sl.filter(x=>plAv(a.id,x.s,x.dj,b.code,occ))}));
+        cand.sort((x,y)=>y.av.length-x.av.length||habit(b.code,y.ag)-habit(b.code,x.ag));
+        for(const c0 of cand.slice(0,8)){let team=[c0],inter=c0.av;
+          while(team.length<k){let best=null;for(const c of cand){if(team.includes(c))continue;const it=inter.filter(x=>c.av.includes(x));if(!best||it.length>best.it.length)best={c,it}}if(!best||best.it.length<n)break;team.push(best.c);inter=best.it}
+          if(team.length===k&&inter.length>=n)sets.push(inter.slice(0,n).map(x=>({s:x.s,dj:x.dj})))}}
+      sets.sort((x,y)=>x[0].s<y[0].s?-1:1)}
+    else{for(const dj of djs){const q=days.map(s=>({s,dj})).filter(x=>agents().filter(a=>plAv(a.id,x.s,x.dj,b.code,occ)).length>=k).slice(0,n);if(q.length===n)sets.push(q)}}}
+  for(const set of sets){let res=null;
+    if(b.same){const team=plTeam(set,codesT,k,occ,load);if(!team)continue;res={slots:set.map(x=>({...x,team})),team}}
+    else{const tmp={...occ},sl=[];let ok=true;for(const x of set){const t=plTeam([x],[b.code],k,tmp,load);if(!t){ok=false;break}t.forEach(a=>tmp[a+'|'+x.s+'|'+x.dj]=1);sl.push({...x,team:t})}if(!ok)continue;res={slots:sl,team:null}}
+    const tmp={...occ};res.slots.forEach(x=>x.team.forEach(a=>tmp[a+'|'+x.s+'|'+x.dj]=1));
+    let su=[];
+    if(withS){const last=res.slots.map(x=>x.s).sort().pop(),used=new Set(res.slots.map(x=>x.s)),end=cfg.annee+'-12-31',nS=Math.max(1,+S.nb||1);
+      for(let s=addD(last,Math.max(0,+S.dmin||0));s<=addD(last,Math.max(1,+S.dmax||14))&&s<=end&&su.length<nS;s=addD(s,1)){if(!isWork(s)||used.has(s))continue;
+        for(const dj of S.dj?[S.dj]:['M','A']){if(su.length>=nS)break;
+          let t;if(S.same!==false&&res.team){t=res.team.every(a=>plAv(a,s,dj,S.code,tmp))?res.team:null}else{t=plTeam([{s,dj}],[S.code],k,tmp,load)}
+          if(t){t.forEach(a=>tmp[a+'|'+s+'|'+dj]=1);su.push({s,dj,team:t})}}}
+      if(su.length<nS){if(b.fixed)res.short=`2e activité : pas de créneau commun trouvé entre ${S.dmin} et ${S.dmax} jours après la dernière séance`;else continue}}
+    res.suivi=su;
+    Object.assign(occ,tmp);(res.team||[]).forEach(a=>load[a]=(load[a]||0)+n+su.length);
+    if(res.team)res.alts=plTeamAlts([...res.slots.map(x=>({s:x.s,dj:x.dj,code:b.code})),...su.map(x=>({s:x.s,dj:x.dj,code:S.code}))],codesT,occ,res.team);
+    return res}
+  return {fail:b.fixed?`l'équipe de ${k} personne(s) n'est pas disponible à ces dates`:`aucune équipe de ${k} personne(s) disponible sur ${n} demi-journée(s)${b.consec?' qui se suivent':''}${withS?' avec la 2e activité':''} entre le ${fmt(b.du,{day:'numeric',month:'short'})} et le ${fmt(b.au,{day:'numeric',month:'short'})}`}}
+function sesHtml(R){if(!R.S?.length)return '';
+  return R.S.map((x,j)=>{const b=plB().find(y=>y.id===x.bid),S=b?.suivi||{};
+    const head=`<h4><span class="chip" style="background:${bg(x.code)}">${esc(x.code)}</span> ${esc(info(x.code)?.lib||'')} <span class="muted">· atelier en plusieurs séances</span></h4>`;
+    if(x.fail)return `<div class="plg">${head}<div class="pzal"><b>Pas de proposition possible</b> : ${esc(x.fail)}. Essayez d'élargir la période, d'autoriser d'autres jours${b?.consec?', de répondre « Non » à « des jours qui se suivent »':''} ou de vérifier les activités attribuées.</div></div>`;
+    const team=x.team?`<div class="plin"><b>Équipe</b> ${x.team.map((a,p)=>`<select data-plsm="${j}|${p}" aria-label="Personne ${p+1}"><option value="${a}" selected>${esc(AG[a].nom)}</option>${x.alts.map(o=>`<option value="${o}">${esc(AG[o].nom)}</option>`).join('')}</select>`).join(' + ')}</div>`:'';
+    return `<div class="plg">${head}<div class="plr2${x.on?'':' off'}"><label class="plchk"><input type="checkbox" data-pson="${j}" ${x.on?'checked':''}><span>Accepter cet atelier</span></label>
+      <div class="plses"><div><b>Séances</b> ${x.slots.map(s=>`<span class="plsl">${esc(dShort(s.s))} ${dji(s.dj,12)}${x.team?'':` <small>${s.team.map(a=>esc(AG[a].nom)).join(', ')}</small>`}</span>`).join('')}</div>${team}
+      ${x.suivi?.length?`<div><b>${esc(S.code)}</b> ${x.suivi.map(s=>`<span class="plsl">${esc(dShort(s.s))} ${dji(s.dj,12)} <small>${s.team.map(a=>esc(AG[a].nom)).join(', ')}</small></span>`).join('')}</div>`:''}${x.short?`<small class="plmiss">${esc(x.short)}</small>`:''}</div>
+      <button type="button" class="btn sm" data-psno="${j}">${x.on?'Refuser':'Reprendre'}</button></div></div>`}).join('')}
+const sesItems=()=>{const L=[];for(const x of PL.props?.S||[]){if(!x.on||x.fail)continue;const b=plB().find(y=>y.id===x.bid);
+  for(const s of x.slots)for(const a of (x.team||s.team))L.push({ag:a,s:s.s,dj:s.dj,code:x.code,info:b?.info||''});
+  for(const s of x.suivi||[])for(const a of s.team)L.push({ag:a,s:s.s,dj:s.dj,code:b.suivi.code,info:(b?.info?b.info+' · ':'')+'suivi '+x.code})}return L};
+function plCode(b,i,path='code'){const fams=(cfg.familles||[]).filter(f=>f.grp!=='A'),cv=gp(b,path);
+  return `<select data-plk="${path}" data-pli="${i}" aria-label="Activité"><option value="">Choisir une activité…</option>${fams.map(f=>{const L=ACT().filter(c=>c.fam===f.nom);return L.length?`<optgroup label="${esc(f.nom)}">${L.map(c=>`<option value="${esc(c.code)}" ${c.code===cv?'selected':''}>${esc(c.code)} — ${esc(c.lib||'')}</option>`).join('')}</optgroup>`:''}).join('')}</select>`}
 function plRows(){const B=plB();
-  if(!B.length)return `<div class="empty" style="padding:22px">Aucun besoin pour l'instant. Cliquez sur « + Ajouter un besoin » : par exemple <b>EI-ORI1</b>, <b>10 par semaine</b>, du 1er au 31 mars.</div>`;
-  return `<div class="plcards">${B.map((b,i)=>{
+  if(!B.length)return `<div class="empty" style="padding:22px">Aucun besoin pour l'instant. « <b>+ Activité répétée</b> » : par exemple EI-ORI1, 10 par semaine, du 1er au 31 mars. « <b>+ Atelier en plusieurs séances</b> » : par exemple l'atelier ORI santé, 3 matinées avec 2 agents (les mêmes) puis un entretien de suivi.</div>`;
+  return `<div class="plcards">${B.map((b,i)=>{if(b.type==='ses')return sesCard(b,i);
     const T=plTargets(b),need=T.reduce((s,t)=>s+t.need,0),done=T.reduce((s,t)=>s+Math.min(t.done,t.need),0),miss=T.reduce((s,t)=>s+Math.max(0,t.need-t.done),0);
     const ag=b.code?agents().filter(a=>canDo(a.id,b.code)).length:0;
     return `<div class="plc" style="--pc:${b.code?bg(b.code):'var(--line)'}">
@@ -1694,7 +1791,7 @@ function plRows(){const B=plB();
       <label class="plf plfi"><span>Info (facultatif)</span><input data-plk="info" data-pli="${i}" value="${esc(b.info||'')}" placeholder="Salle, groupe…"></label>
      </div></div>`}).join('')}</div>`}
 /* moteur de propositions */
-function plPropose(){const B=plB().filter(b=>b.code&&b.du&&b.au&&b.au>=b.du&&+b.nb>0);const P=[],occ={},load={},start=TODAY.slice(0,4)===String(cfg.annee)?TODAY:cfg.annee+'-01-01';let short=[];
+function plPropose(){const B=plB().filter(b=>b.type!=='ses'&&b.code&&b.du&&b.au&&b.au>=b.du&&+b.nb>0);const P=[],occ={},load={},start=TODAY.slice(0,4)===String(cfg.annee)?TODAY:cfg.annee+'-01-01';let short=[];
   for(const b of B){
     for(const t of plTargets(b)){let miss=t.need-t.done;if(miss<=0)continue;
       const slots=[];for(let s=t.from<start?start:t.from;s<=t.to;s=addD(s,1)){if(!isWork(s)||!(b.jours||[1,2,3,4,5]).includes(pd(s).getDay()))continue;for(const dj of b.dj?[b.dj]:['M','A'])slots.push({s,dj})}
@@ -1710,14 +1807,16 @@ function plPropose(){const B=plB().filter(b=>b.code&&b.du&&b.au&&b.au>=b.du&&+b.
         const k=best.a.id+'|'+best.sl.s+'|'+best.sl.dj;occ[k]=1;load[best.a.id]=(load[best.a.id]||0)+1;use[best.sl.s+best.sl.dj]=(use[best.sl.s+best.sl.dj]||0)+1;
         P.push({id:P.length,bid:b.id,code:b.code,info:b.info||'',s:best.sl.s,dj:best.sl.dj,ag:best.a.id,st:best.st,h:best.h,on:true});miss--}}}
   for(const p of P)p.alts=plAlts(p,occ);
-  PL.props={P,short,at:new Date()};HAB=null}
+  const SS=[];for(const b of plB()){if(b.type!=='ses'||b.plan||!b.code)continue;const r=sesPropose(b,occ,load,start);SS.push({bid:b.id,code:b.code,on:!r.fail,...r})}
+  PL.props={P,S:SS,short,at:new Date()};HAB=null}
 function plAlts(p,occ){const L=[];for(const a of agents()){if(a.id!==p.ag&&(!canDo(a.id,p.code)||occ[a.id+'|'+p.s+'|'+p.dj]))continue;const e=eff(a.id,p.s,p.dj);if(e.ab||e.pI)continue;if(isOnSite(p.code)&&e.lieu==='TAD')continue;const bo=e.x.length&&e.x.every(x=>isBO(x.code));if(e.x.length&&!bo&&a.id!==p.ag)continue;L.push({ag:a.id,st:a.id===p.ag?p.st:bo?'bo':'libre',h:habit(p.code,a.id)})}
   return L.sort((x,y)=>(x.ag===p.ag?-1:y.ag===p.ag?1:0)||(x.st==='libre'?0:1)-(y.st==='libre'?0:1)||y.h-x.h||AG[x.ag].nom.localeCompare(AG[y.ag].nom,'fr'))}
 function plPropsHtml(){const R=PL.props;if(!R)return `<p class="muted">Remplissez vos besoins, puis cliquez sur « Proposer un planning ». Rien n'est enregistré dans le planning avant que vous acceptiez.</p>`;
-  const P=R.P,on=P.filter(p=>p.on).length;
-  let h=`<div class="plsum"><span><b>${P.length}</b> proposition(s) · <b>${on}</b> acceptée(s)</span><button type="button" class="btn sm" data-plall="1">Tout accepter</button><button type="button" class="btn sm" data-plall="0">Tout refuser</button><span class="actsp"></span><button type="button" class="btn pri" id="plGo" ${on?'':'disabled'}>Inscrire ${on} activité(s) dans le planning</button></div>`;
+  const P=R.P,SO=(R.S||[]).filter(x=>x.on&&!x.fail),on=P.filter(p=>p.on).length+sesItems().length,tot=P.length+(R.S||[]).filter(x=>!x.fail).length;
+  let h=`<div class="plsum"><span><b>${tot}</b> proposition(s)${(R.S||[]).length?` dont ${(R.S||[]).filter(x=>!x.fail).length} atelier(s)`:''} · <b>${on}</b> activité(s) à inscrire</span><button type="button" class="btn sm" data-plall="1">Tout accepter</button><button type="button" class="btn sm" data-plall="0">Tout refuser</button><span class="actsp"></span><button type="button" class="btn pri" id="plGo" ${on?'':'disabled'}>Inscrire ${on} activité(s) dans le planning</button></div>`;
   if(R.short.length)h+=`<div class="pzal" style="margin:8px 0"><b>Pas assez de disponibilités</b><ul>${R.short.map(x=>`<li><b>${esc(x.b.code)}</b> · ${x.t.from===x.t.to?esc(fmt(x.t.from,{day:'numeric',month:'short'})):`semaine du ${esc(fmt(x.t.from,{day:'numeric',month:'short'}))}`} : ${x.miss} manquant(e)(s) — aucun agent libre ou en back-office à qui l'activité est attribuée.</li>`).join('')}</ul></div>`;
-  if(!P.length)return h+(R.short.length?'':`<div class="pzal ok">${svg('<path d="M20 6L9 17l-5-5"/>',16)} Tout est déjà planifié : rien à proposer.</div>`);
+  h+=sesHtml(R);
+  if(!P.length)return h+(R.short.length||(R.S||[]).length?'':`<div class="pzal ok">${svg('<path d="M20 6L9 17l-5-5"/>',16)} Tout est déjà planifié : rien à proposer.</div>`);
   let k='';
   for(const p of P){const kk=p.bid;if(kk!==k){if(k)h+='</div>';k=kk;const b=plB().find(x=>x.id===p.bid);h+=`<div class="plg"><h4><span class="chip" style="background:${bg(p.code)}">${esc(p.code)}</span> ${esc(info(p.code)?.lib||'')} <span class="muted">· ${P.filter(x=>x.bid===kk).length} proposition(s)</span></h4>`}
     h+=`<div class="plr${p.on?'':' off'}"><label class="plchk"><input type="checkbox" data-plon="${p.id}" ${p.on?'checked':''}><span>${esc(fmt(p.s,{weekday:'short',day:'numeric',month:'short'}))} ${dji(p.dj,13)} ${p.dj==='M'?'matin':'après-midi'}</span></label>
@@ -1725,7 +1824,7 @@ function plPropsHtml(){const R=PL.props;if(!R)return `<p class="muted">Remplisse
      <button type="button" class="btn sm" data-plno="${p.id}">${p.on?'Refuser':'Reprendre'}</button></div>`}
   return h+'</div>'}
 V.planif=()=>{if(!canA)return '<div class="empty">La planification assistée est réservée aux administrateurs.</div>';
-  return `<div class="plw"><section class="plsec"><div class="sec" style="margin-top:0"><h3>1. Mes besoins</h3><span id="plStat" class="muted" style="font-size:13px"></span><button type="button" class="btn" id="plAdd">+ Ajouter un besoin</button></div>
+  return `<div class="plw"><section class="plsec"><div class="sec" style="margin-top:0"><h3>1. Mes besoins</h3><span id="plStat" class="muted" style="font-size:13px"></span><button type="button" class="btn" id="plAdd">+ Activité répétée</button><button type="button" class="btn" id="plAddS">+ Atelier en plusieurs séances</button></div>
    <p class="muted hint">Indiquez ce qu'il faut planifier : l'activité, la période, combien (par semaine ou au total), le moment et les jours possibles. L'app compte ce qui est déjà encodé et ne propose que ce qui manque. Les besoins sont gardés pour la prochaine fois.</p>
    <div id="plRows">${plRows()}</div></section>
    <section class="plsec"><div class="sec"><h3>2. Propositions</h3><button type="button" class="btn pri" id="plRun">${svg('<path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8l1.4 1.4M17.8 6.2l1.4-1.4M12.2 6.2l-1.4-1.4M3 21l9-9"/>',16)} Proposer un planning</button></div>
@@ -1734,27 +1833,36 @@ V.planif=()=>{if(!canA)return '<div class="empty">La planification assistée est
 V.planif.ctl=()=>`<h2>Planification assistée</h2>`;
 let plRT=0;const plRefresh=()=>{clearTimeout(plRT);plRT=setTimeout(()=>{const f=document.activeElement,fk=f?.dataset?.plk?f.dataset.plk+'|'+f.dataset.pli:null;const r=$('#plRows');if(r)r.innerHTML=plRows();const p=$('#plProps');if(p)p.innerHTML=plPropsHtml();if(fk){const [k,i]=fk.split('|');document.querySelector(`[data-plk="${k}"][data-pli="${i}"]`)?.focus()}},0)};
 document.addEventListener('change',e=>{const t=e.target;if(route!=='planif')return;
-  if(t.dataset.plk){const b=plB()[+t.dataset.pli];if(!b)return;const k=t.dataset.plk;b[k]=k==='nb'?Math.max(1,+t.value||1):t.value;if(k==='du'&&b.au<b.du)b.au=b.du;PL.props=null;plSave();plRefresh();return}
+  if(t.dataset.plk){const b=plB()[+t.dataset.pli];if(!b)return;const k=t.dataset.plk;sp(b,k,PLNUM.includes(k)?Math.max(k.endsWith('dmin')?0:1,+t.value||0):t.value);if(k==='du'&&b.au<b.du)b.au=b.du;PL.props=null;plSave();plRefresh();return}
+  if(t.dataset.pladd!==undefined&&t.value){const b=plB()[+t.dataset.pladd];b.dates=[...new Set([...(b.dates||[]),t.value])].sort();PL.props=null;plSave();plRefresh();return}
+  if(t.dataset.pson!==undefined){PL.props.S[+t.dataset.pson].on=t.checked;plRefresh();return}
+  if(t.dataset.plsm!==undefined){const [j,pos]=t.dataset.plsm.split('|').map(Number),x=PL.props.S[j],old=x.team[pos];x.team[pos]=t.value;x.alts=x.alts.filter(a=>a!==t.value).concat(old);x.slots.forEach(s=>s.team=x.team);(x.suivi||[]).forEach(s=>{if(s.team.includes(old))s.team=s.team.map(a=>a===old?t.value:a)});plRefresh();return}
   if(t.dataset.plon!==undefined){const p=PL.props.P[+t.dataset.plon];p.on=t.checked;plRefresh();return}
   if(t.dataset.plag!==undefined){const p=PL.props.P[+t.dataset.plag],a=p.alts.find(x=>x.ag===t.value);p.ag=t.value;p.st=a?.st||'libre';p.h=a?.h||0;
     const clash=PL.props.P.find(q=>q!==p&&q.on&&q.ag===p.ag&&q.s===p.s&&q.dj===p.dj);if(clash){clash.on=false;flash(`${AG[p.ag].nom} avait déjà une proposition ce ${p.dj==='M'?'matin':'après-midi'} : l'autre a été mise de côté.`)}plRefresh()}});
 document.addEventListener('click',async e=>{if(route!=='planif')return;const t=e.target;
   if(t.closest('#plAdd')){plB().push(plNew());PL.props=null;plSave();plRefresh();return}
+  if(t.closest('#plAddS')){plB().push(plNewS());PL.props=null;plSave();plRefresh();return}
+  const tg=t.closest('[data-plt]');if(tg){const [i,path,v]=tg.dataset.plt.split('|');const b=plB()[+i];sp(b,path,v==='1');if(path==='fixed'&&b.fixed&&!b.dj)b.dj='M';PL.props=null;plSave();plRefresh();return}
+  const rd=t.closest('[data-plrmd]');if(rd){const [i,d]=rd.dataset.plrmd.split('|');const b=plB()[+i];b.dates=(b.dates||[]).filter(x=>x!==d);PL.props=null;plSave();plRefresh();return}
+  const rs=t.closest('[data-plreset]');if(rs){plB()[+rs.dataset.plreset].plan=null;PL.props=null;plSave();plRefresh();return}
+  const sn=t.closest('[data-psno]');if(sn){const x=PL.props.S[+sn.dataset.psno];x.on=!x.on;plRefresh();return}
   const d=t.closest('[data-pldel]');if(d){plB().splice(+d.dataset.pldel,1);PL.props=null;plSave();plRefresh();return}
   const j=t.closest('[data-plj]');if(j){const [i,k]=j.dataset.plj.split(':').map(Number),b=plB()[i];b.jours=b.jours||[];b.jours=b.jours.includes(k)?b.jours.filter(x=>x!==k):[...b.jours,k].sort();if(!b.jours.length)b.jours=[k];PL.props=null;plSave();plRefresh();return}
-  if(t.closest('#plRun')){PL.msg='';const bad=plB().find(b=>!b.code);if(bad){flash('Choisissez l\'activité de chaque besoin.',true);return}plPropose();plRefresh();$('#plProps')?.scrollIntoView({behavior:'smooth',block:'start'});return}
-  const a=t.closest('[data-plall]');if(a){PL.props.P.forEach(p=>p.on=a.dataset.plall==='1');plRefresh();return}
+  if(t.closest('#plRun')){PL.msg='';const bad=plB().find(b=>!b.code||(b.type==='ses'&&b.suivi?.on&&!b.suivi.code));if(bad){flash('Choisissez l\'activité de chaque besoin (et la 2e activité si vous en avez prévu une).',true);return}plPropose();plRefresh();$('#plProps')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+  const a=t.closest('[data-plall]');if(a){PL.props.P.forEach(p=>p.on=a.dataset.plall==='1');(PL.props.S||[]).forEach(x=>{if(!x.fail)x.on=a.dataset.plall==='1'});plRefresh();return}
   const n=t.closest('[data-plno]');if(n){const p=PL.props.P[+n.dataset.plno];p.on=!p.on;plRefresh();return}
   if(t.closest('#plGo'))return plApply();
   if(t.closest('#plUndo')&&PL.undo){const u=PL.undo,groups=new Map();for(const {ag,ym,k,prev} of u){const id=docId(ag,ym);if(!groups.has(id))groups.set(id,{ag,ym,p:{}});groups.get(id).p[k]=prev}
-    try{for(const g of groups.values())await saveCells(g.ag,g.ym,g.p);PL.undo=null;PL.msg='↶ Annulé : le planning est revenu comme avant.';body()}catch{}}});
-async function plApply(){const P=PL.props?.P.filter(p=>p.on)||[];if(!P.length)return;
+    try{for(const g of groups.values())await saveCells(g.ag,g.ym,g.p);PL.undo=null;(PL.undoPlans||[]).forEach(id=>{const bb=plB().find(y=>y.id===id);if(bb)bb.plan=null});if((PL.undoPlans||[]).length)plSave();PL.undoPlans=[];PL.msg='↶ Annulé : le planning est revenu comme avant.';body()}catch{}}});
+async function plApply(){const SI=sesItems(),SB=(PL.props?.S||[]).filter(x=>x.on&&!x.fail);const P=[...(PL.props?.P.filter(p=>p.on)||[]),...SI.map(x=>({...x,st:'?'}))];if(!P.length)return;
   const W=new Map(),undo=[];
   for(const p of P){const k=p.ag+'|'+p.s+'|'+p.dj;if(!W.has(k)){const c=getCell(p.ag,p.s,p.dj);W.set(k,{p,prev:c?{l:c.l||'',a:c.a||[],x:c.x?1:0}:null,c:c?{l:c.l||'',a:(c.a||[]).filter(x=>x?.[0]).map(x=>[x[0],x[1]||'']),x:c.x?1:0}:{l:'',a:[],x:0},bo:false})}
-    const w=W.get(k);if(p.st==='bo'&&!w.bo){w.c.a=w.c.a.filter(x=>!isBO(x[0]));w.bo=true}w.c.a.push([p.code,p.info])}
+    const w=W.get(k);if(p.st==='?'){const e=eff(p.ag,p.s,p.dj);p.st=e.x.length&&e.x.every(x=>isBO(x.code))?'bo':'libre'}if(p.st==='bo'&&!w.bo){w.c.a=w.c.a.filter(x=>!isBO(x[0]));w.bo=true}w.c.a.push([p.code,p.info])}
   const groups=new Map();for(const w of W.values()){const ym=w.p.s.slice(0,7),id=docId(w.p.ag,ym),k=w.p.s.slice(8)+w.p.dj;if(!groups.has(id))groups.set(id,{ag:w.p.ag,ym,p:{}});groups.get(id).p[k]=w.c;undo.push({ag:w.p.ag,ym,k,prev:w.prev})}
   const b=$('#plGo');b.disabled=true;b.textContent='Inscription…';
   try{for(const g of groups.values())await saveCells(g.ag,g.ym,g.p);PL.undo=undo;PZ.undo.push(undo);
+    PL.undoPlans=SB.map(x=>x.bid);for(const x of SB){const bb=plB().find(y=>y.id===x.bid);if(bb){bb.plan={at:TODAY,slots:x.slots.map(s=>({s:s.s,dj:s.dj})),team:x.team||[],suivi:(x.suivi||[]).map(s=>({s:s.s,dj:s.dj}))}}}if(SB.length)plSave();
     const per={};P.forEach(p=>per[p.ag]=(per[p.ag]||0)+1);
     PL.msg=`<b style="color:var(--ink)">✓ ${P.length} activité(s) inscrite(s) dans le planning</b> (${Object.entries(per).map(([a,n])=>`${esc(AG[a].nom)} ${n}`).join(', ')}). <button type="button" class="btn sm" id="plUndo">↶ Annuler</button>`;
     PL.props=null;body()}
@@ -2720,7 +2828,8 @@ V.aide=()=>{
    <p>Dans <b>Paramètres → Activités et familles</b>, la colonne <b>Active</b> permet de mettre une activité au repos en cours d'année sans la supprimer : avec « Non », elle reste dans le planning déjà encodé, l'agenda, le tableau de bord et le bilan, mais <b>disparaît des listes d'encodage</b> (palette, activités fréquentes, recherche d'activité, case) et ne peut plus être encodée. Les lignes inactives sont hachurées ; le menu « Toutes / Actives seulement / Inactives seulement » les trie. Remettez « Oui » pour la réactiver.</p></section>
   <section><h3>Planification assistée ${tag('admin')}</h3>
    <ol><li>Menu <b>Planification assistée</b>, bloc « <b>1. Mes besoins</b> » : « + Ajouter un besoin », puis choisissez l'<b>activité</b>, la <b>période</b> (du … au …), la <b>quantité</b> (par semaine ou au total), le <b>moment</b> (indifférent, matin, après-midi), les <b>jours</b> possibles et, si besoin, une info (salle, groupe…). Les besoins sont enregistrés automatiquement et restent pour la prochaine fois.</li>
-   <li>La colonne « <b>Déjà planifié</b> » compte ce qui est déjà encodé dans le planning et indique combien il reste à planifier.</li>
+   <li><b>Atelier en plusieurs séances</b> (« + Atelier en plusieurs séances ») : l'app pose les questions une à une — quelle activité ; combien de personnes et de demi-journées ; matin ou après-midi ; dates déjà fixées (vous les ajoutez) ou à trouver dans une période (jours possibles, jours qui se suivent ou non) ; toujours les mêmes personnes ou pas ; une 2<sup>e</sup> activité à prévoir (ex. entretien de suivi : combien, quel moment, entre combien de jours après la dernière séance, par les mêmes personnes ou non). Exemple : atelier ORI santé = 3 matinées qui se suivent, 2 agents (les mêmes), puis un entretien de suivi un autre jour par ces 2 agents. L'app cherche une équipe disponible sur <b>toutes</b> les séances (et le suivi) ; vous pouvez remplacer une personne par une autre disponible. Une fois inscrit, le besoin affiche « ✓ Planifié » (« Replanifier » pour en refaire un).</li>
+   <li>Pour les activités répétées, « <b>Déjà planifié</b> » compte ce qui est déjà encodé dans le planning et indique combien il reste à planifier.</li>
    <li>Bloc « <b>2. Propositions</b> » → <b>Proposer un planning</b>. L'app ne propose que ce qui manque, et seulement à des agents : à qui l'activité est <b>attribuée</b> ; <b>présents</b> (ni absents, ni en jour non presté) ; <b>libres</b> ou en <b>back-office</b> (le back-office est alors remplacé) ; pas en TAD pour une permanence sur place. Elle privilégie les habitués (★), répartit la charge et étale sur la semaine.</li>
    <li>Pour chaque proposition : gardez-la, <b>Refuser</b>, ou choisissez <b>un autre agent</b> dans la liste. « Tout accepter / Tout refuser » existent aussi. Si l'app manque de disponibilités, elle le signale.</li>
    <li><b>Inscrire … dans le planning</b> écrit les activités acceptées. « <b>↶ Annuler</b> » remet tout comme avant ; l'historique garde la trace.</li></ol></section>
