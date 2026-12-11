@@ -775,6 +775,16 @@ dialog{border-top:5px solid var(--blue)}
 .mpp label.mpall{display:flex!important;flex-direction:row!important;gap:10px;align-items:center;padding:8px 6px;margin-bottom:4px;border-bottom:1px solid var(--line);font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;border-radius:6px 6px 0 0}
 .mpall:hover{background:var(--soft)}.mpall input{width:18px;height:18px;min-height:auto;margin:0}
 .mpok{width:100%;margin-top:8px;min-height:38px}
+.sda{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:0 0 8px;overflow:hidden}
+.sda>summary{display:flex;align-items:center;gap:6px;padding:9px 10px;cursor:pointer;list-style:none;font-size:13px;color:var(--ink)}
+.sda>summary::-webkit-details-marker{display:none}
+.sda>summary svg{transition:transform .15s;color:var(--mute);flex:none}.sda[open]>summary svg{transform:rotate(90deg)}
+.sda>summary b{flex:1}.sda>summary:hover{background:var(--soft)}
+.sda[data-sda=sum]{border-left:4px solid var(--blue)}
+.sdb{padding:0 8px 8px}
+.sdk .sdb .sum{border:0;padding:0;margin:0;background:none}
+.sdk .sdb .legend{border:0;padding:0;margin:0;background:none}.sdk .sdb .legend::before{content:none}
+.sdlt{font-size:12px;color:var(--mute);margin:12px 2px 6px;font-weight:600}
 .sdl{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px;align-items:start}
 .sdl.sdoff{grid-template-columns:minmax(0,1fr) 34px}
 .sdm{min-width:0}.sdm>.fbar:first-child{margin-top:0}
@@ -1065,6 +1075,15 @@ const roNote=()=>canW?'':`<div class="note">Vous consultez le planning (consulta
 /* ---------- panneau latéral droit (chiffres, résumé, légende) ---------- */
 function sideL(main,aside,lbl){if(!aside)return main;const off=!!PREF.sideOff;
   return `<div class="sdl${off?' sdoff':''}"><div class="sdm">${main}</div><aside class="sdk" aria-label="${esc(lbl||'Repères')}"><button type="button" class="sdt" data-sdt aria-expanded="${!off}" title="${off?'Afficher le panneau':'Masquer le panneau pour élargir le planning'}">${svg(off?'<path d="M15 6l-6 6 6 6"/>':'<path d="M9 6l6 6-6 6"/>',16)}<span>${off?'':'Masquer'}</span></button><div class="sdc">${aside}</div></aside></div>`}
+function sda(k,t,h,def,n){if(!h)return '';const o=(PREF.sda||{})[k];return `<details class="sda" data-sda="${k}" ${(o??def)?'open':''}><summary>${svg('<path d="M9 6l6 6-6 6"/>',14)}<b>${t}</b>${n!=null?`<span class="dcn">${n}</span>`:''}</summary><div class="sdb">${h}</div></details>`}
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details[data-sda]')){PREF.sda={...(PREF.sda||{}),[d.dataset.sda]:d.open};savePref()}},true);
+function sumSide(h){if(!h)return '';const m=h.match(/^<div class="sum"><b>(.*?)<\/b>([\s\S]*)<\/div>$/);return m?sda('sum',m[1],`<div class="sum">${m[2]}</div>`,true):h}
+function legendSide(){
+  const B=(k,v,sw,t)=>`<button type="button" class="lg${ui.it&&ui.it.k===k&&ui.it.v===v?' on':''}" data-it="${k}|${esc(v)}" title="Filtrer sur « ${esc(t)} »"><span class="sw" style="background:${sw}"></span> ${esc(t)}</button>`;
+  const g=Object.entries(GRP).filter(([k])=>k!=='A'),ab=cfg.absences||[],li=cfg.lieux||[];
+  return `<p class="sdlt">Légende · touchez pour filtrer</p>`+sda('lga','Activités',`<div class="legend">${g.map(([k,v])=>B('grp',k,v[0],v[1])).join('')}</div>`,true,g.length)
+   +sda('lgb','Absences',`<div class="legend">${ab.map(a=>B('code',a.nom,PAL[a.coul],a.nom)).join('')}</div>`,false,ab.length)
+   +sda('lgl','Lieux',`<div class="legend">${li.map(l=>B('lieu',l.nom,PAL[l.coul],l.nom)).join('')}</div>`,false,li.length)}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-sdt]'))return;PREF.sideOff=!PREF.sideOff;savePref();body()});
 /* ---------- views ---------- */
 const V={};
@@ -1289,7 +1308,7 @@ V.equipe=()=>{
   const body=ui.eq==='w'?V.semaine():V.mois();
   const cv=covStrip(days),lg=legend();
   if(!body.includes(lg)){const i=body.indexOf('<div class="legend">');return i>=0?body.slice(0,i)+sum+cv+body.slice(i):sum+cv+body}
-  return sideL(cv+body.replace(lg,''),sum+lg,'Résumé et légende');
+  return sideL(cv+body.replace(lg,''),sumSide(sum)+legendSide(),'Résumé et légende');
 };
 V.equipe.ctl=()=>{
   const t=ui.eq==='w'?`Semaine du ${esc(fmt(ui.week,{day:'numeric',month:'long'}))} au ${esc(fmt(addD(ui.week,4),{day:'numeric',month:'long',year:'numeric'}))}`:`${MOIS[ui.month-1]} ${cfg.annee}`;
@@ -1337,7 +1356,7 @@ V.agenda=()=>{
   const g=agState(),id=g.id;if(!id)return '<div class="empty">Aucun agent.</div>';
   if(g.mode==='w'){
     const days=[0,1,2,3,4].map(i=>addD(g.week,i));
-    return emptyNote()+sideL(`<div class="agw">${days.map(s=>`<section class="agd${s===TODAY?' today':''}${isWork(s)?'':' off'}"><h4>${esc(fmt(s,{weekday:'long',day:'numeric',month:'long'}))}</h4>${isWork(s)?agHalf(id,s,'M')+agHalf(id,s,'A'):`<div class="muted aga" style="padding:12px">${esc(FER[s]||'Jour non ouvré')}</div>`}</section>`).join('')}</div>`,agSummary(id,days),'Résumé');
+    return emptyNote()+sideL(`<div class="agw">${days.map(s=>`<section class="agd${s===TODAY?' today':''}${isWork(s)?'':' off'}"><h4>${esc(fmt(s,{weekday:'long',day:'numeric',month:'long'}))}</h4>${isWork(s)?agHalf(id,s,'M')+agHalf(id,s,'A'):`<div class="muted aga" style="padding:12px">${esc(FER[s]||'Jour non ouvré')}</div>`}</section>`).join('')}</div>`,sumSide(agSummary(id,days)),'Résumé');
   }
   const y=cfg.annee,m=g.month,first=y+'-'+pad(m)+'-01',last=y+'-'+pad(m)+'-'+pad(new Date(y,m,0).getDate());
   const weeks=[];for(let w=monday(first);w<=last;w=addD(w,7))weeks.push(w);
@@ -1345,7 +1364,7 @@ V.agenda=()=>{
   const mini=(s,dj)=>{const e=eff(id,s,dj);const c=e.x[0]?grpX(e.x).map(g=>chipG(g)).join(''):e.pI?`<span class="chip virt" style="background:${bg(INACT())}">${esc(INACT())}</span>`:'<span class="muted">·</span>';
     const l=!e.ab&&e.lieu&&e.lieu!==e.a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${esc(e.lieu)}</span>`:'';const inf=e.x.filter(z=>z.info).map(z=>z.info);return `<div class="mm"><span class="mk" title="${dj==='M'?'Matin':'Après-midi'}">${dji(dj,12)}</span>${c}${l}${inf.length?`<span class="mi">${esc(inf.join(' · '))}</span>`:''}</div>`};
   return emptyNote()+sideL(`<div class="wrap"><table class="agm"><thead><tr>${['Lundi','Mardi','Mercredi','Jeudi','Vendredi'].map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${weeks.map(w=>`<tr>${[0,1,2,3,4].map(i=>{const s=addD(w,i),inm=s.slice(0,7)===first.slice(0,7);
-    return `<td class="${inm?'':'out'}${s===TODAY?' today':''}${isWork(s)?'':' fer'}" ${inm?`data-agweek="${w}" data-agd="${s}" tabindex="0" title="Voir la semaine"`:''}><div class="dn">${+s.slice(8)}${FER[s]&&inm?` <small>${esc(FER[s])}</small>`:''}</div>${inm&&isWork(s)?mini(s,'M')+mini(s,'A'):''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="muted hint" style="margin-top:8px">Touchez un jour pour voir sa semaine en détail.</p>`,agSummary(id,all),'Résumé');
+    return `<td class="${inm?'':'out'}${s===TODAY?' today':''}${isWork(s)?'':' fer'}" ${inm?`data-agweek="${w}" data-agd="${s}" tabindex="0" title="Voir la semaine"`:''}><div class="dn">${+s.slice(8)}${FER[s]&&inm?` <small>${esc(FER[s])}</small>`:''}</div>${inm&&isWork(s)?mini(s,'M')+mini(s,'A'):''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="muted hint" style="margin-top:8px">Touchez un jour pour voir sa semaine en détail.</p>`,sumSide(agSummary(id,all)),'Résumé');
 };
 V.agenda.ctl=()=>{const g=agState(),a=AG[g.id];
   const title=g.mode==='w'?`Semaine du ${fmt(g.week,{day:'numeric',month:'long'})} au ${fmt(addD(g.week,4),{day:'numeric',month:'long'})}`:`${MOIS[g.month-1]} ${cfg.annee}`;
@@ -3038,7 +3057,7 @@ V.aide=()=>{
    <li><b>Clavier</b> : <kbd>←</kbd> <kbd>→</kbd> pour le jour, la semaine ou le mois précédent/suivant, <kbd>T</kbd> pour revenir à aujourd'hui, <kbd>?</kbd> pour la liste des raccourcis.</li>
    <li><b>Téléphone</b> : la barre du bas donne accès à Ma journée, Aujourd'hui, l'Équipe et le Dispatch ; glissez le doigt vers la gauche ou la droite pour changer de jour.</li>
    <li><b>Menu de votre compte → Affichage</b> : densité <b>Confortable</b> ou <b>Compact</b>, <b>taille</b> du texte (A− / A+), et la page d'ouverture (<b>Ma journée</b> ou la <b>dernière page</b> consultée). L'app retient aussi vos filtres d'agents, le mode semaine/mois et les blocs ouverts.</li>
-   <li><b>Panneau de droite</b> : sur Aujourd'hui, l'Agenda de l'équipe, l'Agenda par agent et le Tableau de bord, les chiffres, le résumé et la légende sont rangés dans une colonne à droite, pour garder le planning en face. « Masquer » la replie (pour élargir le planning) ; la flèche la rouvre. Sur un écran étroit, ces éléments repassent au-dessus.</li>
+   <li><b>Panneau de droite</b> : sur Aujourd'hui, l'Agenda de l'équipe, l'Agenda par agent et le Tableau de bord, les chiffres, le résumé et la légende sont rangés dans une colonne à droite, pour garder le planning en face. Le résumé et la légende (Activités, Absences, Lieux) sont en accordéons : touchez un titre pour le déplier ou le replier ; l'app s'en souvient. « Masquer » replie toute la colonne (pour élargir le planning) ; la flèche la rouvre. Sur un écran étroit, ces éléments repassent au-dessus.</li>
    <li><b>Choisir une date</b> : partout dans l'app, le bouton avec le petit calendrier (entre ‹ et ›) et chaque champ de date ouvrent le même sélecteur : raccourcis en haut (Aujourd'hui, Cette semaine, Mois prochain…), saisie au clavier (Du / Au), calendrier avec mois et année, puis « Appliquer ». Les flèches ‹ › font toujours avancer ou reculer d'un pas ; la touche <kbd>T</kbd> ramène au jour actuel.</li>
    <li><b>Revenir au départ</b> : cliquez sur le <b>logo de la Cité des Métiers</b> en haut du menu : l'app revient à sa page d'ouverture, avec l'adresse de base (sans « #… »). La <b>déconnexion</b> ramène aussi à l'adresse de base.</li>
    <li><b>Visite guidée</b> : elle s'affiche à la première connexion ; revoyez-la depuis le menu de votre compte.</li></ul></section>
