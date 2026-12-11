@@ -127,6 +127,16 @@ button{cursor:pointer}
 .mjl .chip{flex:none}.mjh:not(.big) .mjl{gap:6px}.mjh:not(.big) .mjl b{font-weight:600;font-size:13.5px}
 .mjw{color:var(--mute)}
 .mja{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mje{margin:0;font-size:14px}
+.mjw{padding:8px 0;border-bottom:1px solid var(--line)}.mjw:last-of-type{border-bottom:0}
+.mjwh{margin:0 0 4px;font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:6px}
+.mjwl{margin:2px 0;font-size:13.5px;line-height:1.45}
+.mjwd summary{cursor:pointer;font-size:13px;color:var(--mute);margin-top:2px}
+.mjab{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.mjnl{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.mjn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:var(--panel);border-radius:9px;padding:7px 10px;font:inherit;color:var(--ink);cursor:pointer}
+.mjn:hover{box-shadow:inset 0 0 0 1px var(--line)}.mjn .chip{flex:none;min-width:70px;text-align:center}
+.mjn b{display:block;font-size:13.5px}.mjn small{display:block;font-size:12px;color:var(--mute)}
+.mjrow+.mjrow{margin-top:16px}
 .mjrow{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .mjc{background:var(--soft);border-radius:12px;padding:12px 14px}.mjc h4{margin:0 0 10px;font-size:15px}.mjc h4 .muted{font-weight:600}
 .mjwk{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
@@ -1131,6 +1141,32 @@ const emptyNote=()=>ready&&!plan.size?`<div class="note">Aucun planning encodé 
 const roNote=()=>canW?'':`<div class="note">Vous consultez le planning (consultation seule). L'encodage est réservé aux personnes désignées.</div>`;
 
 document.addEventListener('mouseover',e=>{const c=e.target.closest?.('#tBi td,#tBi th');const t=$('#tBi');if(!t)return;t.querySelectorAll('.hc').forEach(x=>x.classList.remove('hc'));if(!c||c.cellIndex<2)return;const i=c.cellIndex;t.querySelectorAll('tr').forEach(r=>r.cells[i]?.classList.add('hc'))});
+
+/* Ma journée : avec qui je travaille, et ce qui arrive */
+function mjWith(a,s){
+  if(!isWork(s))return `<section class="mjc"><h4>Avec moi</h4><p class="muted" style="margin:0">${esc(FER[s]||'Jour non ouvré')}.</p></section>`;
+  const O=agents().filter(o=>o.id!==a.id);
+  const part=dj=>{const e=eff(a.id,s,dj),lbl=dj==='M'?'Matin':'Après-midi';
+    if(e.ab||e.pI||!e.x.length)return `<div class="mjw"><p class="mjwh">${dji(dj,14)} ${lbl}</p><p class="muted mjwl">${e.ab||e.pI?'Vous n\'êtes pas en activité.':'Rien d\'encodé pour vous.'}</p></div>`;
+    const mine=new Set(e.x.map(x=>x.code)),same=[],here=[];
+    O.forEach(o=>{const f=eff(o.id,s,dj);if(f.ab||f.pI||!f.x.length)return;const c=f.x.map(x=>x.code).filter(c=>mine.has(c));if(c.length)same.push(`<b>${esc(o.nom)}</b> <span class="muted">(${esc(c.join(', '))})</span>`);else if(f.lieu===e.lieu)here.push(esc(o.nom))});
+    return `<div class="mjw"><p class="mjwh">${dji(dj,14)} ${lbl} · <span class="lieu" style="background:${lieuBg(e.lieu)}">${esc(e.lieu)}</span></p>
+      ${same.length?`<p class="mjwl">Même activité : ${same.join(', ')}</p>`:'<p class="mjwl muted">Personne d\'autre sur votre activité.</p>'}
+      ${here.length?`<details class="mjwd"><summary>Aussi ${e.lieu==='TAD'?'en TAD':'sur place ('+esc(e.lieu)+')'} : ${here.length} collègue${here.length>1?'s':''}</summary><p class="mjwl">${here.join(', ')}</p></details>`:''}</div>`};
+  const abs=O.filter(o=>['M','A'].some(dj=>{const f=eff(o.id,s,dj);return f.ab&&!f.pI&&!isInact(f.x[0]?.code||'')})).map(o=>esc(o.nom));
+  return `<section class="mjc"><h4>Avec moi <span class="muted">${s===TODAY?'aujourd\'hui':esc(fmt(s,{weekday:'long',day:'numeric'}))}</span></h4>${part('M')}${part('A')}
+    <p class="mjwl mjab">${abs.length?`Absent${abs.length>1?'s':''} (au moins une demi-journée) : ${abs.join(', ')}`:'Aucun collègue absent.'}</p></section>`;
+}
+function mjNext(a,s){
+  const end=addD(s,42),FG={};(cfg.familles||[]).forEach(f=>FG[f.nom]=f.grp);
+  const L=ENT.filter(e=>e.ag===a.id&&e.d>s&&e.d<=end&&!e.virt&&(e.abs&&!isInact(e.code)||FG[e.fam]==='C')).sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:x.dj<y.dj?1:-1);
+  const g=[];L.forEach(e=>{const last=g[g.length-1];if(last&&last.code===e.code&&last.d===e.d){last.dj='J';return}g.push({...e})});
+  // regrouper les absences sur des jours consécutifs
+  const G=[];g.forEach(e=>{const p=G[G.length-1];if(p&&e.abs&&p.abs&&p.code===e.code&&p.dj==='J'&&e.dj==='J'&&nextWork(p.to||p.d,1)===e.d){p.to=e.d;return}G.push(e)});
+  const items=G.slice(0,7).map(e=>{const when=e.to?`du ${esc(fmt(e.d,{day:'numeric',month:'short'}))} au ${esc(fmt(e.to,{day:'numeric',month:'short'}))}`:`${esc(fmt(e.d,{weekday:'short',day:'numeric',month:'short'}))} · ${e.dj==='J'?'journée':e.dj==='M'?'matin':'après-midi'}`;
+    return `<li><button type="button" class="mjn" data-mjd="${e.d}"><span class="chip" style="background:${bg(e.code)}">${esc(e.code)}</span><span><b>${when}</b><small>${esc(e.abs?'Absence':(info(e.code)?.lib||''))}</small></span></button></li>`}).join('');
+  return `<section class="mjc"><h4>À venir <span class="muted">· 6 prochaines semaines</span></h4>${items?`<ul class="mjnl">${items}</ul>${G.length>7?`<p class="muted" style="font-size:12px;margin:6px 0 0">… et ${G.length-7} autre(s). <a href="#agenda" data-mjag="${esc(a.id)}">Voir mon agenda</a></p>`:''}`:'<p class="muted" style="margin:0">Pas d\'atelier, d\'événement ni d\'absence prévus.</p>'}<p class="muted" style="font-size:12px;margin:8px 0 0">Ateliers, séances, événements et absences. Touchez une ligne pour afficher ce jour.</p></section>`;
+}
 /* ---------- orthographe uniforme des libellés (« Événements ») ---------- */
 let cfgFixed=false;
 const orthoTxt=t=>typeof t!=='string'?t:t.replace(/\b(?:E|É|Ê)v[eèé]nement/g,'Événement').replace(/\bEV[EÈÉ]NEMENT/g,'ÉVÉNEMENT').replace(/(^|[^\p{L}])[eé]v[eè]nement/gu,'$1événement');
@@ -1187,7 +1223,8 @@ V.majournee=()=>{
   <div class="mjrow">
    <section class="mjc"><h4>${esc(fmt(nx,{weekday:'long',day:'numeric',month:'long'}))}</h4><div class="mjgrid sm">${mjHalf(a,nx,'M')}${mjHalf(a,nx,'A')}</div></section>
    <section class="mjc"><h4>Ma semaine <span class="muted">du ${esc(fmt(wk,{day:'numeric',month:'long'}))}</span></h4><div class="mjwk">${week}</div><p class="muted" style="font-size:12px;margin:6px 0 0">Touchez un jour pour l'afficher ci-dessus.</p></section>
-  </div></div>`;
+  </div>
+  <div class="mjrow">${mjWith(a,s)}${mjNext(a,s)}</div></div>`;
 };
 V.majournee.ctl=()=>`<h2>Ma journée</h2><div class="grp"><button class="btn" data-mjn="-1" aria-label="Jour précédent">‹</button>${dnb('mj')}<button class="btn" data-mjn="1" aria-label="Jour suivant">›</button></div>`;
 document.addEventListener('click',e=>{
