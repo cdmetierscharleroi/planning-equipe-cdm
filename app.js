@@ -998,11 +998,13 @@ V.historique=()=>{
   const F=ui.hi,rows=JR.rows.filter(r=>(!F.ag||r.agent===F.ag)&&(!F.who||r.email===F.who));
   if(!rows.length)return `<div class="empty">Aucune modification ${F.ag||F.who?'pour ce filtre ':''}sur les ${JR.days} derniers jours.</div>`;
   let h='',day='';
-  for(const r of rows.slice(0,300)){const d=r.at.slice(0,10);if(d!==day){day=d;h+=`<h4 class="hid">${esc(new Date(r.at).toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long'}))}</h4>`}
+  for(const r of rows.slice(0,300)){const d=r.at.slice(0,10);if(d!==day){day=d;h+=`<h4 class="hid">${esc(new Date(r.at).toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long'}))}${canW?` <button type="button" class="hsday" data-hsday="${d}">Sélectionner ce jour</button>`:''}</h4>`}
     const K=Object.keys(r.changes||{}).sort();const a=AG[r.agent];
-    h+=`<div class="hie"><div class="hih"><span class="hit2">${esc(new Date(r.at).toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit'}))}</span><b>${esc(whoName(r.email))}</b> a modifié le planning de <b>${esc(a?.nom||r.agent)}</b> <span class="muted">(${K.length} demi-journée${K.length>1?'s':''})</span>${canW?`<button type="button" class="btn sm" data-hrest="${r.id}" title="Remettre ces demi-journées comme avant ce changement">↶ Rétablir</button>`:''}</div>
+    h+=`<div class="hie${HS.has(String(r.id))?' hsel':''}"><div class="hih">${canW?`<input type="checkbox" class="hsc" data-hsel="${r.id}" data-hday="${d}" ${HS.has(String(r.id))?'checked':''} aria-label="Sélectionner cette modification">`:''}<span class="hit2">${esc(new Date(r.at).toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit'}))}</span><b>${esc(whoName(r.email))}</b> a modifié le planning de <b>${esc(a?.nom||r.agent)}</b> <span class="muted">(${K.length} demi-journée${K.length>1?'s':''})</span>${canW?`<button type="button" class="btn sm" data-hrest="${r.id}" title="Remettre ces demi-journées comme avant ce changement">↶ Rétablir</button>`:''}</div>
     <ul>${K.slice(0,8).map(k=>{const c=r.changes[k],s=r.mois+'-'+k.slice(0,2);return `<li><span class="hidt">${esc(fmt(s,{weekday:'short',day:'numeric',month:'short'}))} ${dji(k[2],12)}</span><span class="chgo">${cellChips(c.o)}</span><span class="muted">→</span>${cellChips(c.n)}</li>`}).join('')}${K.length>8?`<li class="muted">… et ${K.length-8} autre(s)</li>`:''}</ul></div>`}
-  return `<p class="muted hint">Chaque enregistrement du planning est noté ici : qui, quand, avant → après. « Rétablir » remet les demi-journées comme avant, si personne ne les a modifiées depuis.</p>${h}${rows.length>300?'<p class="muted">Seules les 300 dernières modifications sont affichées : filtrez par agent ou par personne.</p>':''}`;
+  const shown=rows.slice(0,300).map(r=>String(r.id)),nSel=shown.filter(i=>HS.has(i)).length;
+  return `<p class="muted hint">Chaque enregistrement du planning est noté ici : qui, quand, avant → après. « Rétablir » remet les demi-journées comme avant, si personne ne les a modifiées depuis.${canW?' Pour annuler plusieurs modifications d\'un coup (des essais, par exemple), cochez-les puis « Rétablir la sélection ».':''}</p>
+  ${canW?`<div class="hsbar${nSel?' on':''}"><span>${nSel?`<b>${nSel}</b> modification${nSel>1?'s':''} sélectionnée${nSel>1?'s':''}`:'Aucune modification sélectionnée'}</span><button type="button" class="btn sm" data-hsall>Tout sélectionner (${shown.length})</button>${nSel?`<button type="button" class="btn sm" data-hsnone>Tout désélectionner</button><button type="button" class="btn sm pri" data-hsgo>↶ Rétablir la sélection</button>`:''}</div>`:''}${h}${rows.length>300?'<p class="muted">Seules les 300 dernières modifications sont affichées : filtrez par agent ou par personne.</p>':''}`;
 };
 V.historique.ctl=()=>{const who=[...new Set(JR.rows.map(r=>r.email))].filter(Boolean);
   return `<h2>Historique des modifications</h2><label>Agent<select id="hiAg"><option value="">Tous</option>${agents(true).map(a=>`<option value="${esc(a.id)}" ${ui.hi.ag===a.id?'selected':''}>${esc(a.nom)}</option>`).join('')}</select></label>
@@ -1021,6 +1023,47 @@ document.addEventListener('click',async e=>{
   b.disabled=true;
   try{await saveCells(r.agent,r.mois,patch);flash(`${Object.keys(patch).length} demi-journée(s) rétablie(s)${conf.length?` · ${conf.length} ignorée(s) car modifiée(s) depuis`:''}.`);jrSoon()}catch{b.disabled=false}
 });
+
+/* Historique : sélection multiple et rétablissement groupé */
+const HS=new Set();
+function hsRows(){const F=ui.hi;return JR.rows.filter(r=>(!F.ag||r.agent===F.ag)&&(!F.who||r.email===F.who)).slice(0,300)}
+document.addEventListener('change',e=>{const c=e.target.closest?.('[data-hsel]');if(!c)return;c.checked?HS.add(c.dataset.hsel):HS.delete(c.dataset.hsel);hsKeep()});
+function hsKeep(){const y=scrollY;body();scrollTo(0,y)}
+document.addEventListener('click',async e=>{
+  if(route!=='historique')return;
+  const dy=e.target.closest('[data-hsday]');if(dy){const L=hsRows().filter(r=>r.at.slice(0,10)===dy.dataset.hsday).map(r=>String(r.id));const all=L.every(i=>HS.has(i));L.forEach(i=>all?HS.delete(i):HS.add(i));return hsKeep()}
+  if(e.target.closest('[data-hsall]')){hsRows().forEach(r=>HS.add(String(r.id)));return hsKeep()}
+  if(e.target.closest('[data-hsnone]')){HS.clear();return hsKeep()}
+  if(!e.target.closest('[data-hsgo]')||!canW)return;
+  const sel=JR.rows.filter(r=>HS.has(String(r.id))).sort((x,y)=>x.at<y.at?1:x.at>y.at?-1:(+y.id)-(+x.id));
+  // du plus récent au plus ancien : chaque demi-journée revient à son état d'avant la plus ancienne modification choisie
+  const sim=new Map(),G=new Map();let conf=0,tot=0;
+  for(const r of sel)for(const k in r.changes||{}){const id=r.agent+'|'+r.mois+'|'+k,c=r.changes[k];
+    const cur=sim.has(id)?sim.get(id):(plan.get(docId(r.agent,r.mois))?.cells?.[k]||null);
+    if(JSON.stringify(cellTxt(cur))!==JSON.stringify(cellTxt(c.n))){conf++;continue}
+    sim.set(id,c.o||null);const g=r.agent+'|'+r.mois;if(!G.has(g))G.set(g,{ag:r.agent,ym:r.mois,p:{}});G.get(g).p[k]=c.o||null}
+  G.forEach(g=>tot+=Object.keys(g.p).length);
+  if(!tot){flash('Rien à rétablir : ces demi-journées ont été modifiées depuis.',true);return}
+  const byAg={};G.forEach(g=>byAg[g.ag]=(byAg[g.ag]||0)+Object.keys(g.p).length);
+  if(!await hsConfirm(sel.length,tot,conf,byAg))return;
+  const b=e.target.closest('[data-hsgo]');b.disabled=true;b.textContent='Rétablissement…';
+  let ok=0;try{for(const g of G.values()){await saveCells(g.ag,g.ym,g.p);ok+=Object.keys(g.p).length}
+    HS.clear();flash(`${ok} demi-journée(s) rétablie(s)${conf?` · ${conf} ignorée(s) car modifiée(s) depuis`:''}.`);jrSoon()}
+  catch{flash(`Rétablissement interrompu après ${ok} demi-journée(s). Réessayez.`,true);b.disabled=false}
+});
+function hsConfirm(n,tot,conf,byAg){return new Promise(ok=>{
+  let d=$('#hrDlg');if(!d){d=document.createElement('dialog');d.id='hrDlg';d.className='hrdlg';document.body.append(d)}
+  const L=Object.entries(byAg).sort((a,b)=>b[1]-a[1]);
+  d.innerHTML=`<h3>Rétablir ${n} modification${n>1?'s':''} ?</h3>
+   <p><b>${tot}</b> demi-journée${tot>1?'s':''} reviendront à leur état d'avant ces modifications :</p>
+   <ul class="hrl">${L.map(([ag,k])=>`<li><b>${esc(AG[ag]?.nom||ag)}</b><span class="muted">${k} demi-journée${k>1?'s':''}</span></li>`).join('')}</ul>
+   ${conf?`<p class="note">${conf} demi-journée(s) ont été modifiée(s) depuis par une autre modification non sélectionnée : elles ne seront pas touchées.</p>`:''}
+   <p class="muted" style="font-size:13px">Ce rétablissement sera lui-même noté dans l'Historique.</p>
+   <div class="hrb"><button type="button" class="btn" value="0">Annuler</button><button type="button" class="btn pri" value="1">↶ Rétablir ${tot} demi-journée${tot>1?'s':''}</button></div>`;
+  const done=v=>{d.close();ok(v)};
+  d.querySelectorAll('.hrb button').forEach(x=>x.onclick=()=>done(x.value==='1'));
+  d.oncancel=e=>{e.preventDefault();done(false)};d.onclick=e=>{if(e.target===d)done(false)};
+  d.showModal();d.querySelector('.hrb button').focus()})}
 
 /* confirmation avant « Rétablir » */
 function hrConfirm(r,patch,conf){return new Promise(ok=>{

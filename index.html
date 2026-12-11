@@ -839,6 +839,11 @@ dialog{border-top:5px solid var(--blue)}
 .agm .dn{font-size:15px}
 .agm td.out{height:40px}
 }
+.hsbar{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;margin:0 0 10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-size:13.5px}
+.hsbar>span{flex:1;min-width:180px;color:var(--mute)}.hsbar.on{border-color:var(--pri);box-shadow:0 4px 14px rgba(20,35,58,.12)}.hsbar.on>span{color:var(--ink)}
+.hsc{width:18px;height:18px;min-height:auto;margin:0 8px 0 0;flex:none;cursor:pointer}
+.hie.hsel{outline:2px solid var(--pri);outline-offset:-1px;background:color-mix(in srgb,var(--blue) 8%,var(--panel))}
+.hsday{border:0;background:none;color:var(--blue);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;margin-left:8px;padding:2px 6px;border-radius:6px}.hsday:hover{background:var(--soft)}
 .hrdlg{max-width:560px;width:calc(100vw - 32px);padding:20px 22px!important}.hrdlg h3{margin:0 0 8px}
 .hrl{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px;max-height:40vh;overflow:auto}
 .hrl li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13.5px;padding:6px 8px;background:var(--soft);border-radius:8px}
@@ -980,6 +985,6 @@ input[type=date]:not([data-nodp])::-webkit-calendar-picker-indicator{display:non
 #cbPop .none{padding:10px 12px;color:var(--mute)}
 </style>
 
-<script src="app.js?v=ee2f153b0c"></script>
+<script src="app.js?v=c8517b1bd1"></script>
 </body>
 </html>
