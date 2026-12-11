@@ -2095,6 +2095,7 @@ async function loadAcc(){
   el.innerHTML=`<div class="wrap" style="max-height:none"><table class="t pt"><thead><tr><th>E-mail</th><th>Rôle</th><th></th></tr></thead><tbody>${r.data.map(x=>`<tr><td>${esc(x.email)}</td><td><select data-acc="${esc(x.email)}" ${canA&&x.email!==me.email?'':'disabled'}>${opt(x.role)}</select></td><td>${canA&&x.email!==me.email?`<button class="btn" data-accdel="${esc(x.email)}">Retirer</button>`:''}</td></tr>`).join('')}
   ${canA?`<tr><td><input id="accMail" type="email" placeholder="prenom.nom@cdmetiers.be"></td><td><select id="accRole">${opt('lecteur')}</select></td><td><button class="btn pri" id="accAdd">Ajouter</button></td></tr>`:''}</tbody></table></div>`;
 }
+const RT={lost:false,t:0};
 function mkShim(){
   const snap=(id,data)=>({id,exists:!!data,data:()=>data||undefined,metadata:{fromCache:false,hasPendingWrites:false}});
   const E=e=>({code:e?.code==='42501'||/row-level|permission/i.test(e?.message||'')?'invalid_argument':'unavailable',message:e?.message||String(e)});
@@ -2120,8 +2121,14 @@ function mkShim(){
   sb.channel('planning-cdm')
     .on('postgres_changes',{event:'*',schema:'public',table:'planning'},p=>{if(p.eventType==='DELETE')P.rows.delete(p.old?.id);else if(p.new?.id)P.rows.set(p.new.id,p.new);emit()})
     .on('postgres_changes',{event:'*',schema:'public',table:'config'},p=>{if(p.new?.data)cfgSubs.forEach(f=>f(snap('main',p.new.data)))})
-    .subscribe();
-  return{doc:p=>cfgDoc,collection:()=>q([])};
+    .subscribe(st=>{
+      if(st==='SUBSCRIBED'){if(RT.lost){RT.lost=false;alertHide('rt');alertShow('ok','Connexion en direct rétablie.',{auto:4000,kind:'ok'});resync()}return}
+      if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){if(!RT.lost&&loggedIn){RT.lost=true;clearTimeout(RT.t);RT.t=setTimeout(()=>{if(RT.lost)alertShow('rt','Connexion en direct au serveur interrompue : les changements des collègues n\'apparaissent plus automatiquement. Nouvelle tentative en cours…',{reload:true})},8000)}}
+    });
+  const resyncFn=async()=>{try{const r=await sb.from('config').select('data').eq('id','main').maybeSingle();if(!r.error&&r.data?.data)cfgSubs.forEach(f=>f(snap('main',r.data.data)));
+      if(P.subs.length){const [lo,hi]=P.range||['','~'];const x=chk(await sb.from('planning').select('id,agent,mois,cells').gte('mois',lo).lte('mois',hi).order('id').range(0,4999));P.rows=new Map(x.map(r=>[r.id,r]));emit()}
+    }catch(e){alertShow('net','Le serveur ne répond pas : '+humanErr(e?.message||'erreur')+'.',{reload:true})}};
+  return{doc:p=>cfgDoc,collection:()=>q([]),resync:resyncFn};
 }
 
 
@@ -2480,7 +2487,29 @@ function render(full){
 }
 const body=()=>{if(cfg&&$('#body')){$('#body').innerHTML=V[route]();if(route==='parametres'){loadAcc();pDirtySoon();agMount()}itApply();chgApply()}};
 let rq=0;function schedule(){cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{build();render(false)})}
-function flash(t,bad){const s=$('#status');s.textContent=t;s.classList.toggle('err',!!bad);clearTimeout(flash.t);flash.t=setTimeout(status,4000)}
+function flash(t,bad){const s=$('#status');t=humanErr(t);s.textContent=t;s.classList.toggle('err',!!bad);clearTimeout(flash.t);flash.t=setTimeout(status,4000);if(bad)alertShow('err',t,{auto:9000})}
+/* ---------- messages d'erreur visibles ---------- */
+function humanErr(t){return String(t).replace(/(Failed to fetch|NetworkError[^)]*|Load failed|fetch failed)/i,'le serveur est injoignable (connexion Internet ou Supabase indisponible)')}
+const ALERT={};
+function alertShow(k,msg,o={}){
+  let w=$('#alerts');if(!w){w=document.createElement('div');w.id='alerts';w.setAttribute('role','alert');w.setAttribute('aria-live','assertive');document.body.append(w)}
+  let el=ALERT[k];if(!el){el=document.createElement('div');el.className='alrt alrt-'+(o.kind||(k==='ok'?'ok':k==='net'||k==='rt'?'warn':'bad'));w.append(el);ALERT[k]=el}
+  el.innerHTML=`<span class="alrt-i">${svg(o.kind==='ok'||k==='ok'?'<path d="M5 12l5 5 9-10"/>':'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',18)}</span><span class="alrt-t"></span>${o.reload?'<button type="button" class="btn sm" data-alr="reload">Recharger la page</button>':''}<button type="button" class="alrt-x" data-alr="close" aria-label="Fermer">×</button>`;
+  el.querySelector('.alrt-t').textContent=msg;el.dataset.k=k;
+  clearTimeout(el._t);if(o.auto)el._t=setTimeout(()=>alertHide(k),o.auto);
+}
+function alertHide(k){const el=ALERT[k];if(el){el.remove();delete ALERT[k]}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-alr]');if(!b)return;if(b.dataset.alr==='reload')location.reload();else alertHide(b.closest('.alrt').dataset.k)});
+/* erreurs de programmation imprévues */
+let ERRN=0;
+function onBug(msg){if(++ERRN>20)return;alertShow('bug','Une erreur inattendue s\'est produite'+(msg?` (${String(msg).slice(0,140)})`:'')+'. Si l\'affichage semble bloqué, rechargez la page ; vos modifications déjà enregistrées ne sont pas perdues.',{reload:true});try{console.error('[planning]',msg)}catch{}}
+addEventListener('error',e=>{if(!e.filename||!e.filename.startsWith(location.origin))return;if(/ResizeObserver loop/.test(e.message))return;onBug(e.message)});
+addEventListener('unhandledrejection',e=>{const r=e.reason,m=r?.message||String(r||'');if(/AbortError|ResizeObserver/.test(m))return;
+  if(/Failed to fetch|NetworkError|Load failed|fetch failed/i.test(m))return alertShow('net','Le serveur est injoignable : vérifiez votre connexion Internet. Les modifications ne peuvent pas être enregistrées pour l\'instant.',{reload:true});onBug(m)});
+/* connexion Internet */
+addEventListener('offline',()=>alertShow('net','Pas de connexion Internet : vous voyez la dernière version chargée, et les modifications ne peuvent pas être enregistrées.'));
+addEventListener('online',()=>{if(ALERT.net){alertHide('net');alertShow('ok','Connexion rétablie. Mise à jour du planning…',{auto:4000,kind:'ok'});resync()}});
+function resync(){try{if(db?.resync)db.resync()}catch(e){}}
 function status(){const s=$('#status');s.classList.remove('err');s.textContent=!db?'Connexion requise':ready?`Synchronisé · ${canA?'vous pouvez encoder et régler les paramètres':canW?'vous pouvez encoder':'consultation seule'}`:'Chargement du planning…'}
 
 addEventListener('hashchange',()=>{fDone=false;render(true)});
@@ -2525,12 +2554,12 @@ document.addEventListener('change',e=>{
 function subPlan(){
   if(planYear===cfg.annee)return;planYear=cfg.annee;unsubPlan?.();plan=new Map();ready=false;status();
   const y=String(cfg.annee);
-  const tm=setTimeout(()=>{if(!ready)flash('Le planning ne répond pas encore : les données affichées peuvent être incomplètes.',true)},10000);
+  const tm=setTimeout(()=>{if(!ready){flash('Le planning ne répond pas encore : les données affichées peuvent être incomplètes.',true);alertShow('load','Le planning met du temps à répondre : les données affichées peuvent être incomplètes.',{reload:true})}},10000);
   unsubPlan=db.collection('planning').where('mois','>=',y+'-01').where('mois','<=',y+'-12').onSnapshot(s=>{
     plan=new Map(s.docs.map(d=>[d.id,d.data()]));
-    if(!s.metadata.fromCache&&!ready){ready=true;clearTimeout(tm);status()}
+    if(!s.metadata.fromCache&&!ready){ready=true;clearTimeout(tm);status();alertHide('load')}
     schedule();jrSoon();
-  },e=>{clearTimeout(tm);flash('Le planning ne peut pas être lu ('+(e?.code||'erreur')+').',true)});
+  },e=>{clearTimeout(tm);flash('Le planning ne peut pas être lu ('+(e?.code||'erreur')+').',true);alertShow('load','Le planning n\'a pas pu être chargé : '+humanErr(e?.message||e?.code||'erreur')+'. Réessayez dans un instant.',{reload:true})});
 }
 render(true);
 (async()=>{
@@ -2550,6 +2579,6 @@ render(true);
     if(!PL.dirty)PL.bs=null;
     subPlan();build();render(route!=='parametres'&&route!=='encoder'&&route!=='planif'||first);if(first)tourMaybe();
     if(!first&&route==='encoder'){const pl=$('#palList');if(pl)pl.innerHTML=palList();const pf=document.querySelector('.pfav');if(pf){const t=document.createElement('div');t.innerHTML=V.encoder();const n=t.querySelector('.pfav');if(n)pf.replaceWith(n)}}
-  },e=>{clearTimeout(tm);flash('Paramètres illisibles ('+(e?.code||'erreur')+').',true)});
+  },e=>{clearTimeout(tm);flash('Paramètres illisibles ('+(e?.code||'erreur')+').',true);alertShow('load','Les paramètres de l\'app n\'ont pas pu être chargés : '+humanErr(e?.message||e?.code||'erreur')+'. Réessayez dans un instant.',{reload:true})});
 })();
 }
