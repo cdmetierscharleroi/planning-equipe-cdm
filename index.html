@@ -208,6 +208,9 @@ kbd{font-family:inherit;font-size:12px;font-weight:700;border:1px solid var(--li
 :root[data-dens=comp] .agh{padding:4px 6px}
 .tour{position:fixed;inset:0;z-index:200}
 .tspot{position:fixed;border-radius:10px;box-shadow:0 0 0 9999px rgba(12,21,36,.62);transition:all .25s;pointer-events:none;outline:3px solid #68c8f1}
+.tbub[data-side]::before{content:"";position:absolute;width:14px;height:14px;background:var(--panel);transform:rotate(45deg);border-radius:2px}
+.tbub[data-side=r]::before{left:-7px;top:calc(var(--ay) - 7px)}.tbub[data-side=l]::before{right:-7px;top:calc(var(--ay) - 7px)}
+.tbub[data-side=b]::before{top:-7px;left:calc(var(--ax) - 7px)}.tbub[data-side=t]::before{bottom:-7px;left:calc(var(--ax) - 7px)}
 .tbub{position:fixed;background:var(--panel);color:var(--ink);border-radius:12px;padding:14px 16px;box-shadow:0 20px 50px rgba(0,0,0,.4);transition:all .25s}
 .tbub h4{margin:2px 0 6px;font-size:17px}.ttxt{margin:0 0 12px;font-size:14px;line-height:1.45}.tstep{margin:0;font-size:12px;font-weight:700;color:var(--mute)}
 .tact{display:flex;gap:6px;align-items:center}.tact span{flex:1}.tact .btn{min-height:36px}
@@ -1824,8 +1827,20 @@ function tourShow(){const x=TS[ti],r=x.el.getBoundingClientRect(),T=$('#tour'),s
   T.querySelector('.tstep').textContent=`${ti+1} / ${TS.length}`;T.querySelector('h4').textContent=x.t;T.querySelector('.ttxt').textContent=x.x;
   $('#tPrev').disabled=!ti;$('#tNext').textContent=ti===TS.length-1?'Terminer':'Suivant';
   const bw=Math.min(340,innerWidth-24);bu.style.width=bw+'px';
-  let L=r.right+16,Tp=r.top;if(L+bw>innerWidth-12){L=Math.max(12,Math.min(r.left,innerWidth-bw-12));Tp=r.bottom+14;if(Tp+190>innerHeight)Tp=Math.max(12,r.top-200)}
-  Tp=Math.max(12,Math.min(Tp,innerHeight-210));Object.assign(bu.style,{left:L+'px',top:Tp+'px'});$('#tNext').focus()}
+  const bh=bu.offsetHeight,W=innerWidth,H=innerHeight,G=14,M=10,cx=(r.left+r.right)/2,cy=(r.top+Math.min(r.bottom,H))/2;
+  const obs=[...document.querySelectorAll('h1,h2,#view h3')].filter(h=>!h.closest('#tour')&&!x.el.contains(h)&&tVis(h)).map(h=>h.getBoundingClientRect());
+  const ov=(L,T)=>obs.reduce((n,o)=>n+Math.max(0,Math.min(L+bw,o.right)-Math.max(L,o.left))*Math.max(0,Math.min(T+bh,o.bottom)-Math.max(T,o.top)),0);
+  const cl=(v,a,b)=>Math.max(a,Math.min(v,b));
+  const C=[];
+  const vert=(L,side)=>{if(L<M||L+bw>W-M)return;for(let T=cl(cy-bh+24,M,H-bh-M);T<=cl(cy-24,M,H-bh-M);T+=8)C.push({L,T,side})};
+  const horz=(T,side)=>{if(T<M||T+bh>H-M)return;for(let L=cl(cx-bw+24,M,W-bw-M);L<=cl(cx-24,M,W-bw-M);L+=8)C.push({L,T,side})};
+  vert(r.right+G,'r');horz(r.bottom+G,'b');horz(r.top-G-bh,'t');vert(r.left-G-bw,'l');
+  const ord={r:0,b:1,t:2,l:3};
+  let best=C.map(c=>({...c,o:ov(c.L,c.T)})).sort((p,q)=>p.o-q.o||ord[p.side]-ord[q.side]||(p.side==='r'||p.side==='l'?Math.abs(p.T+bh/2-cy)-Math.abs(q.T+bh/2-cy):Math.abs(p.L+bw/2-cx)-Math.abs(q.L+bw/2-cx)))[0];
+  if(!best)best={L:cl(cx-bw/2,M,W-bw-M),T:cl(r.bottom+G,M,H-bh-M),side:''};
+  Object.assign(bu.style,{left:best.L+'px',top:best.T+'px'});
+  if(best.side){bu.dataset.side=best.side;bu.style.setProperty('--ax',cl(cx-best.L,18,bw-18)+'px');bu.style.setProperty('--ay',cl(cy-best.T,18,bh-18)+'px')}
+  $('#tNext').focus()}
 function tourEnd(){$('#tour').hidden=true;PREF.tour=PREF.tour||{};PREF.tour[me.role]=1;savePref()}
 document.addEventListener('click',e=>{const id=e.target.id;
   if(id==='tNext'){if(ti<TS.length-1){ti++;tourShow()}else tourEnd()}
