@@ -2595,6 +2595,21 @@ render(true);
 })();
 }
 
+/* ---------- texte coupé (« … ») : le texte entier s'affiche au survol ---------- */
+function ttCut(el){if(!(el instanceof HTMLElement)||el.matches('.wrap,main,#view,body,html,dialog,details,table,tbody,tr,ul,ol'))return false;
+  const cs=getComputedStyle(el);if(cs.overflowX==='visible'&&cs.overflowY==='visible'&&cs.textOverflow!=='ellipsis'&&cs.webkitLineClamp==='none')return false;
+  if(cs.overflowX==='auto'||cs.overflowX==='scroll'||cs.overflowY==='auto'||cs.overflowY==='scroll')return false;
+  return el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+2}
+function ttFull(el){const t=el.tagName==='SELECT'?el.selectedOptions?.[0]?.textContent:el.tagName==='INPUT'||el.tagName==='TEXTAREA'?el.value:el.innerText||el.textContent;return alClean(t)}
+document.addEventListener('mouseover',e=>{let el=e.target;
+  for(let i=0;i<4&&el&&el!==document.body;i++,el=el.parentElement){
+    if(el.title&&el.dataset.tt!=='auto')return;               // titre déjà prévu (ex. code + libellé)
+    if(!ttCut(el))continue;
+    const full=ttFull(el);if(!full||full.length>600)return;
+    if(el.title!==full){el.title=full;el.dataset.tt='auto'}return}
+  const t=e.target;if(t instanceof HTMLElement&&(!t.title||t.dataset.tt==='auto')&&t.children.length&&t.children.length<8&&[...t.children].some(ttCut)){const full=ttFull(t);if(full&&full.length<=600&&t.title!==full){t.title=full;t.dataset.tt='auto'}}
+},{passive:true});
+
 /* ---------- accessibilité : nom lisible pour chaque champ sans libellé ---------- */
 const alClean=t=>String(t||'').replace(/[▲▼↕⇅]/g,'').replace(/\s+/g,' ').trim();
 function alHas(el){return (el.labels&&el.labels.length)||el.getAttribute('aria-label')||el.getAttribute('aria-labelledby')||el.title}
