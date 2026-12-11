@@ -333,6 +333,38 @@ tr.roff td{background:repeating-linear-gradient(135deg,transparent 0 8px,rgba(12
 .plsl{display:inline-flex;gap:4px;align-items:center;background:var(--soft);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}.plsl::first-letter{text-transform:uppercase}.plsl small{font-weight:500;color:var(--mute)}
 @media(max-width:820px){.plr2{grid-template-columns:1fr}}
 .plqb>select{width:auto;min-width:200px;justify-self:start}
+
+.fa-age{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+.fa-agl{display:grid;gap:8px;position:sticky;top:76px}
+.fa-agtools{display:grid;gap:6px}.fa-agtools .psf input{width:100%}.fa-agtools .aseg{width:100%}.fa-agtools .aseg button{flex:1}
+.fa-agls{display:grid;gap:4px;max-height:min(62vh,620px);overflow:auto;padding:2px}
+.fa-agi{display:flex;gap:10px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit;min-height:auto}
+.fa-agi:hover{border-color:var(--blue)}.fa-agi.on{border-color:var(--navy);box-shadow:inset 4px 0 0 var(--blue);background:var(--soft)}.fa-agi.off{opacity:.6}
+:root[data-theme=dark] .fa-agi.on{border-color:var(--blue)}
+.fa-agav{width:34px;height:34px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#14233a}.fa-agav.big{width:52px;height:52px;font-size:17px}
+.fa-agt{display:grid;gap:3px;min-width:0}.fa-agt b{font-size:14.5px}.fa-agbs{display:flex;flex-wrap:wrap;gap:4px}
+.fa-agb{font-size:10.5px;font-weight:700;background:var(--soft);color:var(--mute);border-radius:999px;padding:1px 7px;white-space:nowrap}.fa-agb.hor{background:#e3f0fb;color:#1f5fa8}.fa-agb.warn{background:#ffe1b8;color:#6b3d00}
+.fa-agp{display:grid;gap:12px;min-width:0}
+.fa-agph{display:flex;gap:14px;align-items:center}.fa-agph h4{margin:0;font-size:20px}
+.fa-agcard{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.fa-agcard h5{display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:15px}.fa-agcard h5 small{font-weight:500}
+.fa-agg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fa-agg input{width:100%}
+.fa-sw2{display:inline-flex;gap:10px;align-items:center;cursor:pointer;min-height:40px}.fa-sw2 input{position:absolute;opacity:0;width:1px;height:1px}
+.fa-sw2 i{width:46px;height:26px;border-radius:999px;background:#c9d2de;position:relative;transition:.15s}.fa-sw2 i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.fa-sw2 input:checked+i{background:#3fae84}.fa-sw2 input:checked+i::after{left:23px}.fa-sw2 input:focus-visible+i{outline:3px solid var(--blue)}
+.fa-stp{display:inline-flex;gap:6px;align-items:center}.fa-stp input{width:80px;text-align:center}
+.fa-agrad{display:flex;flex-wrap:wrap;gap:8px}
+.fa-agr input{position:absolute;opacity:0;width:1px;height:1px}
+.fa-agr span{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;cursor:pointer;background:var(--panel)}
+.fa-agr span::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--lc);border:1px solid rgba(0,0,0,.2)}
+.fa-agr input:checked+span{border-color:var(--navy);background:var(--lc);color:#14233a}.fa-agr input:focus-visible+span{outline:3px solid var(--blue)}
+:root[data-theme=dark] .fa-agr input:checked+span{border-color:#fff}
+.fa-agstrip{max-width:560px}
+#actBox .actmod{margin:0 0 10px}#actBox .actbar{padding:0 0 10px;border-bottom:1px solid var(--line)}#actBox .actb{max-height:520px;overflow:auto;padding:4px 0}
+.actq{flex:1 1 240px}.actq input{width:100%}
+.acttag{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;background:#ffe1b8;color:#6b3d00}.acttag.ok{background:#d3f1e3;color:#0f5a3e}.acttag.no{background:#ffd0d0;color:#8a1010}
+@media(max-width:980px){.fa-age{grid-template-columns:1fr}.fa-agl{position:static}.fa-agls{max-height:260px}.fa-agg{grid-template-columns:1fr}}
 </style>
 <style>
 /* --- mise en page : panneau latéral + barre du haut + menu de compte --- */
@@ -696,14 +728,7 @@ dialog{border-top:5px solid var(--blue)}
 #eErr{color:var(--acc2);font-size:13px;min-height:18px}
 </style>
 
-<dialog id="actDlg" class="actd"><div class="actw"><div class="remh"><h3 id="actT"></h3><button type="button" class="btn" id="actX" aria-label="Fermer">✕</button></div>
-<p class="muted" style="margin:4px 18px 8px;font-size:13.5px">Cochez les activités que cet agent peut recevoir. Une activité décochée ne pourra plus lui être encodée (pinceau, case, encodage répétitif) ni lui être proposée en remplacement. Les absences restent toujours possibles. Une nouvelle activité créée plus tard est attribuée à tout le monde.</p>
-<div class="actmod"><span class="actml">Modèle</span><select id="actMod" aria-label="Modèle d'activités"></select><button type="button" class="btn sm pri" id="actModApply">Appliquer le modèle</button><span class="actsp"></span><button type="button" class="btn sm" id="actModSave">Enregistrer ces choix comme modèle…</button><button type="button" class="btn sm" id="actModDel" hidden>Supprimer le modèle</button>
- <div id="actModForm" class="actmf" hidden><input id="actModName" placeholder="Nom du modèle (ex. Classique)" aria-label="Nom du modèle"><label class="icc" style="font-size:13px"><input type="checkbox" id="actModDef"> Modèle des nouveaux agents</label><button type="button" class="btn sm pri" id="actModOk">Enregistrer</button><button type="button" class="btn sm" id="actModCancel">Annuler</button></div>
- <p id="actModMsg" class="muted" style="margin:0;width:100%;font-size:12.5px"></p></div>
-<div class="actbar"><button type="button" class="btn sm" data-actall="1">Tout cocher</button><button type="button" class="btn sm" data-actall="0">Tout décocher</button><label class="muted" style="font-size:13px;display:flex;gap:6px;align-items:center">Reprendre les choix de<select id="actCopy"></select></label><span id="actN" class="muted" style="margin-left:auto;font-size:13px"></span></div>
-<div id="actB" class="actb"></div>
-<div class="dact" style="padding:10px 18px 14px"><span class="muted" style="font-size:12.5px">N'oubliez pas ensuite « Enregistrer les paramètres ».</span><button type="button" class="btn pri" id="actOk">Terminé</button></div></div></dialog>
+
 <dialog id="horDlg" style="width:min(760px,96vw)"><div style="padding:18px;display:grid;gap:12px"><h3 id="horT"></h3><p class="muted" style="margin:0;font-size:13px">Chaque semaine, l'app ajoute automatiquement ces informations aux demi-journées. Une exception se fait directement dans la case concernée du planning (autre lieu, activité encodée, ou « Ne pas appliquer l'horaire type »).</p><div id="horB"></div>
 <div class="dact"><button type="button" class="btn" id="horAdd">+ Nouvel horaire à partir d'une date</button><button type="button" class="btn pri" id="horOk">Terminé</button></div><p class="muted" style="margin:0;font-size:12px">N'oubliez pas ensuite « Enregistrer les paramètres ».</p></div></dialog>
 <dialog id="icsDlg" style="width:min(560px,96vw)"><form id="icsForm" method="dialog" style="padding:18px;display:grid;gap:12px">
@@ -2129,17 +2154,66 @@ $('#horDlg').addEventListener('close',()=>{if(route==='parametres')body()});
 /* ---------- activités attribuées par agent (paramètres) ---------- */
 let actI=null;
 function actRender(){const a=draft.agents[actI],no=new Set(a.no||[]),C=draft.codes||[];
-  $('#actT').textContent='Activités attribuées · '+(a.nom||'nouvel agent');
   $('#actN').textContent=`${C.filter(c=>!no.has(c.code)).length} sur ${C.length} attribuée(s)`;
   const fams=[...(draft.familles||[]).filter(f=>f.grp!=='A').map(f=>f.nom),...new Set(C.map(c=>c.fam).filter(f=>!(draft.familles||[]).some(x=>x.nom===f)))];
-  $('#actB').innerHTML=fams.map(f=>{const L=C.filter(c=>c.fam===f&&c.actif!==false);if(!L.length)return '';const k=L.filter(c=>!no.has(c.code)).length;
-    return `<details class="actf" ${k&&k<L.length?'open':''}><summary><input type="checkbox" data-actfam="${esc(f)}" ${k===L.length?'checked':''} aria-label="Toute la famille ${esc(f)}"><b>${esc(f)}</b><span class="pgn">${k}/${L.length}</span></summary>
+  const qw=norm(AQ).split(/\s+/).filter(Boolean),hit=c=>!qw.length||qw.every(w=>norm(c.code+' '+(c.lib||'')+' '+c.fam).includes(w));
+  $('#actB').innerHTML=fams.map(f=>{const L0=C.filter(c=>c.fam===f&&c.actif!==false),L=L0.filter(hit);if(!L.length)return '';const k=L0.filter(c=>!no.has(c.code)).length;
+    return `<details class="actf" ${qw.length||(k&&k<L0.length)||ui.actOpen?.[f]?'open':''} data-actf="${esc(f)}"><summary><input type="checkbox" data-actfam="${esc(f)}" ${k===L.length?'checked':''} aria-label="Toute la famille ${esc(f)}"><b>${esc(f)}</b><span class="pgn">${k}/${L0.length}</span>${k===L0.length?'<span class="acttag ok">toutes</span>':k?'<span class="acttag">en partie</span>':'<span class="acttag no">aucune</span>'}</summary>
     <div class="actl">${L.map(c=>`<label><input type="checkbox" data-actcode="${esc(c.code)}" ${no.has(c.code)?'':'checked'}><span class="chip" style="background:${GRP[(draft.familles||[]).find(x=>x.nom===c.fam)?.grp]?.[0]||'#eee'}">${esc(c.code)}</span><span class="muted">${esc(c.lib||'')}</span></label>`).join('')}</div></details>`}).join('');
+  if(!$('#actB').innerHTML)$('#actB').innerHTML='<p class="muted" style="padding:8px">Aucune activité ne correspond.</p>';
   document.querySelectorAll('[data-actfam]').forEach(x=>{const L=C.filter(c=>c.fam===x.dataset.actfam),k=L.filter(c=>!no.has(c.code)).length;x.indeterminate=k>0&&k<L.length});
   $('#actCopy').innerHTML='<option value="">—</option>'+draft.agents.map((o,j)=>j===actI?'':`<option value="${j}">${esc(o.nom)}</option>`).join('');
   modSync();
 }
 
+
+/* ---------- fiche agent (paramètres) ---------- */
+let AQ='';ui.agSel=ui.agSel??0;ui.agF=ui.agF||'actifs';ui.agQ=ui.agQ||'';ui.actOpen=ui.actOpen||{};
+const ACT_INNER=()=>`<div class="actmod"><span class="actml">Modèle</span><select id="actMod" aria-label="Modèle d'activités"></select><button type="button" class="btn sm pri" id="actModApply">Appliquer le modèle</button><span class="actsp"></span><button type="button" class="btn sm" id="actModSave">Enregistrer ces choix comme modèle…</button><button type="button" class="btn sm" id="actModDel" hidden>Supprimer le modèle</button>
+ <div id="actModForm" class="actmf" hidden><input id="actModName" placeholder="Nom du modèle (ex. Classique)" aria-label="Nom du modèle"><label class="icc" style="font-size:13px"><input type="checkbox" id="actModDef"> Modèle des nouveaux agents</label><button type="button" class="btn sm pri" id="actModOk">Enregistrer</button><button type="button" class="btn sm" id="actModCancel">Annuler</button></div>
+ <p id="actModMsg" class="muted" style="margin:0;width:100%;font-size:12.5px"></p></div>
+<div class="actbar"><label class="psf actq">${svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',15)}<input type="search" id="actQ" placeholder="Tapez : atelier, EI-ORI, santé…" aria-label="Chercher une activité" autocomplete="off" value="${esc(AQ)}"></label><button type="button" class="btn sm" data-actall="1">Tout cocher</button><button type="button" class="btn sm" data-actall="0">Tout décocher</button><label class="muted" style="font-size:13px;display:flex;gap:6px;align-items:center">Reprendre les choix de<select id="actCopy"></select></label><span id="actN" class="muted" style="margin-left:auto;font-size:13px"></span></div>
+<div id="actB" class="actb"></div>
+`;
+function agBadges(a){const n=(a.no||[]).filter(c=>(draft.codes||[]).some(x=>x.code===c&&x.actif!==false)).length,T=(draft.codes||[]).filter(x=>x.actif!==false).length,md=modOf(a);
+  const hs=horSum(a);
+  return `${hs!=='Aucun'?`<span class="fa-agb hor" title="Horaire type">${esc(hs)}</span>`:''}<span class="fa-agb" title="Activités attribuées">${md&&md.d===0?esc(md.m.nom):n?`${T-n}/${T} activités`:'Toutes activités'}</span>${!a.email?'<span class="fa-agb warn" title="Pas d\'e-mail de compte">sans compte</span>':''}`}
+function agList(){const L=(draft.agents||[]).map((a,i)=>({a,i})).filter(({a})=>(ui.agF==='tous'||(ui.agF==='actifs')===(a.actif!==false))&&(!ui.agQ||norm(a.nom+' '+(a.email||'')).includes(norm(ui.agQ))));
+  return L.length?L.map(({a,i})=>`<button type="button" class="fa-agi${i===ui.agSel?' on':''}${a.actif===false?' off':''}" data-agsel="${i}"><span class="fa-agav" style="background:${lieuBg(a.lieu)}">${esc((a.nom||'?').slice(0,2).toUpperCase())}</span><span class="fa-agt"><b>${esc(a.nom||'Nouvel agent')}</b><span class="fa-agbs">${agBadges(a)}</span></span></button>`).join(''):'<p class="muted" style="padding:10px">Aucun agent.</p>'}
+function agPanel(){const i=Math.min(ui.agSel,(draft.agents||[]).length-1);ui.agSel=i;const a=draft.agents[i];if(!a)return '<div class="empty">Aucun agent. Cliquez sur « + Ajouter un agent ».</div>';actI=i;
+  const dis=canA?'':'disabled',L=(a.hor||[]).slice().sort((x,y)=>x.du<y.du?-1:1),cur=L.filter(h=>h.du<=TODAY).pop()||L[0];
+  const half=(k)=>{const v=cur?.h?.[k];return `<span class="hh ${v==='I'?'hi':v?'hl':'hn'}" ${v&&v!=='I'?`style="background:${lieuBg(v)}"`:''}>${dji(k.slice(-1),11)}<em>${v==='I'?'—':v?esc(v):esc(a.lieu||'')}</em></span>`};
+  return `<div class="fa-agph"><span class="fa-agav big" style="background:${lieuBg(a.lieu)}">${esc((a.nom||'?').slice(0,2).toUpperCase())}</span><div><h4>${esc(a.nom||'Nouvel agent')}</h4><span class="muted">${a.actif===false?'Inactif · reste dans les bilans':'Actif'}${a.email?' · '+esc(a.email):''}</span></div></div>
+  <div class="fa-agcard"><h5>${svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',16)} Identité</h5><div class="fa-agg">
+   <label class="plf"><span>Prénom (tel qu'il apparaît dans le planning)</span><input data-t="agents" data-i="${i}" data-k="nom" value="${esc(a.nom||'')}" ${dis}></label>
+   <label class="plf"><span>E-mail du compte (relie l'agent à son compte)</span><input type="email" data-t="agents" data-i="${i}" data-k="email" value="${esc(a.email||'')}" placeholder="prenom.nom@cdmetiers.be" ${dis}></label>
+   <div class="plf"><span>Statut</span><label class="fa-sw2"><input type="checkbox" data-agact="${i}" ${a.actif!==false?'checked':''} ${dis}><i></i><b>${a.actif!==false?'Actif':'Inactif'}</b></label></div>
+   <div class="plf"><span>Quota de congés (jours)</span><span class="fa-stp"><button type="button" class="btn sm" data-agq="${i}|-1" aria-label="Moins" ${dis}>−</button><input type="number" data-t="agents" data-i="${i}" data-k="quota" value="${a.quota??''}" ${dis}><button type="button" class="btn sm" data-agq="${i}|1" aria-label="Plus" ${dis}>+</button></span></div></div></div>
+  <div class="fa-agcard"><h5>${svg('<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',16)} Lieu habituel</h5>
+   <div class="fa-agrad" role="radiogroup" aria-label="Lieu habituel">${(draft.lieux||[]).map(l=>`<label class="fa-agr"><input type="radio" name="agLieu${i}" data-t="agents" data-i="${i}" data-k="lieu" value="${esc(l.nom)}" ${l.nom===a.lieu?'checked':''} ${dis}><span style="--lc:${lieuBg(l.nom)}">${esc(l.nom)}</span></label>`).join('')}</div></div>
+  <div class="fa-agcard"><h5>${svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',16)} Horaire type <small class="muted">TAD, temps partiel</small><button type="button" class="btn sm" data-hor="${i}" ${dis} style="margin-left:auto">${L.length?'Modifier':'Définir'}</button></h5>
+   ${cur?`<div class="hstrip fa-agstrip">${[1,2,3,4,5].map(d=>`<div class="hday"><b>${JL[d].slice(0,3)}</b>${half(d+'M')}${half(d+'A')}</div>`).join('')}</div><p class="muted" style="font-size:12.5px;margin:6px 0 0">Depuis le ${esc(fmt(cur.du,{day:'numeric',month:'long',year:'numeric'}))}${L.length>1?` · ${L.length} périodes`:''}</p>`:'<p class="muted" style="margin:0">Aucun horaire type : toutes les demi-journées au lieu habituel.</p>'}</div>
+  <div class="fa-agcard" id="actBox"><h5>${svg('<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',16)} Activités attribuées <span id="actN" class="muted" style="margin-left:auto;font-size:13px"></span></h5>
+   <p class="muted" style="margin:0 0 8px;font-size:13px">Cochées = l'agent peut les recevoir (pinceau, case, remplacements, planification). Les absences restent toujours possibles.</p>${ACT_INNER()}<div id="actB" class="actb"></div></div>`}
+function agEditor(){return `<div class="fa-age"><aside class="fa-agl"><div class="fa-agtools"><label class="psf">${svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',15)}<input type="search" id="agQ" placeholder="Chercher un agent" value="${esc(ui.agQ)}"></label>
+   <div class="aseg">${[['actifs','Actifs'],['inactifs','Inactifs'],['tous','Tous']].map(([k,t])=>`<button type="button" data-agf="${k}" class="${ui.agF===k?'on':''}">${t}</button>`).join('')}</div></div>
+   <div class="fa-agls" id="agLs">${agList()}</div>${canA?'<button type="button" class="btn" id="agAdd">+ Ajouter un agent</button>':''}</aside>
+  <section class="fa-agp" id="agP">${agPanel()}</section></div>`}
+function agMount(){if(!$('#agP'))return;if(draft.agents?.[ui.agSel]){$('#actModForm')&&($('#actModForm').hidden=true);actRender()}}
+const agRefreshList=()=>{const l=$('#agLs');if(l)l.innerHTML=agList()};
+const agRepaint=()=>{const pnl=$('#agP');if(!pnl)return;const y=pnl.scrollTop,op=[...document.querySelectorAll('#actB details')].map(d=>d.open);pnl.innerHTML=agPanel();agMount();document.querySelectorAll('#actB details').forEach((d,i)=>{if(op[i]!==undefined)d.open=op[i]});agRefreshList()};
+document.addEventListener('click',e=>{if(route!=='parametres')return;const t=e.target;
+  const s2=t.closest('[data-agsel]');if(s2){ui.agSel=+s2.dataset.agsel;AQ='';agRepaint();$('#agP')?.scrollIntoView({block:'nearest'});return}
+  const f=t.closest('[data-agf]');if(f){ui.agF=f.dataset.agf;document.querySelectorAll('[data-agf]').forEach(x=>x.classList.toggle('on',x===f));agRefreshList();return}
+  const q=t.closest('[data-agq]');if(q){const [i,d]=q.dataset.agq.split('|').map(Number);const a=draft.agents[i];a.quota=Math.max(0,(+a.quota||0)+d);const inp=document.querySelector(`[data-t="agents"][data-i="${i}"][data-k="quota"]`);if(inp)inp.value=a.quota;return}
+  if(t.closest('#agAdd')){const row=TB.agents.add();const m=(draft.modeles||[]).find(x=>x.def);if(m){const ok=new Set(m.ok);row.no=(draft.codes||[]).map(c=>c.code).filter(c=>!ok.has(c))}draft.agents.push(row);ui.agSel=draft.agents.length-1;ui.agF='tous';body();setTimeout(()=>document.querySelector(`[data-i="${ui.agSel}"][data-k="nom"]`)?.focus(),50);return}});
+document.addEventListener('change',e=>{const t=e.target;if(route!=='parametres')return;
+  if(t.dataset.agact!==undefined){draft.agents[+t.dataset.agact].actif=t.checked;agRepaint();return}
+  if(t.closest?.('#agP')&&t.dataset.t==='agents')setTimeout(()=>{if(t.dataset.k==='lieu'||t.dataset.k==='nom')agRepaint();else agRefreshList()},0);
+  if(t.closest?.('#actBox'))setTimeout(agRefreshList,0)});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='agQ'){ui.agQ=t.value;agRefreshList()}if(t.id==='actQ'){AQ=t.value;actRender();const q=$('#actQ');if(q&&document.activeElement!==q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}});
+document.addEventListener('toggle',e=>{if(e.target.matches?.('details.actf')&&!AQ){ui.actOpen[e.target.dataset.actf]=e.target.open}},true);
+$('#horDlg').addEventListener('close',()=>{if(route==='parametres')setTimeout(agRepaint,0)});
 /* modèles d'activités : draft.modeles = [{nom, ok:[codes attribués], def:bool}] */
 const okOf=a=>{const no=new Set(a.no||[]);return (draft.codes||[]).map(c=>c.code).filter(c=>!no.has(c))};
 const sameSet=(x,y)=>x.length===y.length&&x.every(v=>y.includes(v));
@@ -2150,7 +2224,7 @@ function modSync(){const L=draft.modeles||[],sel=$('#actMod'),cur=sel.value;
   if(cur&&L[+cur])sel.value=cur;else{const b=modOf(draft.agents[actI]);if(b&&b.d===0)sel.value=String(L.indexOf(b.m))}
   $('#actModApply').disabled=!L.length;$('#actModDel').hidden=!L.length;
   const b=modOf(draft.agents[actI]);$('#actModMsg').textContent=b?(b.d===0?`Correspond exactement au modèle « ${b.m.nom} ».`:`Proche du modèle « ${b.m.nom} » (${b.plus?'+'+b.plus:''}${b.plus&&b.minus?' / ':''}${b.minus?'−'+b.minus:''}).`):(L.length?'':'Astuce : réglez les activités d\'un agent type, puis « Enregistrer ces choix comme modèle » pour l\'appliquer en un clic aux autres.')}
-document.addEventListener('click',e=>{const t=e.target;if(!t.closest?.('#actDlg'))return;
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest?.('#actBox'))return;
   if(t.id==='actModApply'){const m=(draft.modeles||[])[+$('#actMod').value];if(!m)return;const ok=new Set(m.ok);draft.agents[actI].no=(draft.codes||[]).map(c=>c.code).filter(c=>!ok.has(c));actRender();$('#actModMsg').textContent=`Modèle « ${m.nom} » appliqué. Ajoutez ou retirez ensuite ce qui convient.`;return}
   if(t.id==='actModSave'){$('#actModForm').hidden=false;const m=(draft.modeles||[])[+$('#actMod').value];$('#actModName').value=m?m.nom:((draft.modeles||[]).length?'':'Classique');$('#actModDef').checked=!!m?.def||!(draft.modeles||[]).length;$('#actModName').focus();return}
   if(t.id==='actModCancel'){$('#actModForm').hidden=true;return}
@@ -2163,18 +2237,15 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest?.('#actDlg'
 document.addEventListener('keydown',e=>{if(e.target.id==='actModName'&&e.key==='Enter'){e.preventDefault();$('#actModOk').click()}});
 const actSet=(code,on)=>{const a=draft.agents[actI],no=new Set(a.no||[]);if(on)no.delete(code);else no.add(code);a.no=[...no]};
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-acts]');if(b){actI=+b.dataset.acts;$('#actModForm').hidden=true;$('#actMod').innerHTML='';actRender();$('#actDlg').showModal();return}
-  if(!e.target.closest('#actDlg'))return;
+  if(!e.target.closest('#actBox'))return;
   const al=e.target.closest('[data-actall]');if(al){draft.agents[actI].no=al.dataset.actall==='1'?[]:(draft.codes||[]).map(c=>c.code);actRender();return}
-  if(e.target.id==='actOk'||e.target.id==='actX'){$('#actDlg').close();return}
 });
-document.addEventListener('change',e=>{const t=e.target;if(!t.closest?.('#actDlg'))return;
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest?.('#actBox'))return;
   if(t.dataset.actcode!==undefined){actSet(t.dataset.actcode,t.checked);const op=[...document.querySelectorAll('#actB details')].map(d=>d.open);actRender();document.querySelectorAll('#actB details').forEach((d,i)=>d.open=op[i]);return}
   if(t.id==='actCopy'&&t.value!==''){draft.agents[actI].no=[...(draft.agents[+t.value].no||[])];actRender()}});
 document.addEventListener('click',e=>{const x=e.target.closest?.('#actB [data-actfam]');if(!x)return;e.preventDefault();e.stopPropagation();
   const f=x.dataset.actfam,L=(draft.codes||[]).filter(c=>c.fam===f),no=new Set(draft.agents[actI].no||[]),all=L.every(c=>!no.has(c.code));
   L.forEach(c=>actSet(c.code,!all));const op=[...document.querySelectorAll('#actB details')].map(d=>d.open);actRender();document.querySelectorAll('#actB details').forEach((d,i)=>d.open=op[i])},true);
-$('#actDlg').addEventListener('close',()=>{if(route==='parametres')body()});
 V.parametres=()=>{
   if(!draft)draft=JSON.parse(JSON.stringify(cfg));
   const tbl=(t,o={})=>{const d=TB[t],list=draft[t]||[];
@@ -2183,7 +2254,7 @@ V.parametres=()=>{
   const sub=(t,x)=>`<h4 class="pssub">${t}</h4>${x}`;
   const nA=(draft.agents||[]).filter(a=>a.actif!==false).length;
   const S=[
-   {k:'agents',t:'Agents',c:'#3fa9dc',i:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c3 0 5 2 5 5"/>',d:'Prénom, compte, lieu habituel, horaire type, activités attribuées, congés',n:`${nA} actif(s)`,x:tbl('agents',{filter:'Filtrer un agent'})},
+   {k:'agents',t:'Agents',c:'#3fa9dc',i:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c3 0 5 2 5 5"/>',d:'Prénom, compte, lieu habituel, horaire type, activités attribuées, congés',n:`${nA} actif(s)`,x:agEditor()},
    {k:'activites',t:'Activités et familles',c:'#a58cc4',i:'<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/>',d:'Codes, libellés, familles, objectifs annuels',n:`${(draft.codes||[]).filter(c=>c.actif!==false).length} actives${(draft.codes||[]).some(c=>c.actif===false)?` · ${(draft.codes||[]).filter(c=>c.actif===false).length} inactive(s)`:''}`,x:sub('Activités',tbl('codes',{filter:'Filtrer : code, libellé, famille'}))+sub('Familles et objectifs',tbl('familles'))},
    {k:'lieux',t:'Lieux et absences',c:'#5fc59e',i:'<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',d:'Lieux de travail, motifs d\'absence et leurs couleurs',n:`${(draft.lieux||[]).length} lieux · ${(draft.absences||[]).length} absences`,x:`<div class="ps2">${sub('Lieux',tbl('lieux'))}<div>${sub('Absences',tbl('absences'))}</div></div>`},
    {k:'cal',t:'Année et jours fériés',c:'#f39008',i:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',d:'Année du planning, jours fériés et fermetures',n:`${draft.annee} · ${(draft.feries||[]).length} jours`,x:`<div class="psyr"><label>Année du planning <input type="number" data-t="annee" value="${draft.annee}" style="width:110px" ${canA?'':'disabled'}></label><span class="muted">Nouvelle année : changez l'année, puis mettez à jour les fériés. Le planning de l'année précédente reste enregistré.</span></div>`+sub('Jours fériés et fermetures',tbl('feries',{nohelp:1}))},
@@ -2834,7 +2905,7 @@ V.aide=()=>{
    <li>Pour chaque proposition : gardez-la, <b>Refuser</b>, ou choisissez <b>un autre agent</b> dans la liste. « Tout accepter / Tout refuser » existent aussi. Si l'app manque de disponibilités, elle le signale.</li>
    <li><b>Inscrire … dans le planning</b> écrit les activités acceptées. « <b>↶ Annuler</b> » remet tout comme avant ; l'historique garde la trace.</li></ol></section>
   <section><h3>Activités attribuées par agent ${tag('admin')}</h3>
-   <p><b>Paramètres → Agents → Activités attribuées → Choisir</b> : cochez les activités que l'agent peut recevoir (par famille ou une par une, ou « Reprendre les choix de » un collègue). <b>Modèles</b> : réglez un agent type, puis « Enregistrer ces choix comme modèle… » (par exemple « Classique ») ; ensuite, pour n'importe quel agent, choisissez le modèle et « Appliquer le modèle », puis ajoutez ou retirez ce qui convient. Le modèle coché « nouveaux agents » est appliqué automatiquement à chaque agent ajouté. La colonne affiche le modèle de chaque agent (et les écarts, par exemple « Classique (+2) »). Une activité non attribuée ne peut plus lui être encodée : le pinceau l'ignore (cases hachurées en rouge), la case et l'encodage répétitif la refusent, et elle ne lui est jamais proposée en remplacement. Si son planning en contient déjà, l'encadré « À vérifier » le signale. Les absences restent toujours possibles, et une nouvelle activité est attribuée à tout le monde par défaut.</p></section>
+   <p><b>Paramètres → Agents</b> : à gauche la liste des agents (recherche, filtre Actifs / Inactifs / Tous, badges : horaire type, activités, « sans compte »), à droite la <b>fiche de l'agent sélectionné</b> : identité (prénom, e-mail du compte, interrupteur Actif, quota avec − / +), <b>lieu habituel</b> en boutons de couleur, <b>horaire type</b> en aperçu (bouton Modifier), et <b>activités attribuées</b> directement dans la fiche, avec un champ « Tapez : atelier, EI-ORI, santé… » qui retrouve les activités correspondantes. Pour les activités attribuées : cochez les activités que l'agent peut recevoir (par famille ou une par une, ou « Reprendre les choix de » un collègue). <b>Modèles</b> : réglez un agent type, puis « Enregistrer ces choix comme modèle… » (par exemple « Classique ») ; ensuite, pour n'importe quel agent, choisissez le modèle et « Appliquer le modèle », puis ajoutez ou retirez ce qui convient. Le modèle coché « nouveaux agents » est appliqué automatiquement à chaque agent ajouté. La colonne affiche le modèle de chaque agent (et les écarts, par exemple « Classique (+2) »). Une activité non attribuée ne peut plus lui être encodée : le pinceau l'ignore (cases hachurées en rouge), la case et l'encodage répétitif la refusent, et elle ne lui est jamais proposée en remplacement. Si son planning en contient déjà, l'encadré « À vérifier » le signale. Les absences restent toujours possibles, et une nouvelle activité est attribuée à tout le monde par défaut.</p></section>
   <section><h3>Couverture minimale et historique ${tag('admin')}</h3>
    <p><b>Paramètres → Couverture minimale par demi-journée</b> : nombre de personnes souhaité au téléphone, en MITI, à l'accueil sur place et en back-office (0 = pas de suivi). Ces minimums alimentent les pastilles et les alertes.</p>
    <p><b>Activer l'historique (une seule fois)</b> : dans Supabase → SQL Editor, collez et exécutez le fichier <b>journal-setup.sql</b>. Dès lors, chaque modification du planning est notée automatiquement (un peu plus d'un an d'historique est conservé).</p></section>
@@ -2901,10 +2972,10 @@ function render(full){
   else if(rt==='encoder'||rt==='parametres'){if(rt==='encoder'){fPreview();pzRefresh()}return}
   $('#body').innerHTML=V[rt]();itApply();chgApply();
   if(rt==='encoder')fPreview();
-  if(rt==='parametres'){loadAcc();pDirtySoon()}
+  if(rt==='parametres'){loadAcc();pDirtySoon();agMount()}
   bnav(rt);prefSave();
 }
-const body=()=>{if(cfg&&$('#body')){$('#body').innerHTML=V[route]();if(route==='parametres'){loadAcc();pDirtySoon()}itApply();chgApply()}};
+const body=()=>{if(cfg&&$('#body')){$('#body').innerHTML=V[route]();if(route==='parametres'){loadAcc();pDirtySoon();agMount()}itApply();chgApply()}};
 let rq=0;function schedule(){cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{build();render(false)})}
 function flash(t,bad){const s=$('#status');s.textContent=t;s.classList.toggle('err',!!bad);clearTimeout(flash.t);flash.t=setTimeout(status,4000)}
 function status(){const s=$('#status');s.classList.remove('err');s.textContent=!db?'Connexion requise':ready?`Synchronisé · ${canA?'vous pouvez encoder et régler les paramètres':canW?'vous pouvez encoder':'consultation seule'}`:'Chargement du planning…'}
