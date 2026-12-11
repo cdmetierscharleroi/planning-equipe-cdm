@@ -775,6 +775,29 @@ dialog{border-top:5px solid var(--blue)}
 .mpp label.mpall{display:flex!important;flex-direction:row!important;gap:10px;align-items:center;padding:8px 6px;margin-bottom:4px;border-bottom:1px solid var(--line);font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;border-radius:6px 6px 0 0}
 .mpall:hover{background:var(--soft)}.mpall input{width:18px;height:18px;min-height:auto;margin:0}
 .mpok{width:100%;margin-top:8px;min-height:38px}
+.tbts{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin:0 0 14px}
+.tbt{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;gap:4px 10px;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;min-height:104px;transition:box-shadow .12s,transform .12s,border-color .12s}
+.tbt:hover{box-shadow:0 6px 18px rgba(20,35,58,.12);transform:translateY(-1px)}
+.tbt.on{border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri);background:var(--soft)}
+.tbti{grid-row:1/3;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--pri)}.tbt.on .tbti{background:var(--pri);color:var(--prink)}
+.tbtt b{display:block;font-size:14.5px;font-weight:800}.tbtt small{display:block;font-size:12px;color:var(--mute);line-height:1.3}
+.tbtm{display:flex;align-items:flex-end;gap:8px;min-height:36px}
+.tbbig{font-size:22px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.tbpg{flex:1;height:8px;background:var(--line);border-radius:5px;overflow:hidden;margin-bottom:6px}.tbpg i{display:block;height:100%;background:var(--acc)}
+.tbsp{display:flex;align-items:flex-end;gap:3px;height:36px;flex:1}.tbsp i{flex:1;background:var(--blue);border-radius:2px 2px 0 0;min-height:3px;opacity:.85}.tbsp i.on{background:var(--acc);opacity:1}.tbsp.h i{background:var(--green)}
+.tbpan{min-width:0}.tbpan .wrap{max-height:max(260px,calc(100vh - 340px))!important;overflow:auto}.tbpan .hint{margin-top:8px;position:relative}.tbpan>.sec:first-child{margin-top:0}
+.tbm{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 10px 8px}
+.tbmc{display:flex;flex-direction:column;align-items:stretch;gap:6px;border:0;background:none;font:inherit;color:var(--ink);cursor:pointer;border-radius:8px;padding:4px 2px}
+.tbmc:hover{background:var(--soft)}.tbmc.on{background:var(--soft);box-shadow:inset 0 0 0 2px var(--acc)}
+.tbmb{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:200px}
+.tbmb i{position:relative;width:42%;max-width:26px;border-radius:4px 4px 0 0;min-height:2px}.tbmb i.u{background:var(--blue)}.tbmb i.a{background:#e0726b}
+.tbmb em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-style:normal;font-size:10.5px;color:var(--mute);white-space:nowrap;padding-bottom:2px}
+.tbml{font-size:12px;text-align:center;font-weight:600}
+.tbleg{display:flex;gap:16px;font-size:12px;color:var(--mute);margin:8px 2px}.tbleg i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:4px}.tbleg i.u{background:var(--blue)}.tbleg i.a{background:#e0726b}
+.tbfc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.tbfb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:13px;padding:5px 11px;border-radius:999px;cursor:pointer}
+.tbfb:hover{background:var(--soft)}.tbfb.on{border-color:var(--pri);background:var(--pri);color:var(--prink);font-weight:700}
+@media(max-width:600px){.tbm{grid-template-columns:repeat(6,minmax(0,1fr))}.tbmb{height:120px}}
 .sda{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:0 0 8px;overflow:hidden}
 .sda>summary{display:flex;align-items:center;gap:6px;padding:9px 10px;cursor:pointer;list-style:none;font-size:13px;color:var(--ink)}
 .sda>summary::-webkit-details-marker{display:none}
@@ -2285,7 +2308,7 @@ async function fApply(erase){
 }
 
 /* ---------- tableau de bord ---------- */
-ui.tb={ags:[],per:0,fam:'',f:''};ui.af='';
+ui.tb={ags:[],per:0,fam:'',f:'',v:'fam'};ui.af='';
 function filt(sel,per){const S=Array.isArray(sel)&&sel.length?new Set(sel):null;return ENT.filter(e=>(!S||S.has(e.ag))&&(!per||e.m===per)&&AG[e.ag])}
 V.tableau=()=>{
   if(!canA){const mi=myAgent()?.id;ui.tb.ags=mi&&ui.tb.ags.length===1&&ui.tb.ags[0]===mi?[mi]:[]}
@@ -2306,13 +2329,32 @@ V.tableau=()=>{
     return `<tr><td>${esc(c.code)}</td><td>${esc(c.lib)}</td>${m.map(v=>`<td class="n">${v||'<span class="muted">0</span>'}</td>`).join('')}<td class="n"><b>${t}</b></td><td class="n">${c.obj||'—'}</td><td class="n">${c.obj?Math.round(100*t/c.obj)+' %':'—'}</td></tr>`}).join('');
   const K=(k,v,t)=>`<button type="button" class="kpi kb${ui.tb.f===k?' on':''}" data-tf="${k}" aria-pressed="${ui.tb.f===k}"><b>${v}</b><span>${t}</span></button>`;
   const tbAside=`<div class="kpis kv">${K('act',dja,"demi-journées d'activité")}${K('units',act.length,'activités encodées (unités)')}${K('abs',nf(jab),"jours d'absence")}${K('cong',`${nf(cong)} <small class="muted" style="font-size:16px">/ ${quota}</small>`,'congés pris / quota')}${K('inact',nf(ina),'jours d\'inactivité (temps partiel)')}${K('tx',Math.round(tx*100)+' %','taux de présence')}</div>${!canA?`<p class="muted ajh">${team?'Chiffres de toute l\'équipe.':'Vos chiffres personnels.'} Le détail par agent est réservé aux administrateurs.</p>`:'<p class="muted ajh">Touchez un chiffre pour voir son détail. Touchez une famille ou un agent dans les tableaux pour filtrer.</p>'}`;
-  return sideL(`${ui.tb.f?tbFocus(E,ag,per,LIST,team):''}
-  <div class="sec"><h3>Par famille</h3><span class="muted" style="font-size:13px">« Réalisé » = jusqu'à aujourd'hui. Objectifs équipe au prorata de la période, affichés pour « Tous ».</span></div>
-  <div class="wrap"><table class="t"><thead><tr><th>Famille</th><th class="n">Planifié</th><th class="n">dont réalisé</th><th class="n">Objectif équipe</th><th class="n">Écart</th><th>% objectif</th></tr></thead><tbody>${famRows}</tbody></table></div>
-  ${canA?`<div class="sec"><h3>Par agent · unités par famille</h3><button class="btn" data-copy="tAg">Copier pour Excel</button></div>
-  <div class="wrap"><table class="t" id="tAg"><thead><tr><th>Agent</th><th class="n">Jours d'absence</th><th class="n">dont congés</th><th class="n">Demi-j. activité</th>${fams.map(f=>`<th class="n">${esc(f.nom)}</th>`).join('')}</tr></thead><tbody>${agRows}</tbody></table></div>`:''}
-  <div class="sec"><h3>Détail par code · année ${cfg.annee}</h3><label class="muted" style="font-size:13px">Famille <select id="tbFam">${fams.map(f=>`<option ${f.nom===fam?'selected':''}>${esc(f.nom)}</option>`).join('')}</select></label><button class="btn" data-copy="tCode">Copier pour Excel</button></div>
-  <div class="wrap"><table class="t" id="tCode"><thead><tr><th>Code</th><th>Libellé</th>${MC.map(m=>`<th class="n">${m}</th>`).join('')}<th class="n">Total</th><th class="n">Objectif</th><th class="n">%</th></tr></thead><tbody>${codeRows}</tbody></table></div>`,tbAside,'Chiffres');
+  const v=ui.tb.v=(ui.tb.v==='ag'&&!canA)?'fam':(ui.tb.v||'fam');
+  // données pour les vignettes
+  const famObj=fams.filter(f=>team&&f.obj),pTot=famObj.reduce((s,f)=>s+act.filter(e=>e.fam===f.nom).length,0),oTot=famObj.reduce((s,f)=>s+Math.round(f.obj*prorata),0);
+  const MU=[...Array(12)].map((_,i)=>EY.filter(e=>!e.abs&&e.m===i+1).length),MA=[...Array(12)].map((_,i)=>EY.filter(e=>e.abs&&e.r===1&&!isInact(e.code)&&e.m===i+1).length/2),mxU=Math.max(1,...MU),mxA=Math.max(1,...MA);
+  const agD=LIST.map(a=>({a,n:E.filter(x=>x.ag===a.id&&!x.abs&&x.r===1).length})).sort((x,y)=>y.n-x.n),mxG=Math.max(1,...agD.map(x=>x.n));
+  const nCode=(cfg.codes||[]).filter(c=>c.fam===fam&&!isOff(c.code)).length;
+  const spark=(arr,mx,cl)=>`<span class="tbsp">${arr.map((x,i)=>`<i class="${cl||''}${per===i+1?' on':''}" style="height:${Math.max(4,Math.round(100*x/mx))}%"></i>`).join('')}</span>`;
+  const tile=(k,ico,t,d,mini)=>`<button type="button" class="tbt${!ui.tb.f&&v===k?' on':''}" data-tbv="${k}" aria-pressed="${!ui.tb.f&&v===k}"><span class="tbti">${svg(ico,18)}</span><span class="tbtt"><b>${t}</b><small>${d}</small></span><span class="tbtm">${mini}</span></button>`;
+  const tiles=`<div class="tbts">${tile('fam','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>','Objectifs par famille',oTot?`${famObj.length} familles avec objectif`:`${fams.length} familles`,oTot?`<span class="tbbig">${Math.round(100*pTot/oTot)} %</span><span class="tbpg"><i style="width:${Math.min(100,100*pTot/oTot)}%"></i></span>`:`<span class="tbbig">${act.length}</span><small class="muted">activités</small>`)}
+    ${tile('mois','<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>','Mois par mois','Activités et absences sur l\'année',spark(MU,mxU))}
+    ${canA?tile('ag','<circle cx="9" cy="7" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7M22 21v-1a6 6 0 0 0-4-5.6"/>','Comparer les agents',`${LIST.length} agent(s) · unités par famille`,`<span class="tbsp h">${agD.slice(0,8).map(x=>`<i style="height:${Math.max(4,Math.round(100*x.n/mxG))}%"></i>`).join('')}</span>`):''}
+    ${tile('code','<path d="M4 6h16M4 12h16M4 18h10"/>','Détail par code',esc(fam||''),`<span class="tbbig">${nCode}</span><small class="muted">codes</small>`)}</div>`;
+  const pl=per?MOIS[per-1]+' '+cfg.annee:'année '+cfg.annee;
+  let panel;
+  if(ui.tb.f)panel=tbFocus(E,ag,per,LIST,team);
+  else if(v==='fam')panel=`<div class="sec"><h3>Objectifs par famille · ${pl}</h3><span class="muted" style="font-size:12.5px">« Réalisé » = jusqu'à aujourd'hui · objectifs au prorata de la période (« Tous »). Touchez une famille pour son détail par code.</span></div>
+  <div class="wrap"><table class="t"><thead><tr><th>Famille</th><th class="n">Planifié</th><th class="n">dont réalisé</th><th class="n">Objectif équipe</th><th class="n">Écart</th><th>% objectif</th></tr></thead><tbody>${famRows}</tbody></table></div>`;
+  else if(v==='mois')panel=`<div class="sec"><h3>Mois par mois · ${cfg.annee}</h3><span class="muted" style="font-size:12.5px">Touchez un mois pour filtrer tout le tableau de bord sur ce mois${per?' · touchez-le à nouveau pour revenir à l\'année':''}.</span></div>
+  <div class="tbm">${MOIS.map((m,i)=>`<button type="button" class="tbmc${per===i+1?' on':''}" data-tbm="${i+1}" title="${m} : ${MU[i]} activité(s), ${nf(MA[i])} j d'absence"><span class="tbmb"><i class="u" style="height:${Math.round(100*MU[i]/mxU)}%"><em>${MU[i]||''}</em></i><i class="a" style="height:${Math.round(100*MA[i]/mxA)}%"><em>${MA[i]?nf(MA[i]):''}</em></i></span><span class="tbml">${MC[i]}</span></button>`).join('')}</div>
+  <p class="tbleg"><span><i class="u"></i> activités encodées (unités)</span><span><i class="a"></i> jours d'absence</span></p>`;
+  else if(v==='ag')panel=`<div class="sec"><h3>Comparer les agents · ${pl}</h3><span class="muted" style="font-size:12.5px">Touchez un agent pour filtrer le tableau de bord sur lui.</span><button class="btn" data-copy="tAg">Copier pour Excel</button></div>
+  <div class="wrap"><table class="t" id="tAg"><thead><tr><th>Agent</th><th class="n">Jours d'absence</th><th class="n">dont congés</th><th class="n">Demi-j. activité</th>${fams.map(f=>`<th class="n">${esc(f.nom)}</th>`).join('')}</tr></thead><tbody>${agRows}</tbody></table></div>`;
+  else panel=`<div class="sec"><h3>Détail par code · année ${cfg.annee}</h3><button class="btn" data-copy="tCode">Copier pour Excel</button></div>
+  <div class="tbfc">${fams.map(f=>`<button type="button" class="tbfb${f.nom===fam?' on':''}" data-fam="${esc(f.nom)}"><span class="sw" style="background:${GRP[f.grp]?.[0]}"></span>${esc(f.nom)}</button>`).join('')}</div>
+  <div class="wrap"><table class="t" id="tCode"><thead><tr><th>Code</th><th>Libellé</th>${MC.map(m=>`<th class="n">${m}</th>`).join('')}<th class="n">Total</th><th class="n">Objectif</th><th class="n">%</th></tr></thead><tbody>${codeRows}</tbody></table></div>`;
+  return sideL(tiles+`<div class="tbpan">${panel}</div>`,tbAside,'Chiffres');
 };
 function tbFocus(E,ag,per,LIST,team){
   const agg=!canA&&team;const ags=agg?[{id:'*',nom:'Équipe (total)',quota:LIST.reduce((s,a)=>s+(+a.quota||0),0)}]:LIST;const pl=per?MOIS[per-1]:'année '+cfg.annee;
@@ -2342,6 +2384,7 @@ const perSel=(id,v)=>`<label>Période<select id="${id}"><option value="0">Année
 V.tableau.ctl=()=>{const mi=myAgent();if(canA)return `<h2>Tableau de bord ${cfg.annee}</h2>${agPick('tb','Agents')}${perSel('tbPer',ui.tb.per)}`;
   const me1=mi&&ui.tb.ags[0]===mi.id;
   return `<h2>Tableau de bord ${cfg.annee}</h2><div class="grp" role="group" aria-label="Chiffres de"><button type="button" class="btn${me1?'':' pri'}" data-tbme="0">Équipe</button>${mi?`<button type="button" class="btn${me1?' pri':''}" data-tbme="1">Mes chiffres</button>`:''}</div>${perSel('tbPer',ui.tb.per)}`};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tbv],[data-tbm]');if(!b||route!=='tableau')return;if(b.dataset.tbv){ui.tb.v=b.dataset.tbv;ui.tb.f='';body()}else{const m=+b.dataset.tbm;ui.tb.per=ui.tb.per===m?0:m;render(true)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tbme]');if(!b)return;const mi=myAgent();ui.tb.ags=b.dataset.tbme==='1'&&mi?[mi.id]:[];render(true)});
 
 /* ---------- bilan ---------- */
@@ -3085,6 +3128,7 @@ V.aide=()=>{
    <p>Chaque demi-journée devient un rendez-vous : le code et son libellé, le lieu, les infos. Une journée identique matin et après-midi devient un seul rendez-vous. Les absences apparaissent « Absent(e) », le TAD « Travaille ailleurs ». Les jours d'inactivité d'un temps partiel ne sont pas exportés.</p>
    <div class="warn">Le fichier est une <b>photo</b> du planning au moment du téléchargement : il ne se met pas à jour tout seul. Importez-le dans un calendrier séparé ; si le planning change, supprimez ce calendrier et importez un nouveau fichier.</div></section>
   <section><h3>4. Comprendre les chiffres ${tag('lecteur')}</h3>
+   <p><b>Tableau de bord</b> : en haut, quatre vignettes (<b>Objectifs par famille</b>, <b>Mois par mois</b>, <b>Comparer les agents</b> — administrateurs —, <b>Détail par code</b>) ; touchez-en une pour afficher son analyse juste en dessous, une seule à la fois. Les chiffres clés sont dans la colonne de droite : touchez-en un pour son détail. Dans « Mois par mois », touchez un mois pour filtrer tout le tableau de bord sur ce mois ; dans « Objectifs par famille », touchez une famille pour voir le détail de ses codes.</p>
    <p class="note" style="margin:0 0 8px"><b>Confidentialité</b> : dans le Tableau de bord et le Bilan, chacun voit <b>les chiffres de toute l'équipe</b> et <b>ses propres chiffres</b> (boutons « Équipe » / « Mes chiffres »). Le détail <b>par agent</b> (comparaisons entre collègues) est réservé aux administrateurs ; de même, le résumé chiffré de l'Agenda par agent ne s'affiche que pour son propre agenda.</p>
    <dl>
     <dt>Demi-journées d'activité</dt><dd>Nombre de demi-journées où la première ligne est une activité (pas une absence).</dd>
@@ -3217,9 +3261,9 @@ V.aide.ctl=()=>`<h2>Aide</h2>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hr]');if(b){ui.hr=b.dataset.hr;body()}});
 function linkAct(t){
   if(t.dataset.af!==undefined){ui.af=ui.af===t.dataset.af?'':t.dataset.af;return body()}
-  if(t.dataset.tf!==undefined){ui.tb.f=ui.tb.f===t.dataset.tf?'':t.dataset.tf;body();if(ui.tb.f)$('#tbF')?.scrollIntoView({block:'start',behavior:'smooth'});return}
-  if(t.dataset.tag!==undefined){const id=t.dataset.tag;if(!canA&&id!=='*'&&id!==myAgent()?.id)return;ui.tb.ags=id==='*'||(ui.tb.ags.length===1&&ui.tb.ags[0]===id)?[]:[id];render(true);$('#tbF')?.scrollIntoView({block:'start',behavior:'smooth'});return}
-  if(t.dataset.fam!==undefined){ui.tb.fam=t.dataset.fam;body();$('#tCode')?.scrollIntoView({block:'center',behavior:'smooth'});return}
+  if(t.dataset.tf!==undefined){ui.tb.f=ui.tb.f===t.dataset.tf?'':t.dataset.tf;body();return}
+  if(t.dataset.tag!==undefined){const id=t.dataset.tag;if(!canA&&id!=='*'&&id!==myAgent()?.id)return;ui.tb.ags=id==='*'||(ui.tb.ags.length===1&&ui.tb.ags[0]===id)?[]:[id];render(true);return}
+  if(t.dataset.fam!==undefined){ui.tb.fam=t.dataset.fam;ui.tb.v='code';ui.tb.f='';body();return}
   if(t.dataset.day){ui.day=t.dataset.day;ui.af='';location.hash='aujourdhui';render(true)}
 }
 document.addEventListener('click',e=>{const t=e.target.closest('[data-af],[data-tf],[data-tag],[data-fam],[data-day]');if(t)linkAct(t)});
