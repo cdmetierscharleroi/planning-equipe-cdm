@@ -877,6 +877,17 @@ function dnb(k){
   const l=c.mode==='d'?fmt(a,{weekday:'short',day:'numeric',month:'short',year:'numeric'}):c.mode==='w'?(a.slice(5,7)===addD(a,4).slice(5,7)?`Sem. du ${+a.slice(8)} au ${fmt(addD(a,4),{day:'numeric',month:'short'})}`:`Sem. du ${fmt(a,{day:'numeric',month:'short'})} au ${fmt(addD(a,4),{day:'numeric',month:'short'})}`):`${MOIS[+a.slice(5,7)-1]} ${a.slice(0,4)}`;
   return `<button type="button" class="btn dnb" data-dnb="${k}" aria-haspopup="dialog" title="${c.mode==='w'?'Choisir une semaine':c.mode==='m'?'Choisir un mois':'Choisir une date'}">${svg(ICAL,16)}<span>${esc(l)}</span>${svg('<path d="M6 9l6 6 6-6"/>',14)}</button>`;
 }
+/* bouton « Aujourd'hui » à côté de chaque navigation ‹ [date] › */
+function dnTodayHTML(k){
+  const c=dnCfg(k);if(!c)return '';const y=String(cfg.annee),inY=TODAY.slice(0,4)===y,td=defDay();
+  if(!inY){const t=`Nous sommes le ${fmt(TODAY,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}. Ce planning est celui de ${y} : il commence le ${fmt(td,{weekday:'long',day:'numeric',month:'long'})}.`;
+    return `<span class="dntd dnout" title="${esc(t)}">${svg(ICAL,14)} Aujourd'hui : ${esc(fmt(TODAY,{day:'numeric',month:'short',year:'numeric'}))} <small>· planning ${esc(y)}</small></span>`}
+  const cur=c.mode==='w'?monday(c.a):c.mode==='m'?c.a.slice(0,7):c.a,want=c.mode==='w'?monday(td):c.mode==='m'?td.slice(0,7):td;
+  if(cur===want)return `<span class="dntd dnon">${svg('<path d="M5 12l5 5 9-10"/>',14)} Aujourd'hui</span>`;
+  return `<button type="button" class="btn dntd dngo" data-dntd="${k}" title="Revenir à aujourd'hui (${esc(fmt(td,{weekday:'long',day:'numeric',month:'long'}))}) · touche T">${svg(ICAL,15)} Aujourd'hui</button>`}
+function dnTodayMount(){document.querySelectorAll('#view .grp').forEach(g=>{const b=g.querySelector(':scope>[data-dnb]');if(!b)return;const html=dnTodayHTML(b.dataset.dnb),n=g.nextElementSibling,old=n?.classList.contains('dntd')?n:null;if(old&&old.dataset.sig===html)return;old?.remove();if(!html)return;const t=document.createElement('template');t.innerHTML=html;const el=t.content.firstElementChild;el.dataset.sig=html;g.after(el)})}
+new MutationObserver(()=>{cancelAnimationFrame(dnTodayMount.r);dnTodayMount.r=requestAnimationFrame(dnTodayMount)}).observe(document.getElementById('view')||document.body,{childList:true,subtree:true});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dntd]');if(!b)return;const c=dnCfg(b.dataset.dntd);if(!c)return;const td=defDay();c.set(c.mode==='m'?td.slice(0,8)+'01':td)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dnb]');if(!b)return;const c=dnCfg(b.dataset.dnb);if(!c)return;const y=cfg.annee;
   dpOpen({mode:c.mode,a:c.a,min:y+'-01-01',max:y+'-12-31',work:c.mode==='d',anchor:b,apply:a=>c.set(a)})});
 /* ---------- raccourcis clavier ---------- */

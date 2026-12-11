@@ -864,3 +864,11 @@ input[type=date]:not([data-nodp])::-webkit-calendar-picker-indicator{display:non
 #cbPop .o span.l{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #cbPop .o.on,#cbPop .o:hover{background:var(--soft)}
 #cbPop .none{padding:10px 12px;color:var(--mute)}
+
+/* bouton « Aujourd'hui » */
+.dntd{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.dngo{border-color:var(--acc);color:var(--ink);font-weight:700;box-shadow:inset 0 -3px 0 var(--acc)}
+.btn.dngo:hover{background:color-mix(in srgb,var(--acc) 14%,var(--panel))}
+.dnon{font-size:13px;font-weight:600;color:var(--green);padding:0 6px}
+.dnout{font-size:12.5px;color:var(--mute);background:var(--soft);border:1px dashed var(--line);border-radius:999px;padding:5px 11px;cursor:help}
+.dnout small{font-size:11.5px}
