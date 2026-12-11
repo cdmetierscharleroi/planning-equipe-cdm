@@ -1,3 +1,4 @@
+if(window.CDM_BLOQUE)throw new Error('Affichage dans un cadre refusé');
 {
 const PAL={1:'#9DC3E6',2:'#FF8B8B',3:'#FFC000',4:'#DDEBF7',5:'#A9D08E',6:'#F4B6E6',7:'#C9B8E8',8:'#C6EFCE',9:'#F8CBAD',10:'#FFFF66'};
 const GRP={E:['#dccfee','Entretiens'],C:['#c3ebd9','Collectif'],P:['#fcd3d5','Accueil / permanences'],I:['#d9ecf8','Interne'],A:['#d0d0d0','Absences']};
