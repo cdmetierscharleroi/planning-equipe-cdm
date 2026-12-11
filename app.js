@@ -1216,10 +1216,10 @@ function sesCard(b,i){const S=b.suivi||{};const ag=b.code?agents().filter(a=>can
   return `<div class="plc ses" style="--pc:${b.code?bg(b.code):'var(--line)'}">
    <div class="plc1"><div class="plkind">${svg('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h3M7 17h3M14 13h3"/>',16)} Atelier en plusieurs séances</div>${st}<button type="button" class="btn sm" data-pldel="${i}" aria-label="Supprimer ce besoin" title="Supprimer ce besoin">✕</button></div>
    ${Q(1,'Quelle activité ?',`<span class="plfa2">${plCode(b,i)}</span>${b.code?`<small class="muted">${ag} agent(s) peuvent la faire</small>`:''}`)}
-   ${Q(2,'Combien de personnes et de demi-journées ?',`<span class="plin"><input type="number" min="1" max="10" data-plk="nbAg" data-pli="${i}" value="${b.nbAg||1}"> personne(s) · <input type="number" min="1" max="20" data-plk="nbSe" data-pli="${i}" value="${b.nbSe||1}"> demi-journée(s)</span>`)}
+   ${Q(2,'Combien de personnes et de demi-journées ?',`<span class="plin"><input type="number" min="1" max="10" data-plk="nbAg" data-pli="${i}" aria-label="Nombre de personnes" value="${b.nbAg||1}"> personne(s) · <input type="number" min="1" max="20" data-plk="nbSe" data-pli="${i}" aria-label="Nombre de demi-journées" value="${b.nbSe||1}"> demi-journée(s)</span>`)}
    ${Q(3,'Le matin ou l\'après-midi ?',djSel(i,'dj',b.dj,!b.fixed))}
    ${Q(4,'Les dates sont-elles déjà fixées ?',yn(i,'fixed',b.fixed)+(b.fixed?`<div class="pldates">${(b.dates||[]).slice().sort().map(d=>`<span class="icday">${esc(dShort(d))}<button type="button" data-plrmd="${i}|${d}" aria-label="Retirer">×</button></span>`).join('')}<label class="plin">Ajouter une date <input type="date" data-pladd="${i}" min="${cfg.annee}-01-01" max="${cfg.annee}-12-31"></label></div>${(b.dates||[]).length&&(b.dates||[]).length!==+b.nbSe?`<small class="plmiss">${(b.dates||[]).length} date(s) pour ${b.nbSe} demi-journée(s) prévue(s)</small>`:''}`
-     :`<div class="plin">Entre le <input type="date" data-plk="du" data-rng="s" data-pli="${i}" value="${b.du||''}"> et le <input type="date" data-plk="au" data-rng="e" data-pli="${i}" value="${b.au||''}"></div>
+     :`<div class="plin">Entre le <input type="date" data-plk="du" data-rng="s" data-pli="${i}" aria-label="Période : à partir du" value="${b.du||''}"> et le <input type="date" data-plk="au" data-rng="e" data-pli="${i}" aria-label="Période : jusqu'au" value="${b.au||''}"></div>
        <div class="plin">Jours possibles <span class="icwd pljd">${['Lun','Mar','Mer','Jeu','Ven'].map((d,k)=>`<button type="button" class="${(b.jours||[]).includes(k+1)?'on':''}" data-plj="${i}:${k+1}">${d}</button>`).join('')}</span></div>
        <div class="plin">Des jours qui se suivent ? ${yn(i,'consec',b.consec)}</div>`))}
    ${Q(5,'Toujours la ou les mêmes personnes pour chaque séance ?',yn(i,'same',b.same))}
@@ -2594,6 +2594,26 @@ render(true);
   },e=>{clearTimeout(tm);flash('Paramètres illisibles ('+(e?.code||'erreur')+').',true);alertShow('load','Les paramètres de l\'app n\'ont pas pu être chargés : '+humanErr(e?.message||e?.code||'erreur')+'. Réessayez dans un instant.',{reload:true})});
 })();
 }
+
+/* ---------- accessibilité : nom lisible pour chaque champ sans libellé ---------- */
+const alClean=t=>String(t||'').replace(/[▲▼↕⇅]/g,'').replace(/\s+/g,' ').trim();
+function alHas(el){return (el.labels&&el.labels.length)||el.getAttribute('aria-label')||el.getAttribute('aria-labelledby')||el.title}
+function alVal(f){return f.tagName==='SELECT'?alClean(f.selectedOptions?.[0]?.textContent):f.type==='checkbox'?'':alClean(f.value)}
+function alText(el){
+  let n=el,lvl=0;
+  while(n&&lvl<3){let p=n.previousSibling,g=0;
+    while(p&&g++<4){const t=p.nodeType===3?alClean(p.textContent):p.nodeType===1&&!p.matches('input,select,textarea,button')&&!p.querySelector('input,select,textarea')?alClean(p.textContent):'';if(t&&t.length<90)return t.replace(/[:：]\s*$/,'');p=p.previousSibling}
+    n=n.parentElement;lvl++;if(!n||n.matches('td,th,section,details,form,dialog,#view'))break}
+  return ''}
+function alName(el){
+  const td=el.closest('td');
+  if(td){const tb=td.closest('table'),tr=td.parentElement,hr=tb?.tHead?.rows;let head='';
+    if(hr&&hr.length){const c=hr[hr.length-1].cells[td.cellIndex];head=c?alClean(c.textContent):''}
+    let key='';const cells=[...tr.cells].filter(c=>c!==td);for(const pass of ['input[type=text],input:not([type]),input[type=email],input[type=date]','','select']){for(const c of cells){const f=pass?c.querySelector(pass):null;const k=pass?(f?alVal(f):''):(c.querySelector('input,select,button')?'':alClean(c.textContent));if(k&&k.length<60&&!/^\d+$/.test(k)){key=k;break}}if(key)break}if(!key&&tr.parentElement?.tagName==='TBODY')key='ligne '+(tr.sectionRowIndex+1);
+    const t=[head,key].filter(Boolean).join(' — ');if(t)return t}
+  return el.placeholder||alText(el)||{quota:'Quota de congés',lieu:'Lieu',nom:'Nom',email:'E-mail',obj:'Objectif',fam:'Famille',coul:'Couleur',date:'Date',lib:'Libellé',code:'Code',actif:'Actif'}[el.dataset.k]||''}
+function alScan(){document.querySelectorAll('#view input:not([type=hidden]),#view select,#view textarea,dialog input:not([type=hidden]),dialog select,dialog textarea').forEach(el=>{if(alHas(el))return;const t=alName(el);if(t)el.setAttribute('aria-label',t.slice(0,120))})}
+new MutationObserver(()=>{cancelAnimationFrame(alScan.r);alScan.r=requestAnimationFrame(alScan)}).observe(document.body,{childList:true,subtree:true});
 
 /* application installable + ouverture hors ligne */
 if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost'){addEventListener('load',()=>navigator.serviceWorker?.register('sw.js').catch(()=>{}))}
