@@ -799,6 +799,7 @@ dialog{border-top:5px solid var(--blue)}
 .tbmb em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-style:normal;font-size:10.5px;color:var(--mute);white-space:nowrap;padding-bottom:2px}
 .tbml{font-size:12px;text-align:center;font-weight:600}
 .tbleg{display:flex;gap:16px;font-size:12px;color:var(--mute);margin:8px 2px}.tbleg i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:4px}.tbleg i.u{background:var(--blue)}.tbleg i.a{background:#e0726b}
+.tbnote{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:0 0 10px}.tbnote svg{flex:none;margin-top:2px;color:var(--blue)}
 .tbfc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .tbfb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:13px;padding:5px 11px;border-radius:999px;cursor:pointer}
 .tbfb:hover{background:var(--soft)}.tbfb.on{border-color:var(--pri);background:var(--pri);color:var(--prink);font-weight:700}
@@ -2369,8 +2370,10 @@ V.tableau=()=>{
   const pl=per?MOIS[per-1]+' '+cfg.annee:'année '+cfg.annee;
   let panel;
   if(ui.tb.f)panel=tbFocus(E,ag,per,LIST,team);
-  else if(v==='fam')panel=`<div class="sec"><h3>Objectifs par famille · ${pl}</h3><span class="muted" style="font-size:12.5px">« Réalisé » = jusqu'à aujourd'hui · objectifs au prorata de la période (« Tous »). Touchez une famille pour son détail par code.</span></div>
-  <div class="wrap"><table class="t"><thead><tr><th>Famille</th><th class="n">Planifié</th><th class="n">dont réalisé</th><th class="n">Objectif équipe</th><th class="n">Écart</th><th>% objectif</th></tr></thead><tbody>${famRows}</tbody></table></div>`;
+  else if(v==='fam'){const doneT=act.filter(e=>e.d<=TODAY).length,fut=act.length&&!doneT,first=act.reduce((m,e)=>!m||e.d<m?e.d:m,'');
+    panel=`<div class="sec"><h3>Objectifs par famille · ${pl}</h3><span class="muted" style="font-size:12.5px">Objectifs au prorata de la période (« Tous »). Touchez une famille pour son détail par code.</span></div>
+  <div class="note tbnote">${svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',16)}<span><b>« dont réalisé »</b> ne compte que les activités dont la date est déjà passée (jusqu'à aujourd'hui, ${esc(fmt(TODAY,{day:'numeric',month:'long',year:'numeric'}))}). ${fut?`La période affichée commence le ${esc(fmt(first,{day:'numeric',month:'long',year:'numeric'}))} : rien n'est encore réalisé, d'où les <b>0</b>. Ce n'est pas une erreur ; la colonne se remplira au fil des jours.`:'Les activités planifiées plus tard ne sont comptées que dans « Planifié ».'}</span></div>
+  <div class="wrap"><table class="t"><thead><tr><th>Famille</th><th class="n">Planifié</th><th class="n" title="Activités dont la date est passée (jusqu'à aujourd'hui)">dont réalisé ⓘ</th><th class="n">Objectif équipe</th><th class="n">Écart</th><th>% objectif</th></tr></thead><tbody>${famRows}</tbody></table></div>`;}
   else if(v==='mois')panel=`<div class="sec"><h3>Mois par mois · ${cfg.annee}</h3><span class="muted" style="font-size:12.5px">Touchez un mois pour filtrer tout le tableau de bord sur ce mois${per?' · touchez-le à nouveau pour revenir à l\'année':''}.</span></div>
   <div class="tbm">${MOIS.map((m,i)=>`<button type="button" class="tbmc${per===i+1?' on':''}" data-tbm="${i+1}" title="${m} : ${MU[i]} activité(s), ${nf(MA[i])} j d'absence"><span class="tbmb"><i class="u" style="height:${Math.round(100*MU[i]/mxU)}%"><em>${MU[i]||''}</em></i><i class="a" style="height:${Math.round(100*MA[i]/mxA)}%"><em>${MA[i]?nf(MA[i]):''}</em></i></span><span class="tbml">${MC[i]}</span></button>`).join('')}</div>
   <p class="tbleg"><span><i class="u"></i> activités encodées (unités)</span><span><i class="a"></i> jours d'absence</span></p>`;
