@@ -1016,7 +1016,8 @@ document.addEventListener('click',async e=>{
   const patch={},conf=[];for(const k in r.changes){const cur=plan.get(docId(r.agent,r.mois))?.cells?.[k]||null,c=r.changes[k];
     if(JSON.stringify(cellTxt(cur))!==JSON.stringify(cellTxt(c.n)))conf.push(k);else patch[k]=c.o||null}
   if(!Object.keys(patch).length){flash('Rien à rétablir : ces demi-journées ont été modifiées depuis.',true);return}
-  if(!await hrConfirm(r,patch,conf))return;
+  const pick=await hrConfirm(r,patch,conf);if(!pick)return;
+  for(const k of Object.keys(patch))if(!pick.includes(k))delete patch[k];
   b.disabled=true;
   try{await saveCells(r.agent,r.mois,patch);flash(`${Object.keys(patch).length} demi-journée(s) rétablie(s)${conf.length?` · ${conf.length} ignorée(s) car modifiée(s) depuis`:''}.`);jrSoon()}catch{b.disabled=false}
 });
@@ -1024,17 +1025,24 @@ document.addEventListener('click',async e=>{
 /* confirmation avant « Rétablir » */
 function hrConfirm(r,patch,conf){return new Promise(ok=>{
   let d=$('#hrDlg');if(!d){d=document.createElement('dialog');d.id='hrDlg';d.className='hrdlg';document.body.append(d)}
-  const K=Object.keys(patch).sort(),a=AG[r.agent],cur=k=>plan.get(docId(r.agent,r.mois))?.cells?.[k]||null;
+  const K=Object.keys(patch).sort((x,y)=>x.slice(0,2)!==y.slice(0,2)?(x<y?-1:1):(x[2]==='M'?-1:1)),a=AG[r.agent],cur=k=>plan.get(docId(r.agent,r.mois))?.cells?.[k]||null;
   d.innerHTML=`<h3>Rétablir ce changement ?</h3>
    <p>Le planning de <b>${esc(a?.nom||r.agent)}</b> va revenir à son état d'avant la modification faite par <b>${esc(whoName(r.email))}</b> le ${esc(new Date(r.at).toLocaleString('fr-BE',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))}.</p>
-   <ul class="hrl">${K.slice(0,10).map(k=>{const s=r.mois+'-'+k.slice(0,2);return `<li><span class="hidt">${esc(fmt(s,{weekday:'short',day:'numeric',month:'short'}))} ${dji(k[2],12)}</span><span class="hrn">${cellChips(cur(k))||'<span class="muted">vide</span>'}</span><span class="muted">deviendra</span><span>${cellChips(patch[k])||'<span class="muted">vide</span>'}</span></li>`}).join('')}${K.length>10?`<li class="muted">… et ${K.length-10} autre(s)</li>`:''}</ul>
+   ${K.length>1?`<label class="hrall"><input type="checkbox" data-hrall checked> Tout (${K.length})</label>`:''}
+   <ul class="hrl">${K.map(k=>{const s=r.mois+'-'+k.slice(0,2);return `<li><label><input type="checkbox" data-hrk="${esc(k)}" checked><span class="hidt">${esc(fmt(s,{weekday:'short',day:'numeric',month:'short'}))} ${dji(k[2],12)} ${k[2]==='M'?'matin':'après-midi'}</span><span class="hrn">${cellChips(cur(k))||'<span class="muted">vide</span>'}</span><span class="muted">deviendra</span><span>${cellChips(patch[k])||'<span class="muted">vide</span>'}</span></label></li>`}).join('')}</ul>
+   ${K.length>1?'<p class="muted" style="font-size:13px;margin:0">Décochez les demi-journées à laisser telles quelles.</p>':''}
    ${conf.length?`<p class="note">${conf.length} demi-journée(s) ont été modifiée(s) depuis : elles ne seront pas touchées.</p>`:''}
    <p class="muted" style="font-size:13px">Vous pourrez annuler ce rétablissement depuis l'Historique (il y sera noté comme un nouveau changement).</p>
-   <div class="hrb"><button type="button" class="btn" value="0">Annuler</button><button type="button" class="btn pri" value="1">↶ Rétablir ${K.length} demi-journée${K.length>1?'s':''}</button></div>`;
+   <div class="hrb"><button type="button" class="btn" value="0">Annuler</button><button type="button" class="btn pri" value="1"></button></div>`;
+  const go=d.querySelector('.hrb button[value="1"]'),boxes=[...d.querySelectorAll('[data-hrk]')],all=d.querySelector('[data-hrall]');
+  const sync=()=>{const n=boxes.filter(x=>x.checked).length;go.disabled=!n;go.textContent=n?`↶ Rétablir ${n} demi-journée${n>1?'s':''}`:'Rien de coché';if(all){all.checked=n===boxes.length;all.indeterminate=n>0&&n<boxes.length}
+    boxes.forEach(x=>x.closest('li').classList.toggle('off',!x.checked))};
+  boxes.forEach(x=>x.onchange=sync);if(all)all.onchange=()=>{boxes.forEach(x=>x.checked=all.checked);sync()};sync();
   const done=v=>{d.close();ok(v)};
-  d.querySelectorAll('.hrb button').forEach(x=>x.onclick=()=>done(x.value==='1'));
-  d.oncancel=e=>{e.preventDefault();done(false)};
-  d.onclick=e=>{if(e.target===d)done(false)};
+  d.querySelector('.hrb button[value="0"]').onclick=()=>done(null);
+  go.onclick=()=>done(boxes.filter(x=>x.checked).map(x=>x.dataset.hrk));
+  d.oncancel=e=>{e.preventDefault();done(null)};
+  d.onclick=e=>{if(e.target===d)done(null)};
   d.showModal();d.querySelector('.hrb button').focus();
 })}
 

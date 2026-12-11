@@ -843,6 +843,10 @@ dialog{border-top:5px solid var(--blue)}
 .hrl{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px;max-height:40vh;overflow:auto}
 .hrl li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13.5px;padding:6px 8px;background:var(--soft);border-radius:8px}
 .hrl .hrn{opacity:.75;text-decoration:line-through}
+.hrl li label{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;cursor:pointer;margin:0;font-size:inherit;color:inherit}
+.hrl li input,.hrall input{width:18px;height:18px;min-height:auto;margin:0 4px 0 0;flex:none}
+.hrl li.off{opacity:.45}.hrl li.off .hrn{text-decoration:none}
+.hrall{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;font-weight:700;font-size:14px;margin:6px 0 0;padding:4px 8px;cursor:pointer}
 .hrb{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 .tbnote{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:0 0 10px}.tbnote svg{flex:none;margin-top:2px;color:var(--blue)}
 .tbfc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
@@ -976,6 +980,6 @@ input[type=date]:not([data-nodp])::-webkit-calendar-picker-indicator{display:non
 #cbPop .none{padding:10px 12px;color:var(--mute)}
 </style>
 
-<script src="app.js?v=328930b3ca"></script>
+<script src="app.js?v=ee2f153b0c"></script>
 </body>
 </html>
