@@ -727,6 +727,54 @@ dialog{border-top:5px solid var(--blue)}
 .dact{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
 .dact .btn:first-child{margin-right:auto}
 #eErr{color:var(--acc2);font-size:13px;min-height:18px}
+/* sélecteur de date */
+#dpDlg{margin:0;inset:auto;position:fixed;width:auto;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(10,20,40,.28);padding:0;background:var(--panel)}
+#dpDlg::backdrop{background:rgba(20,15,10,.12)}
+.dpi{width:344px;max-width:100%;padding:16px 16px 0;display:grid;gap:12px}
+.dpi h3{font-size:17px;font-weight:800;margin:0}
+.dpp{display:flex;flex-wrap:wrap;gap:2px 4px;margin:-4px -6px 0}
+.dpp button{border:0;background:none;color:var(--mute);font:inherit;font-size:13px;padding:5px 7px;border-radius:7px;cursor:pointer}
+.dpp button:hover{background:var(--soft);color:var(--ink)}
+.dpp button.on{background:var(--soft);color:var(--red);font-weight:700}
+.dpf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dpf.one{grid-template-columns:1fr}
+.dpf label{display:block;border:1px solid var(--line);border-radius:10px;padding:4px 10px 3px;font-size:12px;color:var(--mute);background:var(--panel);margin:0}
+.dpf label:focus-within{border-color:var(--red);box-shadow:0 0 0 3px rgba(238,31,40,.15)}
+.dpf input{display:block;width:100%;border:0!important;background:none!important;box-shadow:none!important;font:inherit;font-size:15px;color:var(--ink);padding:2px 0!important;min-height:0!important;outline:none}
+.dpf input::-webkit-calendar-picker-indicator{display:none}
+.dpsum{font-size:14px;font-weight:600}
+.dpcal{border:1px solid var(--line);border-radius:12px;padding:8px 8px 6px}
+.dph{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:4px}
+.dph .nv{display:flex;align-items:center;gap:2px}
+.dph b{font-weight:600;min-width:74px;text-align:center;font-size:14px}
+.dph button{border:0;background:none;color:var(--ink);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:18px;line-height:1;padding:0}
+.dph button:hover{background:var(--soft)}
+.dph button:disabled{opacity:.25;cursor:default;background:none}
+.dpg{display:grid;grid-template-columns:repeat(7,1fr);row-gap:3px}
+.dpg .wd{font-size:12px;color:var(--mute);text-align:center;padding:4px 0}
+.dpg button{height:38px;border:0;border-radius:0;background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;padding:0;display:grid;place-items:center}
+.dpg button span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%}
+.dpg button:hover span{background:var(--soft)}
+.dpg button.we{color:var(--mute)}
+.dpg button.fe span{text-decoration:underline dotted}
+.dpg button.tod span{box-shadow:inset 0 0 0 1.5px var(--red)}
+.dpg button.in{background:light-dark(#f9d3d5,#4a2228)}
+.dpg button.s{background:linear-gradient(90deg,transparent 50%,light-dark(#f9d3d5,#4a2228) 50%)}
+.dpg button.e{background:linear-gradient(90deg,light-dark(#f9d3d5,#4a2228) 50%,transparent 50%)}
+.dpg button.s span,.dpg button.e span,.dpg button.one span{background:var(--red);color:#fff;font-weight:700;box-shadow:none}
+.dpg button:disabled{color:light-dark(#c3ccd8,#3c4d68);cursor:default}.dpg button:disabled:hover span{background:none}
+.dpg.dpm{grid-template-columns:repeat(3,1fr);gap:6px}
+.dpg.dpm button{height:42px;border-radius:10px;font-size:14px}
+.dpg.dpm button:hover{background:var(--soft)}
+.dpg.dpm button.one{background:var(--red);color:#fff;font-weight:700}
+.dpg button:focus-visible{outline:none}.dpg button:focus-visible span,.dpg.dpm button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.dpft{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:12px 16px;margin:0 -16px;border-top:1px solid var(--line);background:var(--soft);border-radius:0 0 15px 15px}
+.dpft .btn{min-height:40px}
+.dpft .dpno{border:0;background:none;color:var(--ink)}
+.dpft .dpok{background:var(--red);border-color:var(--red);color:#fff;font-weight:800;padding:0 18px}
+.dpft .dpok:disabled{opacity:.45}
+.dnb{display:inline-flex;align-items:center;gap:7px;font-weight:600;white-space:nowrap}.dnb svg:last-child{opacity:.55}
+input[type=date]:not([data-nodp]){cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2368778f' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='4.5' width='18' height='16.5' rx='2.5'/%3E%3Cpath d='M3 9.5h18M8 2.5v4M16 2.5v4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;background-size:16px;padding-right:32px}
+input[type=date]:not([data-nodp])::-webkit-calendar-picker-indicator{display:none}
 </style>
 
 
@@ -772,8 +820,8 @@ dialog{border-top:5px solid var(--blue)}
 <p class="muted rems">Indiquez l'absence : l'app retrouve les activités prévues pendant cette période et propose qui peut les reprendre.</p>
 <div class="remf">
  <label>Agent absent<select id="remAg"></select></label>
- <label>Du<span class="remdt"><input type="date" id="remD1"><select id="remM1"><option value="M">matin</option><option value="A">après-midi</option></select></span></label>
- <label>Au<span class="remdt"><input type="date" id="remD2"><select id="remM2"><option value="M">matin</option><option value="A" selected>après-midi</option></select></span></label>
+ <label>Du<span class="remdt"><input type="date" id="remD1" data-rng="s"><select id="remM1"><option value="M">matin</option><option value="A">après-midi</option></select></span></label>
+ <label>Au<span class="remdt"><input type="date" id="remD2" data-rng="e"><select id="remM2"><option value="M">matin</option><option value="A" selected>après-midi</option></select></span></label>
  <label>Motif<select id="remMot"></select></label>
 </div>
 <div id="remBody" class="remb"></div>
@@ -1021,7 +1069,7 @@ V.majournee=()=>{
    <section class="mjc"><h4>Ma semaine <span class="muted">du ${esc(fmt(wk,{day:'numeric',month:'long'}))}</span></h4><div class="mjwk">${week}</div><p class="muted" style="font-size:12px;margin:6px 0 0">Touchez un jour pour l'afficher ci-dessus.</p></section>
   </div></div>`;
 };
-V.majournee.ctl=()=>`<h2>Ma journée</h2><div class="grp"><button class="btn" data-mjn="-1" aria-label="Jour précédent">‹</button><button class="btn" data-mjn="0">Aujourd'hui</button><button class="btn" data-mjn="1" aria-label="Jour suivant">›</button></div><label>Date<input type="date" id="mjDay" value="${ui.mj||defDay()}"></label>`;
+V.majournee.ctl=()=>`<h2>Ma journée</h2><div class="grp"><button class="btn" data-mjn="-1" aria-label="Jour précédent">‹</button>${dnb('mj')}<button class="btn" data-mjn="1" aria-label="Jour suivant">›</button></div>`;
 document.addEventListener('click',e=>{
   const n=e.target.closest('[data-mjn]');if(n){const k=+n.dataset.mjn;ui.mj=k?nextWork(ui.mj||defDay(),k):null;return render(true)}
   const d=e.target.closest('[data-mjd]');if(d){ui.mj=d.dataset.mjd;return render(true)}
@@ -1050,8 +1098,8 @@ V.aujourdhui=()=>{
   <div class="wrap"><table class="g wk" style="width:100%"><thead><tr><th class="ag">Agent</th><th style="width:45%">${dji('M')} Matin</th><th style="width:45%">${dji('A')} Après-midi</th></tr></thead><tbody>${rows||`<tr><td colspan="3" class="muted">Aucun agent dans ce cas.</td></tr>`}</tbody></table></div>`;
 };
 V.aujourdhui.ctl=()=>`<h2>${esc(fmt(ui.day,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</h2>
-  <div class="grp"><button class="btn" data-go="day:-1" aria-label="Jour précédent">‹</button><button class="btn" data-go="day:0">Aujourd'hui</button><button class="btn" data-go="day:1" aria-label="Jour suivant">›</button></div>
-  <label>Date<input type="date" id="dDay" value="${ui.day}"></label>${search()}${canW?`<button type="button" class="btn rmb" data-rem="">${svg('<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',16)} Absence imprévue</button>`:''}`;
+  <div class="grp"><button class="btn" data-go="day:-1" aria-label="Jour précédent">‹</button>${dnb('day')}<button class="btn" data-go="day:1" aria-label="Jour suivant">›</button></div>
+  ${search()}${canW?`<button type="button" class="btn rmb" data-rem="">${svg('<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',16)} Absence imprévue</button>`:''}`;
 
 V.semaine=()=>{
   const days=[0,1,2,3,4].map(i=>addD(ui.week,i));
@@ -1069,7 +1117,7 @@ V.semaine=()=>{
   return emptyNote()+legend()+`<div class="wrap"><table class="g wk"><thead><tr><th class="ag">Agent</th>${head}</tr><tr><th class="ag"></th>${head2}</tr></thead><tbody>${rows}</tbody></table></div>`;
 };
 V.semaine.ctl=()=>`<h2>Semaine du ${esc(fmt(ui.week,{day:'numeric',month:'long'}))} au ${esc(fmt(addD(ui.week,4),{day:'numeric',month:'long',year:'numeric'}))}</h2>
-  <div class="grp"><button class="btn" data-go="week:-7" aria-label="Semaine précédente">‹</button><button class="btn" data-go="week:0">Cette semaine</button><button class="btn" data-go="week:7" aria-label="Semaine suivante">›</button></div>${search()}`;
+  <div class="grp"><button class="btn" data-go="week:-7" aria-label="Semaine précédente">‹</button>${dnb('week')}<button class="btn" data-go="week:7" aria-label="Semaine suivante">›</button></div>${search()}`;
 
 V.mois=()=>{
   const y=cfg.annee,m=ui.month,n=new Date(y,m,0).getDate();
@@ -1087,8 +1135,7 @@ V.mois=()=>{
   return emptyNote()+legend()+`<div class="wrap"><table class="g mo"><thead><tr><th class="ag" rowspan="2">Agent</th>${head}</tr><tr>${head2}</tr></thead><tbody>${rows}</tbody></table></div><p class="muted" style="font-size:13px">Barre de couleur au-dessus d'une case = lieu inhabituel. Pastille ou barre en pointillé = issue de l'horaire type de l'agent. Touchez une date en haut pour ouvrir sa semaine. Survolez une case pour le détail, cliquez pour modifier.</p>`;
 };
 V.mois.ctl=()=>`<h2>${MOIS[ui.month-1]} ${cfg.annee}</h2>
-  <div class="grp"><button class="btn" data-go="month:-1" aria-label="Mois précédent">‹</button><button class="btn" data-go="month:1" aria-label="Mois suivant">›</button></div>
-  <label>Mois<select id="mSel">${MOIS.map((x,i)=>`<option value="${i+1}" ${i+1===ui.month?'selected':''}>${x}</option>`).join('')}</select></label>${search()}`;
+  <div class="grp"><button class="btn" data-go="month:-1" aria-label="Mois précédent">‹</button>${dnb('month')}<button class="btn" data-go="month:1" aria-label="Mois suivant">›</button></div>${search()}`;
 
 document.addEventListener('click',e=>{
   if(e.target.closest('#chipPop'))return;
@@ -1194,8 +1241,8 @@ V.accueil=()=>{const s=ui.day;
   if(!isWork(s))return `<div class="empty">${esc(fmt(s))} : ${esc(FER[s]||'jour non ouvré')}.</div>`;
   return emptyNote()+`<div class="dtools"><button type="button" class="btn" data-dall="1">Tout déplier</button><button type="button" class="btn" data-dall="0">Tout replier</button><span class="muted">Touchez un intitulé pour voir le détail.</span></div><div class="dgrid">${dHalf(s,'M')}${dHalf(s,'A')}</div>`};
 V.accueil.ctl=()=>`<h2>${esc(fmt(ui.day,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</h2>
-  <div class="grp"><button class="btn" data-go="day:-1" aria-label="Jour précédent">‹</button><button class="btn" data-go="day:0">Aujourd'hui</button><button class="btn" data-go="day:1" aria-label="Jour suivant">›</button></div>
-  <label>Date<input type="date" id="dDay" value="${ui.day}"></label>${search()}${canW?`<button type="button" class="btn rmb" data-rem="">${svg('<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',16)} Absence imprévue</button>`:''}`;
+  <div class="grp"><button class="btn" data-go="day:-1" aria-label="Jour précédent">‹</button>${dnb('day')}<button class="btn" data-go="day:1" aria-label="Jour suivant">›</button></div>
+  ${search()}${canW?`<button type="button" class="btn rmb" data-rem="">${svg('<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',16)} Absence imprévue</button>`:''}`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dag]');if(!b)return;ui.ag.id=b.dataset.dag;ui.ag.mode='w';ui.ag.week=monday(ui.day);location.hash='agenda'});
 
 /* ---------- agenda de l'équipe (semaine / mois) ---------- */
@@ -1212,8 +1259,8 @@ V.equipe=()=>{
 };
 V.equipe.ctl=()=>{
   const t=ui.eq==='w'?`Semaine du ${esc(fmt(ui.week,{day:'numeric',month:'long'}))} au ${esc(fmt(addD(ui.week,4),{day:'numeric',month:'long',year:'numeric'}))}`:`${MOIS[ui.month-1]} ${cfg.annee}`;
-  const nav=ui.eq==='w'?`<button class="btn" data-go="week:-7" aria-label="Semaine précédente">‹</button><button class="btn" data-go="week:0">Cette semaine</button><button class="btn" data-go="week:7" aria-label="Semaine suivante">›</button>`
-    :`<button class="btn" data-go="month:-1" aria-label="Mois précédent">‹</button><button class="btn" data-go="month:0">Ce mois</button><button class="btn" data-go="month:1" aria-label="Mois suivant">›</button>`;
+  const nav=ui.eq==='w'?`<button class="btn" data-go="week:-7" aria-label="Semaine précédente">‹</button>${dnb('week')}<button class="btn" data-go="week:7" aria-label="Semaine suivante">›</button>`
+    :`<button class="btn" data-go="month:-1" aria-label="Mois précédent">‹</button>${dnb('month')}<button class="btn" data-go="month:1" aria-label="Mois suivant">›</button>`;
   return `<h2>${t}</h2><div class="grp"><button class="btn${ui.eq==='w'?' pri':''}" data-eqmode="w">Semaine</button><button class="btn${ui.eq==='m'?' pri':''}" data-eqmode="m">Mois</button></div><div class="grp">${nav}</div>${search()}`;
 };
 document.addEventListener('click',e=>{
@@ -1270,7 +1317,7 @@ V.agenda.ctl=()=>{const g=agState(),a=AG[g.id];
   const title=g.mode==='w'?`Semaine du ${fmt(g.week,{day:'numeric',month:'long'})} au ${fmt(addD(g.week,4),{day:'numeric',month:'long'})}`:`${MOIS[g.month-1]} ${cfg.annee}`;
   return `<h2>${esc(a?.nom||'')} <span class="muted" style="font-weight:600;font-size:.75em">· ${esc(title)}</span></h2>
   <div class="grp"><button class="btn${g.mode==='w'?' pri':''}" data-agmode="w">Semaine</button><button class="btn${g.mode==='m'?' pri':''}" data-agmode="m">Mois</button></div>
-  <div class="grp"><button class="btn" data-agnav="-1" aria-label="Précédent">‹</button><button class="btn" data-agnav="0">Aujourd'hui</button><button class="btn" data-agnav="1" aria-label="Suivant">›</button></div>
+  <div class="grp"><button class="btn" data-agnav="-1" aria-label="Précédent">‹</button>${dnb('ag')}<button class="btn" data-agnav="1" aria-label="Suivant">›</button></div>
   <label>Agent<select id="agSel">${agents().map(x=>`<option value="${esc(x.id)}" ${x.id===g.id?'selected':''}>${esc(x.nom)}</option>`).join('')}</select></label>
   <button class="btn" id="agPrint" type="button">Imprimer</button>${canW?`<button type="button" class="btn rmb" data-rem="${esc(g.id)}">${svg('<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',16)} Absence imprévue</button>`:''}
   <button class="btn" type="button" data-ics="${esc(g.id||'')}" title="Télécharger ce planning pour Outlook">${svg('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',16)} Outlook</button>`};
@@ -1316,7 +1363,7 @@ function encForm(){
   const ab=info(F.code)?.abs;
   return `${roNote()}<div class="form" id="fForm">
   ${agPick('fa','Agent(s)',260)}
-  <div class="row"><label>Du<input type="date" data-f="du" value="${F.du}"></label><label>Au<input type="date" data-f="au" value="${F.au}"><small>Le même jour pour une seule journée</small></label></div>
+  <div class="row"><label>Du<input type="date" data-f="du" data-rng="s" value="${F.du}"></label><label>Au<input type="date" data-f="au" data-rng="e" value="${F.au}"><small>Le même jour pour une seule journée</small></label></div>
   <div class="row"><label>Moment<select data-f="mom">${[['J','Journée (matin et après-midi)'],['M','Matin'],['A','Après-midi']].map(([v,t])=>`<option value="${v}" ${F.mom===v?'selected':''}>${t}</option>`).join('')}</select></label>
   <label>Répétition<select data-f="rep">${[['0','Tous les jours ouvrés'],['1','Chaque lundi'],['2','Chaque mardi'],['3','Chaque mercredi'],['4','Chaque jeudi'],['5','Chaque vendredi']].map(([v,t])=>`<option value="${v}" ${F.rep===v?'selected':''}>${t}</option>`).join('')}</select></label></div>
   <div class="row"><label>Ligne<select data-f="line">${[['1','Activité 1'],['2','Activité 2'],['3','Activité 3'],['4','Activité 4'],['L','Lieu'],['T','Tout (pour effacer)']].map(([v,t])=>`<option value="${v}" ${F.line===v?'selected':''}>${t}</option>`).join('')}</select><small>Une absence va toujours sur Activité 1</small></label>
@@ -1385,7 +1432,7 @@ V.encoder=()=>{
   </aside>
   <section class="pmain">
     <div class="ptop"><div class="grp">${seg('d','Jour')}${seg('w','Semaine')}${seg('m','Mois')}</div>
-     <div class="grp"><button class="btn" data-pzn="-1" aria-label="Précédent">‹</button><button class="btn" data-pzn="0">Aujourd'hui</button><button class="btn" data-pzn="1" aria-label="Suivant">›</button></div>
+     <div class="grp"><button class="btn" data-pzn="-1" aria-label="Précédent">‹</button>${dnb('pz')}<button class="btn" data-pzn="1" aria-label="Suivant">›</button></div>
      <b class="ptt">${esc(pzTitle())}</b>${agPick('q','Agents')}
      ${canW?`<button type="button" class="btn rmb" data-rem="">${svg('<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',16)} Absence imprévue</button>`:''}<button type="button" class="btn" id="pzUndo" ${PZ.undo.length?'':'disabled'}>${svg('<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',16)} Annuler</button></div>
     <div id="pzMsg" class="pmsg" aria-live="polite">${esc(PZ.msg)||'Touchez une case pour appliquer le pinceau · glissez avec la souris pour en peindre plusieurs · touchez un jour, « Matin »/« Ap.-midi » ou un nom pour toute la ligne ou la colonne.'}</div>
@@ -1487,9 +1534,154 @@ $('#qsIn').addEventListener('input',()=>{qsI=0;qsRender()});
 $('#qsIn').addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();qsI=Math.min(QS.length-1,qsI+1);qsRender()}else if(e.key==='ArrowUp'){e.preventDefault();qsI=Math.max(0,qsI-1);qsRender()}else if(e.key==='Enter'){e.preventDefault();qsGo(qsI)}else if(e.key==='Escape'){e.preventDefault();$('#qsDlg').close()}});
 $('#qsRes').addEventListener('click',e=>{const b=e.target.closest('[data-qs]');if(b)qsGo(+b.dataset.qs)});
 $('#qsDlg').addEventListener('click',e=>{if(e.target.id==='qsDlg')$('#qsDlg').close()});
+/* ---------- sélecteur de date (le même partout) ---------- */
+const DP={o:null,P:[]};
+const DPWD=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+const ICAL='<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>';
+const dpEnd=s=>{const d=pd(s);return iso(new Date(d.getFullYear(),d.getMonth()+1,0))};
+const dpM=(s,n)=>{const d=pd(s);return iso(new Date(d.getFullYear(),d.getMonth()+n,1))};
+function dpPres(o){
+  const T=TODAY,ok=s=>(!o.min||s>=o.min)&&(!o.max||s<=o.max),mon=monday(T),m1=T.slice(0,8)+'01';
+  let P=[];
+  if(o.mode==='d')P=[{t:"Aujourd'hui",a:T},{t:'Demain',a:addD(T,1)},{t:'Lundi prochain',a:addD(mon,7)},{t:'Dans 2 semaines',a:addD(T,14)}];
+  if(o.mode==='r')P=[{t:"Aujourd'hui",a:T,b:T},{t:'Cette semaine',a:mon,b:addD(mon,4)},{t:'Semaine prochaine',a:addD(mon,7),b:addD(mon,11)},{t:'Semaine précédente',a:addD(mon,-7),b:addD(mon,-3)},{t:'Ce mois-ci',a:m1,b:dpEnd(m1)},{t:'Mois prochain',a:dpM(T,1),b:dpEnd(dpM(T,1))},{t:'14 prochains jours',a:T,b:addD(T,13)}];
+  if(o.mode==='w')P=[{t:'Cette semaine',a:mon},{t:'Semaine prochaine',a:addD(mon,7)},{t:'Semaine précédente',a:addD(mon,-7)}];
+  if(o.mode==='m')P=[{t:'Ce mois-ci',a:m1},{t:'Mois prochain',a:dpM(T,1)},{t:'Mois précédent',a:dpM(T,-1)}];
+  P=P.filter(p=>o.mode==='w'?ok(addD(p.a,4)):o.mode==='m'?ok(dpEnd(p.a)):ok(p.a)&&(!p.b||ok(p.b)));
+  const y=(o.min||o.max||'').slice(0,4),nw=(s,k)=>{let g=0;while(o.work&&!isWork(s)&&g++<15)s=addD(s,k);return s};
+  if(o.min&&T<o.min&&y){const a=nw(o.min,1);P.unshift(o.mode==='m'?{t:'Janvier '+y,a:o.min}:o.mode==='w'?{t:'1re semaine de '+y,a:monday(a)}:o.mode==='r'?{t:'1re semaine de '+y,a:o.min,b:addD(monday(a),4)}:{t:'Début '+y,a})}
+  if(o.max&&T>o.max&&y){const a=nw(o.max,-1);P.unshift(o.mode==='m'?{t:'Décembre '+y,a:o.max.slice(0,8)+'01'}:o.mode==='w'?{t:'Dernière semaine de '+y,a:monday(a)}:o.mode==='r'?{t:'Dernière semaine de '+y,a:monday(a),b:o.max}:{t:'Fin '+y,a})}
+  const seen=new Set();return P.filter(p=>{const k=p.a+'|'+(p.b||'');if(seen.has(k))return false;seen.add(k);return true});
+}
+const dpWk=s=>{try{return isWork(s)}catch{const g=pd(s).getDay();return g>0&&g<6}};
+function dpDays(){
+  const o=DP.o,y=o.vy,m=o.vm,first=`${y}-${pad(m)}-01`,last=dpEnd(first),lead=(pd(first).getDay()+6)%7;
+  const A=o.a,B=o.mode==='w'&&A?addD(A,4):o.mode==='r'?o.b:'',rng=A&&B&&A!==B;
+  const pm=dpEnd(dpM(first,-1)),nm=dpM(first,1);
+  const nv=(k,n,dis,l)=>`<button type="button" data-dpn="${k}:${n}" aria-label="${l}" ${dis?'disabled':''}>${n<0?'‹':'›'}</button>`;
+  let h=`<div class="dph"><div class="nv">${nv('m',-1,o.min&&pm<o.min,'Mois précédent')}<b>${MOIS[m-1]}</b>${nv('m',1,o.max&&nm>o.max,'Mois suivant')}</div><div class="nv">${nv('y',-1,o.min&&`${y-1}-12-31`<o.min,'Année précédente')}<b>${y}</b>${nv('y',1,o.max&&`${y+1}-01-01`>o.max,'Année suivante')}</div></div><div class="dpg" role="grid">${DPWD.map(w=>`<div class="wd">${w}</div>`).join('')}${'<div></div>'.repeat(lead)}`;
+  for(let s=first;s<=last;s=addD(s,1)){
+    const wk=dpWk(s),dis=(o.min&&s<o.min)||(o.max&&s>o.max)||(o.work&&!wk);
+    let c=[];if(!wk)c.push('we');if(FER[s])c.push('fe');if(s===TODAY)c.push('tod');
+    let sel=false;
+    if(rng){if(s===A){c.push('s');sel=true}else if(s===B){c.push('e');sel=true}else if(s>A&&s<B)c.push('in')}
+    else if(A&&s===A){c.push('one');sel=true}
+    const tt=fmt(s,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(FER[s]?' — '+FER[s]:'')+(s===TODAY?' (aujourd\'hui)':'');
+    h+=`<button type="button" data-dpd="${s}" class="${c.join(' ')}" title="${esc(tt)}" aria-label="${esc(tt)}" aria-pressed="${sel}" ${dis?'disabled':''}><span>${+s.slice(8)}</span></button>`;
+  }
+  return h+'</div>';
+}
+function dpMonths(){
+  const o=DP.o,y=o.vy;
+  const nv=(n,dis,l)=>`<button type="button" data-dpn="y:${n}" aria-label="${l}" ${dis?'disabled':''}>${n<0?'‹':'›'}</button>`;
+  let h=`<div class="dph"><span></span><div class="nv">${nv(-1,o.min&&`${y-1}-12-31`<o.min,'Année précédente')}<b>${y}</b>${nv(1,o.max&&`${y+1}-01-01`>o.max,'Année suivante')}</div><span></span></div><div class="dpg dpm">`;
+  for(let i=1;i<=12;i++){const s=`${y}-${pad(i)}-01`,dis=(o.min&&dpEnd(s)<o.min)||(o.max&&s>o.max),on=o.a&&o.a.slice(0,7)===s.slice(0,7);
+    h+=`<button type="button" data-dpd="${s}" class="${on?'one':''}${TODAY.slice(0,7)===s.slice(0,7)?' tod':''}" aria-pressed="${!!on}" ${dis?'disabled':''}>${MOIS[i-1]}</button>`}
+  return h+'</div>';
+}
+function dpSum(){const o=DP.o;if(!o.a)return 'Aucune sélection';return o.mode==='w'?`Semaine du ${fmt(o.a,{day:'numeric',month:'long'})} au ${fmt(addD(o.a,4),{day:'numeric',month:'long',year:'numeric'})}`:`${MOIS[+o.a.slice(5,7)-1]} ${o.a.slice(0,4)}`}
+function dpDraw(){
+  const o=DP.o,d=$('#dpDlg'),P=DP.P=dpPres(o);
+  const pp=P.map((p,i)=>`<button type="button" data-dpp="${i}" class="${p.a===o.a&&(p.b||'')===(o.mode==='r'?o.b:'')?'on':''}">${esc(p.t)}</button>`).join('');
+  const cal=o.mode==='m'?dpMonths():dpDays();
+  const inner=d.querySelector('.dpi');
+  if(inner&&inner.dataset.mode===o.mode){
+    d.querySelector('.dpp').innerHTML=pp;d.querySelector('.dpcal').innerHTML=cal;
+    const sm=d.querySelector('.dpsum');if(sm)sm.textContent=dpSum();
+    d.querySelectorAll('[data-dpi]').forEach(i=>{if(i!==document.activeElement)i.value=o[i.dataset.dpi]||''});
+    d.querySelector('.dpok').disabled=!o.a;return}
+  const mm=`${o.min?`min="${o.min}"`:''} ${o.max?`max="${o.max}"`:''}`;
+  const fld=o.mode==='r'?`<div class="dpf"><label>Du<input type="date" data-nodp data-dpi="a" value="${o.a}" ${mm}></label><label>Au<input type="date" data-nodp data-dpi="b" value="${o.b}" ${mm}></label></div>`
+    :o.mode==='d'?`<div class="dpf one"><label>Date<input type="date" data-nodp data-dpi="a" value="${o.a}" ${mm}></label></div>`
+    :`<div class="dpsum">${esc(dpSum())}</div>`;
+  const T={d:'Choisir une date',r:'Choisir une période',w:'Choisir une semaine',m:'Choisir un mois'}[o.mode];
+  d.innerHTML=`<div class="dpi" data-mode="${o.mode}"><h3>${esc(o.title||T)}</h3><div class="dpp">${pp}</div>${fld}<div class="dpcal">${cal}</div><div class="dpft"><button type="button" class="btn dpno" data-dpx="0">Annuler</button><button type="button" class="btn dpok" data-dpx="1" ${o.a?'':'disabled'}>${o.mode==='r'?'Appliquer la période':o.mode==='w'?'Appliquer la semaine':o.mode==='m'?'Appliquer le mois':'Appliquer la date'}</button></div></div>`;
+}
+function dpView(s){if(s){DP.o.vy=+s.slice(0,4);DP.o.vm=+s.slice(5,7)}}
+function dpPlace(){
+  const d=$('#dpDlg'),o=DP.o;if(!d||!d.open)return;
+  const W=innerWidth,H=innerHeight,w=d.offsetWidth,h=d.offsetHeight,r=o.anchor?.isConnected?o.anchor.getBoundingClientRect():null;let x,y;
+  if(!r||W<560){x=(W-w)/2;y=Math.max(8,(H-h)/2)}
+  else{x=Math.min(Math.max(8,r.left),W-w-8);y=r.bottom+6;if(y+h>H-8)y=r.top-h-6>=8?r.top-h-6:Math.max(8,H-h-8)}
+  d.style.left=Math.round(x)+'px';d.style.top=Math.round(y)+'px';
+}
+function dpFocus(sel){const d=$('#dpDlg');(sel&&d.querySelector(sel))?.focus()}
+function dpWire(d){
+  d.addEventListener('click',e=>{
+    const o=DP.o;if(e.target===d){d.close();return}
+    const t=e.target.closest('button');if(!t||t.disabled)return;
+    if(t.dataset.dpx!==undefined){
+      if(t.dataset.dpx==='1'&&o.a){let a=o.a,b=o.b;if(o.mode==='r'){if(!b)b=a;if(b<a)[a,b]=[b,a]}d.close();o.apply(a,b)}else d.close();return}
+    if(t.dataset.dpn){const [k,n]=t.dataset.dpn.split(':');if(k==='y')o.vy+=+n;else{o.vm+=+n;if(o.vm<1){o.vm=12;o.vy--}if(o.vm>12){o.vm=1;o.vy++}}
+      dpDraw();const b=d.querySelector(`[data-dpn="${t.dataset.dpn}"]`);(b&&!b.disabled?b:d.querySelector('.dpg button:not(:disabled)'))?.focus();return}
+    if(t.dataset.dpp!==undefined){const p=DP.P[+t.dataset.dpp];if(!p)return;o.a=p.a;o.b=p.b||'';dpView(p.a);dpDraw();dpFocus('.dpok');return}
+    if(t.dataset.dpd){const s=t.dataset.dpd;
+      if(o.mode==='r'){if(!o.a||o.b){o.a=s;o.b=''}else if(s<o.a){o.b=o.a;o.a=s}else o.b=s}
+      else if(o.mode==='w')o.a=monday(s);else o.a=s;
+      dpDraw();dpFocus(`[data-dpd="${s}"]`)}
+  });
+  d.addEventListener('dblclick',e=>{if(DP.o.mode!=='r'&&e.target.closest('[data-dpd]'))d.querySelector('.dpok:not(:disabled)')?.click()});
+  d.addEventListener('change',e=>{const i=e.target.closest('[data-dpi]');if(!i)return;const o=DP.o,v=i.value;
+    if(v&&((o.min&&v<o.min)||(o.max&&v>o.max))){flash('Date hors de la période possible.',true);i.value=o[i.dataset.dpi]||'';return}
+    o[i.dataset.dpi]=v;if(v)dpView(v);dpDraw()});
+  d.addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&e.target.closest('[data-dpi]')){e.preventDefault();e.target.dispatchEvent(new Event('change',{bubbles:true}));d.querySelector('.dpok:not(:disabled)')?.click();return}
+    const t=e.target.closest?.('[data-dpd]');if(!t)return;const o=DP.o;
+    const k=o.mode==='m'?{ArrowLeft:-1,ArrowRight:1,ArrowUp:-3,ArrowDown:3}[e.key]:{ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];
+    if(!k)return;e.preventDefault();
+    const s=o.mode==='m'?dpM(t.dataset.dpd,k):addD(t.dataset.dpd,k);
+    if((o.min&&(o.mode==='m'?dpEnd(s):s)<o.min)||(o.max&&s>o.max))return;
+    dpView(s);dpDraw();const b=d.querySelector(`[data-dpd="${s}"]`);if(b&&!b.disabled)b.focus();else d.querySelector('.dpg button:not(:disabled)')?.focus()
+  });
+  addEventListener('resize',()=>dpPlace());
+}
+function dpOpen(o){
+  DP.o=o;o.a=o.a||'';o.b=o.b||'';if(o.mode==='w'&&o.a)o.a=monday(o.a);if(o.mode==='m'&&o.a)o.a=o.a.slice(0,8)+'01';
+  dpView(o.a||o.b||(o.min&&TODAY<o.min?o.min:o.max&&TODAY>o.max?o.max:TODAY));
+  let d=$('#dpDlg');if(!d){d=document.createElement('dialog');d.id='dpDlg';d.setAttribute('aria-label','Choisir une date');document.body.append(d);dpWire(d)}
+  d.innerHTML='';dpDraw();
+  if(!d.open)d.showModal();
+  dpPlace();
+  const f=d.querySelector('.dpg button.one:not(:disabled),.dpg button.s:not(:disabled),.dpg button.tod:not(:disabled)')||d.querySelector('.dpg button:not(:disabled)');f?.focus();
+}
+/* champs de date : ouvrent le sélecteur commun */
+const DPS='input[type=date]:not([data-nodp])';
+function dpSelOf(i){if(i.id)return '#'+CSS.escape(i.id);return 'input[type=date]'+Object.entries(i.dataset).map(([k,v])=>`[data-${k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())}="${CSS.escape(v)}"]`).join('')}
+function dpPut(i,sel,v){if(!i.isConnected)i=document.querySelector(sel);if(!i||i.value===v)return;i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))}
+function dpMate(x,want){for(let p=x.parentElement;p&&p!==document.body;p=p.parentElement){const m=[...p.querySelectorAll(`input[type=date][data-rng="${want}"]`)].find(y=>y!==x);if(m)return m}return null}
+function dpInput(i){
+  if(i.disabled||i.readOnly)return;
+  let s=null,e=null;if(i.dataset.rng==='s'){s=i;e=dpMate(i,'e')}else if(i.dataset.rng==='e'){e=i;s=dpMate(i,'s')}
+  if(s&&e){const ss=dpSelOf(s),se=dpSelOf(e);
+    dpOpen({mode:'r',a:s.value,b:e.value,min:s.min||e.min||'',max:e.max||s.max||'',anchor:i,title:i.dataset.dpt,apply:(a,b)=>{dpPut(s,ss,a);dpPut(e,se,b)}});
+    if(i===e&&s.value&&!e.value){/* rien */}return}
+  const sel=dpSelOf(i);
+  dpOpen({mode:i.dataset.dpm==='w'?'w':'d',a:i.value,min:i.min||'',max:i.max||'',anchor:i,title:i.dataset.dpt,apply:a=>dpPut(i,sel,a)});
+}
+document.addEventListener('mousedown',e=>{const i=e.target.closest?.(DPS);if(i&&!i.disabled&&!i.readOnly)e.preventDefault()},true);
+document.addEventListener('click',e=>{const i=e.target.closest?.(DPS);if(!i||i.disabled||i.readOnly)return;e.preventDefault();dpInput(i)},true);
+document.addEventListener('keydown',e=>{const i=e.target;if(!i.matches?.(DPS))return;if(e.key===' '||e.key==='Enter'||e.key==='F4'||(e.altKey&&e.key==='ArrowDown')){e.preventDefault();e.stopPropagation();dpInput(i)}},true);
+/* boutons de navigation ‹ [date] › */
+function dnCfg(k){
+  const y=cfg?.annee,g=ui.ag,M=n=>y+'-'+pad(n)+'-01';if(!y)return null;
+  switch(k){
+    case 'mj':return{mode:'d',a:ui.mj||defDay(),set:a=>{ui.mj=a;render(true)}};
+    case 'day':return{mode:'d',a:ui.day,set:a=>{ui.day=a;render(true)}};
+    case 'week':return{mode:'w',a:ui.week,set:a=>{ui.week=monday(a);ui.wday=null;render(true)}};
+    case 'month':return{mode:'m',a:M(ui.month),set:a=>{ui.month=+a.slice(5,7);render(true)}};
+    case 'ag':return g.mode==='w'?{mode:'w',a:g.week,set:a=>{g.week=monday(a);render(true)}}:{mode:'m',a:M(g.month),set:a=>{g.month=+a.slice(5,7);render(true)}};
+    case 'pz':return PZ.scope==='d'?{mode:'d',a:ui.day,set:a=>{ui.day=a;ui.week=monday(a);body()}}:PZ.scope==='w'?{mode:'w',a:ui.week,set:a=>{ui.week=monday(a);body()}}:{mode:'m',a:M(ui.month),set:a=>{ui.month=+a.slice(5,7);body()}};
+  }return null}
+function dnb(k){
+  const c=dnCfg(k);if(!c)return '';const a=c.mode==='w'?monday(c.a):c.a;
+  const l=c.mode==='d'?fmt(a,{weekday:'short',day:'numeric',month:'short',year:'numeric'}):c.mode==='w'?(a.slice(5,7)===addD(a,4).slice(5,7)?`Sem. du ${+a.slice(8)} au ${fmt(addD(a,4),{day:'numeric',month:'short'})}`:`Sem. du ${fmt(a,{day:'numeric',month:'short'})} au ${fmt(addD(a,4),{day:'numeric',month:'short'})}`):`${MOIS[+a.slice(5,7)-1]} ${a.slice(0,4)}`;
+  return `<button type="button" class="btn dnb" data-dnb="${k}" aria-haspopup="dialog" title="${c.mode==='w'?'Choisir une semaine':c.mode==='m'?'Choisir un mois':'Choisir une date'}">${svg(ICAL,16)}<span>${esc(l)}</span>${svg('<path d="M6 9l6 6 6-6"/>',14)}</button>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dnb]');if(!b)return;const c=dnCfg(b.dataset.dnb);if(!c)return;const y=cfg.annee;
+  dpOpen({mode:c.mode,a:c.a,min:y+'-01-01',max:y+'-12-31',work:c.mode==='d',anchor:b,apply:a=>c.set(a)})});
 /* ---------- raccourcis clavier ---------- */
 function navStep(n){const v=$('#view');if(!v)return false;const b=v.querySelector(n<0?'[aria-label*="récédent" i]':'[aria-label*="uivant" i]');if(b&&!b.disabled){b.click();return true}return false}
-function navToday(){const b=$('#view')?.querySelector('[data-go$=":0"],[data-mjn="0"],[data-pzn="0"],[data-agnav="0"]');if(b){b.click();return true}return false}
+function navToday(){const b=$('#view')?.querySelector('[data-dnb]');if(!b)return false;const c=dnCfg(b.dataset.dnb);if(!c)return false;c.set(c.mode==='m'?defDay().slice(0,8)+'01':defDay());return true}
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();qsOpen();return}
   const t=e.target;if(t.closest?.('input,textarea,select,[contenteditable]')||document.querySelector('dialog[open]')||!loggedIn||!cfg)return;
@@ -1735,7 +1927,7 @@ function sesCard(b,i){const S=b.suivi||{};const ag=b.code?agents().filter(a=>can
    ${Q(2,'Combien de personnes et de demi-journées ?',`<span class="plin"><input type="number" min="1" max="10" data-plk="nbAg" data-pli="${i}" value="${b.nbAg||1}"> personne(s) · <input type="number" min="1" max="20" data-plk="nbSe" data-pli="${i}" value="${b.nbSe||1}"> demi-journée(s)</span>`)}
    ${Q(3,'Le matin ou l\'après-midi ?',djSel(i,'dj',b.dj,!b.fixed))}
    ${Q(4,'Les dates sont-elles déjà fixées ?',yn(i,'fixed',b.fixed)+(b.fixed?`<div class="pldates">${(b.dates||[]).slice().sort().map(d=>`<span class="icday">${esc(dShort(d))}<button type="button" data-plrmd="${i}|${d}" aria-label="Retirer">×</button></span>`).join('')}<label class="plin">Ajouter une date <input type="date" data-pladd="${i}" min="${cfg.annee}-01-01" max="${cfg.annee}-12-31"></label></div>${(b.dates||[]).length&&(b.dates||[]).length!==+b.nbSe?`<small class="plmiss">${(b.dates||[]).length} date(s) pour ${b.nbSe} demi-journée(s) prévue(s)</small>`:''}`
-     :`<div class="plin">Entre le <input type="date" data-plk="du" data-pli="${i}" value="${b.du||''}"> et le <input type="date" data-plk="au" data-pli="${i}" value="${b.au||''}"></div>
+     :`<div class="plin">Entre le <input type="date" data-plk="du" data-rng="s" data-pli="${i}" value="${b.du||''}"> et le <input type="date" data-plk="au" data-rng="e" data-pli="${i}" value="${b.au||''}"></div>
        <div class="plin">Jours possibles <span class="icwd pljd">${['Lun','Mar','Mer','Jeu','Ven'].map((d,k)=>`<button type="button" class="${(b.jours||[]).includes(k+1)?'on':''}" data-plj="${i}:${k+1}">${d}</button>`).join('')}</span></div>
        <div class="plin">Des jours qui se suivent ? ${yn(i,'consec',b.consec)}</div>`))}
    ${Q(5,'Toujours la ou les mêmes personnes pour chaque séance ?',yn(i,'same',b.same))}
@@ -1809,8 +2001,8 @@ function plRows(){const B=plB();
       <div class="plst">${b.code&&need?`<div class="plprog" title="${done} sur ${need}"><small>Déjà planifié</small><div class="bar"><i style="width:${Math.round(100*done/need)}%"></i></div><span><b>${done}/${need}</b>${miss?` · <b class="plmiss">${miss} à planifier</b>`:' · complet ✓'}</span></div>`:''}
       <button type="button" class="btn sm" data-pldel="${i}" aria-label="Supprimer ce besoin" title="Supprimer ce besoin">✕</button></div></div>
      <div class="plc2">
-      <label class="plf"><span>Du</span><input type="date" data-plk="du" data-pli="${i}" value="${b.du||''}"></label>
-      <label class="plf"><span>Au</span><input type="date" data-plk="au" data-pli="${i}" value="${b.au||''}"></label>
+      <label class="plf"><span>Du</span><input type="date" data-plk="du" data-rng="s" data-pli="${i}" value="${b.du||''}"></label>
+      <label class="plf"><span>Au</span><input type="date" data-plk="au" data-rng="e" data-pli="${i}" value="${b.au||''}"></label>
       <label class="plf"><span>Quantité</span><span class="plq"><input type="number" min="1" max="200" data-plk="nb" data-pli="${i}" value="${b.nb||1}"><select data-plk="par" data-pli="${i}"><option value="w" ${b.par==='w'?'selected':''}>par semaine</option><option value="t" ${b.par==='t'?'selected':''}>au total</option></select></span></label>
       <label class="plf"><span>Moment</span><select data-plk="dj" data-pli="${i}"><option value="">Indifférent</option><option value="M" ${b.dj==='M'?'selected':''}>Matin</option><option value="A" ${b.dj==='A'?'selected':''}>Après-midi</option></select></label>
       <div class="plf"><span>Jours possibles</span><div class="icwd pljd">${['Lun','Mar','Mer','Jeu','Ven'].map((d,k)=>`<button type="button" class="${(b.jours||[]).includes(k+1)?'on':''}" data-plj="${i}:${k+1}" aria-pressed="${(b.jours||[]).includes(k+1)}">${d}</button>`).join('')}</div></div>
@@ -1902,8 +2094,8 @@ function cwForm(){cwInit();const y=cfg.annee,mn=y+'-01-01',mx=y+'-12-31';
   <p class="muted" style="margin:6px 0 12px;font-size:13.5px">Reprend le contenu d'une semaine (activités, lieux, infos) et le recopie sur les semaines choisies. Pratique pour un planning qui se répète.</p>
   <div class="cwg">
    <label>Semaine à copier<input type="date" id="cwSrc" min="${mn}" max="${mx}" value="${CW.src}"><small>du ${esc(fmt(CW.src,{day:'numeric',month:'short'}))} au ${esc(fmt(addD(CW.src,4),{day:'numeric',month:'short'}))}</small></label>
-   <label>Coller à partir de la semaine du<input type="date" id="cwFrom" min="${mn}" max="${mx}" value="${CW.from}"></label>
-   <label>Jusqu'à la semaine du<input type="date" id="cwTo" min="${mn}" max="${mx}" value="${CW.to}"></label>
+   <label>Coller à partir de la semaine du<input type="date" id="cwFrom" data-rng="s" min="${mn}" max="${mx}" value="${CW.from}"></label>
+   <label>Jusqu'à la semaine du<input type="date" id="cwTo" data-rng="e" min="${mn}" max="${mx}" value="${CW.to}"></label>
    <label>Fréquence<select id="cwStep"><option value="1" ${CW.step==1?'selected':''}>Chaque semaine</option><option value="2" ${CW.step==2?'selected':''}>Une semaine sur deux</option><option value="4" ${CW.step==4?'selected':''}>Toutes les 4 semaines</option></select></label>
   </div>
   <div class="cwg2">${agPick('cw','Agents concernés',220)}
@@ -2682,9 +2874,9 @@ function icsPanel(){
   const S=icsS,y=cfg.annee,mn=y+'-01-01',mx=y+'-12-31',el=$('#icsPx');
   $('#icsPer').value=S.per;
   el.innerHTML=S.per==='j'?`<label>Jour<input type="date" id="icsDay" min="${mn}" max="${mx}" value="${S.day||''}"></label>`
-   :S.per==='w'?`<div class="icnav"><button type="button" class="btn" data-icsw="-1" aria-label="Semaine précédente">‹</button><label>Semaine du<input type="date" id="icsWeek" min="${mn}" max="${mx}" value="${S.week||''}"></label><button type="button" class="btn" data-icsw="1" aria-label="Semaine suivante">›</button></div>`
+   :S.per==='w'?`<div class="icnav"><button type="button" class="btn" data-icsw="-1" aria-label="Semaine précédente">‹</button><label>Semaine du<input type="date" id="icsWeek" data-dpm="w" min="${mn}" max="${mx}" value="${S.week||''}"></label><button type="button" class="btn" data-icsw="1" aria-label="Semaine suivante">›</button></div>`
    :S.per==='m'?`<label>Mois<select id="icsMonth">${MOIS.map((m,i)=>`<option value="${i+1}" ${S.month===i+1?'selected':''}>${m} ${y}</option>`).join('')}</select></label>`
-   :S.per==='p'?`<div class="icg"><label>Du<input type="date" id="icsFrom" min="${mn}" max="${mx}" value="${S.from||''}"></label><label>Au<input type="date" id="icsTo" min="${mn}" max="${mx}" value="${S.to||''}"></label></div>`
+   :S.per==='p'?`<div class="icg"><label>Du<input type="date" id="icsFrom" data-rng="s" min="${mn}" max="${mx}" value="${S.from||''}"></label><label>Au<input type="date" id="icsTo" data-rng="e" min="${mn}" max="${mx}" value="${S.to||''}"></label></div>`
    :S.per==='d'?`<div class="icnav"><label>Ajouter un jour<input type="date" id="icsAddD" min="${mn}" max="${mx}"></label></div><div class="icdays">${S.days.length?S.days.slice().sort().map(d=>`<span class="icday">${esc(fmt(d,{weekday:'short',day:'numeric',month:'short'}))}<button type="button" data-icsrm="${d}" aria-label="Retirer">×</button></span>`).join(''):'<span class="muted" style="font-size:13px">Choisissez une date : elle s\'ajoute à la liste. Ajoutez-en autant que nécessaire.</span>'}</div>`:'';
   $('#icsWdR').hidden=['j','d'].includes(S.per);
   $('#icsWdR .icwd').innerHTML=['Lun','Mar','Mer','Jeu','Ven'].map((d,i)=>`<button type="button" data-icswd="${i+1}" class="${S.wd.includes(i+1)?'on':''}" aria-pressed="${S.wd.includes(i+1)}">${d}</button>`).join('');
@@ -2812,6 +3004,7 @@ V.aide=()=>{
    <li><b>Clavier</b> : <kbd>←</kbd> <kbd>→</kbd> pour le jour, la semaine ou le mois précédent/suivant, <kbd>T</kbd> pour revenir à aujourd'hui, <kbd>?</kbd> pour la liste des raccourcis.</li>
    <li><b>Téléphone</b> : la barre du bas donne accès à Ma journée, Aujourd'hui, l'Équipe et le Dispatch ; glissez le doigt vers la gauche ou la droite pour changer de jour.</li>
    <li><b>Menu de votre compte → Affichage</b> : densité <b>Confortable</b> ou <b>Compact</b>, <b>taille</b> du texte (A− / A+), et la page d'ouverture (<b>Ma journée</b> ou la <b>dernière page</b> consultée). L'app retient aussi vos filtres d'agents, le mode semaine/mois et les blocs ouverts.</li>
+   <li><b>Choisir une date</b> : partout dans l'app, le bouton avec le petit calendrier (entre ‹ et ›) et chaque champ de date ouvrent le même sélecteur : raccourcis en haut (Aujourd'hui, Cette semaine, Mois prochain…), saisie au clavier (Du / Au), calendrier avec mois et année, puis « Appliquer ». Les flèches ‹ › font toujours avancer ou reculer d'un pas ; la touche <kbd>T</kbd> ramène au jour actuel.</li>
    <li><b>Revenir au départ</b> : cliquez sur le <b>logo de la Cité des Métiers</b> en haut du menu : l'app revient à sa page d'ouverture, avec l'adresse de base (sans « #… »). La <b>déconnexion</b> ramène aussi à l'adresse de base.</li>
    <li><b>Visite guidée</b> : elle s'affiche à la première connexion ; revoyez-la depuis le menu de votre compte.</li></ul></section>
   <section><h3>Couverture des permanences ${tag('lecteur')}</h3>
