@@ -11,7 +11,9 @@ Application web de planning d'équipe (GitHub Pages + Supabase).
 | `app.js` | Toute la logique : connexion Supabase, vues, encodage, paramètres, historique… |
 | `guard.js` | Garde-fou : refuse l'affichage dans un cadre d'un site inconnu (sauf Teams / SharePoint). |
 | `vendor/` | Bibliothèques hébergées localement (Supabase, XLSX), vérifiées par `integrity`, avec leurs licences. |
-| `apple-touch-icon.png` | Icône pour l'écran d'accueil iPhone / iPad. |
+| `apple-touch-icon.png`, `icon-*.png` | Icônes (onglet, écran d'accueil, application installée). |
+| `manifest.webmanifest` | Rend l'app installable (ordinateur, Android, iPhone). |
+| `sw.js` | Service worker : garde une copie de l'application (pas des données) pour l'ouvrir hors ligne ; « réseau d'abord », donc toujours la dernière version quand on est en ligne. |
 
 ## Mise à jour
 

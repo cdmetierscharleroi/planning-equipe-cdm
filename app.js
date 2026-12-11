@@ -2518,6 +2518,7 @@ addEventListener('error',e=>{if(!e.filename||!e.filename.startsWith(location.ori
 addEventListener('unhandledrejection',e=>{const r=e.reason,m=r?.message||String(r||'');if(/AbortError|ResizeObserver/.test(m))return;
   if(/Failed to fetch|NetworkError|Load failed|fetch failed/i.test(m))return alertShow('net','Le serveur est injoignable : vérifiez votre connexion Internet. Les modifications ne peuvent pas être enregistrées pour l\'instant.',{reload:true});onBug(m)});
 /* connexion Internet */
+if(!navigator.onLine)setTimeout(()=>alertShow('net','Pas de connexion Internet : l\'application s\'ouvre, mais le planning ne peut pas être chargé ni modifié tant que la connexion n\'est pas revenue.'),0);
 addEventListener('offline',()=>alertShow('net','Pas de connexion Internet : vous voyez la dernière version chargée, et les modifications ne peuvent pas être enregistrées.'));
 addEventListener('online',()=>{if(ALERT.net){alertHide('net');alertShow('ok','Connexion rétablie. Mise à jour du planning…',{auto:4000,kind:'ok'});resync()}});
 function resync(){try{if(db?.resync)db.resync()}catch(e){}}
@@ -2593,3 +2594,6 @@ render(true);
   },e=>{clearTimeout(tm);flash('Paramètres illisibles ('+(e?.code||'erreur')+').',true);alertShow('load','Les paramètres de l\'app n\'ont pas pu être chargés : '+humanErr(e?.message||e?.code||'erreur')+'. Réessayez dans un instant.',{reload:true})});
 })();
 }
+
+/* application installable + ouverture hors ligne */
+if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost'){addEventListener('load',()=>navigator.serviceWorker?.register('sw.js').catch(()=>{}))}
