@@ -872,3 +872,13 @@ input[type=date]:not([data-nodp])::-webkit-calendar-picker-indicator{display:non
 .dnon{font-size:13px;font-weight:600;color:var(--green);padding:0 6px}
 .dnout{font-size:12.5px;color:var(--mute);background:var(--soft);border:1px dashed var(--line);border-radius:999px;padding:5px 11px;cursor:help}
 .dnout small{font-size:11.5px}
+
+/* Paramètres : sections en colonne à droite */
+.psnav.psv{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:6px;margin:0;padding:0}
+.psnav.psv button{justify-content:flex-start;border-radius:10px;border-left:4px solid var(--pc,var(--line));padding:8px 10px;min-height:40px;text-align:left;font-size:13.5px}
+.psnav.psv button .psvt{flex:1;min-width:0;line-height:1.25}
+.psnav.psv button small{display:block;font-size:11.5px;font-weight:500;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psnav.psv button:hover{background:var(--soft)}
+.psnav.psv button.on{background:color-mix(in srgb,var(--pc) 14%,var(--panel));border-color:var(--pc)}
+.psvall{display:flex;gap:6px;margin-top:10px}.psvall .btn{flex:1}
+@media(max-width:1100px){.psnav.psv{flex-direction:row;flex-wrap:wrap}.psnav.psv button{border-radius:999px}.psvall{margin:6px 0 12px}}
