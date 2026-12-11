@@ -1104,6 +1104,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
 const emptyNote=()=>ready&&!plan.size?`<div class="note">Aucun planning encodé pour ${cfg.annee}. Pour reprendre votre fichier Excel, allez dans <a href="#parametres">Paramètres</a> → « Importer depuis Excel ». Sinon, cliquez sur une case pour encoder.</div>`:'';
 const roNote=()=>canW?'':`<div class="note">Vous consultez le planning (consultation seule). L'encodage est réservé aux personnes désignées.</div>`;
 
+/* ---------- orthographe uniforme des libellés (« Événements ») ---------- */
+let cfgFixed=false;
+const orthoTxt=t=>typeof t!=='string'?t:t.replace(/\b(?:E|É|Ê)v[eèé]nement/g,'Événement').replace(/\bEV[EÈÉ]NEMENT/g,'ÉVÉNEMENT').replace(/(^|[^\p{L}])[eé]v[eè]nement/gu,'$1événement');
+function cfgOrtho(c){let ch=false;const fx=(o,k)=>{if(o&&typeof o[k]==='string'){const v=orthoTxt(o[k]);if(v!==o[k]){o[k]=v;ch=true}}};
+  (c.familles||[]).forEach(f=>fx(f,'nom'));(c.codes||[]).forEach(x=>{fx(x,'lib');fx(x,'fam')});(c.modeles||[]).forEach(x=>fx(x,'nom'));(c.besoins||[]).forEach(x=>{fx(x,'nom');fx(x,'note')});return ch}
 /* ---------- panneau latéral droit (chiffres, résumé, légende) ---------- */
 const SIDE_OFF={equipe:true};/* écrans où le panneau est replié par défaut */
 const sideKey=()=>route;
@@ -3372,6 +3377,7 @@ render(true);
     cfgLoaded=!s.metadata.fromCache||cfgLoaded;clearTimeout(tm);
     const first=!cfg;cfg=s.exists?s.data():null;
     if(!cfg){render(true);return}
+    if(cfgOrtho(cfg)&&canA&&!cfgFixed){cfgFixed=true;db.doc('config/main').set(cfg).catch(()=>{})}
     indexCfg();
     if(first){ui.day=defDay();ui.week=monday(ui.day);ui.month=+ui.day.slice(5,7);const d=defDay();F.du=F.du||d;F.au=F.au||d}
     if(!PL.dirty)PL.bs=null;
