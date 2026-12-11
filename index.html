@@ -621,7 +621,9 @@ td.cell{cursor:pointer}
 td.cell:hover{outline:2px solid var(--blue);outline-offset:-2px}
 td.off,th.off{background:var(--we)!important;color:var(--mute)}
 th.off.n,td.off.n{width:16px;min-width:16px;max-width:16px;padding:3px 1px;font-size:10px;text-align:center}
-.wk td.cell{min-width:118px;max-width:170px}
+.wk td.cell{min-width:92px;max-width:170px}
+@media(min-width:1101px){table.g.wk{table-layout:fixed;width:100%;min-width:1010px}table.g.wk th.ag{width:104px}
+ table.g.wk td.cell{min-width:0;overflow:hidden}table.g.wk td.cell .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:top}}
 .mo td.cell{width:74px;min-width:74px;max-width:74px;padding:2px;height:30px;vertical-align:top}
 .mo .c1{display:block;white-space:normal;overflow-wrap:anywhere;border-radius:3px;padding:1px 3px;font-size:10.5px;line-height:12px;color:#1b1b1b;margin-bottom:2px}
 .xn{font-weight:800;margin:0 2px;font-size:.95em}
@@ -818,7 +820,7 @@ dialog{border-top:5px solid var(--blue)}
 .sdk{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;min-width:0}
 .sdt{display:flex;align-items:center;gap:4px;margin:0 0 6px auto;border:1px solid var(--line);background:var(--panel);color:var(--mute);border-radius:8px;font:inherit;font-size:12px;padding:3px 8px;cursor:pointer;min-height:28px}
 .sdt:hover{color:var(--ink);background:var(--soft)}
-.sdoff .sdt{width:34px;justify-content:center;padding:3px 0;margin:0}.sdoff .sdc{display:none}
+.sdoff .sdt{width:34px;flex-direction:column;justify-content:flex-start;gap:8px;padding:8px 0;margin:0;min-height:150px}.sdoff .sdt span{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:600;color:var(--ink);white-space:nowrap}.sdoff .sdc{display:none}
 .kpis.kv{grid-template-columns:1fr;gap:6px;margin:0}
 .kpis.kv .kpi{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;border-top-width:1px;border-top-color:var(--line);border-left:4px solid var(--blue);min-height:0;padding:7px 10px}
 .kpis.kv .kpi:nth-child(2){border-left-color:var(--green)}.kpis.kv .kpi:nth-child(3){border-left-color:var(--orange)}.kpis.kv .kpi:nth-child(4){border-left-color:var(--purple)}.kpis.kv .kpi:nth-child(5){border-left-color:var(--navy)}
@@ -1028,7 +1030,7 @@ const monday=s=>{const w=pd(s).getDay()||7;return addD(s,1-w)};
 
 /* ---------- rendering helpers ---------- */
 function grpX(x){const m=[];for(const a of x){const g=m.find(z=>z.code===a.code);if(g){g.n++;if(a.info)g.infos.push(a.info)}else m.push({code:a.code,n:1,infos:a.info?[a.info]:[]})}return m}
-const chipG=(g,cls='chip',extra='')=>`<span class="${cls}" data-code="${esc(g.code)}" style="background:${bg(g.code)}" title="${esc((info(g.code)?.lib||'Code inconnu')+(g.n>1?' ×'+g.n:'')+(g.infos.length?' — '+g.infos.join(' · '):''))}"${extra}>${cls==='c1'&&g.n>1?`<b class="xn">${g.n}×</b>`:''}${esc(g.code)}${cls!=='c1'&&g.n>1?`<b class="xn">×${g.n}</b>`:''}</span>`;
+const chipG=(g,cls='chip',extra='')=>`<span class="${cls}" data-code="${esc(g.code)}" style="background:${bg(g.code)}" title="${esc(g.code+' — '+(info(g.code)?.lib||'Code inconnu')+(g.n>1?' ×'+g.n:'')+(g.infos.length?' — '+g.infos.join(' · '):''))}"${extra}>${cls==='c1'&&g.n>1?`<b class="xn">${g.n}×</b>`:''}${esc(g.code)}${cls!=='c1'&&g.n>1?`<b class="xn">×${g.n}</b>`:''}</span>`;
 function chips(e,noL){
   let h=grpX(e.x).map(g=>chipG(g)).join('');
   if(e.pI)h+=`<span class="chip virt" style="background:${bg(INACT())}" title="Horaire type : temps partiel">${esc(INACT())}</span>`;
@@ -1100,8 +1102,11 @@ const emptyNote=()=>ready&&!plan.size?`<div class="note">Aucun planning encodé 
 const roNote=()=>canW?'':`<div class="note">Vous consultez le planning (consultation seule). L'encodage est réservé aux personnes désignées.</div>`;
 
 /* ---------- panneau latéral droit (chiffres, résumé, légende) ---------- */
-function sideL(main,aside,lbl){if(!aside)return main;const off=!!PREF.sideOff;
-  return `<div class="sdl${off?' sdoff':''}"><div class="sdm">${main}</div><aside class="sdk" aria-label="${esc(lbl||'Repères')}"><button type="button" class="sdt" data-sdt aria-expanded="${!off}" title="${off?'Afficher le panneau':'Masquer le panneau pour élargir le planning'}">${svg(off?'<path d="M15 6l-6 6 6 6"/>':'<path d="M9 6l6 6-6 6"/>',16)}<span>${off?'':'Masquer'}</span></button><div class="sdc">${aside}</div></aside></div>`}
+const SIDE_OFF={equipe:true};/* écrans où le panneau est replié par défaut */
+const sideKey=()=>route;
+function sideOn(){const m=PREF.sideMap||{},k=sideKey();return k in m?!m[k]:!SIDE_OFF[k]}
+function sideL(main,aside,lbl){if(!aside)return main;const off=!sideOn();
+  return `<div class="sdl${off?' sdoff':''}"><div class="sdm">${main}</div><aside class="sdk" aria-label="${esc(lbl||'Repères')}"><button type="button" class="sdt" data-sdt aria-expanded="${!off}" title="${off?'Afficher le panneau':'Masquer le panneau pour élargir le planning'}">${svg(off?'<path d="M15 6l-6 6 6 6"/>':'<path d="M9 6l6 6-6 6"/>',16)}<span>${off?esc(lbl||'Repères'):'Masquer'}</span></button><div class="sdc">${aside}</div></aside></div>`}
 function sda(k,t,h,def,n){if(!h)return '';const o=(PREF.sda||{})[k];return `<details class="sda" data-sda="${k}" ${(o??def)?'open':''}><summary>${svg('<path d="M9 6l6 6-6 6"/>',14)}<b>${t}</b>${n!=null?`<span class="dcn">${n}</span>`:''}</summary><div class="sdb">${h}</div></details>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details[data-sda]')){PREF.sda={...(PREF.sda||{}),[d.dataset.sda]:d.open};savePref()}},true);
 function sumSide(h){if(!h)return '';const m=h.match(/^<div class="sum"><b>(.*?)<\/b>([\s\S]*)<\/div>$/);return m?sda('sum',m[1],`<div class="sum">${m[2]}</div>`,true):h}
@@ -1111,7 +1116,7 @@ function legendSide(){
   return `<p class="sdlt">Légende · touchez pour filtrer</p>`+sda('lga','Activités',`<div class="legend">${g.map(([k,v])=>B('grp',k,v[0],v[1])).join('')}</div>`,true,g.length)
    +sda('lgb','Absences',`<div class="legend">${ab.map(a=>B('code',a.nom,PAL[a.coul],a.nom)).join('')}</div>`,false,ab.length)
    +sda('lgl','Lieux',`<div class="legend">${li.map(l=>B('lieu',l.nom,PAL[l.coul],l.nom)).join('')}</div>`,false,li.length)}
-document.addEventListener('click',e=>{if(!e.target.closest('[data-sdt]'))return;PREF.sideOff=!PREF.sideOff;savePref();body()});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-sdt]'))return;PREF.sideMap={...(PREF.sideMap||{}),[sideKey()]:sideOn()};delete PREF.sideOff;savePref();body()});
 /* ---------- views ---------- */
 const V={};
 /* ---------- Ma journée ---------- */
@@ -3115,7 +3120,7 @@ V.aide=()=>{
    <li><b>Clavier</b> : <kbd>←</kbd> <kbd>→</kbd> pour le jour, la semaine ou le mois précédent/suivant, <kbd>T</kbd> pour revenir à aujourd'hui, <kbd>?</kbd> pour la liste des raccourcis.</li>
    <li><b>Téléphone</b> : la barre du bas donne accès à Ma journée, Aujourd'hui, l'Équipe et le Dispatch ; glissez le doigt vers la gauche ou la droite pour changer de jour.</li>
    <li><b>Menu de votre compte → Affichage</b> : densité <b>Confortable</b> ou <b>Compact</b>, <b>taille</b> du texte (A− / A+), et la page d'ouverture (<b>Ma journée</b> ou la <b>dernière page</b> consultée). L'app retient aussi vos filtres d'agents, le mode semaine/mois et les blocs ouverts.</li>
-   <li><b>Panneau de droite</b> : sur Aujourd'hui, l'Agenda de l'équipe, l'Agenda par agent et le Tableau de bord, les chiffres, le résumé et la légende sont rangés dans une colonne à droite, pour garder le planning en face. Le résumé et la légende (Activités, Absences, Lieux) sont en accordéons : touchez un titre pour le déplier ou le replier ; l'app s'en souvient. « Masquer » replie toute la colonne (pour élargir le planning) ; la flèche la rouvre. Sur un écran étroit, ces éléments repassent au-dessus.</li>
+   <li><b>Panneau de droite</b> : sur Aujourd'hui, l'Agenda de l'équipe, l'Agenda par agent et le Tableau de bord, les chiffres, le résumé et la légende sont rangés dans une colonne à droite, pour garder le planning en face. Le résumé et la légende (Activités, Absences, Lieux) sont en accordéons : touchez un titre pour le déplier ou le replier ; l'app s'en souvient. « Masquer » replie toute la colonne (pour élargir le planning). Sur l'Agenda de l'équipe, elle est repliée par défaut : touchez la bande « Résumé et légende » pour l'ouvrir ; la flèche la rouvre. Sur un écran étroit, ces éléments repassent au-dessus.</li>
    <li><b>Choisir une date</b> : partout dans l'app, le bouton avec le petit calendrier (entre ‹ et ›) et chaque champ de date ouvrent le même sélecteur : raccourcis en haut (Aujourd'hui, Cette semaine, Mois prochain…), saisie au clavier (Du / Au), calendrier avec mois et année, puis « Appliquer ». Les flèches ‹ › font toujours avancer ou reculer d'un pas ; la touche <kbd>T</kbd> ramène au jour actuel.</li>
    <li><b>Revenir au départ</b> : cliquez sur le <b>logo de la Cité des Métiers</b> en haut du menu : l'app revient à sa page d'ouverture, avec l'adresse de base (sans « #… »). La <b>déconnexion</b> ramène aussi à l'adresse de base.</li>
    <li><b>Visite guidée</b> : elle s'affiche à la première connexion ; revoyez-la depuis le menu de votre compte.</li></ul></section>
