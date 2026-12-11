@@ -1899,7 +1899,7 @@ function actRender(){const a=draft.agents[actI],no=new Set(a.no||[]),C=draft.cod
   $('#actT').textContent='Activités attribuées · '+(a.nom||'nouvel agent');
   $('#actN').textContent=`${C.filter(c=>!no.has(c.code)).length} sur ${C.length} attribuée(s)`;
   const fams=[...(draft.familles||[]).filter(f=>f.grp!=='A').map(f=>f.nom),...new Set(C.map(c=>c.fam).filter(f=>!(draft.familles||[]).some(x=>x.nom===f)))];
-  $('#actB').innerHTML=fams.map(f=>{const L=C.filter(c=>c.fam===f);if(!L.length)return '';const k=L.filter(c=>!no.has(c.code)).length;
+  $('#actB').innerHTML=fams.map(f=>{const L=C.filter(c=>c.fam===f&&c.actif!==false);if(!L.length)return '';const k=L.filter(c=>!no.has(c.code)).length;
     return `<details class="actf" ${k&&k<L.length?'open':''}><summary><input type="checkbox" data-actfam="${esc(f)}" ${k===L.length?'checked':''} aria-label="Toute la famille ${esc(f)}"><b>${esc(f)}</b><span class="pgn">${k}/${L.length}</span></summary>
     <div class="actl">${L.map(c=>`<label><input type="checkbox" data-actcode="${esc(c.code)}" ${no.has(c.code)?'':'checked'}><span class="chip" style="background:${GRP[(draft.familles||[]).find(x=>x.nom===c.fam)?.grp]?.[0]||'#eee'}">${esc(c.code)}</span><span class="muted">${esc(c.lib||'')}</span></label>`).join('')}</div></details>`}).join('');
   document.querySelectorAll('[data-actfam]').forEach(x=>{const L=C.filter(c=>c.fam===x.dataset.actfam),k=L.filter(c=>!no.has(c.code)).length;x.indeterminate=k>0&&k<L.length});
@@ -2731,6 +2731,7 @@ render(true);
     indexCfg();
     if(first){ui.day=defDay();ui.week=monday(ui.day);ui.month=+ui.day.slice(5,7);const d=defDay();F.du=F.du||d;F.au=F.au||d}
     subPlan();build();render(route!=='parametres'&&route!=='encoder'||first);if(first)tourMaybe();
+    if(!first&&route==='encoder'){const pl=$('#palList');if(pl)pl.innerHTML=palList();const pf=document.querySelector('.pfav');if(pf){const t=document.createElement('div');t.innerHTML=V.encoder();const n=t.querySelector('.pfav');if(n)pf.replaceWith(n)}}
   },e=>{clearTimeout(tm);flash('Paramètres illisibles ('+(e?.code||'erreur')+').',true)});
 })();
 }
