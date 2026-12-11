@@ -2631,3 +2631,6 @@ new MutationObserver(()=>{cancelAnimationFrame(alScan.r);alScan.r=requestAnimati
 
 /* application installable + ouverture hors ligne */
 if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost'){addEventListener('load',()=>navigator.serviceWorker?.register('sw.js').catch(()=>{}))}
+
+/* lien « Aller au contenu » (sans toucher à l'adresse, qui sert à la navigation) */
+document.addEventListener('click',e=>{if(e.target.closest('#skipLink')){e.preventDefault();const m=document.getElementById('view');m.focus();m.scrollIntoView({block:'start'})}});

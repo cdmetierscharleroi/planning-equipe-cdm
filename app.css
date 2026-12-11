@@ -882,3 +882,9 @@ input[type=date]:not([data-nodp])::-webkit-calendar-picker-indicator{display:non
 .psnav.psv button.on{background:color-mix(in srgb,var(--pc) 14%,var(--panel));border-color:var(--pc)}
 .psvall{display:flex;gap:6px;margin-top:10px}.psvall .btn{flex:1}
 @media(max-width:1100px){.psnav.psv{flex-direction:row;flex-wrap:wrap}.psnav.psv button{border-radius:999px}.psvall{margin:6px 0 12px}}
+
+/* titre de page (h1) et lien d'évitement */
+h1.pgt{margin:0;line-height:1.2;color:inherit}
+.skip{position:fixed;left:12px;top:-60px;z-index:2147483001;background:#14233a;color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.3);transition:top .15s}
+.skip:focus{top:12px;outline:3px solid #f39200;outline-offset:2px}
+#view:focus{outline:none}
