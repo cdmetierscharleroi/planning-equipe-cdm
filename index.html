@@ -772,6 +772,7 @@ dialog{border-top:5px solid var(--blue)}
 .dpft .dpno{border:0;background:none;color:var(--ink)}
 .dpft .dpok{background:var(--red);border-color:var(--red);color:#fff;font-weight:800;padding:0 18px}
 .dpft .dpok:disabled{opacity:.45}
+.mphint{margin:2px 4px 6px;font-size:12px;color:var(--mute)}
 .dnb{display:inline-flex;align-items:center;gap:7px;font-weight:600;white-space:nowrap}.dnb svg:last-child{opacity:.55}
 input[type=date]:not([data-nodp]){cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2368778f' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='4.5' width='18' height='16.5' rx='2.5'/%3E%3Cpath d='M3 9.5h18M8 2.5v4M16 2.5v4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;background-size:16px;padding-right:32px}
 input[type=date]:not([data-nodp])::-webkit-calendar-picker-indicator{display:none}
@@ -1016,7 +1017,7 @@ function itApply(){
 const MP={q:{get:()=>ui.q,set:v=>{ui.q=v;body()},all:'Tous les agents'},fa:{get:()=>F.ags,set:v=>{F.ags=v;fDone=false;fPreview()},all:"Toute l'équipe (agents actifs)"},tb:{get:()=>ui.tb.ags,set:v=>{ui.tb.ags=v;body()},all:'Tous'}};
 const mpLabel=k=>{const v=MP[k].get();return !v.length?MP[k].all:v.length<=2?v.map(id=>AG[id]?.nom||'?').join(', '):`${v.length} agents`};
 const agPick=(k,cap='Agents',w=200)=>`<div class="mp" data-mp="${k}"><span class="mpc">${cap}</span><button type="button" class="mpb" aria-haspopup="true" aria-expanded="false" style="min-width:${w}px"><span class="mpl">${esc(mpLabel(k))}</span>${svg('<path d="M6 9l6 6 6-6"/>',16)}</button>
- <div class="mpp" hidden role="group" aria-label="${cap}"><div class="mph"><button type="button" class="btn" data-mpa="all">Tout cocher</button><button type="button" class="btn" data-mpa="none">${esc(MP[k].all)}</button></div>
+ <div class="mpp" hidden role="group" aria-label="${cap}"><div class="mph"><button type="button" class="btn" data-mpa="all">Tout cocher</button><button type="button" class="btn" data-mpa="none">Tout décocher</button></div><p class="mphint">Aucune case cochée = ${esc(MP[k].all==='Tous'?'tous les agents':MP[k].all.charAt(0).toLowerCase()+MP[k].all.slice(1))}</p>
  <div class="mpl2">${agents().map(a=>`<label><input type="checkbox" value="${esc(a.id)}" ${MP[k].get().includes(a.id)?'checked':''}> ${esc(a.nom)}</label>`).join('')}</div></div></div>`;
 const search=()=>agPick('q','Agents');
 function mpSync(box){const k=box.dataset.mp,v=[...box.querySelectorAll('.mpl2 input:checked')].map(i=>i.value);MP[k].set(v.length===agents().length&&k!=='fa'?[]:v);box.querySelector('.mpl').textContent=mpLabel(k)}
