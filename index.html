@@ -292,6 +292,9 @@ details.pset[open]>summary{border-bottom:1px solid var(--line);border-radius:12p
 .wrap table.t thead th,.wrap table.agm thead th,.wrap table.cvt thead th{background:var(--soft)}
 .wrap table thead th.ag{z-index:5;left:0}
 .wrap table thead th::after{content:"";position:absolute;left:0;right:0;bottom:-1px;border-bottom:1px solid var(--line)}
+
+tr.roff td{background:repeating-linear-gradient(135deg,transparent 0 8px,rgba(120,130,150,.08) 8px 12px)}tr.roff input:not([type=checkbox]),tr.roff select{opacity:.6}
+.psact select{min-height:34px;width:auto}
 </style>
 <style>
 /* --- mise en page : panneau latéral + barre du haut + menu de compte --- */
@@ -781,13 +784,15 @@ function indexCfg(){
   (cfg.agents||[]).forEach(a=>AG[a.id]=a);
   (cfg.feries||[]).forEach(f=>FER[f.date]=f.lib);
   (cfg.lieux||[]).forEach(l=>LIEU[l.nom]=l);
-  CB=[...(cfg.codes||[]).map(c=>({v:c.code,l:c.lib,f:c.fam||'Autres'})),...(cfg.absences||[]).map(a=>({v:a.nom,l:'Absence',f:'Absences'}))];
+  CB=[...ACT().map(c=>({v:c.code,l:c.lib,f:c.fam||'Autres'})),...(cfg.absences||[]).map(a=>({v:a.nom,l:'Absence',f:'Absences'}))];
 }
 const info=c=>CODE[c]?{...CODE[c],abs:false}:ABS[c]?{code:c,lib:c,fam:'Absences',grp:'A',abs:true,coul:ABS[c].coul}:null;
 const bg=c=>{const i=info(c);if(!i)return '#e5e5e5';return i.abs?(PAL[i.coul]||'#ccc'):GRP[i.grp]?.[0]||'#eee'};
 const lieuBg=l=>PAL[LIEU[l]?.coul]||'#eee';
 /* activités attribuées : agent.no = codes NON attribués (les absences restent toujours possibles) */
-const canDo=(ag,c)=>{const i=info(c);if(!i||i.abs)return true;return !(AG[ag]?.no||[]).includes(c)};
+const isOff=c=>CODE[c]?.actif===false;
+const ACT=()=>(cfg.codes||[]).filter(c=>c.actif!==false);
+const canDo=(ag,c)=>{const i=info(c);if(!i||i.abs)return true;return !isOff(c)&&!(AG[ag]?.no||[]).includes(c)};
 const isWork=s=>{const w=pd(s).getDay();return w>0&&w<6&&!FER[s]};
 const agents=(all)=>(cfg?.agents||[]).filter(a=>all||a.actif!==false);
 const shown=()=>agents().filter(a=>!ui.q.length||ui.q.includes(a.id));
@@ -1270,7 +1275,7 @@ function brushHtml(){const b=PZ.brush;
   if(b.t==='lieu')return `<span class="lieu bz" style="background:${lieuBg(b.v)}">${esc(b.v)}</span><span class="muted">lieu de la demi-journée</span>`;
   const i=info(b.code);return `<span class="chip bz" style="background:${bg(b.code)}">${esc(b.code)}</span><span class="bl">${esc(i?.lib||'')}${i?.abs?' <span class="muted">(absence)</span>':''}</span>`}
 const FAV_DEF=['EI-ORI1','EI-ORI2','INFO & CONSEIL-P','INFO & CONSEIL-D','ATELIER ORI','AT-ORI SANTE','ORI LIGHT','BACK-OFF','PERM','TEL'];
-const favCodes=()=>(cfg.favoris&&cfg.favoris.length?cfg.favoris:FAV_DEF).filter(c=>CODE[c]||ABS[c]);
+const favCodes=()=>(cfg.favoris&&cfg.favoris.length?cfg.favoris:FAV_DEF).filter(c=>(CODE[c]&&!isOff(c))||ABS[c]);
 function palList(){
   const q=norm(PZ.q).trim(),qw=q.split(/\s+/).filter(Boolean),m=c=>{if(!qw.length)return true;const W=norm(c.code+' '+c.lib+' '+(c.fam||'')).split(/[^a-z0-9]+/).filter(Boolean);return qw.every(x=>W.some(y=>y.startsWith(x)))};
   const on=(t,v)=>PZ.brush&&PZ.brush.t===t&&(PZ.brush.code===v||PZ.brush.v===v)?' on':'';
@@ -1280,12 +1285,12 @@ function palList(){
   const LX=(cfg.lieux||[]).filter(l=>!qw.length||qw.every(x=>norm(l.nom+' lieu').split(/[^a-z0-9]+/).some(y=>y.startsWith(x))));
   if(LX.length)h+=`<details class="pgd plieu" data-pgk="lieu" ${q||PZ.open.lieu?'open':''}><summary class="ps">${svg('<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',16)} Lieu<span class="preq">à préciser</span><span class="pgn">${LX.length}</span><span class="pgc">${svg('<path d="M6 9l6 6 6-6"/>',16)}</span></summary><p class="plh">Indiquez où se trouve l'agent s'il n'est pas à son lieu habituel. Le pinceau « lieu » change seulement le lieu de la demi-journée, sans toucher aux activités.</p><div class="ptools plx">${LX.map(l=>`<button type="button" class="pk${on('lieu',l.nom)}" data-pb="lieu|${esc(l.nom)}"><span class="lieu" style="background:${lieuBg(l.nom)}">${esc(l.nom)}</span></button>`).join('')}</div></details>`;
   const grp=(k,title,L)=>{const op=q||PZ.open[k];return `<details class="pgd" data-pgk="${esc(k)}" ${op?'open':''}><summary class="ps">${title}<span class="pgn">${L.length}</span><span class="pgc">${svg('<path d="M6 9l6 6 6-6"/>',16)}</span></summary><div class="pg">${L.map(pc).join('')}</div></details>`};
-  const rec=RECENT.filter(c=>info(c)).map(c=>({code:c,lib:info(c).lib,fam:info(c).fam})).filter(m);
+  const rec=RECENT.filter(c=>info(c)&&!isOff(c)).map(c=>({code:c,lib:info(c).lib,fam:info(c).fam})).filter(m);
   if(rec.length&&!q)h+=grp('rec','Récents',rec);
   const ab=(cfg.absences||[]).map(a=>({code:a.nom,lib:'Absence',fam:'Absences'})).filter(m);
   if(ab.length)h+=grp('abs','Absences',ab);
-  for(const f of (cfg.familles||[]).filter(f=>f.grp!=='A')){const L=(cfg.codes||[]).filter(c=>c.fam===f.nom).filter(m);if(L.length)h+=grp('f:'+f.nom,`<span class="sw" style="background:${GRP[f.grp]?.[0]}"></span> ${esc(f.nom)}`,L)}
-  const orph=(cfg.codes||[]).filter(c=>!(cfg.familles||[]).some(f=>f.nom===c.fam)).filter(m);if(orph.length)h+=grp('autres','Autres',orph);
+  for(const f of (cfg.familles||[]).filter(f=>f.grp!=='A')){const L=ACT().filter(c=>c.fam===f.nom).filter(m);if(L.length)h+=grp('f:'+f.nom,`<span class="sw" style="background:${GRP[f.grp]?.[0]}"></span> ${esc(f.nom)}`,L)}
+  const orph=ACT().filter(c=>!(cfg.familles||[]).some(f=>f.nom===c.fam)).filter(m);if(orph.length)h+=grp('autres','Autres',orph);
   if(h&&!q)h=`<div class="pgtools"><button type="button" data-pgall="1">Tout déplier</button><button type="button" data-pgall="0">Tout replier</button></div>`+h;
   return h||'<p class="muted" style="padding:8px">Aucun code ne correspond.</p>';
 }
@@ -1716,7 +1721,7 @@ function sugBuild(){
   const q=norm(PZ.q).trim(),box=$('#palSug'),inp=$('#palQ');if(!box)return;
   if(!q){box.hidden=true;inp.setAttribute('aria-expanded','false');return}
   const w=q.split(/\s+/);
-  const all=[...(cfg.codes||[]).map(c=>({t:'code',v:c.code,lib:c.lib,fam:c.fam})),...(cfg.absences||[]).map(a=>({t:'code',v:a.nom,lib:'Absence',fam:'Absences'})),...(cfg.lieux||[]).map(l=>({t:'lieu',v:l.nom,lib:'Lieu',fam:'Lieux'}))];
+  const all=[...ACT().map(c=>({t:'code',v:c.code,lib:c.lib,fam:c.fam})),...(cfg.absences||[]).map(a=>({t:'code',v:a.nom,lib:'Absence',fam:'Absences'})),...(cfg.lieux||[]).map(l=>({t:'lieu',v:l.nom,lib:'Lieu',fam:'Lieux'}))];
   const wd=o=>norm(o.v+' '+o.lib+' '+o.fam).split(/[^a-z0-9]+/).filter(Boolean);
   sugL=all.filter(o=>{const W=wd(o);return w.every(x=>W.some(y=>y.startsWith(x)))}).map(o=>{const c=norm(o.v),l=norm(o.lib);return {...o,sc:c.startsWith(q)?0:c.includes(q)?1:l.startsWith(q)?2:l.includes(q)?3:4}}).sort((a,b)=>a.sc-b.sc||a.v.localeCompare(b.v,'fr')).slice(0,10);
   sugI=0;
@@ -1839,7 +1844,7 @@ V.bilan.ctl=()=>`<h2>Bilan · code × agent</h2>${perSel('biPer',ui.bi.per)}<lab
 let draft=null;
 const TB={
   agents:{t:'Agents',add:()=>({id:'a'+Date.now().toString(36),nom:'',lieu:'CDM',quota:38,actif:true}),cols:[['nom','Prénom'],['email','E-mail du compte'],['lieu','Lieu habituel','lieu'],['hor','Horaire type (TAD, temps partiel)','hor'],['no','Activités attribuées','acts'],['quota','Quota congés','num'],['actif','Actif','bool']],help:'E-mail du compte : relie l\'agent à son compte de connexion (son horaire type s\'affiche alors dans son menu). Horaire type : le jour de TAD et les demi-journées d\'inactivité d\'un temps partiel, appliqués automatiquement à chaque semaine. Ne jamais supprimer un agent : passez « Actif » à non. Il reste dans les bilans.'},
-  codes:{t:'Activités',add:()=>({code:'',lib:'',fam:'',obj:null,_new:true}),cols:[['code','Code','code'],['lib','Libellé'],['fam','Famille','fam'],['obj','Objectif annuel','num']],help:"Le code d'une activité déjà utilisée ne se modifie pas (le planning y fait référence)."},
+  codes:{t:'Activités',add:()=>({code:'',lib:'',fam:'',obj:null,actif:true,_new:true}),cols:[['code','Code','code'],['lib','Libellé'],['fam','Famille','fam'],['obj','Objectif annuel','num'],['actif','Active','bool']],help:"Le code d'une activité déjà utilisée ne se modifie pas (le planning y fait référence). <b>Active = Non</b> : l'activité reste dans le planning et les bilans, mais disparaît des listes d'encodage (palette, raccourcis, recherche d'activité)."},
   lieux:{t:'Lieux',add:()=>({nom:'',coul:1}),cols:[['nom','Lieu','code'],['coul','Couleur','coul']]},
   absences:{t:'Absences',add:()=>({nom:'',coul:1}),cols:[['nom','Absence','code'],['coul','Couleur','coul']]},
   familles:{t:'Familles et objectifs',add:()=>({nom:'',grp:'I',obj:null}),cols:[['nom','Famille','code'],['grp','Groupe','grp'],['obj','Objectif annuel équipe','num']],help:'Groupe : E = entretiens (violet), C = collectif (vert), P = accueil / permanences (rose), I = interne (beige), A = absences.'},
@@ -1939,17 +1944,14 @@ document.addEventListener('click',e=>{const x=e.target.closest?.('#actB [data-ac
 $('#actDlg').addEventListener('close',()=>{if(route==='parametres')body()});
 V.parametres=()=>{
   if(!draft)draft=JSON.parse(JSON.stringify(cfg));
-  const sec=t=>{const d=TB[t],list=draft[t]||[];
-    return `<div class="sec"><h3>${d.t} <span class="muted" style="font-size:14px;font-weight:400">(${list.length})</span></h3>${canA?`<button class="btn" data-add="${t}">+ Ajouter</button>`:''}</div>${d.help?`<p class="muted" style="margin:-4px 0 8px;font-size:13px">${d.help}</p>`:''}
-    <div class="wrap" style="max-height:${t==='codes'?'420px':'none'}"><table class="t pt"><thead><tr>${d.cols.map(c=>`<th>${c[1]}</th>`).join('')}${(t==='feries'||t==='codes')&&canA?'<th></th>':''}</tr></thead><tbody>${list.map((r,i)=>`<tr>${d.cols.map(c=>`<td>${field(t,i,c,r[c[0]],r)}</td>`).join('')}${(t==='feries'||t==='codes'&&r._new)&&canA?`<td><button class="btn" data-del="${t}:${i}" aria-label="Supprimer">✕</button></td>`:t==='codes'&&canA?'<td></td>':''}</tr>`).join('')}</tbody></table></div>`};
   const tbl=(t,o={})=>{const d=TB[t],list=draft[t]||[];
-    return `<div class="psbar">${d.help&&!o.nohelp?`<p class="muted psh">${d.help}</p>`:'<span></span>'}<div class="psact">${o.filter?`<label class="psf">${svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',15)}<input type="search" data-pf="${t}" placeholder="${o.filter}" aria-label="${o.filter}"></label>`:''}${canA?`<button class="btn sm" data-add="${t}">+ Ajouter</button>`:''}</div></div>
-    <div class="wrap pswrap"><table class="t pt" data-ptab="${t}"><thead><tr>${d.cols.map(c=>`<th>${c[1]}</th>`).join('')}${(t==='feries'||t==='codes')&&canA?'<th></th>':''}</tr></thead><tbody>${list.map((r,i)=>`<tr>${d.cols.map(c=>`<td>${field(t,i,c,r[c[0]],r)}</td>`).join('')}${(t==='feries'||t==='codes'&&r._new)&&canA?`<td><button class="btn" data-del="${t}:${i}" aria-label="Supprimer">✕</button></td>`:t==='codes'&&canA?'<td></td>':''}</tr>`).join('')}</tbody></table></div>`};
+    return `<div class="psbar">${d.help&&!o.nohelp?`<p class="muted psh">${d.help}</p>`:'<span></span>'}<div class="psact">${t==='codes'?`<select data-pfa="codes" aria-label="Afficher"><option value="">Toutes</option><option value="1">Actives seulement</option><option value="0">Inactives seulement</option></select>`:''}${o.filter?`<label class="psf">${svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',15)}<input type="search" data-pf="${t}" placeholder="${o.filter}" aria-label="${o.filter}"></label>`:''}${canA?`<button class="btn sm" data-add="${t}">+ Ajouter</button>`:''}</div></div>
+    <div class="wrap pswrap"><table class="t pt" data-ptab="${t}"><thead><tr>${d.cols.map(c=>`<th>${c[1]}</th>`).join('')}${(t==='feries'||t==='codes')&&canA?'<th></th>':''}</tr></thead><tbody>${list.map((r,i)=>`<tr${r.actif===false?' class="roff"':''}>${d.cols.map(c=>`<td>${field(t,i,c,r[c[0]],r)}</td>`).join('')}${(t==='feries'||t==='codes'&&r._new)&&canA?`<td><button class="btn" data-del="${t}:${i}" aria-label="Supprimer">✕</button></td>`:t==='codes'&&canA?'<td></td>':''}</tr>`).join('')}</tbody></table></div>`};
   const sub=(t,x)=>`<h4 class="pssub">${t}</h4>${x}`;
   const nA=(draft.agents||[]).filter(a=>a.actif!==false).length;
   const S=[
    {k:'agents',t:'Agents',c:'#3fa9dc',i:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c3 0 5 2 5 5"/>',d:'Prénom, compte, lieu habituel, horaire type, activités attribuées, congés',n:`${nA} actif(s)`,x:tbl('agents',{filter:'Filtrer un agent'})},
-   {k:'activites',t:'Activités et familles',c:'#a58cc4',i:'<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/>',d:'Codes, libellés, familles, objectifs annuels',n:`${(draft.codes||[]).length} codes`,x:sub('Activités',tbl('codes',{filter:'Filtrer : code, libellé, famille'}))+sub('Familles et objectifs',tbl('familles'))},
+   {k:'activites',t:'Activités et familles',c:'#a58cc4',i:'<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/>',d:'Codes, libellés, familles, objectifs annuels',n:`${(draft.codes||[]).filter(c=>c.actif!==false).length} actives${(draft.codes||[]).some(c=>c.actif===false)?` · ${(draft.codes||[]).filter(c=>c.actif===false).length} inactive(s)`:''}`,x:sub('Activités',tbl('codes',{filter:'Filtrer : code, libellé, famille'}))+sub('Familles et objectifs',tbl('familles'))},
    {k:'lieux',t:'Lieux et absences',c:'#5fc59e',i:'<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',d:'Lieux de travail, motifs d\'absence et leurs couleurs',n:`${(draft.lieux||[]).length} lieux · ${(draft.absences||[]).length} absences`,x:`<div class="ps2">${sub('Lieux',tbl('lieux'))}<div>${sub('Absences',tbl('absences'))}</div></div>`},
    {k:'cal',t:'Année et jours fériés',c:'#f39008',i:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',d:'Année du planning, jours fériés et fermetures',n:`${draft.annee} · ${(draft.feries||[]).length} jours`,x:`<div class="psyr"><label>Année du planning <input type="number" data-t="annee" value="${draft.annee}" style="width:110px" ${canA?'':'disabled'}></label><span class="muted">Nouvelle année : changez l'année, puis mettez à jour les fériés. Le planning de l'année précédente reste enregistré.</span></div>`+sub('Jours fériés et fermetures',tbl('feries',{nohelp:1}))},
    {k:'couv',t:'Couverture minimale',c:'#e5484d',i:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>',d:'Nombre de personnes souhaité au téléphone, en MITI, à l\'accueil…',n:COV.map(([k,t])=>`${t.split(' ')[0]} ${(draft.couv||{})[k]??covMin()[k]}`).join(' · '),x:`<p class="muted psh">Par demi-journée. En dessous du minimum, une pastille orange (rouge s'il n'y a personne) apparaît dans le dispatch, l'Agenda de l'équipe et l'écran d'encodage. 0 = pas de suivi.</p><div class="cvp">${COV.map(([k,t])=>`<label>${t}<input type="number" min="0" max="20" data-cv="${k}" value="${(draft.couv||{})[k]??covMin()[k]}" ${canA?'':'disabled'}></label>`).join('')}</div>`},
@@ -1976,8 +1978,10 @@ document.addEventListener('toggle',e=>{if(e.target.matches?.('details.pset')){ui
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-psgo]');if(g){const d=document.querySelector(`details.pset[data-ps="${g.dataset.psgo}"]`);if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}return}
   const a=e.target.closest('[data-psall]');if(a){document.querySelectorAll('details.pset').forEach(d=>d.open=a.dataset.psall==='1')}});
-document.addEventListener('input',e=>{const f=e.target.closest?.('[data-pf]');if(!f)return;const q=norm(f.value).trim(),T=document.querySelector(`[data-ptab="${f.dataset.pf}"]`);if(!T)return;
-  T.querySelectorAll('tbody tr').forEach(tr=>{const txt=norm([...tr.querySelectorAll('input,select')].map(x=>x.tagName==='SELECT'?x.selectedOptions[0]?.textContent:x.value).join(' ')+' '+[...tr.querySelectorAll('td>span,td>div>span')].map(x=>x.textContent).join(' '));tr.hidden=!!q&&!q.split(/\s+/).every(w=>txt.includes(w))})});
+function pfApply(t){const f=document.querySelector(`[data-pf="${t}"]`),a=document.querySelector(`[data-pfa="${t}"]`)?.value||'',q=norm(f?.value||'').trim(),T=document.querySelector(`[data-ptab="${t}"]`);if(!T)return;
+  T.querySelectorAll('tbody tr').forEach(tr=>{const txt=norm([...tr.querySelectorAll('input,select')].map(x=>x.tagName==='SELECT'?x.selectedOptions[0]?.textContent:x.value).join(' ')+' '+[...tr.querySelectorAll('td>b,td>span,td>div>span')].map(x=>x.textContent).join(' '));const off=tr.classList.contains('roff');tr.hidden=(!!q&&!q.split(/\s+/).every(w=>txt.includes(w)))||(a==='1'&&off)||(a==='0'&&!off)})}
+document.addEventListener('change',e=>{const a=e.target.closest?.('[data-pfa]');if(a)pfApply(a.dataset.pfa)});
+document.addEventListener('input',e=>{const f=e.target.closest?.('[data-pf]');if(f)pfApply(f.dataset.pf)});
 V.parametres.ctl=()=>`<h2>Paramètres</h2>`;
 async function pSave(){
   const r=$('#pRes'),d=draft;
@@ -2122,7 +2126,7 @@ async function saveEd(clear){
   const a=AG[ed.ag];let cell=null;
   if(!clear){
     const rows=[0,1,2,3].map(i=>[$('#eC'+i).value.trim(),$('#eI'+i).value.trim()]);
-    for(const [i,[c]] of rows.entries()){if(!c)continue;if(!info(c)){$('#eErr').textContent=`Code inconnu : « ${c} ». Choisissez-le dans la liste.`;return}if(info(c).abs&&i>0){$('#eErr').textContent='Une absence va toujours sur la ligne 1.';return}if(!canDo(ed.ag,c)){$('#eErr').textContent=`« ${c} » n'est pas attribué à ${a.nom} (Paramètres → Agents → Activités attribuées).`;return}}
+    for(const [i,[c]] of rows.entries()){if(!c)continue;if(!info(c)){$('#eErr').textContent=`Code inconnu : « ${c} ». Choisissez-le dans la liste.`;return}if(info(c).abs&&i>0){$('#eErr').textContent='Une absence va toujours sur la ligne 1.';return}if(isOff(c)){$('#eErr').textContent=`« ${c} » est une activité inactive (Paramètres → Activités). Elle reste visible dans le planning mais ne s'encode plus.`;return}if(!canDo(ed.ag,c)){$('#eErr').textContent=`« ${c} » n'est pas attribué à ${a.nom} (Paramètres → Agents → Activités attribuées).`;return}}
     while(rows.length&&!rows[rows.length-1][0])rows.pop();
     let l=$('#eLieu').value;if(!ed.pl&&l===a.lieu)l='';const xx=$('#eX').checked&&!$('#eXw').hidden?1:0;cell=(rows.length||l||xx)?{l,a:rows,x:xx}:null;
   }
@@ -2585,6 +2589,8 @@ V.aide=()=>{
 
   <section><h3>Se repérer dans les Paramètres ${tag('admin')}</h3>
    <p>Les réglages sont rangés en <b>blocs de couleur</b> qui se déplient d'un clic : <b>Agents</b> (bleu), <b>Activités et familles</b> (violet), <b>Lieux et absences</b> (vert), <b>Année et jours fériés</b> (orange), <b>Couverture minimale</b> (rouge), <b>Accès</b> et <b>Sauvegarde</b>. Les pastilles en haut ouvrent directement un bloc ; « Tout déplier / Tout replier » à droite. Chaque bloc affiche un résumé (nombre d'agents actifs, de codes…). Dans Agents et Activités, le champ <b>Filtrer</b> retrouve vite une ligne. Un bloc modifié porte l'étiquette orange « <b>modifié</b> » et le bas de page rappelle « Modifications non enregistrées » tant que vous n'avez pas cliqué sur <b>Enregistrer les paramètres</b> (les accès, eux, sont enregistrés tout de suite).</p></section>
+  <section><h3>Activité active ou inactive ${tag('admin')}</h3>
+   <p>Dans <b>Paramètres → Activités et familles</b>, la colonne <b>Active</b> permet de mettre une activité au repos en cours d'année sans la supprimer : avec « Non », elle reste dans le planning déjà encodé, l'agenda, le tableau de bord et le bilan, mais <b>disparaît des listes d'encodage</b> (palette, activités fréquentes, recherche d'activité, case) et ne peut plus être encodée. Les lignes inactives sont hachurées ; le menu « Toutes / Actives seulement / Inactives seulement » les trie. Remettez « Oui » pour la réactiver.</p></section>
   <section><h3>Activités attribuées par agent ${tag('admin')}</h3>
    <p><b>Paramètres → Agents → Activités attribuées → Choisir</b> : cochez les activités que l'agent peut recevoir (par famille ou une par une, ou « Reprendre les choix de » un collègue). <b>Modèles</b> : réglez un agent type, puis « Enregistrer ces choix comme modèle… » (par exemple « Classique ») ; ensuite, pour n'importe quel agent, choisissez le modèle et « Appliquer le modèle », puis ajoutez ou retirez ce qui convient. Le modèle coché « nouveaux agents » est appliqué automatiquement à chaque agent ajouté. La colonne affiche le modèle de chaque agent (et les écarts, par exemple « Classique (+2) »). Une activité non attribuée ne peut plus lui être encodée : le pinceau l'ignore (cases hachurées en rouge), la case et l'encodage répétitif la refusent, et elle ne lui est jamais proposée en remplacement. Si son planning en contient déjà, l'encadré « À vérifier » le signale. Les absences restent toujours possibles, et une nouvelle activité est attribuée à tout le monde par défaut.</p></section>
   <section><h3>Couverture minimale et historique ${tag('admin')}</h3>
