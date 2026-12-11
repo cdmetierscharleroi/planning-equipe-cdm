@@ -1016,9 +1016,27 @@ document.addEventListener('click',async e=>{
   const patch={},conf=[];for(const k in r.changes){const cur=plan.get(docId(r.agent,r.mois))?.cells?.[k]||null,c=r.changes[k];
     if(JSON.stringify(cellTxt(cur))!==JSON.stringify(cellTxt(c.n)))conf.push(k);else patch[k]=c.o||null}
   if(!Object.keys(patch).length){flash('Rien à rétablir : ces demi-journées ont été modifiées depuis.',true);return}
+  if(!await hrConfirm(r,patch,conf))return;
   b.disabled=true;
   try{await saveCells(r.agent,r.mois,patch);flash(`${Object.keys(patch).length} demi-journée(s) rétablie(s)${conf.length?` · ${conf.length} ignorée(s) car modifiée(s) depuis`:''}.`);jrSoon()}catch{b.disabled=false}
 });
+
+/* confirmation avant « Rétablir » */
+function hrConfirm(r,patch,conf){return new Promise(ok=>{
+  let d=$('#hrDlg');if(!d){d=document.createElement('dialog');d.id='hrDlg';d.className='hrdlg';document.body.append(d)}
+  const K=Object.keys(patch).sort(),a=AG[r.agent],cur=k=>plan.get(docId(r.agent,r.mois))?.cells?.[k]||null;
+  d.innerHTML=`<h3>Rétablir ce changement ?</h3>
+   <p>Le planning de <b>${esc(a?.nom||r.agent)}</b> va revenir à son état d'avant la modification faite par <b>${esc(whoName(r.email))}</b> le ${esc(new Date(r.at).toLocaleString('fr-BE',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))}.</p>
+   <ul class="hrl">${K.slice(0,10).map(k=>{const s=r.mois+'-'+k.slice(0,2);return `<li><span class="hidt">${esc(fmt(s,{weekday:'short',day:'numeric',month:'short'}))} ${dji(k[2],12)}</span><span class="hrn">${cellChips(cur(k))||'<span class="muted">vide</span>'}</span><span class="muted">deviendra</span><span>${cellChips(patch[k])||'<span class="muted">vide</span>'}</span></li>`}).join('')}${K.length>10?`<li class="muted">… et ${K.length-10} autre(s)</li>`:''}</ul>
+   ${conf.length?`<p class="note">${conf.length} demi-journée(s) ont été modifiée(s) depuis : elles ne seront pas touchées.</p>`:''}
+   <p class="muted" style="font-size:13px">Vous pourrez annuler ce rétablissement depuis l'Historique (il y sera noté comme un nouveau changement).</p>
+   <div class="hrb"><button type="button" class="btn" value="0">Annuler</button><button type="button" class="btn pri" value="1">↶ Rétablir ${K.length} demi-journée${K.length>1?'s':''}</button></div>`;
+  const done=v=>{d.close();ok(v)};
+  d.querySelectorAll('.hrb button').forEach(x=>x.onclick=()=>done(x.value==='1'));
+  d.oncancel=e=>{e.preventDefault();done(false)};
+  d.onclick=e=>{if(e.target===d)done(false)};
+  d.showModal();d.querySelector('.hrb button').focus();
+})}
 
 /* ---------- absence imprévue : réattribution des activités ---------- */
 const REM={ag:null,d1:null,m1:'M',d2:null,m2:'A',mot:'',rows:[],sel:{},done:null,undo:null,txt:''};
