@@ -935,3 +935,4 @@ small{font-size:max(11px,.85em)}
 .rdmd{display:flex;gap:6px}.rdmd select{min-width:70px}
 table[data-ptab=rappels] [data-k=qui]{min-width:200px}table[data-ptab=rappels] [data-k=note]{min-width:180px}
 table[data-ptab=rappels] [data-k=type]{min-width:150px}table[data-ptab=rappels] [data-k=avant]{min-width:140px}table[data-ptab=rappels] [data-k=date]{min-width:160px}
+table[data-ptab=rappels] [data-k=we]{min-width:230px}

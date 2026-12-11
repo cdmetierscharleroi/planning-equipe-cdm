@@ -189,18 +189,20 @@ function mjBd(a,s){const L=agents().filter(o=>o.id!==a.id&&bdOn(o,s)).map(o=>esc
 
 /* rappels hors planning (responsable, partenaires, événements) */
 function rpDay(r,y){if(r.type==='event')return r.date&&r.date.startsWith(String(y))?r.date:'';if(!/^\d\d-\d\d$/.test(r.md||''))return '';let d=y+'-'+r.md;if(r.md==='02-29'&&!(y%4===0&&(y%100||y%400===0)))d=y+'-02-28';return d}
-function rpDue(s){const y=+s.slice(0,4),out=[];for(const r of (cfg?.rappels||[])){for(const yy of [y,y+1]){const d=rpDay(r,yy);if(!d)continue;const from=addD(d,-(+r.avant||0));if(s>=from&&s<=d)out.push({r,d,days:Math.round((pd(d)-pd(s))/864e5)})}}return out.sort((a,b)=>a.d<b.d?-1:1)}
-function rpTxt(x){const r=x.r,ic=r.type==='event'?'📌':'🎂',when=x.days===0?'aujourd\'hui':x.days===1?'demain':`${fmt(x.d,{weekday:'long',day:'numeric',month:'long'})} (dans ${x.days} jours)`;
+function rpEff(r,d){const we=r.we||'avant';if(we==='jour'||isWork(d))return d;let x=d,g=0;const k=we==='apres'?1:-1;while(!isWork(x)&&g++<10)x=addD(x,k);return x}
+function rpFrom(e,n){let x=e,k=0,g=0;while(k<n&&g++<30){x=addD(x,-1);if(isWork(x))k++}return x}
+function rpDue(s){const y=+s.slice(0,4),out=[];for(const r of (cfg?.rappels||[])){for(const yy of [y,y+1]){const d=rpDay(r,yy);if(!d)continue;const e=rpEff(r,d),from=rpFrom(e,+r.avant||0);if(s>=from&&s<=e)out.push({r,d,e,days:Math.round((pd(d)-pd(s))/864e5)})}}return out.sort((a,b)=>a.d<b.d?-1:1)}
+function rpTxt(x){const r=x.r,ic=r.type==='event'?'📌':'🎂',when=x.days===0?'aujourd\'hui':x.days===1?'demain':x.days===-1?'hier':x.days<0?`${fmt(x.d,{weekday:'long',day:'numeric',month:'long'})} (il y a ${-x.days} jours)`:`${fmt(x.d,{weekday:'long',day:'numeric',month:'long'})} (dans ${x.days} jours)`;
   return r.type==='event'?`${ic} ${r.qui} : ${when}${r.note?' — '+r.note:''}`:`${ic} Anniversaire de ${r.qui} ${when}${r.note?' — '+r.note:''}`}
 
-function rpIco(s){const L=(cfg?.rappels||[]).filter(r=>rpDay(r,+s.slice(0,4))===s);return L.length?` <span class="bday" title="${esc(L.map(r=>(r.type==='event'?'📌 ':'🎂 Anniversaire de ')+r.qui+(r.note?' — '+r.note:'')).join(' · '))}">${L.some(r=>r.type!=='event')?'🎂':'📌'}</span>`:''}
+function rpIco(s){const L=(cfg?.rappels||[]).filter(r=>{const d=rpDay(r,+s.slice(0,4));return d&&(d===s||rpEff(r,d)===s)});return L.length?` <span class="bday" title="${esc(L.map(r=>(r.type==='event'?'📌 ':'🎂 Anniversaire de ')+r.qui+(rpEff(r,rpDay(r,+s.slice(0,4)))!==rpDay(r,+s.slice(0,4))?` (le ${fmt(rpDay(r,+s.slice(0,4)),{weekday:'long',day:'numeric'})})`:'')+(r.note?' — '+r.note:'')).join(' · '))}">${L.some(r=>r.type!=='event')?'🎂':'📌'}</span>`:''}
 /* message d'anniversaire à la connexion (une fois par jour) */
 function bdGreet(){if(!cfg||!ready)return;const k='cdm-bd-'+TODAY;let seen={};try{seen=JSON.parse(localStorage.getItem(k)||'{}')}catch{}
   const me=myAgent();
   if(me&&bdOn(me,TODAY)&&!seen.me){seen.me=1;bdParty(me)}
   const L=agents().filter(o=>o.id!==me?.id&&bdOn(o,TODAY));
   if(L.length&&!seen.team){seen.team=1;alertShow('bd',`🎂 Aujourd'hui, c'est l'anniversaire de ${L.map(o=>o.nom).join(', ').replace(/, ([^,]*)$/,' et $1')} : pense à le lui souhaiter !`,{kind:'ok',auto:15000})}
-  const RP=rpDue(TODAY);if(RP.length&&!seen.rp){seen.rp=1;alertShow('rp',RP.map(rpTxt).join('  ·  ')+(RP.some(x=>x.days===0&&x.r.type!=='event')?' : pense à le lui souhaiter !':''),{kind:'ok',auto:20000})}
+  const RP=rpDue(TODAY);if(RP.length&&!seen.rp){seen.rp=1;alertShow('rp',RP.map(rpTxt).join('  ·  ')+(RP.some(x=>x.e===TODAY&&x.r.type!=='event')?(RP.some(x=>x.e===TODAY&&x.days!==0&&x.r.type!=='event')?' : c\'est aujourd\'hui qu\'on le lui souhaite !':' : pense à le lui souhaiter !'):''),{kind:'ok',auto:20000})}
   try{localStorage.setItem(k,JSON.stringify(seen))}catch{}}
 function bdParty(a){let d=$('#bdDlg');if(!d){d=document.createElement('dialog');d.id='bdDlg';d.className='bddlg';document.body.append(d)}
   const real=TODAY.slice(0,4)+'-'+a.anniv,pren=String(a.nom).split(/\s+/)[0];
@@ -1649,7 +1651,7 @@ const TB={
   absences:{t:'Absences',add:()=>({nom:'',coul:1}),cols:[['nom','Absence','code'],['coul','Couleur','coul']]},
   familles:{t:'Familles et objectifs',add:()=>({nom:'',grp:'I',obj:null}),cols:[['nom','Famille','code'],['grp','Groupe','grp'],['obj','Objectif annuel équipe','num']],help:'Groupe : E = entretiens (violet), C = collectif (vert), P = accueil / permanences (rose), I = interne (beige), A = absences.'},
   feries:{t:'Jours fériés et fermetures',add:()=>({date:'',lib:''}),cols:[['date','Date','date'],['lib','Libellé']]},
-  rappels:{t:'Rappels',add:()=>({type:'anniv',qui:'',md:'',date:'',avant:0,note:''}),cols:[['type','Type','rtype'],['qui','Pour qui / quoi'],['md','Date','rdate'],['avant','Rappel','ravant'],['note','Message (facultatif)']]}
+  rappels:{t:'Rappels',add:()=>({type:'anniv',qui:'',md:'',date:'',we:'avant',avant:0,note:''}),cols:[['type','Type','rtype'],['qui','Pour qui / quoi'],['md','Date','rdate'],['we','Si week-end ou férié','rwe'],['avant','Rappel','ravant'],['note','Message (facultatif)']]}
 };
 function field(t,i,[k,,type],v,row){
   const a=`data-t="${t}" data-i="${i}" data-k="${k}" ${canA?'':'disabled'}`;
@@ -1658,7 +1660,8 @@ function field(t,i,[k,,type],v,row){
   if(type==='rtype')return `<select ${a} data-rre="1"><option value="anniv" ${v!=='event'?'selected':''}>🎂 Anniversaire</option><option value="event" ${v==='event'?'selected':''}>📌 Événement</option></select>`;
   if(type==='rdate'){if(row.type==='event')return `<input type="date" data-t="${t}" data-i="${i}" data-k="date" value="${esc(row.date||'')}" ${canA?'':'disabled'} aria-label="Date de l'événement">`;
     const md=row.md||'';return `<span class="rdmd"><select data-rmd="${i}|d" ${canA?'':'disabled'} aria-label="Jour"><option value="">jour</option>${Array.from({length:31},(_,k)=>`<option ${md&&+md.slice(3)===k+1?'selected':''}>${k+1}</option>`).join('')}</select><select data-rmd="${i}|m" ${canA?'':'disabled'} aria-label="Mois"><option value="">mois</option>${MOIS.map((m,k)=>`<option value="${k+1}" ${md&&+md.slice(0,2)===k+1?'selected':''}>${m}</option>`).join('')}</select></span>`}
-  if(type==='ravant')return `<select ${a}>${[[0,'le jour même'],[1,'1 jour avant'],[3,'3 jours avant'],[7,'1 semaine avant']].map(([n,l])=>`<option value="${n}" ${+v===n?'selected':''}>${l}</option>`).join('')}</select>`;
+  if(type==='rwe')return `<select ${a}>${[['avant','rappeler le jour ouvré d\'avant'],['apres','rappeler le jour ouvré d\'après'],['jour','rappeler quand même ce jour-là']].map(([k,l])=>`<option value="${k}" ${(v||'avant')===k?'selected':''}>${l}</option>`).join('')}</select>`;
+  if(type==='ravant')return `<select ${a}>${[[0,'le jour même'],[1,'1 jour ouvré avant'],[3,'3 jours ouvrés avant'],[5,'1 semaine avant']].map(([n,l])=>`<option value="${n}" ${+v===n?'selected':''}>${l}</option>`).join('')}</select>`;
   if(type==='bool')return `<select ${a}><option value="1" ${v!==false?'selected':''}>Oui</option><option value="0" ${v===false?'selected':''}>Non</option></select>`;
   if(type==='lieu')return `<select ${a}>${(draft.lieux||[]).map(l=>`<option ${l.nom===v?'selected':''}>${esc(l.nom)}</option>`).join('')}</select>`;
   if(type==='fam')return `<select ${a}><option value=""></option>${(draft.familles||[]).filter(f=>f.grp!=='A').map(f=>`<option ${f.nom===v?'selected':''}>${esc(f.nom)}</option>`).join('')}</select>`;
