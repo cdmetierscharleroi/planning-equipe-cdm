@@ -287,6 +287,11 @@ details.pset[open]>summary{border-bottom:1px solid var(--line);border-radius:12p
 .pdirty{font-size:13px;font-weight:700;color:#b35c00}.pdirty[hidden]{display:none}
 @media(max-width:820px){.ps2{grid-template-columns:1fr}.pst small{display:none}.psn{display:none}.psf input{width:150px}}
 .pset .psb td{text-transform:none!important;letter-spacing:0!important}.pset .psb td>span{font-weight:600}
+
+.wrap table thead th{position:sticky;top:0;z-index:3;background-clip:padding-box}
+.wrap table.t thead th,.wrap table.agm thead th,.wrap table.cvt thead th{background:var(--soft)}
+.wrap table thead th.ag{z-index:5;left:0}
+.wrap table thead th::after{content:"";position:absolute;left:0;right:0;bottom:-1px;border-bottom:1px solid var(--line)}
 </style>
 <style>
 /* --- mise en page : panneau latéral + barre du haut + menu de compte --- */
@@ -1188,7 +1193,7 @@ V.agenda=()=>{
   const all=[];weeks.forEach(w=>[0,1,2,3,4].forEach(i=>{const s=addD(w,i);if(s.slice(0,7)===first.slice(0,7))all.push(s)}));
   const mini=(s,dj)=>{const e=eff(id,s,dj);const c=e.x[0]?grpX(e.x).map(g=>chipG(g)).join(''):e.pI?`<span class="chip virt" style="background:${bg(INACT())}">${esc(INACT())}</span>`:'<span class="muted">·</span>';
     const l=!e.ab&&e.lieu&&e.lieu!==e.a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${esc(e.lieu)}</span>`:'';const inf=e.x.filter(z=>z.info).map(z=>z.info);return `<div class="mm"><span class="mk" title="${dj==='M'?'Matin':'Après-midi'}">${dji(dj,12)}</span>${c}${l}${inf.length?`<span class="mi">${esc(inf.join(' · '))}</span>`:''}</div>`};
-  return emptyNote()+agSummary(id,all)+`<div class="wrap" style="max-height:none"><table class="agm"><thead><tr>${['Lundi','Mardi','Mercredi','Jeudi','Vendredi'].map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${weeks.map(w=>`<tr>${[0,1,2,3,4].map(i=>{const s=addD(w,i),inm=s.slice(0,7)===first.slice(0,7);
+  return emptyNote()+agSummary(id,all)+`<div class="wrap"><table class="agm"><thead><tr>${['Lundi','Mardi','Mercredi','Jeudi','Vendredi'].map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${weeks.map(w=>`<tr>${[0,1,2,3,4].map(i=>{const s=addD(w,i),inm=s.slice(0,7)===first.slice(0,7);
     return `<td class="${inm?'':'out'}${s===TODAY?' today':''}${isWork(s)?'':' fer'}" ${inm?`data-agweek="${w}" data-agd="${s}" tabindex="0" title="Voir la semaine"`:''}><div class="dn">${+s.slice(8)}${FER[s]&&inm?` <small>${esc(FER[s])}</small>`:''}</div>${inm&&isWork(s)?mini(s,'M')+mini(s,'A'):''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="muted hint" style="margin-top:8px">Touchez un jour pour voir sa semaine en détail.</p>`;
 };
 V.agenda.ctl=()=>{const g=agState(),a=AG[g.id];
@@ -1365,6 +1370,12 @@ function pzRefresh(){const al=$('#pzAl');if(al)al.innerHTML=pzAlertsHtml();const
 
 
 
+
+/* ---------- intitulés de colonnes figés ---------- */
+function stickHead(){document.querySelectorAll('#body .wrap table thead').forEach(th=>{let top=0;[...th.rows].forEach(r=>{[...r.cells].forEach(c=>c.style.top=top+'px');top+=r.getBoundingClientRect().height})})}
+let shT=0;const stickSoon=()=>{cancelAnimationFrame(shT);shT=requestAnimationFrame(stickHead)};
+addEventListener('resize',stickSoon);
+new MutationObserver(stickSoon).observe(document.getElementById('body')||document.body,{childList:true,subtree:true});
 /* ---------- préférences mémorisées ---------- */
 const PREF=(()=>{try{return JSON.parse(localStorage.getItem('cdm-pref')||'{}')}catch{return {}}})();
 const savePref=()=>{try{localStorage.setItem('cdm-pref',JSON.stringify(PREF))}catch{}};
@@ -1776,11 +1787,11 @@ V.tableau=()=>{
   return `<div class="kpis">${K('act',dja,"demi-journées d'activité")}${K('units',act.length,'activités encodées (unités)')}${K('abs',nf(jab),"jours d'absence")}${K('cong',`${nf(cong)} <small class="muted" style="font-size:16px">/ ${quota}</small>`,'congés pris / quota')}${K('inact',nf(ina),'jours d\'inactivité (temps partiel)')}${K('tx',Math.round(tx*100)+' %','taux de présence')}</div>
   ${ui.tb.f?tbFocus(E,ag,per,LIST,team):'<p class="muted hint">Touchez un chiffre pour voir son détail. Touchez une famille ou un agent dans les tableaux pour filtrer.</p>'}
   <div class="sec"><h3>Par famille</h3><span class="muted" style="font-size:13px">« Réalisé » = jusqu'à aujourd'hui. Objectifs équipe au prorata de la période, affichés pour « Tous ».</span></div>
-  <div class="wrap" style="max-height:none"><table class="t"><thead><tr><th>Famille</th><th class="n">Planifié</th><th class="n">dont réalisé</th><th class="n">Objectif équipe</th><th class="n">Écart</th><th>% objectif</th></tr></thead><tbody>${famRows}</tbody></table></div>
+  <div class="wrap"><table class="t"><thead><tr><th>Famille</th><th class="n">Planifié</th><th class="n">dont réalisé</th><th class="n">Objectif équipe</th><th class="n">Écart</th><th>% objectif</th></tr></thead><tbody>${famRows}</tbody></table></div>
   <div class="sec"><h3>Par agent · unités par famille</h3><button class="btn" data-copy="tAg">Copier pour Excel</button></div>
-  <div class="wrap" style="max-height:none"><table class="t" id="tAg"><thead><tr><th>Agent</th><th class="n">Jours d'absence</th><th class="n">dont congés</th><th class="n">Demi-j. activité</th>${fams.map(f=>`<th class="n">${esc(f.nom)}</th>`).join('')}</tr></thead><tbody>${agRows}</tbody></table></div>
+  <div class="wrap"><table class="t" id="tAg"><thead><tr><th>Agent</th><th class="n">Jours d'absence</th><th class="n">dont congés</th><th class="n">Demi-j. activité</th>${fams.map(f=>`<th class="n">${esc(f.nom)}</th>`).join('')}</tr></thead><tbody>${agRows}</tbody></table></div>
   <div class="sec"><h3>Détail par code · année ${cfg.annee}</h3><label class="muted" style="font-size:13px">Famille <select id="tbFam">${fams.map(f=>`<option ${f.nom===fam?'selected':''}>${esc(f.nom)}</option>`).join('')}</select></label><button class="btn" data-copy="tCode">Copier pour Excel</button></div>
-  <div class="wrap" style="max-height:none"><table class="t" id="tCode"><thead><tr><th>Code</th><th>Libellé</th>${MC.map(m=>`<th class="n">${m}</th>`).join('')}<th class="n">Total</th><th class="n">Objectif</th><th class="n">%</th></tr></thead><tbody>${codeRows}</tbody></table></div>`;
+  <div class="wrap"><table class="t" id="tCode"><thead><tr><th>Code</th><th>Libellé</th>${MC.map(m=>`<th class="n">${m}</th>`).join('')}<th class="n">Total</th><th class="n">Objectif</th><th class="n">%</th></tr></thead><tbody>${codeRows}</tbody></table></div>`;
 };
 function tbFocus(E,ag,per,LIST,team){
   const ags=LIST;const pl=per?MOIS[per-1]:'année '+cfg.annee;
