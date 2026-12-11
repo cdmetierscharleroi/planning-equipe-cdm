@@ -192,13 +192,13 @@ function bdGreet(){if(!cfg||!ready)return;const k='cdm-bd-'+TODAY;let seen={};tr
   const me=myAgent();
   if(me&&bdOn(me,TODAY)&&!seen.me){seen.me=1;bdParty(me)}
   const L=agents().filter(o=>o.id!==me?.id&&bdOn(o,TODAY));
-  if(L.length&&!seen.team){seen.team=1;alertShow('bd',`🎂 Aujourd'hui, c'est l'anniversaire de ${L.map(o=>o.nom).join(', ').replace(/, ([^,]*)$/,' et $1')} : pensez à le lui souhaiter !`,{kind:'ok',auto:15000})}
+  if(L.length&&!seen.team){seen.team=1;alertShow('bd',`🎂 Aujourd'hui, c'est l'anniversaire de ${L.map(o=>o.nom).join(', ').replace(/, ([^,]*)$/,' et $1')} : pense à le lui souhaiter !`,{kind:'ok',auto:15000})}
   try{localStorage.setItem(k,JSON.stringify(seen))}catch{}}
 function bdParty(a){let d=$('#bdDlg');if(!d){d=document.createElement('dialog');d.id='bdDlg';d.className='bddlg';document.body.append(d)}
   const real=TODAY.slice(0,4)+'-'+a.anniv,pren=String(a.nom).split(/\s+/)[0];
   d.innerHTML=`<div class="bdconf" aria-hidden="true">${Array.from({length:36},(_,i)=>`<i style="--x:${(i*37)%100}%;--d:${(i%7)*0.25}s;--c:${['#e30613','#f39200','#68c8f1','#5fb883','#c9b8e8','#ffd23f'][i%6]};--r:${(i*53)%360}deg"></i>`).join('')}</div>
    <div class="bdin"><div class="bdcake" aria-hidden="true">🎂</div><h2>Joyeux anniversaire, ${esc(pren)} !</h2>
-   <p>Toute l'équipe de la Cité des Métiers vous souhaite une très belle journée${real!==TODAY?` (et un joyeux anniversaire pour ${esc(fmt(real,{weekday:'long'}))})`:''}.</p>
+   <p>Toute l'équipe de la Cité des Métiers te souhaite une très belle journée${real!==TODAY?` (et un joyeux anniversaire pour ${esc(fmt(real,{weekday:'long'}))})`:''}.</p>
    <button type="button" class="btn pri" data-bdok>Merci ! 🎉</button></div>`;
   d.querySelector('[data-bdok]').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.showModal()}
 
