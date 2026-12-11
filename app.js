@@ -1727,7 +1727,7 @@ async function pSave(){
 
 /* ---------- import Excel ---------- */
 let xData=null;
-function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>ko(new Error('Lecture Excel indisponible'));document.head.appendChild(s)})}
+function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='vendor/xlsx-0.18.5.full.min.js';s.integrity='sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw';s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>ko(new Error('Lecture Excel indisponible'));document.head.appendChild(s)})}
 const ser=v=>{if(typeof v!=='number')return null;const d=new Date(Math.round((v-25569)*864e5));return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())};
 async function xRead(file){
   const r=$('#xRes');r.textContent='Lecture du fichier…';$('#xGo').disabled=true;xData=null;
