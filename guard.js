@@ -18,7 +18,7 @@
     var d=document.createElement('div');
     d.style.cssText='font:16px/1.5 system-ui,sans-serif;max-width:520px;margin:40px auto;padding:24px;border:1px solid #d6dce5;border-radius:12px;background:#fff;color:#14233a;text-align:center';
     var h=document.createElement('h1');h.textContent='Planning d’équipe CDM';h.style.cssText='font-size:20px;margin:0 0 10px';
-    var p=document.createElement('p');p.textContent='Pour votre sécurité, le planning ne peut pas s’afficher à l’intérieur de ce site.';
+    var p=document.createElement('p');p.textContent='Pour ta sécurité, le planning ne peut pas s’afficher à l’intérieur de ce site.';
     var a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent='Ouvrir le planning dans un nouvel onglet';
     a.style.cssText='display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:#e30613;color:#fff;text-decoration:none;font-weight:700';
     d.appendChild(h);d.appendChild(p);d.appendChild(a);document.body.appendChild(d);

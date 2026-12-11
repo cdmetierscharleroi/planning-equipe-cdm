@@ -44,7 +44,7 @@
 
 
 <dialog id="horDlg" style="width:min(760px,96vw)"><div style="padding:18px;display:grid;gap:12px"><h3 id="horT"></h3><p class="muted" style="margin:0;font-size:13px">Chaque semaine, l'app ajoute automatiquement ces informations aux demi-journées. Une exception se fait directement dans la case concernée du planning (autre lieu, activité encodée, ou « Ne pas appliquer l'horaire type »).</p><div id="horB"></div>
-<div class="dact"><button type="button" class="btn" id="horAdd">+ Nouvel horaire à partir d'une date</button><button type="button" class="btn pri" id="horOk">Terminé</button></div><p class="muted" style="margin:0;font-size:12px">N'oubliez pas ensuite « Enregistrer les paramètres ».</p></div></dialog>
+<div class="dact"><button type="button" class="btn" id="horAdd">+ Nouvel horaire à partir d'une date</button><button type="button" class="btn pri" id="horOk">Terminé</button></div><p class="muted" style="margin:0;font-size:12px">N'oublie pas ensuite « Enregistrer les paramètres ».</p></div></dialog>
 <dialog id="icsDlg" style="width:min(560px,96vw)"><form id="icsForm" method="dialog" style="padding:18px;display:grid;gap:12px">
 <h3 style="display:flex;align-items:center;gap:8px;margin:0"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M12 13v5M9.5 15.5L12 18l2.5-2.5"/></svg>Mon planning dans Outlook</h3>
 <p class="muted" style="margin:0;font-size:13px">L'app crée un fichier agenda (.ics) avec les activités, lieux et absences de l'agent. Outlook l'importe en quelques clics.</p>
@@ -61,9 +61,9 @@
 <div id="icsPrev" class="icprev"></div>
 <div id="icsMsg" class="muted" style="font-size:13px;min-height:18px" role="status"></div>
 <details class="ichelp"><summary>Comment l'ajouter dans Outlook ?</summary>
-<ol><li><b>Outlook sur le web / nouvel Outlook</b> : Calendrier → <b>Ajouter un calendrier</b> → <b>Charger à partir d'un fichier</b> → choisissez le fichier .ics → choisissez le calendrier de destination → Importer.</li>
-<li><b>Outlook classique (Windows)</b> : Fichier → Ouvrir et exporter → <b>Importer/Exporter</b> → « Importer un fichier iCalendar (.ics) » → choisissez le fichier → <b>Ouvrir en tant que nouveau calendrier</b> (conseillé) ou Importer.</li></ol>
-<p><b>Conseil :</b> importez-le dans un calendrier séparé « Planning CDM ». Le fichier est une photo du planning au moment du téléchargement : s'il change, supprimez ce calendrier et importez un nouveau fichier.</p></details>
+<ol><li><b>Outlook sur le web / nouvel Outlook</b> : Calendrier → <b>Ajouter un calendrier</b> → <b>Charger à partir d'un fichier</b> → choisis le fichier .ics → choisis le calendrier de destination → Importer.</li>
+<li><b>Outlook classique (Windows)</b> : Fichier → Ouvrir et exporter → <b>Importer/Exporter</b> → « Importer un fichier iCalendar (.ics) » → choisis le fichier → <b>Ouvrir en tant que nouveau calendrier</b> (conseillé) ou Importer.</li></ol>
+<p><b>Conseil :</b> importe-le dans un calendrier séparé « Planning CDM ». Le fichier est une photo du planning au moment du téléchargement : s'il change, supprime ce calendrier et importe un nouveau fichier.</p></details>
 <div class="dact"><span></span><button type="button" class="btn" id="icsCancel">Fermer</button><button type="button" class="btn pri" id="icsGo">Télécharger le fichier .ics</button></div></form></dialog>
 <dialog id="qsDlg" class="qsd" aria-label="Recherche rapide"><div class="qsw"><div class="qsi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="qsIn" type="search" placeholder="Un agent, un code (TEL, EI-ORI1…), une date (12 mars, demain)…" autocomplete="off" role="combobox" aria-controls="qsRes" aria-expanded="true"><kbd>Échap</kbd></div><div id="qsRes" class="qsr" role="listbox"></div><p class="qsh muted">↑ ↓ pour choisir · Entrée pour ouvrir</p></div></dialog>
 <dialog id="kbDlg" style="width:min(520px,96vw)"><div style="padding:18px"><h3 style="margin:0 0 10px">Raccourcis clavier</h3>
@@ -82,7 +82,7 @@
 <nav id="bnav" class="bnav" aria-label="Navigation rapide"></nav>
 <dialog id="remDlg" class="remd" aria-labelledby="remT"><div class="remw">
 <div class="remh"><h3 id="remT">Absence imprévue et remplacements</h3><button type="button" class="btn" id="remX" aria-label="Fermer">✕</button></div>
-<p class="muted rems">Indiquez l'absence : l'app retrouve les activités prévues pendant cette période et propose qui peut les reprendre.</p>
+<p class="muted rems">Indique l'absence : l'app retrouve les activités prévues pendant cette période et propose qui peut les reprendre.</p>
 <div class="remf">
  <label>Agent absent<select id="remAg"></select></label>
  <label>Du<span class="remdt"><input type="date" id="remD1" data-rng="s"><select id="remM1"><option value="M">matin</option><option value="A">après-midi</option></select></span></label>
@@ -115,6 +115,6 @@
   </form>
 </dialog>
 
-<script src="app.js?v=6766184284"></script>
+<script src="app.js?v=03577495d2"></script>
 </body>
 </html>

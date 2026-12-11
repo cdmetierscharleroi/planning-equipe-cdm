@@ -176,8 +176,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{const i=e.target;if(i.matches?.('[data-mpall]')){const box=i.closest('.mp');box.querySelectorAll('.mpl2 input').forEach(x=>x.checked=i.checked);mpSync(box);return}if(i.matches?.('.mpl2 input'))mpSync(i.closest('.mp'))});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.mpp').forEach(x=>x.hidden=true)});
-const emptyNote=()=>ready&&!plan.size?`<div class="note">Aucun planning encodé pour ${cfg.annee}. Pour reprendre votre fichier Excel, allez dans <a href="#parametres">Paramètres</a> → « Importer depuis Excel ». Sinon, cliquez sur une case pour encoder.</div>`:'';
-const roNote=()=>canW?'':`<div class="note">Vous consultez le planning (consultation seule). L'encodage est réservé aux personnes désignées.</div>`;
+const emptyNote=()=>ready&&!plan.size?`<div class="note">Aucun planning encodé pour ${cfg.annee}. Pour reprendre ton fichier Excel, va dans <a href="#parametres">Paramètres</a> → « Importer depuis Excel ». Sinon, clique sur une case pour encoder.</div>`:'';
+const roNote=()=>canW?'':`<div class="note">Tu consultes le planning (consultation seule). L'encodage est réservé aux personnes désignées.</div>`;
 
 document.addEventListener('mouseover',e=>{const c=e.target.closest?.('#tBi td,#tBi th');const t=$('#tBi');if(!t)return;t.querySelectorAll('.hc').forEach(x=>x.classList.remove('hc'));if(!c||c.cellIndex<2)return;const i=c.cellIndex;t.querySelectorAll('tr').forEach(r=>r.cells[i]?.classList.add('hc'))});
 
@@ -206,11 +206,11 @@ function mjWith(a,s){
   if(!isWork(s))return `<section class="mjc"><h4>Avec moi</h4><p class="muted" style="margin:0">${esc(FER[s]||'Jour non ouvré')}.</p></section>`;
   const O=agents().filter(o=>o.id!==a.id);
   const part=dj=>{const e=eff(a.id,s,dj),lbl=dj==='M'?'Matin':'Après-midi';
-    if(e.ab||e.pI||!e.x.length)return `<div class="mjw"><p class="mjwh">${dji(dj,14)} ${lbl}</p><p class="muted mjwl">${e.ab||e.pI?'Vous n\'êtes pas en activité.':'Rien d\'encodé pour vous.'}</p></div>`;
+    if(e.ab||e.pI||!e.x.length)return `<div class="mjw"><p class="mjwh">${dji(dj,14)} ${lbl}</p><p class="muted mjwl">${e.ab||e.pI?'Tu n\'es pas en activité.':'Rien d\'encodé pour toi.'}</p></div>`;
     const mine=new Set(e.x.map(x=>x.code)),same=[],here=[];
     O.forEach(o=>{const f=eff(o.id,s,dj);if(f.ab||f.pI||!f.x.length)return;const c=f.x.map(x=>x.code).filter(c=>mine.has(c));if(c.length)same.push(`<b>${esc(o.nom)}</b> <span class="muted">(${esc(c.join(', '))})</span>`);else if(f.lieu===e.lieu)here.push(esc(o.nom))});
     return `<div class="mjw"><p class="mjwh">${dji(dj,14)} ${lbl} · <span class="lieu" style="background:${lieuBg(e.lieu)}">${esc(e.lieu)}</span></p>
-      ${same.length?`<p class="mjwl">Même activité : ${same.join(', ')}</p>`:'<p class="mjwl muted">Personne d\'autre sur votre activité.</p>'}
+      ${same.length?`<p class="mjwl">Même activité : ${same.join(', ')}</p>`:'<p class="mjwl muted">Personne d\'autre sur ton activité.</p>'}
       ${here.length?`<details class="mjwd"><summary>Aussi ${e.lieu==='TAD'?'en TAD':'sur place ('+esc(e.lieu)+')'} : ${here.length} collègue${here.length>1?'s':''}</summary><p class="mjwl">${here.join(', ')}</p></details>`:''}</div>`};
   const abs=O.filter(o=>['M','A'].some(dj=>{const f=eff(o.id,s,dj);return f.ab&&!f.pI&&!isInact(f.x[0]?.code||'')})).map(o=>esc(o.nom));
   return `<section class="mjc"><h4>Avec moi <span class="muted">${s===TODAY?'aujourd\'hui':esc(fmt(s,{weekday:'long',day:'numeric'}))}</span></h4>${part('M')}${part('A')}
@@ -224,7 +224,7 @@ function mjNext(a,s){
   const G=[];g.forEach(e=>{const p=G[G.length-1];if(p&&e.abs&&p.abs&&p.code===e.code&&p.dj==='J'&&e.dj==='J'&&nextWork(p.to||p.d,1)===e.d){p.to=e.d;return}G.push(e)});
   const items=G.slice(0,7).map(e=>{const when=e.to?`du ${esc(fmt(e.d,{day:'numeric',month:'short'}))} au ${esc(fmt(e.to,{day:'numeric',month:'short'}))}`:`${esc(fmt(e.d,{weekday:'short',day:'numeric',month:'short'}))} · ${e.dj==='J'?'journée':e.dj==='M'?'matin':'après-midi'}`;
     return `<li><button type="button" class="mjn" data-mjd="${e.d}"><span class="chip" style="background:${bg(e.code)}">${esc(e.code)}</span><span><b>${when}</b><small>${esc(e.abs?'Absence':(info(e.code)?.lib||''))}</small></span></button></li>`}).join('');
-  return `<section class="mjc"><h4>À venir <span class="muted">· 6 prochaines semaines</span></h4>${items?`<ul class="mjnl">${items}</ul>${G.length>7?`<p class="muted" style="font-size:12px;margin:6px 0 0">… et ${G.length-7} autre(s). <a href="#agenda" data-mjag="${esc(a.id)}">Voir mon agenda</a></p>`:''}`:'<p class="muted" style="margin:0">Pas d\'atelier, d\'événement ni d\'absence prévus.</p>'}<p class="muted" style="font-size:12px;margin:8px 0 0">Ateliers, séances, événements et absences. Touchez une ligne pour afficher ce jour.</p></section>`;
+  return `<section class="mjc"><h4>À venir <span class="muted">· 6 prochaines semaines</span></h4>${items?`<ul class="mjnl">${items}</ul>${G.length>7?`<p class="muted" style="font-size:12px;margin:6px 0 0">… et ${G.length-7} autre(s). <a href="#agenda" data-mjag="${esc(a.id)}">Voir mon agenda</a></p>`:''}`:'<p class="muted" style="margin:0">Pas d\'atelier, d\'événement ni d\'absence prévus.</p>'}<p class="muted" style="font-size:12px;margin:8px 0 0">Ateliers, séances, événements et absences. Touche une ligne pour afficher ce jour.</p></section>`;
 }
 /* ---------- orthographe uniforme des libellés (« Événements ») ---------- */
 let cfgFixed=false;
@@ -243,7 +243,7 @@ function sumSide(h){if(!h)return '';const m=h.match(/^<div class="sum"><b>(.*?)<
 function legendSide(){
   const B=(k,v,sw,t)=>`<button type="button" class="lg${ui.it&&ui.it.k===k&&ui.it.v===v?' on':''}" data-it="${k}|${esc(v)}" title="Filtrer sur « ${esc(t)} »"><span class="sw" style="background:${sw}"></span> ${esc(t)}</button>`;
   const g=Object.entries(GRP).filter(([k])=>k!=='A'),ab=cfg.absences||[],li=cfg.lieux||[];
-  return `<p class="sdlt">Légende · touchez pour filtrer</p>`+sda('lga','Activités',`<div class="legend">${g.map(([k,v])=>B('grp',k,v[0],v[1])).join('')}</div>`,true,g.length)
+  return `<p class="sdlt">Légende · touche pour filtrer</p>`+sda('lga','Activités',`<div class="legend">${g.map(([k,v])=>B('grp',k,v[0],v[1])).join('')}</div>`,true,g.length)
    +sda('lgb','Absences',`<div class="legend">${ab.map(a=>B('code',a.nom,PAL[a.coul],a.nom)).join('')}</div>`,false,ab.length)
    +sda('lgl','Lieux',`<div class="legend">${li.map(l=>B('lieu',l.nom,PAL[l.coul],l.nom)).join('')}</div>`,false,li.length)}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-sdt]'))return;PREF.sideMap={...(PREF.sideMap||{}),[sideKey()]:sideOn()};delete PREF.sideOff;savePref();body()});
@@ -268,7 +268,7 @@ function mjHalf(a,s,dj,big){
 }
 V.majournee=()=>{
   const a=myAgent();
-  if(!a)return `<div class="empty">Votre compte n'est relié à aucun agent du planning. ${canA?'Indiquez votre e-mail dans <a href="#parametres">Paramètres → Agents → « E-mail du compte »</a>.':'Demandez à l\'administrateur de relier votre compte.'}<br><br><a class="btn" href="#aujourdhui">Voir le planning du jour</a></div>`;
+  if(!a)return `<div class="empty">Ton compte n'est relié à aucun agent du planning. ${canA?'Indique ton e-mail dans <a href="#parametres">Paramètres → Agents → « E-mail du compte »</a>.':'Demande à l\'administrateur de relier ton compte.'}<br><br><a class="btn" href="#aujourdhui">Voir le planning du jour</a></div>`;
   const s=ui.mj||defDay(),nx=nextWork(s,1),wk=monday(s);
   const today=s===TODAY;
   const prenom=String(a.nom).split(/\s+/)[0];
@@ -281,7 +281,7 @@ V.majournee=()=>{
   ${mjChanges(a)}
   <div class="mjrow">
    <section class="mjc"><h4>${esc(fmt(nx,{weekday:'long',day:'numeric',month:'long'}))}</h4><div class="mjgrid sm">${mjHalf(a,nx,'M')}${mjHalf(a,nx,'A')}</div></section>
-   <section class="mjc"><h4>Ma semaine <span class="muted">du ${esc(fmt(wk,{day:'numeric',month:'long'}))}</span></h4><div class="mjwk">${week}</div><p class="muted" style="font-size:12px;margin:6px 0 0">Touchez un jour pour l'afficher ci-dessus.</p></section>
+   <section class="mjc"><h4>Ma semaine <span class="muted">du ${esc(fmt(wk,{day:'numeric',month:'long'}))}</span></h4><div class="mjwk">${week}</div><p class="muted" style="font-size:12px;margin:6px 0 0">Touche un jour pour l'afficher ci-dessus.</p></section>
   </div>
   <div class="mjrow">${mjWith(a,s)}${mjNext(a,s)}</div></div>`;
 };
@@ -311,7 +311,7 @@ V.aujourdhui=()=>{
   return emptyNote()+sideL(`
   ${ui.af?`<div class="fbar">Affichés : <b>${AF[ui.af]}</b> (${n[ui.af]}) <button type="button" class="btn" data-af="">Tout afficher</button></div>`:''}
   ${FER[s]?`<div class="note">Jour férié : ${esc(FER[s])}</div>`:''}
-  <div class="wrap"><table class="g wk" style="width:100%"><thead><tr><th class="ag">Agent</th><th style="width:45%">${dji('M')} Matin</th><th style="width:45%">${dji('A')} Après-midi</th></tr></thead><tbody>${rows||`<tr><td colspan="3" class="muted">Aucun agent dans ce cas.</td></tr>`}</tbody></table></div>`,`<div class="kpis kv">${K('pm','présents le matin')}${K('pa',"présents l'après-midi")}${K('tad',`en TAD <small>(${dji('M',11)} ${tm} · ${dji('A',11)} ${ta})</small>`)}${K('ab','absents (au moins une demi-journée)')}${K('in','inactivité (temps partiel)')}${K('ne','sans encodage')}</div><p class="muted ajh">${ui.af?'Touchez à nouveau le chiffre ou « Tout afficher » pour revoir tout le monde.':'Touchez un chiffre pour n\'afficher que ces agents.'}</p>`,'Chiffres du jour');
+  <div class="wrap"><table class="g wk" style="width:100%"><thead><tr><th class="ag">Agent</th><th style="width:45%">${dji('M')} Matin</th><th style="width:45%">${dji('A')} Après-midi</th></tr></thead><tbody>${rows||`<tr><td colspan="3" class="muted">Aucun agent dans ce cas.</td></tr>`}</tbody></table></div>`,`<div class="kpis kv">${K('pm','présents le matin')}${K('pa',"présents l'après-midi")}${K('tad',`en TAD <small>(${dji('M',11)} ${tm} · ${dji('A',11)} ${ta})</small>`)}${K('ab','absents (au moins une demi-journée)')}${K('in','inactivité (temps partiel)')}${K('ne','sans encodage')}</div><p class="muted ajh">${ui.af?'Touche à nouveau le chiffre ou « Tout afficher » pour revoir tout le monde.':'Touche un chiffre pour n\'afficher que ces agents.'}</p>`,'Chiffres du jour');
 };
 V.aujourdhui.ctl=()=>`<h2>${esc(fmt(ui.day,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</h2>
   <div class="grp"><button class="btn" data-go="day:-1" aria-label="Jour précédent">‹</button>${dnb('day')}<button class="btn" data-go="day:1" aria-label="Jour suivant">›</button></div>
@@ -348,7 +348,7 @@ V.mois=()=>{
       const inf=x.filter(z=>z.info).map(z=>z.info);
       return `<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}" title="${esc(tip)}">${lb}${c1}${inf.length?`<span class="mi">${esc(inf.join(' · '))}</span>`:''}</td>`;
     }).join(''):`<td class="off n"></td>`).join('')}</tr>`).join('');
-  return emptyNote()+legend()+`<div class="wrap"><table class="g mo"><thead><tr><th class="ag" rowspan="2">Agent</th>${head}</tr><tr>${head2}</tr></thead><tbody>${rows}</tbody></table></div><p class="muted" style="font-size:13px">Barre de couleur au-dessus d'une case = lieu inhabituel. Pastille ou barre en pointillé = issue de l'horaire type de l'agent. Touchez une date en haut pour ouvrir sa semaine. Survolez une case pour le détail, cliquez pour modifier.</p>`;
+  return emptyNote()+legend()+`<div class="wrap"><table class="g mo"><thead><tr><th class="ag" rowspan="2">Agent</th>${head}</tr><tr>${head2}</tr></thead><tbody>${rows}</tbody></table></div><p class="muted" style="font-size:13px">Barre de couleur au-dessus d'une case = lieu inhabituel. Pastille ou barre en pointillé = issue de l'horaire type de l'agent. Touche une date en haut pour ouvrir sa semaine. Survole une case pour le détail, clique pour modifier.</p>`;
 };
 V.mois.ctl=()=>`<h2>${MOIS[ui.month-1]} ${cfg.annee}</h2>
   <div class="grp"><button class="btn" data-go="month:-1" aria-label="Mois précédent">‹</button>${dnb('month')}<button class="btn" data-go="month:1" aria-label="Mois suivant">›</button></div>${search()}`;
@@ -447,7 +447,7 @@ function pzAlertsHtml(){const {L,C}=pzAlerts(),n=L.length+C.length;
   return `<details class="pzal" ${PZ.alOpen===true?'open':''}><summary>${svg('<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',16)} <b>À vérifier</b> <span class="dcn">${n}</span></summary><ul>
   ${C.slice(0,30).map(x=>`<li><span class="cv cv-${x.st}">${x.n}/${x.m}</span> ${d(x.s,x.dj)} · <b>${esc(x.t)}</b> : ${x.n?'en dessous du minimum':'personne n\'est prévu'}</li>`).join('')}
   ${L.slice(0,30).map(x=>`<li><span class="cv cv-mid">!</span> ${d(x.s,x.dj)} · <b>${esc(x.a.nom)}</b> : ${esc(x.msg)}</li>`).join('')}
-  ${n>60?`<li class="muted">… et d'autres. Réduisez la période ou les agents affichés.</li>`:''}</ul></details>`}
+  ${n>60?`<li class="muted">… et d'autres. Réduis la période ou les agents affichés.</li>`:''}</ul></details>`}
 document.addEventListener('toggle',e=>{if(e.target.matches?.('details.pzal'))PZ.alOpen=e.target.open},true);
 ui.dOpen={};
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details[data-dk]'))ui.dOpen[d.dataset.dk]=d.open},true);
@@ -455,7 +455,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dall]');if
 document.addEventListener('click',e=>{const s=e.target.closest('details.dvide>summary');if(s)e.preventDefault()});
 V.accueil=()=>{const s=ui.day;
   if(!isWork(s))return `<div class="empty">${esc(fmt(s))} : ${esc(FER[s]||'jour non ouvré')}.</div>`;
-  return emptyNote()+`<div class="dtools"><button type="button" class="btn" data-dall="1">Tout déplier</button><button type="button" class="btn" data-dall="0">Tout replier</button><span class="muted">Touchez un intitulé pour voir le détail.</span></div><div class="dgrid">${dHalf(s,'M')}${dHalf(s,'A')}</div>`};
+  return emptyNote()+`<div class="dtools"><button type="button" class="btn" data-dall="1">Tout déplier</button><button type="button" class="btn" data-dall="0">Tout replier</button><span class="muted">Touche un intitulé pour voir le détail.</span></div><div class="dgrid">${dHalf(s,'M')}${dHalf(s,'A')}</div>`};
 V.accueil.ctl=()=>`<h2>${esc(fmt(ui.day,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</h2>
   <div class="grp"><button class="btn" data-go="day:-1" aria-label="Jour précédent">‹</button>${dnb('day')}<button class="btn" data-go="day:1" aria-label="Jour suivant">›</button></div>
   ${search()}${canW?`<button type="button" class="btn rmb" data-rem="">${svg('<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',16)} Absence imprévue</button>`:''}`;
@@ -538,7 +538,7 @@ V.agenda=()=>{
   const mini=(s,dj)=>{const e=eff(id,s,dj);const c=e.x[0]?grpX(e.x).map(g=>chipG(g)).join(''):e.pI?`<span class="chip virt" style="background:${bg(INACT())}">${esc(INACT())}</span>`:'<span class="muted">·</span>';
     const l=!e.ab&&e.lieu&&e.lieu!==e.a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${esc(e.lieu)}</span>`:'';const inf=e.x.filter(z=>z.info).map(z=>z.info);return `<div class="mm"><span class="mk" title="${dj==='M'?'Matin':'Après-midi'}">${dji(dj,12)}</span>${c}${l}${inf.length?`<span class="mi">${esc(inf.join(' · '))}</span>`:''}</div>`};
   return emptyNote()+sideL(`<div class="wrap"><table class="agm"><thead><tr>${['Lundi','Mardi','Mercredi','Jeudi','Vendredi'].map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${weeks.map(w=>`<tr>${[0,1,2,3,4].map(i=>{const s=addD(w,i),inm=s.slice(0,7)===first.slice(0,7);
-    return `<td class="${inm?'':'out'}${s===TODAY?' today':''}${isWork(s)?'':' fer'}" ${inm?`data-agweek="${w}" data-agd="${s}" tabindex="0" title="Voir la semaine"`:''}><div class="dn">${+s.slice(8)}${inm?cake(AG[id],s):''}${FER[s]&&inm?` <small>${esc(FER[s])}</small>`:''}</div>${inm&&isWork(s)?mini(s,'M')+mini(s,'A'):''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="muted hint" style="margin-top:8px">Touchez un jour pour voir sa semaine en détail.</p>`,agSummary(id,all,true),'Résumé');
+    return `<td class="${inm?'':'out'}${s===TODAY?' today':''}${isWork(s)?'':' fer'}" ${inm?`data-agweek="${w}" data-agd="${s}" tabindex="0" title="Voir la semaine"`:''}><div class="dn">${+s.slice(8)}${inm?cake(AG[id],s):''}${FER[s]&&inm?` <small>${esc(FER[s])}</small>`:''}</div>${inm&&isWork(s)?mini(s,'M')+mini(s,'A'):''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="muted hint" style="margin-top:8px">Touche un jour pour voir sa semaine en détail.</p>`,agSummary(id,all,true),'Résumé');
 };
 V.agenda.ctl=()=>{const g=agState(),a=AG[g.id];
   const title=g.mode==='w'?`Semaine du ${fmt(g.week,{day:'numeric',month:'long'})} au ${fmt(addD(g.week,4),{day:'numeric',month:'long'})}`:`${MOIS[g.month-1]} ${cfg.annee}`;
@@ -609,7 +609,7 @@ function pzDays(){
   const y=cfg.annee,n=new Date(y,ui.month,0).getDate();return [...Array(n)].map((_,i)=>y+'-'+pad(ui.month)+'-'+pad(i+1)).filter(s=>{const w=pd(s).getDay();return w>0&&w<6});
 }
 function brushHtml(){const b=PZ.brush;
-  if(!b)return '<span class="muted">Choisissez un code, un lieu ou la gomme dans la palette.</span>';
+  if(!b)return '<span class="muted">Choisis un code, un lieu ou la gomme dans la palette.</span>';
   if(b.t==='erase')return `<span class="bz er">${svg('<path d="M20 20H8l-5-5 10-10 8 8-5 5"/><path d="M6 11l7 7"/>',18)} Gomme</span><span class="muted">vide les demi-journées</span>`;
   if(b.t==='lieu')return `<span class="lieu bz" style="background:${lieuBg(b.v)}">${esc(b.v)}</span><span class="muted">lieu de la demi-journée</span>`;
   const i=info(b.code);return `<span class="chip bz" style="background:${bg(b.code)}">${esc(b.code)}</span><span class="bl">${esc(i?.lib||'')}${i?.abs?' <span class="muted">(absence)</span>':''}</span>`}
@@ -622,7 +622,7 @@ function palList(){
   const pc=c=>`<button type="button" class="pk${on('code',c.code)}${one&&!canDo(one,c.code)?' na':''}" data-pb="code|${esc(c.code)}" title="${esc(c.lib)}"><span class="chip" style="background:${bg(c.code)}">${esc(c.code)}</span><span class="pl">${esc(c.lib)}</span></button>`;
   let h='';PZ.open=PZ.open||{rec:true,lieu:true};
   const LX=(cfg.lieux||[]).filter(l=>!qw.length||qw.every(x=>norm(l.nom+' lieu').split(/[^a-z0-9]+/).some(y=>y.startsWith(x))));
-  if(LX.length)h+=`<details class="pgd plieu" data-pgk="lieu" ${q||PZ.open.lieu?'open':''}><summary class="ps">${svg('<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',16)} Lieu<span class="preq">à préciser</span><span class="pgn">${LX.length}</span><span class="pgc">${svg('<path d="M6 9l6 6 6-6"/>',16)}</span></summary><p class="plh">Indiquez où se trouve l'agent s'il n'est pas à son lieu habituel. Le pinceau « lieu » change seulement le lieu de la demi-journée, sans toucher aux activités.</p><div class="ptools plx">${LX.map(l=>`<button type="button" class="pk${on('lieu',l.nom)}" data-pb="lieu|${esc(l.nom)}"><span class="lieu" style="background:${lieuBg(l.nom)}">${esc(l.nom)}</span></button>`).join('')}</div></details>`;
+  if(LX.length)h+=`<details class="pgd plieu" data-pgk="lieu" ${q||PZ.open.lieu?'open':''}><summary class="ps">${svg('<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',16)} Lieu<span class="preq">à préciser</span><span class="pgn">${LX.length}</span><span class="pgc">${svg('<path d="M6 9l6 6 6-6"/>',16)}</span></summary><p class="plh">Indique où se trouve l'agent s'il n'est pas à son lieu habituel. Le pinceau « lieu » change seulement le lieu de la demi-journée, sans toucher aux activités.</p><div class="ptools plx">${LX.map(l=>`<button type="button" class="pk${on('lieu',l.nom)}" data-pb="lieu|${esc(l.nom)}"><span class="lieu" style="background:${lieuBg(l.nom)}">${esc(l.nom)}</span></button>`).join('')}</div></details>`;
   const grp=(k,title,L)=>{const op=q||PZ.open[k];return `<details class="pgd" data-pgk="${esc(k)}" ${op?'open':''}><summary class="ps">${title}<span class="pgn">${L.length}</span><span class="pgc">${svg('<path d="M6 9l6 6 6-6"/>',16)}</span></summary><div class="pg">${L.map(pc).join('')}</div></details>`};
   const rec=RECENT.filter(c=>info(c)&&!isOff(c)).map(c=>({code:c,lib:info(c).lib,fam:info(c).fam})).filter(m);
   if(rec.length&&!q)h+=grp('rec','Récents',rec);
@@ -650,7 +650,7 @@ V.encoder=()=>{
   const seg=(k,t)=>`<button type="button" class="btn${PZ.scope===k?' pri':''}" data-pzs="${k}">${t}</button>`;
   return `<div class="pz">
   <aside class="pal" aria-label="Palette">
-    <div class="psrch"><label for="palQ" class="pt" style="display:block;margin-bottom:4px">Rechercher une activité</label><input id="palQ" type="search" placeholder="Tapez : entretien, atelier, tel, congé…" value="${esc(PZ.q)}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="palSug" aria-autocomplete="list"><div id="palSug" class="psug" role="listbox" hidden></div></div>
+    <div class="psrch"><label for="palQ" class="pt" style="display:block;margin-bottom:4px">Rechercher une activité</label><input id="palQ" type="search" placeholder="Tape : entretien, atelier, tel, congé…" value="${esc(PZ.q)}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="palSug" aria-autocomplete="list"><div id="palSug" class="psug" role="listbox" hidden></div></div>
     <div class="pbrush"><div class="pbh"><span class="pt">Pinceau</span><div id="pzBrush" class="pbv">${brushHtml()}</div></div>
      <input id="pzInfo" class="pinf2" value="${esc(PZ.info)}" placeholder="Info facultative : salle, partenaire…" aria-label="Info ajoutée (facultatif)" autocomplete="off">
      <div class="seg2" role="group" aria-label="Mode"><button type="button" data-pzm="add" class="${PZ.mode==='add'?'on':''}" title="Ajoute l'activité à ce qui est déjà dans la case">Ajouter</button><button type="button" data-pzm="rep" class="${PZ.mode==='rep'?'on':''}" title="Remplace tout le contenu de la case">Remplacer</button></div></div>
@@ -662,14 +662,14 @@ V.encoder=()=>{
      <div class="grp"><button class="btn" data-pzn="-1" aria-label="Précédent">‹</button>${dnb('pz')}<button class="btn" data-pzn="1" aria-label="Suivant">›</button></div>
      <b class="ptt">${esc(pzTitle())}</b>${agPick('q','Agents')}
      ${canW?`<button type="button" class="btn rmb" data-rem="">${svg('<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',16)} Absence imprévue</button>`:''}<button type="button" class="btn" id="pzUndo" ${PZ.undo.length?'':'disabled'}>${svg('<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',16)} Annuler</button></div>
-    <div id="pzMsg" class="pmsg" aria-live="polite">${esc(PZ.msg)||'Touchez une case pour appliquer le pinceau · glissez avec la souris pour en peindre plusieurs · touchez un jour, « Matin »/« Ap.-midi » ou un nom pour toute la ligne ou la colonne.'}</div>
+    <div id="pzMsg" class="pmsg" aria-live="polite">${esc(PZ.msg)||'Touche une case pour appliquer le pinceau · glisse avec la souris pour en peindre plusieurs · touche un jour, « Matin »/« Ap.-midi » ou un nom pour toute la ligne ou la colonne.'}</div>
     <div id="pzAl">${pzAlertsHtml()}</div>
     <div class="wrap pwrap" id="pgrid" style="--bc:${PZ.brush?.t==='code'?bg(PZ.brush.code):PZ.brush?.t==='lieu'?lieuBg(PZ.brush.v):'#f39008'}">${pzGrid()}</div>
   </section></div>
   <details class="rep" id="cwBox" ${CW.open?'open':''}><summary>${svg('<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',18)}&nbsp;Copier une semaine vers d'autres semaines</summary>${cwForm()}</details>
   <details class="rep"><summary>Encodage répétitif : une période, « chaque mardi »…</summary>${encForm()}</details>`;
 };
-V.encoder.ctl=()=>`<h2>Encoder le planning</h2><span class="muted" style="font-size:14px;max-width:560px">Choisissez un code dans la palette, puis touchez les demi-journées. Tout est enregistré aussitôt et visible par l'équipe.</span>`;
+V.encoder.ctl=()=>`<h2>Encoder le planning</h2><span class="muted" style="font-size:14px;max-width:560px">Choisis un code dans la palette, puis touche les demi-journées. Tout est enregistré aussitôt et visible par l'équipe.</span>`;
 function pzSetBrush(b){PZ.brush=b;$('#pzBrush').innerHTML=brushHtml();$('#palList').innerHTML=palList();document.querySelectorAll('.ptools .pk').forEach(x=>x.classList.toggle('on',x.dataset.pb===(b.t==='erase'?'erase|':b.t==='lieu'?'lieu|'+b.v:'code|'+b.code)));
   pzRefresh();$('#pgrid').style.setProperty('--bc',b.t==='code'?bg(b.code):b.t==='lieu'?lieuBg(b.v):'#f39008')}
 function pzNext(c,a){ // nouvelle valeur d'une demi-journée selon le pinceau ; undefined = inchangé
@@ -682,7 +682,7 @@ function pzNext(c,a){ // nouvelle valeur d'une demi-journée selon le pinceau ; 
   cur.a.push(it);return cur;
 }
 async function pzApply(cells){
-  if(!PZ.brush){pzMsg('Choisissez d\'abord un code, un lieu ou la gomme dans la palette.',true);return}
+  if(!PZ.brush){pzMsg('Choisis d\'abord un code, un lieu ou la gomme dans la palette.',true);return}
   if(PZ.busy)return;
   const groups=new Map(),undo=[],na=new Set();let n=0,skip=0;
   for(const {ag,s,dj} of cells){
@@ -700,7 +700,7 @@ async function pzApply(cells){
     PZ.undo.push(undo);if(PZ.undo.length>30)PZ.undo.shift();$('#pzUndo').disabled=false;
     if(PZ.brush.t==='code'){RECENT=[PZ.brush.code,...RECENT.filter(x=>x!==PZ.brush.code)].slice(0,10);try{localStorage.setItem('cdm-recent',JSON.stringify(RECENT))}catch{}}
     pzMsg(`✓ ${n} demi-journée(s) enregistrée(s)${skip?` · ${skip} déjà pleine(s) (4 activités)`:''}.${naT}`);
-  }catch{pzMsg('Une partie n\'a pas pu être enregistrée. Réessayez.',true)}
+  }catch{pzMsg('Une partie n\'a pas pu être enregistrée. Réessaie.',true)}
   PZ.busy=false;
 }
 async function pzUndo(){
@@ -753,7 +753,7 @@ function qsItems(q){const w=norm(q).split(/[^a-z0-9]+/).filter(Boolean),R=[];
   return R.slice(0,14)}
 let QS=[],qsI=0;
 function qsRender(){const q=$('#qsIn').value;QS=qsItems(q);qsI=Math.min(qsI,Math.max(0,QS.length-1));
-  $('#qsRes').innerHTML=QS.length?QS.map((r,i)=>`<button type="button" class="qso${i===qsI?' on':''}" role="option" aria-selected="${i===qsI}" data-qs="${i}">${r.chip?`<span class="chip" style="background:${bg(r.chip)}">${esc(r.chip)}</span>`:r.lieu?`<span class="lieu" style="background:${lieuBg(r.lieu)}">${esc(r.lieu)}</span>`:svg(r.ico,18)}<span class="qst"><b>${esc(r.t)}</b><small>${esc(r.s)}</small></span></button>`).join(''):`<p class="muted" style="padding:12px;margin:0">${q.trim()?'Aucun résultat.':'Tapez un nom, un code, un lieu ou une date.'}</p>`}
+  $('#qsRes').innerHTML=QS.length?QS.map((r,i)=>`<button type="button" class="qso${i===qsI?' on':''}" role="option" aria-selected="${i===qsI}" data-qs="${i}">${r.chip?`<span class="chip" style="background:${bg(r.chip)}">${esc(r.chip)}</span>`:r.lieu?`<span class="lieu" style="background:${lieuBg(r.lieu)}">${esc(r.lieu)}</span>`:svg(r.ico,18)}<span class="qst"><b>${esc(r.t)}</b><small>${esc(r.s)}</small></span></button>`).join(''):`<p class="muted" style="padding:12px;margin:0">${q.trim()?'Aucun résultat.':'Tape un nom, un code, un lieu ou une date.'}</p>`}
 function qsOpen(){if(!cfg||!loggedIn)return;const d=$('#qsDlg');if(d.open)return;$('#qsIn').value='';qsI=0;qsRender();d.showModal();$('#qsIn').focus()}
 function qsGo(i){const r=QS[i];if(!r)return;$('#qsDlg').close();r.go()}
 $('#qsBtn').addEventListener('click',qsOpen);
@@ -948,15 +948,15 @@ function bnav(rt){const it=[['majournee','Ma journée'],['aujourdhui',"Aujourd'h
 document.addEventListener('click',e=>{if(e.target.closest('[data-bmenu]'))$('#burger').click()});
 /* ---------- visite guidée ---------- */
 function tourSteps(){const S=[
-  {sel:'#nav a[href="#majournee"],#bnav a[href="#majournee"]',t:'Ma journée',x:'Votre page d\'accueil : où vous êtes et ce que vous faites aujourd\'hui, demain et cette semaine. Les changements faits par vos collègues y apparaissent aussi.'},
+  {sel:'#nav a[href="#majournee"],#bnav a[href="#majournee"]',t:'Ma journée',x:'Ta page d\'accueil : où tu es et ce que tu fais aujourd\'hui, demain et cette semaine. Les changements faits par tes collègues y apparaissent aussi.'},
   {sel:'#nav,#bnav',t:'Le menu',x:'Toutes les vues de l\'équipe : la journée, l\'agenda de l\'équipe, l\'agenda d\'un agent, le dispatch de l\'accueil, le tableau de bord et le bilan. Les chiffres, codes et lieux sont cliquables pour filtrer.'},
-  {sel:'#qsBtn',t:'Recherche rapide',x:'Tapez un nom, un code (TEL, EI-ORI1…), un lieu ou une date (« 12 mars », « demain ») pour y aller directement. Raccourci : Ctrl + K.'},
+  {sel:'#qsBtn',t:'Recherche rapide',x:'Tape un nom, un code (TEL, EI-ORI1…), un lieu ou une date (« 12 mars », « demain ») pour y aller directement. Raccourci : Ctrl + K.'},
   {sel:'#thSw',t:'Clair ou sombre',x:'Le soleil pour le thème clair, la lune pour le thème sombre.'},
-  {sel:'#aChip',t:'Votre compte',x:'Votre horaire type, votre planning dans Outlook, la taille de l\'affichage, la page d\'accueil, les raccourcis clavier et l\'aide.'}];
-  if(canW)S.push({sel:'#nav a[href="#encoder"]',t:'Encoder le planning',x:'Choisissez un code (pinceau), puis touchez ou glissez sur les demi-journées. Copiez une semaine entière, et surveillez les alertes « À vérifier ».'},
+  {sel:'#aChip',t:'Ton compte',x:'Ton horaire type, ton planning dans Outlook, la taille de l\'affichage, la page d\'accueil, les raccourcis clavier et l\'aide.'}];
+  if(canW)S.push({sel:'#nav a[href="#encoder"]',t:'Encoder le planning',x:'Choisis un code (pinceau), puis touche ou glisse sur les demi-journées. Copie une semaine entière, et surveille les alertes « À vérifier ».'},
     {sel:'#nav a[href="#historique"]',t:'Historique',x:'Qui a changé quoi et quand, avec « Rétablir » pour revenir en arrière.'});
   if(canA)S.push({sel:'#nav a[href="#parametres"]',t:'Paramètres',x:'Agents, horaires types, codes, couverture minimale des permanences, accès et sauvegarde.'});
-  S.push({sel:'#nav a[href="#aide"],#bnav [data-bmenu]',t:'Besoin d\'aide ?',x:'Le mode d\'emploi complet est dans « Aide ». Vous pouvez revoir cette visite depuis le menu de votre compte.'});
+  S.push({sel:'#nav a[href="#aide"],#bnav [data-bmenu]',t:'Besoin d\'aide ?',x:'Le mode d\'emploi complet est dans « Aide ». Tu peux revoir cette visite depuis le menu de ton compte.'});
   return S}
 let TS=[],ti=0;
 const tVis=el=>{if(!el)return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(el).visibility!=='hidden'};
@@ -1001,7 +1001,7 @@ function dispSync(){document.querySelectorAll('[data-dens]').forEach(x=>x.classL
 /* ---------- journal des modifications ---------- */
 const JR={ok:null,rows:[],days:30,loading:false,err:''};
 let SEEN=(()=>{try{return localStorage.getItem('cdm-seen')||''}catch{return ''}})();
-const whoName=em=>{if(!em)return 'inconnu';if(em===me.email)return 'vous';const a=(cfg?.agents||[]).find(x=>x.email&&x.email.trim().toLowerCase()===em);if(a)return a.nom;const p=em.split('@')[0].split(/[._-]+/)[0]||em;return p.charAt(0).toUpperCase()+p.slice(1)};
+const whoName=em=>{if(!em)return 'inconnu';if(em===me.email)return 'toi';const a=(cfg?.agents||[]).find(x=>x.email&&x.email.trim().toLowerCase()===em);if(a)return a.nom;const p=em.split('@')[0].split(/[._-]+/)[0]||em;return p.charAt(0).toUpperCase()+p.slice(1)};
 const cellTxt=c=>{if(!c)return '';const x=acts(c);return (x.map(z=>z.code).join(' + ')||'')+(c.l?(x.length?' · ':'')+c.l:'')};
 const cellChips=c=>{if(!c||(!acts(c).length&&!c.l))return '<span class="muted">vide</span>';return grpX(acts(c)).map(g=>chipG(g)).join('')+(c.l?` <span class="lieu" style="background:${lieuBg(c.l)}">${esc(c.l)}</span>`:'')};
 async function jrLoad(){if(!sb||JR.loading)return;JR.loading=true;
@@ -1020,29 +1020,29 @@ function chgSeen(){SEEN=new Date().toISOString();try{localStorage.setItem('cdm-s
 function chgApply(){const b=$('#body');if(!b||!CHG.size||!['aujourdhui','equipe','agenda'].includes(route))return;
   let n=0;b.querySelectorAll('[data-ag][data-d][data-dj]').forEach(td=>{const c=CHG.get(td.dataset.ag+'|'+td.dataset.d+'|'+td.dataset.dj);if(c){td.classList.add('chg');td.title=`Modifié par ${whoName(c.email)} le ${new Date(c.at).toLocaleString('fr-BE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} (avant : ${cellTxt(c.o)||'vide'})`;n++}});
   b.querySelectorAll('[data-agc]').forEach(h=>{const c=CHG.get(h.dataset.agc);if(c){h.classList.add('chg');n++}});
-  if(n&&!$('#chgBar')){const d=document.createElement('div');d.id='chgBar';d.className='chgbar';d.innerHTML=`<span class="chgdot"></span><b>${n}</b> demi-journée(s) modifiée(s) par des collègues depuis votre dernière visite (point orange).${canW?' <a href="#historique">Voir l\'historique</a>':''}<button type="button" class="btn" data-chgseen>J'ai vu</button>`;b.prepend(d)}}
+  if(n&&!$('#chgBar')){const d=document.createElement('div');d.id='chgBar';d.className='chgbar';d.innerHTML=`<span class="chgdot"></span><b>${n}</b> demi-journée(s) modifiée(s) par des collègues depuis ta dernière visite (point orange).${canW?' <a href="#historique">Voir l\'historique</a>':''}<button type="button" class="btn" data-chgseen>J'ai vu</button>`;b.prepend(d)}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-chgseen]'))chgSeen()});
 function mjChanges(a){if(!JR.ok)return '';const L=[...CHG.values()].filter(c=>c.ag===a.id).sort((x,y)=>x.s<y.s?-1:x.s>y.s?1:x.dj<y.dj?1:-1);
   const others=[...CHG.values()].filter(c=>c.ag!==a.id).length;
   if(!L.length&&!others)return '';
-  return `<section class="mjchg"><h4><span class="chgdot"></span> Depuis votre dernière visite</h4>
-   ${L.length?`<ul>${L.slice(0,12).map(c=>`<li><button type="button" class="lnk" data-mjd="${c.s}">${esc(fmt(c.s,{weekday:'short',day:'numeric',month:'short'}))} ${dji(c.dj,12)}</button> <span class="chgo">${cellChips(c.o)}</span> → ${cellChips(c.n)} <small class="muted">par ${esc(whoName(c.email))}</small></li>`).join('')}</ul>`:'<p class="muted" style="margin:0">Rien n\'a changé dans votre planning.</p>'}
+  return `<section class="mjchg"><h4><span class="chgdot"></span> Depuis ta dernière visite</h4>
+   ${L.length?`<ul>${L.slice(0,12).map(c=>`<li><button type="button" class="lnk" data-mjd="${c.s}">${esc(fmt(c.s,{weekday:'short',day:'numeric',month:'short'}))} ${dji(c.dj,12)}</button> <span class="chgo">${cellChips(c.o)}</span> → ${cellChips(c.n)} <small class="muted">par ${esc(whoName(c.email))}</small></li>`).join('')}</ul>`:'<p class="muted" style="margin:0">Rien n\'a changé dans ton planning.</p>'}
    <div class="mjchgf">${others?`<span class="muted">${others} autre(s) changement(s) dans l'équipe${canW?' · <a href="#historique">historique</a>':''}.</span>`:''}<button type="button" class="btn" data-chgseen>J'ai vu</button></div></section>`}
 /* vue Historique */
 ui.hi={ag:'',who:''};
 V.historique=()=>{
   if(JR.ok===null){jrLoad();return '<div class="empty">Chargement de l\'historique…</div>'}
-  if(JR.ok===false)return `<div class="note"><b>L'historique n'est pas encore activé.</b><br>${canA?'Dans Supabase → SQL Editor, exécutez une fois le fichier <b>journal-setup.sql</b> (fourni avec l\'app), puis rechargez la page.':'Demandez à l\'administrateur de l\'activer.'}<br><small class="muted">${esc(JR.err)}</small></div>`;
+  if(JR.ok===false)return `<div class="note"><b>L'historique n'est pas encore activé.</b><br>${canA?'Dans Supabase → SQL Editor, exécute une fois le fichier <b>journal-setup.sql</b> (fourni avec l\'app), puis recharge la page.':'Demande à l\'administrateur de l\'activer.'}<br><small class="muted">${esc(JR.err)}</small></div>`;
   const F=ui.hi,rows=JR.rows.filter(r=>(!F.ag||r.agent===F.ag)&&(!F.who||r.email===F.who));
   if(!rows.length)return `<div class="empty">Aucune modification ${F.ag||F.who?'pour ce filtre ':''}sur les ${JR.days} derniers jours.</div>`;
   let h='',day='';
   for(const r of rows.slice(0,300)){const d=r.at.slice(0,10);if(d!==day){day=d;h+=`<h4 class="hid">${esc(new Date(r.at).toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long'}))}${canW?` <button type="button" class="hsday" data-hsday="${d}">Sélectionner ce jour</button>`:''}</h4>`}
     const K=Object.keys(r.changes||{}).sort();const a=AG[r.agent];
-    h+=`<div class="hie${HS.has(String(r.id))?' hsel':''}"><div class="hih">${canW?`<input type="checkbox" class="hsc" data-hsel="${r.id}" data-hday="${d}" ${HS.has(String(r.id))?'checked':''} aria-label="Sélectionner cette modification">`:''}<span class="hit2">${esc(new Date(r.at).toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit'}))}</span><b>${esc(whoName(r.email))}</b> a modifié le planning de <b>${esc(a?.nom||r.agent)}</b> <span class="muted">(${K.length} demi-journée${K.length>1?'s':''})</span>${canW?`<button type="button" class="btn sm" data-hrest="${r.id}" title="Remettre ces demi-journées comme avant ce changement">↶ Rétablir</button>`:''}</div>
+    h+=`<div class="hie${HS.has(String(r.id))?' hsel':''}"><div class="hih">${canW?`<input type="checkbox" class="hsc" data-hsel="${r.id}" data-hday="${d}" ${HS.has(String(r.id))?'checked':''} aria-label="Sélectionner cette modification">`:''}<span class="hit2">${esc(new Date(r.at).toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit'}))}</span>${r.email===me.email?'<b>Tu</b> as modifié':`<b>${esc(whoName(r.email))}</b> a modifié`} le planning de <b>${esc(a?.nom||r.agent)}</b> <span class="muted">(${K.length} demi-journée${K.length>1?'s':''})</span>${canW?`<button type="button" class="btn sm" data-hrest="${r.id}" title="Remettre ces demi-journées comme avant ce changement">↶ Rétablir</button>`:''}</div>
     <ul>${K.slice(0,8).map(k=>{const c=r.changes[k],s=r.mois+'-'+k.slice(0,2);return `<li><span class="hidt">${esc(fmt(s,{weekday:'short',day:'numeric',month:'short'}))} ${dji(k[2],12)}</span><span class="chgo">${cellChips(c.o)}</span><span class="muted">→</span>${cellChips(c.n)}</li>`}).join('')}${K.length>8?`<li class="muted">… et ${K.length-8} autre(s)</li>`:''}</ul></div>`}
   const shown=rows.slice(0,300).map(r=>String(r.id)),nSel=shown.filter(i=>HS.has(i)).length;
-  return `<p class="muted hint">Chaque enregistrement du planning est noté ici : qui, quand, avant → après. « Rétablir » remet les demi-journées comme avant, si personne ne les a modifiées depuis.${canW?' Pour annuler plusieurs modifications d\'un coup (des essais, par exemple), cochez-les puis « Rétablir la sélection ».':''}</p>
-  ${canW?`<div class="hsbar${nSel?' on':''}"><span>${nSel?`<b>${nSel}</b> modification${nSel>1?'s':''} sélectionnée${nSel>1?'s':''}`:'Aucune modification sélectionnée'}</span><button type="button" class="btn sm" data-hsall>Tout sélectionner (${shown.length})</button>${nSel?`<button type="button" class="btn sm" data-hsnone>Tout désélectionner</button><button type="button" class="btn sm pri" data-hsgo>↶ Rétablir la sélection</button>`:''}</div>`:''}${h}${rows.length>300?'<p class="muted">Seules les 300 dernières modifications sont affichées : filtrez par agent ou par personne.</p>':''}`;
+  return `<p class="muted hint">Chaque enregistrement du planning est noté ici : qui, quand, avant → après. « Rétablir » remet les demi-journées comme avant, si personne ne les a modifiées depuis.${canW?' Pour annuler plusieurs modifications d\'un coup (des essais, par exemple), coche-les puis « Rétablir la sélection ».':''}</p>
+  ${canW?`<div class="hsbar${nSel?' on':''}"><span>${nSel?`<b>${nSel}</b> modification${nSel>1?'s':''} sélectionnée${nSel>1?'s':''}`:'Aucune modification sélectionnée'}</span><button type="button" class="btn sm" data-hsall>Tout sélectionner (${shown.length})</button>${nSel?`<button type="button" class="btn sm" data-hsnone>Tout désélectionner</button><button type="button" class="btn sm pri" data-hsgo>↶ Rétablir la sélection</button>`:''}</div>`:''}${h}${rows.length>300?'<p class="muted">Seules les 300 dernières modifications sont affichées : filtre par agent ou par personne.</p>':''}`;
 };
 V.historique.ctl=()=>{const who=[...new Set(JR.rows.map(r=>r.email))].filter(Boolean);
   return `<h2>Historique des modifications</h2><label>Agent<select id="hiAg"><option value="">Tous</option>${agents(true).map(a=>`<option value="${esc(a.id)}" ${ui.hi.ag===a.id?'selected':''}>${esc(a.nom)}</option>`).join('')}</select></label>
@@ -1087,7 +1087,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-hsgo]');b.disabled=true;b.textContent='Rétablissement…';
   let ok=0;try{for(const g of G.values()){await saveCells(g.ag,g.ym,g.p);ok+=Object.keys(g.p).length}
     HS.clear();flash(`${ok} demi-journée(s) rétablie(s)${conf?` · ${conf} ignorée(s) car modifiée(s) depuis`:''}.`);jrSoon()}
-  catch{flash(`Rétablissement interrompu après ${ok} demi-journée(s). Réessayez.`,true);b.disabled=false}
+  catch{flash(`Rétablissement interrompu après ${ok} demi-journée(s). Réessaie.`,true);b.disabled=false}
 });
 function hsConfirm(n,tot,conf,byAg){return new Promise(ok=>{
   let d=$('#hrDlg');if(!d){d=document.createElement('dialog');d.id='hrDlg';d.className='hrdlg';document.body.append(d)}
@@ -1111,9 +1111,9 @@ function hrConfirm(r,patch,conf){return new Promise(ok=>{
    <p>Le planning de <b>${esc(a?.nom||r.agent)}</b> va revenir à son état d'avant la modification faite par <b>${esc(whoName(r.email))}</b> le ${esc(new Date(r.at).toLocaleString('fr-BE',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))}.</p>
    ${K.length>1?`<label class="hrall"><input type="checkbox" data-hrall checked> Tout (${K.length})</label>`:''}
    <ul class="hrl">${K.map(k=>{const s=r.mois+'-'+k.slice(0,2);return `<li><label><input type="checkbox" data-hrk="${esc(k)}" checked><span class="hidt">${esc(fmt(s,{weekday:'short',day:'numeric',month:'short'}))} ${dji(k[2],12)} ${k[2]==='M'?'matin':'après-midi'}</span><span class="hrn">${cellChips(cur(k))||'<span class="muted">vide</span>'}</span><span class="muted">deviendra</span><span>${cellChips(patch[k])||'<span class="muted">vide</span>'}</span></label></li>`}).join('')}</ul>
-   ${K.length>1?'<p class="muted" style="font-size:13px;margin:0">Décochez les demi-journées à laisser telles quelles.</p>':''}
+   ${K.length>1?'<p class="muted" style="font-size:13px;margin:0">Décoche les demi-journées à laisser telles quelles.</p>':''}
    ${conf.length?`<p class="note">${conf.length} demi-journée(s) ont été modifiée(s) depuis : elles ne seront pas touchées.</p>`:''}
-   <p class="muted" style="font-size:13px">Vous pourrez annuler ce rétablissement depuis l'Historique (il y sera noté comme un nouveau changement).</p>
+   <p class="muted" style="font-size:13px">Tu pourras annuler ce rétablissement depuis l'Historique (il y sera noté comme un nouveau changement).</p>
    <div class="hrb"><button type="button" class="btn" value="0">Annuler</button><button type="button" class="btn pri" value="1"></button></div>`;
   const go=d.querySelector('.hrb button[value="1"]'),boxes=[...d.querySelectorAll('[data-hrk]')],all=d.querySelector('[data-hrall]');
   const sync=()=>{const n=boxes.filter(x=>x.checked).length;go.disabled=!n;go.textContent=n?`↶ Rétablir ${n} demi-journée${n>1?'s':''}`:'Rien de coché';if(all){all.checked=n===boxes.length;all.indeterminate=n>0&&n<boxes.length}
@@ -1156,14 +1156,14 @@ function remRender(){const B=$('#remBody');
   const H=remHalves();
   if(!H.length){B.innerHTML='<p class="muted">Aucune demi-journée ouvrée sur cette période.</p>';return remSum()}
   if(!REM.rows.length){B.innerHTML=`<div class="pzal ok">${svg('<path d="M20 6L9 17l-5-5"/>',16)} Aucune activité prévue pendant cette absence : il suffit d'enregistrer l'absence (${H.length} demi-journée${H.length>1?'s':''}).</div>`;return remSum()}
-  let h='<p class="muted" style="margin:0 0 10px;font-size:13px">Les propositions sont classées : d\'abord les agents <b>libres</b>, puis ceux en <b>back-office</b>, en privilégiant ceux qui font souvent cette activité (★). Changez librement chaque choix.</p>',k='';
+  let h='<p class="muted" style="margin:0 0 10px;font-size:13px">Les propositions sont classées : d\'abord les agents <b>libres</b>, puis ceux en <b>back-office</b>, en privilégiant ceux qui font souvent cette activité (★). Change librement chaque choix.</p>',k='';
   for(const r of REM.rows){const kk=r.s+r.dj;if(kk!==k){if(k)h+='</div>';k=kk;h+=`<div class="remg"><h4>${esc(fmt(r.s,{weekday:'long',day:'numeric',month:'long'}))} · ${dji(r.dj,14)} ${r.dj==='M'?'matin':'après-midi'} <span class="muted">(${esc(r.lieu||'')})</span></h4>`}
     const i=info(r.x.code);
     h+=`<div class="remr"><span class="remc"><span class="chip" style="background:${bg(r.x.code)}">${esc(r.x.code)}</span><span><b>${esc(i?.lib&&i.lib!==r.x.code?i.lib:r.x.code)}</b>${r.x.info?`<br><small class="muted">${esc(r.x.info)}</small>`:''}${noRepl(r.x.code)?'<br><small class="muted">réunion, formation ou back-office : pas proposé par défaut</small>':''}</span></span>
      <label class="remsel"><span class="sr">Confier à</span><select data-remsel="${r.id}"><option value="">${noRepl(r.x.code)?'— Pas de remplacement':'— Ne pas réattribuer (à reprogrammer)'}</option>${r.cands.map(z=>`<option value="${esc(z.a.id)}" ${REM.sel[r.id]===z.a.id?'selected':''}>${esc(remLabel(z))}</option>`).join('')}</select></label></div>`}
   B.innerHTML=h+'</div>';remSum()}
 function remSum(){const H=remHalves(),n=REM.rows.filter(r=>REM.sel[r.id]||!noRepl(r.x.code)).length,a=REM.rows.filter(r=>REM.sel[r.id]).length,ok=H.length&&REM.ag&&REM.d2>=REM.d1;
-  $('#remSum').innerHTML=REM.done?REM.done:ok?`<b>${H.length}</b> demi-journée(s) d'absence · <b>${a}</b> activité(s) confiée(s)${n-a?` · <b>${n-a}</b> à reprogrammer`:''}`:'<span class="muted">Choisissez l\'agent et la période.</span>';
+  $('#remSum').innerHTML=REM.done?REM.done:ok?`<b>${H.length}</b> demi-journée(s) d'absence · <b>${a}</b> activité(s) confiée(s)${n-a?` · <b>${n-a}</b> à reprogrammer`:''}`:'<span class="muted">Choisis l\'agent et la période.</span>';
   $('#remGo').disabled=!!REM.done||!(ok&&REM.mot);$('#remGo').textContent=REM.done?'Appliqué':'Appliquer'}
 function remOpen(ag){if(!canW)return;REM.done=null;REM.undo=null;
   const d=route==='aujourdhui'||route==='accueil'?ui.day:route==='majournee'?(ui.mj||defDay()):isWork(TODAY)&&TODAY.startsWith(String(cfg.annee))?TODAY:defDay();
@@ -1195,8 +1195,8 @@ async function remApply(){const H=remHalves();if(!H.length||!REM.ag)return;
     const per=REM.d1===REM.d2?`le ${fmt(REM.d1,{weekday:'long',day:'numeric',month:'long'})}${REM.m1===REM.m2?(REM.m1==='M'?' (matin)':' (après-midi)'):''}`:`du ${fmt(REM.d1,{weekday:'long',day:'numeric',month:'long'})}${REM.m1==='A'?' après-midi':''} au ${fmt(REM.d2,{weekday:'long',day:'numeric',month:'long'})}${REM.m2==='M'?' matin':''}`;
     REM.txt=`Absence de ${nom} (${REM.mot}) ${per}.`+(rec.length?`\nActivités prévues :\n${rec.join('\n')}`:'\nAucune activité n\'était prévue.');
     REM.done=`<b style="color:var(--ink)">✓ Enregistré.</b> <button type="button" class="btn sm" id="remCopy">Copier le récapitulatif</button> <button type="button" class="btn sm" id="remUndo">↶ Annuler</button>`;
-    $('#remBody').innerHTML=`<pre class="remtxt">${esc(REM.txt)}</pre><p class="muted" style="font-size:13px">Collez ce récapitulatif dans un e-mail ou Teams pour prévenir les collègues concernés. Les activités confiées portent la mention « remplace ${esc(nom)} » dans leur info.</p>`;
-  }catch{REM.done=null;flash('Une partie n\'a pas pu être enregistrée. Réessayez.',true)}
+    $('#remBody').innerHTML=`<pre class="remtxt">${esc(REM.txt)}</pre><p class="muted" style="font-size:13px">Colle ce récapitulatif dans un e-mail ou Teams pour prévenir les collègues concernés. Les activités confiées portent la mention « remplace ${esc(nom)} » dans leur info.</p>`;
+  }catch{REM.done=null;flash('Une partie n\'a pas pu être enregistrée. Réessaie.',true)}
   remSum()}
 document.addEventListener('click',async e=>{
   const o=e.target.closest('[data-rem]');if(o){e.preventDefault();remOpen(o.dataset.rem);return}
@@ -1299,7 +1299,7 @@ function sesPropose(b,occ,load,start){
 function sesHtml(R){if(!R.S?.length)return '';
   return R.S.map((x,j)=>{const b=plB().find(y=>y.id===x.bid),S=b?.suivi||{};
     const head=`<h4><span class="chip" style="background:${bg(x.code)}">${esc(x.code)}</span> ${esc(info(x.code)?.lib||'')} <span class="muted">· atelier en plusieurs séances</span></h4>`;
-    if(x.fail)return `<div class="plg">${head}<div class="pzal"><b>Pas de proposition possible</b> : ${esc(x.fail)}. Essayez d'élargir la période, d'autoriser d'autres jours${b?.consec?', de répondre « Non » à « des jours qui se suivent »':''} ou de vérifier les activités attribuées.</div></div>`;
+    if(x.fail)return `<div class="plg">${head}<div class="pzal"><b>Pas de proposition possible</b> : ${esc(x.fail)}. Essaie d'élargir la période, d'autoriser d'autres jours${b?.consec?', de répondre « Non » à « des jours qui se suivent »':''} ou de vérifier les activités attribuées.</div></div>`;
     const team=x.team?`<div class="plin"><b>Équipe</b> ${x.team.map((a,p)=>`<select data-plsm="${j}|${p}" aria-label="Personne ${p+1}"><option value="${a}" selected>${esc(AG[a].nom)}</option>${x.alts.map(o=>`<option value="${o}">${esc(AG[o].nom)}</option>`).join('')}</select>`).join(' + ')}</div>`:'';
     return `<div class="plg">${head}<div class="plr2${x.on?'':' off'}"><label class="plchk"><input type="checkbox" data-pson="${j}" ${x.on?'checked':''}><span>Accepter cet atelier</span></label>
       <div class="plses"><div><b>Séances</b> ${x.slots.map(s=>`<span class="plsl">${esc(dShort(s.s))} ${dji(s.dj,12)}${x.team?'':` <small>${s.team.map(a=>esc(AG[a].nom)).join(', ')}</small>`}</span>`).join('')}</div>${team}
@@ -1348,7 +1348,7 @@ function plPropose(){const B=plB().filter(b=>b.type!=='ses'&&b.code&&b.du&&b.au&
   PL.props={P,S:SS,short,at:new Date()};HAB=null}
 function plAlts(p,occ){const L=[];for(const a of agents()){if(a.id!==p.ag&&(!canDo(a.id,p.code)||occ[a.id+'|'+p.s+'|'+p.dj]))continue;const e=eff(a.id,p.s,p.dj);if(e.ab||e.pI)continue;if(isOnSite(p.code)&&e.lieu==='TAD')continue;const bo=e.x.length&&e.x.every(x=>isBO(x.code));if(e.x.length&&!bo&&a.id!==p.ag)continue;L.push({ag:a.id,st:a.id===p.ag?p.st:bo?'bo':'libre',h:habit(p.code,a.id)})}
   return L.sort((x,y)=>(x.ag===p.ag?-1:y.ag===p.ag?1:0)||(x.st==='libre'?0:1)-(y.st==='libre'?0:1)||y.h-x.h||AG[x.ag].nom.localeCompare(AG[y.ag].nom,'fr'))}
-function plPropsHtml(){const R=PL.props;if(!R)return `<p class="muted">Remplissez vos besoins, puis cliquez sur « Proposer un planning ». Rien n'est enregistré dans le planning avant que vous acceptiez.</p>`;
+function plPropsHtml(){const R=PL.props;if(!R)return `<p class="muted">Remplis tes besoins, puis clique sur « Proposer un planning ». Rien n'est enregistré dans le planning avant que tu acceptes.</p>`;
   const P=R.P,SO=(R.S||[]).filter(x=>x.on&&!x.fail),on=P.filter(p=>p.on).length+sesItems().length,tot=P.length+(R.S||[]).filter(x=>!x.fail).length;
   let h=`<div class="plsum"><span><b>${tot}</b> proposition(s)${(R.S||[]).length?` dont ${(R.S||[]).filter(x=>!x.fail).length} atelier(s)`:''} · <b>${on}</b> activité(s) à inscrire</span><button type="button" class="btn sm" data-plall="1">Tout accepter</button><button type="button" class="btn sm" data-plall="0">Tout refuser</button><span class="actsp"></span><button type="button" class="btn pri" id="plGo" ${on?'':'disabled'}>Inscrire ${on} activité(s) dans le planning</button></div>`;
   if(R.short.length)h+=`<div class="pzal" style="margin:8px 0"><b>Pas assez de disponibilités</b><ul>${R.short.map(x=>`<li><b>${esc(x.b.code)}</b> · ${x.t.from===x.t.to?esc(fmt(x.t.from,{day:'numeric',month:'short'})):`semaine du ${esc(fmt(x.t.from,{day:'numeric',month:'short'}))}`} : ${x.miss} manquant(e)(s) — aucun agent libre ou en back-office à qui l'activité est attribuée.</li>`).join('')}</ul></div>`;
@@ -1362,7 +1362,7 @@ function plPropsHtml(){const R=PL.props;if(!R)return `<p class="muted">Remplisse
   return h+'</div>'}
 V.planif=()=>{if(!canA)return '<div class="empty">La planification assistée est réservée aux administrateurs.</div>';
   return `<div class="plw"><section class="plsec"><div class="sec" style="margin-top:0"><h3>1. Mes besoins</h3><span id="plStat" class="muted" style="font-size:13px"></span><button type="button" class="btn" id="plAdd">+ Activité répétée</button><button type="button" class="btn" id="plAddS">+ Atelier en plusieurs séances</button></div>
-   <p class="muted hint">Indiquez ce qu'il faut planifier : l'activité, la période, combien (par semaine ou au total), le moment et les jours possibles. L'app compte ce qui est déjà encodé et ne propose que ce qui manque. Les besoins sont gardés pour la prochaine fois.</p>
+   <p class="muted hint">Indique ce qu'il faut planifier : l'activité, la période, combien (par semaine ou au total), le moment et les jours possibles. L'app compte ce qui est déjà encodé et ne propose que ce qui manque. Les besoins sont gardés pour la prochaine fois.</p>
    <div id="plRows">${plRows()}</div></section>
    <section class="plsec"><div class="sec"><h3>2. Propositions</h3><button type="button" class="btn pri" id="plRun">${svg('<path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8l1.4 1.4M17.8 6.2l1.4-1.4M12.2 6.2l-1.4-1.4M3 21l9-9"/>',16)} Proposer un planning</button></div>
    <p class="muted hint">L'app choisit parmi les agents à qui l'activité est <b>attribuée</b>, qui sont <b>présents</b> (ni absents, ni en jour non presté) et <b>libres</b> ou en <b>back-office</b> ; elle privilégie ceux qui font souvent l'activité (★), répartit la charge entre agents et étale sur la semaine. Une permanence sur place n'est pas proposée à un agent en TAD.</p>
@@ -1386,7 +1386,7 @@ document.addEventListener('click',async e=>{if(route!=='planif')return;const t=e
   const sn=t.closest('[data-psno]');if(sn){const x=PL.props.S[+sn.dataset.psno];x.on=!x.on;plRefresh();return}
   const d=t.closest('[data-pldel]');if(d){plB().splice(+d.dataset.pldel,1);PL.props=null;plSave();plRefresh();return}
   const j=t.closest('[data-plj]');if(j){const [i,k]=j.dataset.plj.split(':').map(Number),b=plB()[i];b.jours=b.jours||[];b.jours=b.jours.includes(k)?b.jours.filter(x=>x!==k):[...b.jours,k].sort();if(!b.jours.length)b.jours=[k];PL.props=null;plSave();plRefresh();return}
-  if(t.closest('#plRun')){PL.msg='';const bad=plB().find(b=>!b.code||(b.type==='ses'&&b.suivi?.on&&!b.suivi.code));if(bad){flash('Choisissez l\'activité de chaque besoin (et la 2e activité si vous en avez prévu une).',true);return}plPropose();plRefresh();$('#plProps')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(t.closest('#plRun')){PL.msg='';const bad=plB().find(b=>!b.code||(b.type==='ses'&&b.suivi?.on&&!b.suivi.code));if(bad){flash('Choisis l\'activité de chaque besoin (et la 2e activité si tu en as prévu une).',true);return}plPropose();plRefresh();$('#plProps')?.scrollIntoView({behavior:'smooth',block:'start'});return}
   const a=t.closest('[data-plall]');if(a){PL.props.P.forEach(p=>p.on=a.dataset.plall==='1');(PL.props.S||[]).forEach(x=>{if(!x.fail)x.on=a.dataset.plall==='1'});plRefresh();return}
   const n=t.closest('[data-plno]');if(n){const p=PL.props.P[+n.dataset.plno];p.on=!p.on;plRefresh();return}
   if(t.closest('#plGo'))return plApply();
@@ -1403,7 +1403,7 @@ async function plApply(){const SI=sesItems(),SB=(PL.props?.S||[]).filter(x=>x.on
     const per={};P.forEach(p=>per[p.ag]=(per[p.ag]||0)+1);
     PL.msg=`<b style="color:var(--ink)">✓ ${P.length} activité(s) inscrite(s) dans le planning</b> (${Object.entries(per).map(([a,n])=>`${esc(AG[a].nom)} ${n}`).join(', ')}). <button type="button" class="btn sm" id="plUndo">↶ Annuler</button>`;
     PL.props=null;body()}
-  catch{flash('Une partie n\'a pas pu être inscrite. Réessayez.',true);b.disabled=false}}
+  catch{flash('Une partie n\'a pas pu être inscrite. Réessaie.',true);b.disabled=false}}
 /* ---------- copier une semaine ---------- */
 const CW={open:false,src:null,from:null,to:null,step:1,mode:'fill',abs:false,ags:[]};
 MP.cw={get:()=>CW.ags,set:v=>{CW.ags=v;cwPreview()},all:'Tous les agents'};
@@ -1441,7 +1441,7 @@ function cwPlan(){cwInit();
   return {ops,weeks,ags,skipF,skipO};
 }
 function cwPreview(){const el=$('#cwPrev');if(!el)return;const P=cwPlan();
-  el.innerHTML=!P.weeks.length?'<span class="muted">Choisissez des semaines après la semaine copiée.</span>':`<b>${P.ops.length}</b> demi-journée(s) à écrire · ${P.weeks.length} semaine(s) · ${P.ags.length} agent(s)${P.skipO?` <span class="muted">· ${P.skipO} gardée(s) (déjà remplie(s) ou absence)</span>`:''}${P.skipF?` <span class="muted">· fériés ignorés</span>`:''}`;
+  el.innerHTML=!P.weeks.length?'<span class="muted">Choisis des semaines après la semaine copiée.</span>':`<b>${P.ops.length}</b> demi-journée(s) à écrire · ${P.weeks.length} semaine(s) · ${P.ags.length} agent(s)${P.skipO?` <span class="muted">· ${P.skipO} gardée(s) (déjà remplie(s) ou absence)</span>`:''}${P.skipF?` <span class="muted">· fériés ignorés</span>`:''}`;
   $('#cwGo').disabled=!P.ops.length}
 async function cwGo(){const P=cwPlan();if(!P.ops.length)return;
   const groups=new Map(),undo=[];
@@ -1449,7 +1449,7 @@ async function cwGo(){const P=cwPlan();if(!P.ops.length)return;
   const b=$('#cwGo');b.disabled=true;$('#cwPrev').textContent=`Copie de ${P.ops.length} demi-journée(s)…`;
   try{for(const g of groups.values())await saveCells(g.ag,g.ym,g.p);PZ.undo.push(undo);$('#pzUndo')&&($('#pzUndo').disabled=false);
     $('#cwPrev').innerHTML=`<b style="color:var(--ink)">✓ ${P.ops.length} demi-journée(s) copiée(s).</b> <span class="muted">« Annuler » en haut de la grille défait la copie.</span>`}
-  catch{$('#cwPrev').textContent='Une partie n\'a pas pu être copiée. Réessayez.'}
+  catch{$('#cwPrev').textContent='Une partie n\'a pas pu être copiée. Réessaie.'}
   b.disabled=false}
 document.addEventListener('toggle',e=>{if(e.target.id==='cwBox'){CW.open=e.target.open;if(CW.open)cwPreview()}},true);
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest?.('#cwBox'))return;
@@ -1494,7 +1494,7 @@ function sugBuild(){
   box.innerHTML=sugL.length?sugL.map((o,i)=>`<div class="so${i===sugI?' on':''}" role="option" data-si="${i}">${o.t==='lieu'?`<span class="lieu" style="background:${lieuBg(o.v)}">${esc(o.v)}</span>`:`<span class="chip" style="background:${bg(o.v)}">${esc(o.v)}</span>`}<span class="sl">${esc(o.lib)}<small>${esc(o.fam)}</small></span></div>`).join(''):'<div class="none muted" style="padding:10px">Aucune activité ne correspond.</div>';
   box.hidden=false;inp.setAttribute('aria-expanded','true');
 }
-function sugPick(i){const o=sugL[i];if(!o)return;pzSetBrush(o.t==='lieu'?{t:'lieu',v:o.v}:{t:'code',code:o.v});PZ.q='';const inp=$('#palQ');inp.value='';$('#palSug').hidden=true;inp.setAttribute('aria-expanded','false');$('#palList').innerHTML=palList();pzMsg(`Pinceau prêt : ${o.v}. Touchez les demi-journées à remplir.`)}
+function sugPick(i){const o=sugL[i];if(!o)return;pzSetBrush(o.t==='lieu'?{t:'lieu',v:o.v}:{t:'code',code:o.v});PZ.q='';const inp=$('#palQ');inp.value='';$('#palSug').hidden=true;inp.setAttribute('aria-expanded','false');$('#palList').innerHTML=palList();pzMsg(`Pinceau prêt : ${o.v}. Touche les demi-journées à remplir.`)}
 document.addEventListener('input',e=>{if(e.target.id==='palQ'){PZ.q=e.target.value;$('#palList').innerHTML=palList();sugBuild()}if(e.target.id==='pzInfo')PZ.info=e.target.value});
 document.addEventListener('keydown',e=>{if(e.target.id!=='palQ'||$('#palSug').hidden)return;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!sugL.length)return;sugI=(sugI+(e.key==='ArrowDown'?1:-1)+sugL.length)%sugL.length;document.querySelectorAll('#palSug .so').forEach((x,i)=>x.classList.toggle('on',i===sugI));$('#palSug .so.on')?.scrollIntoView({block:'nearest'})}
@@ -1505,7 +1505,7 @@ let fDone=false;
 function fPreview(){
   const el=$('#fRes');if(!el||fDone)return;
   const t=targets();
-  if(!F.du||!F.au){el.textContent='Choisissez une date de début et de fin.';return}
+  if(!F.du||!F.au){el.textContent='Choisis une date de début et de fin.';return}
   if(F.au<F.du){el.textContent='La date de fin est avant la date de début.';return}
   const full=t.filter(x=>nextCell(getCell(x.a.id,x.s,x.dj),x.a,false)===undefined).length;
   el.textContent=`${t.length} demi-journée(s) concernée(s)`+(full&&F.mode==='keep'?`, dont ${full} déjà remplie(s) qui resteront telles quelles.`:'.');
@@ -1513,10 +1513,10 @@ function fPreview(){
 async function fApply(erase){
   const el=$('#fRes');
   if(!erase&&F.line!=='L'&&F.line!=='T'){
-    if(!info(F.code)){el.textContent='Code inconnu : choisissez-le dans la liste.';return}
+    if(!info(F.code)){el.textContent='Code inconnu : choisis-le dans la liste.';return}
     if(info(F.code).abs&&F.line!=='1'){el.textContent='Une absence va toujours sur Activité 1.';return}
   }
-  if(!erase&&F.line==='L'&&!F.lieu){el.textContent='Choisissez un lieu.';return}
+  if(!erase&&F.line==='L'&&!F.lieu){el.textContent='Choisis un lieu.';return}
   if(!erase&&F.line==='T'){el.textContent='« Tout » sert seulement à effacer.';return}
   const groups=new Map();let n=0,skip=0;
   const naA=new Set();
@@ -1556,7 +1556,7 @@ V.tableau=()=>{
   const codeRows=(cfg.codes||[]).filter(c=>c.fam===fam).map(c=>{const m=[...Array(12)].map((_,i)=>EY.filter(e=>e.code===c.code&&e.m===i+1).length);const t=m.reduce((a,b)=>a+b,0);
     return `<tr><td>${esc(c.code)}</td><td>${esc(c.lib)}</td>${m.map(v=>`<td class="n">${v||'<span class="muted">0</span>'}</td>`).join('')}<td class="n"><b>${t}</b></td><td class="n">${c.obj||'—'}</td><td class="n">${c.obj?Math.round(100*t/c.obj)+' %':'—'}</td></tr>`}).join('');
   const K=(k,v,t)=>`<button type="button" class="kpi kb${ui.tb.f===k?' on':''}" data-tf="${k}" aria-pressed="${ui.tb.f===k}"><b>${v}</b><span>${t}</span></button>`;
-  const tbAside=`<div class="kpis kv">${K('act',dja,"demi-journées d'activité")}${K('units',act.length,'activités encodées (unités)')}${K('abs',nf(jab),"jours d'absence")}${K('cong',`${nf(cong)} <small class="muted" style="font-size:16px">/ ${quota}</small>`,'congés pris / quota')}${K('inact',nf(ina),'jours d\'inactivité (temps partiel)')}${K('tx',Math.round(tx*100)+' %','taux de présence')}</div>${!canA?`<p class="muted ajh">${team?'Chiffres de toute l\'équipe.':'Vos chiffres personnels.'} Le détail par agent est réservé aux administrateurs.</p>`:'<p class="muted ajh">Touchez un chiffre pour voir son détail. Touchez une famille ou un agent dans les tableaux pour filtrer.</p>'}`;
+  const tbAside=`<div class="kpis kv">${K('act',dja,"demi-journées d'activité")}${K('units',act.length,'activités encodées (unités)')}${K('abs',nf(jab),"jours d'absence")}${K('cong',`${nf(cong)} <small class="muted" style="font-size:16px">/ ${quota}</small>`,'congés pris / quota')}${K('inact',nf(ina),'jours d\'inactivité (temps partiel)')}${K('tx',Math.round(tx*100)+' %','taux de présence')}</div>${!canA?`<p class="muted ajh">${team?'Chiffres de toute l\'équipe.':'Tes chiffres personnels.'} Le détail par agent est réservé aux administrateurs.</p>`:'<p class="muted ajh">Touche un chiffre pour voir son détail. Touche une famille ou un agent dans les tableaux pour filtrer.</p>'}`;
   const v=ui.tb.v=(ui.tb.v==='ag'&&!canA)?'fam':(ui.tb.v||'fam');
   // données pour les vignettes
   const famObj=fams.filter(f=>team&&f.obj),pTot=famObj.reduce((s,f)=>s+act.filter(e=>e.fam===f.nom).length,0),oTot=famObj.reduce((s,f)=>s+Math.round(f.obj*prorata),0);
@@ -1573,13 +1573,13 @@ V.tableau=()=>{
   let panel;
   if(ui.tb.f)panel=tbFocus(E,ag,per,LIST,team);
   else if(v==='fam'){const doneT=act.filter(e=>e.d<=TODAY).length,fut=act.length&&!doneT,first=act.reduce((m,e)=>!m||e.d<m?e.d:m,'');
-    panel=`<div class="sec"><h3>Objectifs par famille · ${pl}</h3><span class="muted" style="font-size:12.5px">Objectifs au prorata de la période (« Tous »). Touchez une famille pour son détail par code.</span></div>
+    panel=`<div class="sec"><h3>Objectifs par famille · ${pl}</h3><span class="muted" style="font-size:12.5px">Objectifs au prorata de la période (« Tous »). Touche une famille pour son détail par code.</span></div>
   <div class="note tbnote">${svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',16)}<span><b>« dont réalisé »</b> ne compte que les activités dont la date est déjà passée (jusqu'à aujourd'hui, ${esc(fmt(TODAY,{day:'numeric',month:'long',year:'numeric'}))}). ${fut?`La période affichée commence le ${esc(fmt(first,{day:'numeric',month:'long',year:'numeric'}))} : rien n'est encore réalisé, d'où les <b>0</b>. Ce n'est pas une erreur ; la colonne se remplira au fil des jours.`:'Les activités planifiées plus tard ne sont comptées que dans « Planifié ».'}</span></div>
   <div class="wrap"><table class="t"><thead><tr><th>Famille</th><th class="n">Planifié</th><th class="n" title="Activités dont la date est passée (jusqu'à aujourd'hui)">dont réalisé ⓘ</th><th class="n">Objectif équipe</th><th class="n">Écart</th><th>% objectif</th></tr></thead><tbody>${famRows}</tbody></table></div>`;}
-  else if(v==='mois')panel=`<div class="sec"><h3>Mois par mois · ${cfg.annee}</h3><span class="muted" style="font-size:12.5px">Touchez un mois pour filtrer tout le tableau de bord sur ce mois${per?' · touchez-le à nouveau pour revenir à l\'année':''}.</span></div>
+  else if(v==='mois')panel=`<div class="sec"><h3>Mois par mois · ${cfg.annee}</h3><span class="muted" style="font-size:12.5px">Touche un mois pour filtrer tout le tableau de bord sur ce mois${per?' · touche-le à nouveau pour revenir à l\'année':''}.</span></div>
   <div class="tbm">${MOIS.map((m,i)=>`<button type="button" class="tbmc${per===i+1?' on':''}" data-tbm="${i+1}" title="${m} : ${MU[i]} activité(s), ${nf(MA[i])} j d'absence"><span class="tbmb"><i class="u" style="height:${Math.round(100*MU[i]/mxU)}%"><em>${MU[i]||''}</em></i><i class="a" style="height:${Math.round(100*MA[i]/mxA)}%"><em>${MA[i]?nf(MA[i]):''}</em></i></span><span class="tbml">${MC[i]}</span></button>`).join('')}</div>
   <p class="tbleg"><span><i class="u"></i> activités encodées (unités)</span><span><i class="a"></i> jours d'absence</span></p>`;
-  else if(v==='ag')panel=`<div class="sec"><h3>Comparer les agents · ${pl}</h3><span class="muted" style="font-size:12.5px">Touchez un agent pour filtrer le tableau de bord sur lui.</span><button class="btn" data-copy="tAg">Copier pour Excel</button></div>
+  else if(v==='ag')panel=`<div class="sec"><h3>Comparer les agents · ${pl}</h3><span class="muted" style="font-size:12.5px">Touche un agent pour filtrer le tableau de bord sur lui.</span><button class="btn" data-copy="tAg">Copier pour Excel</button></div>
   <div class="wrap"><table class="t" id="tAg"><thead><tr><th>Agent</th><th class="n">Jours d'absence</th><th class="n">dont congés</th><th class="n">Demi-j. activité</th>${fams.map(f=>`<th class="n">${esc(f.nom)}</th>`).join('')}</tr></thead><tbody>${agRows}</tbody></table></div>`;
   else panel=`<div class="sec"><h3>Détail par code · année ${cfg.annee}</h3><button class="btn" data-copy="tCode">Copier pour Excel</button></div>
   <div class="tbfc">${fams.map(f=>`<button type="button" class="tbfb${f.nom===fam?' on':''}" data-fam="${esc(f.nom)}"><span class="sw" style="background:${GRP[f.grp]?.[0]}"></span>${esc(f.nom)}</button>`).join('')}</div>
@@ -1608,7 +1608,7 @@ function tbFocus(E,ag,per,LIST,team){
   if(f==='tx'){cols=['Activité (demi-j.)','Absence (demi-j.)','Taux'];sort=(x,y)=>(x.tx??2)-(y.tx??2);cell=r=>`<td class="n">${r.dja}</td><td class="n">${r.jab*2}</td><td class="n"><b>${r.tx==null?'—':Math.round(r.tx*100)+' %'}</b></td><td>${bar(r.tx||0,1)}</td>`;cols.push('')}
   if(f==='act'||f==='units')cols.push('');
   rows.sort(sort);
-  return head+`<div class="wrap" style="max-height:420px"><table class="t" id="tF"><thead><tr><th>Agent</th>${cols.map(c=>`<th class="n">${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="rk" data-tag="${r.a.id}" tabindex="0" title="Filtrer sur cet agent"><td>${esc(r.a.nom)}</td>${cell(r)}</tr>`).join('')}</tbody></table></div>${ag==='*'?'<p class="muted hint">Touchez un agent pour filtrer tout le tableau de bord sur lui.</p>':''}`;
+  return head+`<div class="wrap" style="max-height:420px"><table class="t" id="tF"><thead><tr><th>Agent</th>${cols.map(c=>`<th class="n">${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="rk" data-tag="${r.a.id}" tabindex="0" title="Filtrer sur cet agent"><td>${esc(r.a.nom)}</td>${cell(r)}</tr>`).join('')}</tbody></table></div>${ag==='*'?'<p class="muted hint">Touche un agent pour filtrer tout le tableau de bord sur lui.</p>':''}`;
 }
 const perSel=(id,v)=>`<label>Période<select id="${id}"><option value="0">Année ${cfg.annee}</option>${MOIS.map((m,i)=>`<option value="${i+1}" ${v===i+1?'selected':''}>${m}</option>`).join('')}</select></label>`;
 V.tableau.ctl=()=>{const mi=myAgent();if(canA)return `<h2>Tableau de bord ${cfg.annee}</h2>${agPick('tb','Agents')}${perSel('tbPer',ui.tb.per)}`;
@@ -1635,7 +1635,7 @@ V.bilan.ctl=()=>`<h2>${canA?'Bilan · code × agent':'Bilan · équipe et moi'}<
 /* ---------- paramètres ---------- */
 let draft=null;
 const TB={
-  agents:{t:'Agents',add:()=>({id:'a'+Date.now().toString(36),nom:'',lieu:'CDM',quota:38,actif:true}),cols:[['nom','Prénom'],['email','E-mail du compte'],['lieu','Lieu habituel','lieu'],['hor','Horaire type (TAD, temps partiel)','hor'],['no','Activités attribuées','acts'],['quota','Quota congés','num'],['actif','Actif','bool']],help:'E-mail du compte : relie l\'agent à son compte de connexion (son horaire type s\'affiche alors dans son menu). Horaire type : le jour de TAD et les demi-journées d\'inactivité d\'un temps partiel, appliqués automatiquement à chaque semaine. Ne jamais supprimer un agent : passez « Actif » à non. Il reste dans les bilans.'},
+  agents:{t:'Agents',add:()=>({id:'a'+Date.now().toString(36),nom:'',lieu:'CDM',quota:38,actif:true}),cols:[['nom','Prénom'],['email','E-mail du compte'],['lieu','Lieu habituel','lieu'],['hor','Horaire type (TAD, temps partiel)','hor'],['no','Activités attribuées','acts'],['quota','Quota congés','num'],['actif','Actif','bool']],help:'E-mail du compte : relie l\'agent à son compte de connexion (son horaire type s\'affiche alors dans son menu). Horaire type : le jour de TAD et les demi-journées d\'inactivité d\'un temps partiel, appliqués automatiquement à chaque semaine. Ne jamais supprimer un agent : passe « Actif » à non. Il reste dans les bilans.'},
   codes:{t:'Activités',add:()=>({code:'',lib:'',fam:'',obj:null,actif:true,_new:true}),cols:[['code','Code','code'],['lib','Libellé'],['fam','Famille','fam'],['obj','Objectif annuel','num'],['actif','Active','bool']],help:"Le code d'une activité déjà utilisée ne se modifie pas (le planning y fait référence). <b>Active = Non</b> : l'activité reste dans le planning et les bilans, mais disparaît des listes d'encodage (palette, raccourcis, recherche d'activité)."},
   lieux:{t:'Lieux',add:()=>({nom:'',coul:1}),cols:[['nom','Lieu','code'],['coul','Couleur','coul']]},
   absences:{t:'Absences',add:()=>({nom:'',coul:1}),cols:[['nom','Absence','code'],['coul','Couleur','coul']]},
@@ -1706,7 +1706,7 @@ let AQ='';ui.agSel=ui.agSel??0;ui.agF=ui.agF||'actifs';ui.agQ=ui.agQ||'';ui.actO
 const ACT_INNER=()=>`<div class="actmod"><span class="actml">Modèle</span><select id="actMod" aria-label="Modèle d'activités"></select><button type="button" class="btn sm pri" id="actModApply">Appliquer le modèle</button><span class="actsp"></span><button type="button" class="btn sm" id="actModSave">Enregistrer ces choix comme modèle…</button><button type="button" class="btn sm" id="actModDel" hidden>Supprimer le modèle</button>
  <div id="actModForm" class="actmf" hidden><input id="actModName" placeholder="Nom du modèle (ex. Classique)" aria-label="Nom du modèle"><label class="icc" style="font-size:13px"><input type="checkbox" id="actModDef"> Modèle des nouveaux agents</label><button type="button" class="btn sm pri" id="actModOk">Enregistrer</button><button type="button" class="btn sm" id="actModCancel">Annuler</button></div>
  <p id="actModMsg" class="muted" style="margin:0;width:100%;font-size:12.5px"></p></div>
-<div class="actbar"><label class="psf actq">${svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',15)}<input type="search" id="actQ" placeholder="Tapez : atelier, EI-ORI, santé…" aria-label="Chercher une activité" autocomplete="off" value="${esc(AQ)}"></label><button type="button" class="btn sm" data-actall="1">Tout cocher</button><button type="button" class="btn sm" data-actall="0">Tout décocher</button><label class="muted" style="font-size:13px;display:flex;gap:6px;align-items:center">Reprendre les choix de<select id="actCopy"></select></label><span id="actN" class="muted" style="margin-left:auto;font-size:13px"></span></div>
+<div class="actbar"><label class="psf actq">${svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',15)}<input type="search" id="actQ" placeholder="Tape : atelier, EI-ORI, santé…" aria-label="Chercher une activité" autocomplete="off" value="${esc(AQ)}"></label><button type="button" class="btn sm" data-actall="1">Tout cocher</button><button type="button" class="btn sm" data-actall="0">Tout décocher</button><label class="muted" style="font-size:13px;display:flex;gap:6px;align-items:center">Reprendre les choix de<select id="actCopy"></select></label><span id="actN" class="muted" style="margin-left:auto;font-size:13px"></span></div>
 <div id="actB" class="actb"></div>
 `;
 function agBadges(a){const n=(a.no||[]).filter(c=>(draft.codes||[]).some(x=>x.code===c&&x.actif!==false)).length,T=(draft.codes||[]).filter(x=>x.actif!==false).length,md=modOf(a);
@@ -1714,7 +1714,7 @@ function agBadges(a){const n=(a.no||[]).filter(c=>(draft.codes||[]).some(x=>x.co
   return `${hs!=='Aucun'?`<span class="fa-agb hor" title="Horaire type">${esc(hs)}</span>`:''}<span class="fa-agb" title="Activités attribuées">${md&&md.d===0?esc(md.m.nom):n?`${T-n}/${T} activités`:'Toutes activités'}</span>${!a.email?'<span class="fa-agb warn" title="Pas d\'e-mail de compte">sans compte</span>':''}`}
 function agList(){const L=(draft.agents||[]).map((a,i)=>({a,i})).filter(({a})=>(ui.agF==='tous'||(ui.agF==='actifs')===(a.actif!==false))&&(!ui.agQ||norm(a.nom+' '+(a.email||'')).includes(norm(ui.agQ))));
   return L.length?L.map(({a,i})=>`<button type="button" class="fa-agi${i===ui.agSel?' on':''}${a.actif===false?' off':''}" data-agsel="${i}"><span class="fa-agav" style="background:${lieuBg(a.lieu)}">${esc((a.nom||'?').slice(0,2).toUpperCase())}</span><span class="fa-agt"><b>${esc(a.nom||'Nouvel agent')}</b><span class="fa-agbs">${agBadges(a)}</span></span></button>`).join(''):'<p class="muted" style="padding:10px">Aucun agent.</p>'}
-function agPanel(){const i=Math.min(ui.agSel,(draft.agents||[]).length-1);ui.agSel=i;const a=draft.agents[i];if(!a)return '<div class="empty">Aucun agent. Cliquez sur « + Ajouter un agent ».</div>';actI=i;
+function agPanel(){const i=Math.min(ui.agSel,(draft.agents||[]).length-1);ui.agSel=i;const a=draft.agents[i];if(!a)return '<div class="empty">Aucun agent. Clique sur « + Ajouter un agent ».</div>';actI=i;
   const dis=canA?'':'disabled',L=(a.hor||[]).slice().sort((x,y)=>x.du<y.du?-1:1),cur=L.filter(h=>h.du<=TODAY).pop()||L[0];
   const half=(k)=>{const v=cur?.h?.[k];return `<span class="hh ${v==='I'?'hi':v?'hl':'hn'}" ${v&&v!=='I'?`style="background:${lieuBg(v)}"`:''}>${dji(k.slice(-1),11)}<em>${v==='I'?'—':v?esc(v):esc(a.lieu||'')}</em></span>`};
   return `<div class="fa-agph"><span class="fa-agav big" style="background:${lieuBg(a.lieu)}">${esc((a.nom||'?').slice(0,2).toUpperCase())}</span><div><h4>${esc(a.nom||'Nouvel agent')}</h4><span class="muted">${a.actif===false?'Inactif · reste dans les bilans':'Actif'}${a.email?' · '+esc(a.email):''}</span></div></div>
@@ -1765,15 +1765,15 @@ function modSync(){const L=draft.modeles||[],sel=$('#actMod'),cur=sel.value;
   sel.innerHTML=L.length?L.map((m,j)=>`<option value="${j}">${esc(m.nom)}${m.def?' (nouveaux agents)':''} · ${m.ok.length} activités</option>`).join(''):'<option value="">Aucun modèle pour l\'instant</option>';
   if(cur&&L[+cur])sel.value=cur;else{const b=modOf(draft.agents[actI]);if(b&&b.d===0)sel.value=String(L.indexOf(b.m))}
   $('#actModApply').disabled=!L.length;$('#actModDel').hidden=!L.length;
-  const b=modOf(draft.agents[actI]);$('#actModMsg').textContent=b?(b.d===0?`Correspond exactement au modèle « ${b.m.nom} ».`:`Proche du modèle « ${b.m.nom} » (${b.plus?'+'+b.plus:''}${b.plus&&b.minus?' / ':''}${b.minus?'−'+b.minus:''}).`):(L.length?'':'Astuce : réglez les activités d\'un agent type, puis « Enregistrer ces choix comme modèle » pour l\'appliquer en un clic aux autres.')}
+  const b=modOf(draft.agents[actI]);$('#actModMsg').textContent=b?(b.d===0?`Correspond exactement au modèle « ${b.m.nom} ».`:`Proche du modèle « ${b.m.nom} » (${b.plus?'+'+b.plus:''}${b.plus&&b.minus?' / ':''}${b.minus?'−'+b.minus:''}).`):(L.length?'':'Astuce : règle les activités d\'un agent type, puis « Enregistrer ces choix comme modèle » pour l\'appliquer en un clic aux autres.')}
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest?.('#actBox'))return;
-  if(t.id==='actModApply'){const m=(draft.modeles||[])[+$('#actMod').value];if(!m)return;const ok=new Set(m.ok);draft.agents[actI].no=(draft.codes||[]).map(c=>c.code).filter(c=>!ok.has(c));actRender();$('#actModMsg').textContent=`Modèle « ${m.nom} » appliqué. Ajoutez ou retirez ensuite ce qui convient.`;return}
+  if(t.id==='actModApply'){const m=(draft.modeles||[])[+$('#actMod').value];if(!m)return;const ok=new Set(m.ok);draft.agents[actI].no=(draft.codes||[]).map(c=>c.code).filter(c=>!ok.has(c));actRender();$('#actModMsg').textContent=`Modèle « ${m.nom} » appliqué. Ajoute ou retire ensuite ce qui convient.`;return}
   if(t.id==='actModSave'){$('#actModForm').hidden=false;const m=(draft.modeles||[])[+$('#actMod').value];$('#actModName').value=m?m.nom:((draft.modeles||[]).length?'':'Classique');$('#actModDef').checked=!!m?.def||!(draft.modeles||[]).length;$('#actModName').focus();return}
   if(t.id==='actModCancel'){$('#actModForm').hidden=true;return}
   if(t.id==='actModOk'){const n=$('#actModName').value.trim();if(!n){$('#actModName').focus();return}
     const L=draft.modeles=draft.modeles||[];let m=L.find(x=>x.nom.toLowerCase()===n.toLowerCase());if(!m){m={nom:n};L.push(m)}m.ok=okOf(draft.agents[actI]);
     if($('#actModDef').checked)L.forEach(x=>x.def=x===m);else m.def=false;
-    $('#actModForm').hidden=true;$('#actMod').value=String(L.indexOf(m));modSync();$('#actModMsg').textContent=`Modèle « ${m.nom} » enregistré (${m.ok.length} activités). Pensez à « Enregistrer les paramètres ».`;return}
+    $('#actModForm').hidden=true;$('#actMod').value=String(L.indexOf(m));modSync();$('#actModMsg').textContent=`Modèle « ${m.nom} » enregistré (${m.ok.length} activités). Pense à « Enregistrer les paramètres ».`;return}
   if(t.id==='actModDel'){const L=draft.modeles||[],j=+$('#actMod').value;if(!L[j])return;const n=L[j].nom;L.splice(j,1);$('#actMod').value='';modSync();$('#actModMsg').textContent=`Modèle « ${n} » supprimé (les agents gardent leurs choix).`;return}
 });
 document.addEventListener('keydown',e=>{if(e.target.id==='actModName'&&e.key==='Enter'){e.preventDefault();$('#actModOk').click()}});
@@ -1799,7 +1799,7 @@ V.parametres=()=>{
    {k:'agents',t:'Agents',c:'#3fa9dc',i:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c3 0 5 2 5 5"/>',d:'Prénom, compte, lieu habituel, horaire type, activités attribuées, congés',n:`${nA} actif(s)`,x:agEditor()},
    {k:'activites',t:'Activités et familles',c:'#a58cc4',i:'<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/>',d:'Codes, libellés, familles, objectifs annuels',n:`${(draft.codes||[]).filter(c=>c.actif!==false).length} actives${(draft.codes||[]).some(c=>c.actif===false)?` · ${(draft.codes||[]).filter(c=>c.actif===false).length} inactive(s)`:''}`,x:sub('Activités',tbl('codes',{filter:'Filtrer : code, libellé, famille'}))+sub('Familles et objectifs',tbl('familles'))},
    {k:'lieux',t:'Lieux et absences',c:'#5fc59e',i:'<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',d:'Lieux de travail, motifs d\'absence et leurs couleurs',n:`${(draft.lieux||[]).length} lieux · ${(draft.absences||[]).length} absences`,x:`<div class="ps2">${sub('Lieux',tbl('lieux'))}<div>${sub('Absences',tbl('absences'))}</div></div>`},
-   {k:'cal',t:'Année et jours fériés',c:'#f39008',i:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',d:'Année du planning, jours fériés et fermetures',n:`${draft.annee} · ${(draft.feries||[]).length} jours`,x:`<div class="psyr"><label>Année du planning <input type="number" data-t="annee" value="${draft.annee}" style="width:110px" ${canA?'':'disabled'}></label><span class="muted">Nouvelle année : changez l'année, puis mettez à jour les fériés. Le planning de l'année précédente reste enregistré.</span></div>`+sub('Jours fériés et fermetures',tbl('feries',{nohelp:1}))},
+   {k:'cal',t:'Année et jours fériés',c:'#f39008',i:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',d:'Année du planning, jours fériés et fermetures',n:`${draft.annee} · ${(draft.feries||[]).length} jours`,x:`<div class="psyr"><label>Année du planning <input type="number" data-t="annee" value="${draft.annee}" style="width:110px" ${canA?'':'disabled'}></label><span class="muted">Nouvelle année : change l'année, puis mets à jour les fériés. Le planning de l'année précédente reste enregistré.</span></div>`+sub('Jours fériés et fermetures',tbl('feries',{nohelp:1}))},
    {k:'couv',t:'Couverture minimale',c:'#e5484d',i:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>',d:'Nombre de personnes souhaité au téléphone, en MITI, à l\'accueil…',n:COV.map(([k,t])=>`${t.split(' ')[0]} ${(draft.couv||{})[k]??covMin()[k]}`).join(' · '),x:`<p class="muted psh">Par demi-journée. En dessous du minimum, une pastille orange (rouge s'il n'y a personne) apparaît dans le dispatch, l'Agenda de l'équipe et l'écran d'encodage. 0 = pas de suivi.</p><div class="cvp">${COV.map(([k,t])=>`<label>${t}<input type="number" min="0" max="20" data-cv="${k}" value="${(draft.couv||{})[k]??covMin()[k]}" ${canA?'':'disabled'}></label>`).join('')}</div>`},
    {k:'acces',t:'Accès à l\'application',c:'#14233a',i:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',d:'Qui peut se connecter, et avec quel rôle',n:'',x:`<p class="muted psh"><b>Lecteur</b> : consulte. <b>Contributeur</b> : encode aussi. <b>Administrateur</b> : encode, règle les paramètres et les accès. Le compte (e-mail + mot de passe provisoire) se crée d'abord dans Supabase → Authentication → Add user. Les changements d'accès sont enregistrés tout de suite.</p><div id="acc" class="muted">Chargement…</div>`},
    {k:'sauv',t:'Sauvegarde et import Excel',c:'#55627a',i:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',d:'Télécharger une sauvegarde, restaurer depuis Excel',n:'',x:`<div class="ps2"><div class="pscard"><b>Sauvegarde</b><p class="muted">Tout le planning ${cfg.annee} et les paramètres dans un fichier Excel, réimportable tel quel. Conseil : une sauvegarde par semaine, rangée sur le serveur de l'équipe.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="bkGo" ${canA?'':'disabled'}>Télécharger une sauvegarde (.xlsx)</button><span id="bkRes" style="font-size:14px" aria-live="polite"></span></div></div>
@@ -1807,7 +1807,7 @@ V.parametres=()=>{
   ];
   ui.psOpen=ui.psOpen||{};
   const chev=svg('<path d="M6 9l6 6 6-6"/>',18);
-  return `${canA?'':'<div class="note">Seuls les administrateurs peuvent modifier les paramètres. Vous les voyez en lecture seule.</div>'}
+  return `${canA?'':'<div class="note">Seuls les administrateurs peuvent modifier les paramètres. Tu les vois en lecture seule.</div>'}
   ${sideL(`${S.map(x=>`<details class="pset" data-ps="${x.k}" style="--pc:${x.c}" ${ui.psOpen[x.k]?'open':''}><summary><span class="psi">${svg(x.i,22)}</span><span class="pst"><b>${x.t}</b><small>${x.d}</small></span><span class="psmod" title="Modifié, pas encore enregistré">modifié</span>${x.n?`<span class="psn">${esc(x.n)}</span>`:''}<span class="pgc">${chev}</span></summary><div class="psb">${x.x}</div></details>`).join('')}
   <div class="psave">
    <button class="btn pri" id="pSave" ${canA?'':'disabled'}>Enregistrer les paramètres</button><button class="btn" id="pReset" ${canA?'':'disabled'}>Annuler les changements</button><span id="pDirty" class="pdirty" hidden>● Modifications non enregistrées</span><span id="pRes" class="muted" aria-live="polite"></span></div>`,`<p class="sdlt">Aller à la section</p><nav class="psnav psv" aria-label="Sections des paramètres">${S.map(x=>`<button type="button" data-psgo="${x.k}" style="--pc:${x.c}"><span class="psdot"></span><span class="psvt">${x.t}${x.n?`<small>${esc(x.n)}</small>`:''}</span></button>`).join('')}</nav><div class="psvall"><button type="button" class="btn sm" data-psall="1">Tout déplier</button><button type="button" class="btn sm" data-psall="0">Tout replier</button></div>`,'Sections')}`;
@@ -1892,7 +1892,7 @@ async function xRead(file){
       if(rk===0&&row[iL]&&row[iL]!==a.lieu)c.l=String(row[iL]);n++;
     }
     xData={cfg:out,docs};
-    r.textContent=`Année ${annee} · ${out.agents.length} agents · ${out.codes.length} activités · ${n} activités et absences encodées. Cliquez sur « Importer » pour remplacer les données.`;
+    r.textContent=`Année ${annee} · ${out.agents.length} agents · ${out.codes.length} activités · ${n} activités et absences encodées. Clique sur « Importer » pour remplacer les données.`;
     $('#xGo').disabled=false;
   }catch(e){r.textContent='Import impossible : '+(e?.message||e)}
 }
@@ -1909,7 +1909,7 @@ async function xGo(){
       i++;pr.firstChild.style.width=(100*i/all.length)+'%';r.textContent=`Import : ${i} / ${all.length} fiches agent-mois…`;
     }
     const nb=all.length;draft=null;xData=null;render(true);flash('Import terminé : '+nb+' fiches agent-mois enregistrées.');$('#xRes').textContent='Import terminé : '+nb+' fiches agent-mois enregistrées.';return;
-  }catch(e){r.textContent='Import interrompu : '+(e?.message||e?.code||'erreur')+'. Vous pouvez relancer.';$('#xGo').disabled=false}
+  }catch(e){r.textContent='Import interrompu : '+(e?.message||e?.code||'erreur')+'. Tu peux relancer.';$('#xGo').disabled=false}
   pr.hidden=true;
 }
 async function backup(){
@@ -1949,7 +1949,7 @@ async function saveCells(ag,ym,patch){
   const prev=pending.get(id)||Promise.resolve();
   const job=prev.catch(()=>{}).then(()=>retry(()=>plan.has(id)?ref.update({cells:patch}):ref.set({agent:ag,mois:ym,cells:{...(plan.get(id)?.cells||{}),...patch}})));
   pending.set(id,job);
-  try{await job}catch(e){flash('Modification non enregistrée : '+(e?.code==='invalid_argument'?'vous n\'avez pas le droit de modifier':e?.message||'erreur'),true);if(e?.code==='invalid_argument'){canW=false;render(true)}throw e}
+  try{await job}catch(e){flash('Modification non enregistrée : '+(e?.code==='invalid_argument'?'tu n\'as pas le droit de modifier':e?.message||'erreur'),true);if(e?.code==='invalid_argument'){canW=false;render(true)}throw e}
 }
 
 /* ---------- éditeur de demi-journée ---------- */
@@ -1972,7 +1972,7 @@ async function saveEd(clear){
   const a=AG[ed.ag];let cell=null;
   if(!clear){
     const rows=[0,1,2,3].map(i=>[$('#eC'+i).value.trim(),$('#eI'+i).value.trim()]);
-    for(const [i,[c]] of rows.entries()){if(!c)continue;if(!info(c)){$('#eErr').textContent=`Code inconnu : « ${c} ». Choisissez-le dans la liste.`;return}if(info(c).abs&&i>0){$('#eErr').textContent='Une absence va toujours sur la ligne 1.';return}if(isOff(c)){$('#eErr').textContent=`« ${c} » est une activité inactive (Paramètres → Activités). Elle reste visible dans le planning mais ne s'encode plus.`;return}if(!canDo(ed.ag,c)){$('#eErr').textContent=`« ${c} » n'est pas attribué à ${a.nom} (Paramètres → Agents → Activités attribuées).`;return}}
+    for(const [i,[c]] of rows.entries()){if(!c)continue;if(!info(c)){$('#eErr').textContent=`Code inconnu : « ${c} ». Choisis-le dans la liste.`;return}if(info(c).abs&&i>0){$('#eErr').textContent='Une absence va toujours sur la ligne 1.';return}if(isOff(c)){$('#eErr').textContent=`« ${c} » est une activité inactive (Paramètres → Activités). Elle reste visible dans le planning mais ne s'encode plus.`;return}if(!canDo(ed.ag,c)){$('#eErr').textContent=`« ${c} » n'est pas attribué à ${a.nom} (Paramètres → Agents → Activités attribuées).`;return}}
     while(rows.length&&!rows[rows.length-1][0])rows.pop();
     let l=$('#eLieu').value;if(!ed.pl&&l===a.lieu)l='';const xx=$('#eX').checked&&!$('#eXw').hidden?1:0;cell=(rows.length||l||xx)?{l,a:rows,x:xx}:null;
   }
@@ -2028,13 +2028,13 @@ let sb=null;const me={email:'',role:null};
 const ROLES={lecteur:'Lecteur (consultation)',encodeur:'Contributeur (encodage)',admin:'Administrateur'};
 function login(){return new Promise(async ok=>{
   const v=$('#view');
-  if(!/^https:\/\/.+/.test(SB_URL)||SB_KEY.startsWith('COLLER')){v.innerHTML='<div class="empty">Application pas encore reliée à sa base de données : renseignez SB_URL et SB_KEY dans index.html.</div>';$('#status').textContent='Configuration requise';return}
-  if(!window.supabase){v.innerHTML='<div class="empty">La connexion à la base de données n\'a pas pu se charger. Vérifiez la connexion internet puis rechargez la page.</div>';$('#status').textContent='Hors ligne';return}
+  if(!/^https:\/\/.+/.test(SB_URL)||SB_KEY.startsWith('COLLER')){v.innerHTML='<div class="empty">Application pas encore reliée à sa base de données : renseigne SB_URL et SB_KEY dans index.html.</div>';$('#status').textContent='Configuration requise';return}
+  if(!window.supabase){v.innerHTML='<div class="empty">La connexion à la base de données n\'a pas pu se charger. Vérifie la connexion internet puis recharge la page.</div>';$('#status').textContent='Hors ligne';return}
   sb=supabase.createClient(SB_URL,SB_KEY);
   const go=async session=>{
     me.email=(session.user.email||'').toLowerCase();
     const r=await sb.rpc('my_role');me.role=r.data||null;acct();
-    if(!me.role){v.innerHTML=`<div class="empty">Vous êtes connecté·e avec ${esc(me.email)}, mais ce compte n'a pas encore accès au planning. Demandez à l'administrateur de vous ajouter.</div>`;$('#status').textContent='Accès en attente';return}
+    if(!me.role){v.innerHTML=`<div class="empty">Tu es connecté·e avec ${esc(me.email)}, mais ce compte n'a pas encore accès au planning. Demande à l'administrateur de t'ajouter.</div>`;$('#status').textContent='Accès en attente';return}
     ok();
   };
   const {data}=await sb.auth.getSession();if(data.session)return go(data.session);
@@ -2044,7 +2044,7 @@ function login(){return new Promise(async ok=>{
    <label>Adresse e-mail<input type="email" id="lMail" autocomplete="username" required></label>
    <label>Mot de passe<input type="password" id="lPw" autocomplete="current-password" required></label>
    <div class="err" id="lErr" role="alert"></div><button class="btn pri" type="submit">Se connecter</button>
-   <span class="muted" style="font-size:13px">Pas de compte ou mot de passe oublié ? Adressez-vous à l'administrateur du planning.</span></form>`;
+   <span class="muted" style="font-size:13px">Pas de compte ou mot de passe oublié ? Adresse-toi à l'administrateur du planning.</span></form>`;
   $('#lForm').addEventListener('submit',async e=>{e.preventDefault();$('#lErr').textContent='Connexion…';
     const {data,error}=await sb.auth.signInWithPassword({email:$('#lMail').value.trim(),password:$('#lPw').value});
     if(error){$('#lErr').textContent='E-mail ou mot de passe incorrect.';return}
@@ -2062,7 +2062,7 @@ function acct(){
   $('#acct').innerHTML=`<button type="button" class="achip" id="aChip" aria-haspopup="true" aria-expanded="false" aria-controls="aMenu"><span class="av">${esc(ini)}</span><span class="who"><b>${esc(name)}</b><small>${me.role?(v!==me.role?'Aperçu · '+RLN[v]:RLN[me.role]||esc(me.role)):esc(me.email)}</small></span><span class="chev">${svg('<path d="M6 9l6 6 6-6"/>',18)}</span></button>
   <div class="amenu" id="aMenu" hidden role="menu">
    <div class="ahead"><span class="av">${esc(ini)}</span><div class="aid"><b>${esc(name)}</b><small>${esc(me.email)}</small>${me.role?`<span class="rpill r-${me.role}">${svg(RLI[me.role]||'',14)}${RLN[me.role]||esc(me.role)}</span>${v!==me.role?`<span class="rpill r-${v} prev">Aperçu ${RLN[v]}</span>`:''}`:''}</div></div>
-   ${me.role==='admin'?`<div class="asec"><p class="ast">Voir l'app comme</p><div class="rseg" role="group" aria-label="Voir l'app comme">${['lecteur','encodeur','admin'].map(k=>`<button type="button" data-view="${k}" class="r-${k}${v===k?' on':''}" aria-pressed="${v===k}">${svg(RLI[k],18)}<span>${k==='admin'?'Admin':RLN[k]}</span></button>`).join('')}</div><p class="rdesc">${RLD[v]}${v!==me.role?' Vos droits réels ne changent pas.':''}</p></div>`:''}
+   ${me.role==='admin'?`<div class="asec"><p class="ast">Voir l'app comme</p><div class="rseg" role="group" aria-label="Voir l'app comme">${['lecteur','encodeur','admin'].map(k=>`<button type="button" data-view="${k}" class="r-${k}${v===k?' on':''}" aria-pressed="${v===k}">${svg(RLI[k],18)}<span>${k==='admin'?'Admin':RLN[k]}</span></button>`).join('')}</div><p class="rdesc">${RLD[v]}${v!==me.role?' Tes droits réels ne changent pas.':''}</p></div>`:''}
    <div id="aHor" class="asec ahor"></div>
    <div class="asec"><p class="ast">Affichage</p>
     <div class="adrow"><span>Densité</span><div class="aseg"><button type="button" data-dens="comf">Confortable</button><button type="button" data-dens="comp">Compact</button></div></div>
@@ -2089,7 +2089,7 @@ function myAgent(){
 function horBlock(){
   const el=$('#aHor');if(!el)return;const a=myAgent();const mi=$('#aMine');
   if(mi){mi.hidden=!a;if(a)mi.dataset.dag=a.id}const mo=$('#aIcs');if(mo){mo.hidden=!a;if(a)mo.dataset.ics=a.id}
-  if(!a){el.innerHTML=`<p class="ast">Mon horaire type</p><p class="muted" style="margin:0;font-size:13px">Ce compte n'est relié à aucun agent. ${canA?'Indiquez cet e-mail dans Paramètres → Agents → « E-mail du compte ».':'Demandez à l\'administrateur de le relier.'}</p>`;return}
+  if(!a){el.innerHTML=`<p class="ast">Mon horaire type</p><p class="muted" style="margin:0;font-size:13px">Ce compte n'est relié à aucun agent. ${canA?'Indique cet e-mail dans Paramètres → Agents → « E-mail du compte ».':'Demande à l\'administrateur de le relier.'}</p>`;return}
   const L=(a.hor||[]).slice().sort((x,y)=>x.du<y.du?-1:1);
   const cur=L.filter(h=>h.du<=TODAY).pop()||L[0],next=L.find(h=>h.du>TODAY&&h!==cur);
   const half=(h,k)=>{const v=h?.[k];const t=(k.endsWith('M')?'Matin':'Après-midi')+' : '+(v==='I'?'inactif (temps partiel)':v?v:'lieu habituel ('+a.lieu+')');
@@ -2105,7 +2105,7 @@ function setView(v){
   if(me.role!=='admin')return;me.view=v;document.documentElement.dataset.vr=v;canA=v==='admin';canW=v!=='lecteur';ui.hr=null;
   const b=$('#viewBar');
   if(v==='admin'){b.hidden=true;b.innerHTML=''}
-  else{b.hidden=false;b.innerHTML=`${svg('<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',18)}<span><b>Aperçu : vue ${v==='lecteur'?'Lecteur':'Contributeur'}</b> — vous voyez l'app comme ${v==='lecteur'?'un lecteur (consultation seule)':'un contributeur (encodage, sans paramètres)'}. Vos droits réels ne changent pas.</span><button type="button" class="btn" data-view="admin">Revenir à la vue administrateur</button>`}
+  else{b.hidden=false;b.innerHTML=`${svg('<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',18)}<span><b>Aperçu : vue ${v==='lecteur'?'Lecteur':'Contributeur'}</b> — tu vois l'app comme ${v==='lecteur'?'un lecteur (consultation seule)':'un contributeur (encodage, sans paramètres)'}. Tes droits réels ne changent pas.</span><button type="button" class="btn" data-view="admin">Revenir à la vue administrateur</button>`}
   aMenu(false);acct();status();render(true);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b){e.stopPropagation();setView(b.dataset.view)}},true);
@@ -2232,7 +2232,7 @@ function icsPanel(){
    :S.per==='w'?`<div class="icnav"><button type="button" class="btn" data-icsw="-1" aria-label="Semaine précédente">‹</button><label>Semaine du<input type="date" id="icsWeek" data-dpm="w" min="${mn}" max="${mx}" value="${S.week||''}"></label><button type="button" class="btn" data-icsw="1" aria-label="Semaine suivante">›</button></div>`
    :S.per==='m'?`<label>Mois<select id="icsMonth">${MOIS.map((m,i)=>`<option value="${i+1}" ${S.month===i+1?'selected':''}>${m} ${y}</option>`).join('')}</select></label>`
    :S.per==='p'?`<div class="icg"><label>Du<input type="date" id="icsFrom" data-rng="s" min="${mn}" max="${mx}" value="${S.from||''}"></label><label>Au<input type="date" id="icsTo" data-rng="e" min="${mn}" max="${mx}" value="${S.to||''}"></label></div>`
-   :S.per==='d'?`<div class="icnav"><label>Ajouter un jour<input type="date" id="icsAddD" min="${mn}" max="${mx}"></label></div><div class="icdays">${S.days.length?S.days.slice().sort().map(d=>`<span class="icday">${esc(fmt(d,{weekday:'short',day:'numeric',month:'short'}))}<button type="button" data-icsrm="${d}" aria-label="Retirer">×</button></span>`).join(''):'<span class="muted" style="font-size:13px">Choisissez une date : elle s\'ajoute à la liste. Ajoutez-en autant que nécessaire.</span>'}</div>`:'';
+   :S.per==='d'?`<div class="icnav"><label>Ajouter un jour<input type="date" id="icsAddD" min="${mn}" max="${mx}"></label></div><div class="icdays">${S.days.length?S.days.slice().sort().map(d=>`<span class="icday">${esc(fmt(d,{weekday:'short',day:'numeric',month:'short'}))}<button type="button" data-icsrm="${d}" aria-label="Retirer">×</button></span>`).join(''):'<span class="muted" style="font-size:13px">Choisis une date : elle s\'ajoute à la liste. Ajoutes-en autant que nécessaire.</span>'}</div>`:'';
   $('#icsWdR').hidden=['j','d'].includes(S.per);
   $('#icsWdR .icwd').innerHTML=['Lun','Mar','Mer','Jeu','Ven'].map((d,i)=>`<button type="button" data-icswd="${i+1}" class="${S.wd.includes(i+1)?'on':''}" aria-pressed="${S.wd.includes(i+1)}">${d}</button>`).join('');
   document.querySelectorAll('[data-icsdj]').forEach(b=>b.classList.toggle('on',b.dataset.icsdj===S.dj));
@@ -2240,7 +2240,7 @@ function icsPanel(){
 }
 function icsPreview(){
   const id=$('#icsAg').value,{dates,lab}=icsDates(),pv=$('#icsPrev');$('#icsMsg').textContent='';
-  if(!id||!dates.length){pv.innerHTML='<span class="muted">Choisissez une période.</span>';$('#icsGo').disabled=true;return}
+  if(!id||!dates.length){pv.innerHTML='<span class="muted">Choisis une période.</span>';$('#icsGo').disabled=true;return}
   const r=icsBuild(id,dates,icsOpt());
   pv.innerHTML=`<b>${r.n}</b> rendez-vous · ${esc(lab)}${dates.filter(isWork).length<dates.length?` <span class="muted">(week-ends et jours fériés ignorés)</span>`:''}`;$('#icsGo').disabled=!r.n;
 }
@@ -2274,14 +2274,14 @@ document.addEventListener('click',e=>{
   if(e.target.id==='icsCancel'){$('#icsDlg').close();return}
   if(e.target.id==='icsGo'){
     const id=$('#icsAg').value,o=icsOpt();
-    if(!(o.m1<o.m2&&o.m2<=o.a1&&o.a1<o.a2)){$('#icsMsg').textContent='Vérifiez les horaires : le matin doit finir avant le début de l\'après-midi.';return}
+    if(!(o.m1<o.m2&&o.m2<=o.a1&&o.a1<o.a2)){$('#icsMsg').textContent='Vérifie les horaires : le matin doit finir avant le début de l\'après-midi.';return}
     try{localStorage.setItem('cdm-ics',JSON.stringify({M1:o.m1,M2:o.m2,A1:o.a1,A2:o.a2}))}catch{}
     const {dates}=icsDates(),r=icsBuild(id,dates,o);
     if(!r.n){$('#icsMsg').textContent='Rien à exporter sur cette période pour cet agent.';return}
     const f=dates[0],t=dates[dates.length-1];
     const blob=new Blob([r.txt],{type:'text/calendar;charset=utf-8'}),u=URL.createObjectURL(blob),l=document.createElement('a');
     l.href=u;l.download=`Planning-CDM-${icsSlug(AG[id].nom)}-${f}${t!==f?'-au-'+t:''}.ics`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
-    $('#icsMsg').innerHTML=`<b style="color:var(--ink)">Fichier téléchargé.</b> Ouvrez « Comment l'ajouter dans Outlook ? » ci-dessous.`;
+    $('#icsMsg').innerHTML=`<b style="color:var(--ink)">Fichier téléchargé.</b> Ouvre « Comment l'ajouter dans Outlook ? » ci-dessous.`;
     $('#icsDlg .ichelp').open=true;
   }
 });
@@ -2311,19 +2311,19 @@ V.aide=()=>{
   const anyAct=(cfg.codes||[])[0]?.code||'ACC',ent=(cfg.codes||[]).find(c=>CODE[c.code]?.grp==='E')?.code||'EI-ORI1',col=(cfg.codes||[]).find(c=>CODE[c.code]?.grp==='C')?.code||'ATELIER ORI',
         acc=(cfg.codes||[]).find(c=>CODE[c.code]?.grp==='P')?.code||'ACC',intn=(cfg.codes||[]).find(c=>CODE[c.code]?.grp==='I')?.code||'VEILLE',ab=(cfg.absences||[])[1]?.nom||'Congé',l2=(cfg.lieux||[])[0]?.nom||'TAD';
   let h=`<div class="help" style="--hc:${TAGC[r]}">
-  <p class="muted" style="margin:0 0 10px">Choisissez un rôle : vous voyez tout ce qui le concerne, d'abord ce qui lui est propre, puis ce qu'il partage avec les autres rôles.${me.role?` Votre rôle : <b>${esc(ROLES[me.role])}</b>.`:''}</p>
+  <p class="muted" style="margin:0 0 10px">Choisis un rôle : tu vois tout ce qui le concerne, d'abord ce qui lui est propre, puis ce qu'il partage avec les autres rôles.${me.role?` Ton rôle : <b>${esc(ROLES[me.role])}</b>.`:''}</p>
   <div class="roles">${Object.entries(ROLES).map(([k,t])=>`<button class="btn r-${k}${k===r?' on':''}" data-hr="${k}" aria-pressed="${k===r}">${svg(RLI[k],16)}${t}</button>`).join('')}</div>
   <div class="hrole r-${r}">${svg(RLI[r],18)}<span><b>Aide ${r==='lecteur'?'Lecteur':r==='encodeur'?'Contributeur':'Administrateur'}</b> — ${r==='lecteur'?'consulter et lire le planning.':r==='encodeur'?'encoder le planning, et tout ce qui sert aussi aux lecteurs.':'paramétrer l\'app, gérer les accès et les sauvegardes, et tout ce qui sert aussi aux contributeurs et aux lecteurs.'}</span></div>`;
   const B0=`
 
 
   <section><h3>1. Se connecter et s'installer ${tag('lecteur')}</h3>
-   <ol><li>Ouvrez l'adresse de l'app et entrez votre <b>e-mail</b> et votre <b>mot de passe</b>. La première fois, c'est un mot de passe provisoire donné par l'administrateur : changez-le aussitôt : touchez <b>vos initiales en haut à droite</b>, puis <b>« Mon mot de passe »</b>.</li>
-   <li>L'app fonctionne sur ordinateur, tablette et téléphone. Sur téléphone, ajoutez-la à l'écran d'accueil (menu du navigateur → « Ajouter à l'écran d'accueil ») pour l'ouvrir comme une application.</li>
-   <li>Le <b>menu de votre compte</b> (vos initiales en haut à droite) affiche votre <b>horaire type</b> (jour de TAD, demi-journées d'inactivité) votre <b>rôle</b> (pastille de couleur : bleu = Lecteur, vert = Contributeur, orange = Administrateur), un raccourci vers <b>Mon agenda</b>, et permet de vous déconnecter.</li>
-   <li>Le <b>thème</b> se change en haut à droite avec le <b>soleil</b> (clair) et la <b>lune</b> (sombre). Par défaut, l'app suit le réglage de votre appareil ; cliquez une seconde fois sur l'icône active pour revenir à ce mode automatique. Votre choix est retenu sur cet appareil.</li>
+   <ol><li>Ouvre l'adresse de l'app et entre ton <b>e-mail</b> et ton <b>mot de passe</b>. La première fois, c'est un mot de passe provisoire donné par l'administrateur : change-le aussitôt : touche <b>tes initiales en haut à droite</b>, puis <b>« Mon mot de passe »</b>.</li>
+   <li>L'app fonctionne sur ordinateur, tablette et téléphone. Sur téléphone, ajoute-la à l'écran d'accueil (menu du navigateur → « Ajouter à l'écran d'accueil ») pour l'ouvrir comme une application.</li>
+   <li>Le <b>menu de ton compte</b> (tes initiales en haut à droite) affiche ton <b>horaire type</b> (jour de TAD, demi-journées d'inactivité) ton <b>rôle</b> (pastille de couleur : bleu = Lecteur, vert = Contributeur, orange = Administrateur), un raccourci vers <b>Mon agenda</b>, et permet de te déconnecter.</li>
+   <li>Le <b>thème</b> se change en haut à droite avec le <b>soleil</b> (clair) et la <b>lune</b> (sombre). Par défaut, l'app suit le réglage de ton appareil ; clique une seconde fois sur l'icône active pour revenir à ce mode automatique. Ton choix est retenu sur cet appareil.</li>
    <li>Le <b>menu de gauche</b> donne accès aux vues. Sur ordinateur, « Replier le menu » (en bas) le réduit à de simples icônes ; sur téléphone, il s'ouvre avec le bouton ☰ en haut à gauche.</li>
-   <li>Tout est mis à jour en direct : ce qu'un collègue encode apparaît chez vous sans recharger la page.</li></ol></section>
+   <li>Tout est mis à jour en direct : ce qu'un collègue encode apparaît chez toi sans recharger la page.</li></ol></section>
 
   <section><h3>2. Lire une case du planning ${tag('lecteur')}</h3>
    <p>Une case = <b>un agent</b>, <b>un jour</b>, <b>une demi-journée</b> (matin ou après-midi). Elle peut contenir jusqu'à 4 activités.</p>
@@ -2333,46 +2333,46 @@ V.aide=()=>{
     <dt>La pastille encadrée</dt><dd>${lieuEx(l2)} : l'agent ne travaille <b>pas à son lieu habituel</b> ce jour-là. Sans pastille de lieu, il est à son lieu habituel (en général CDM).</dd>
     <dt>En pointillé</dt><dd>Une pastille ou une barre en pointillé vient de l'<b>horaire type</b> de l'agent (son jour de TAD, l'inactivité d'un temps partiel) : l'app l'ajoute toute seule chaque semaine, sans que personne ne l'encode.</dd>
     <dt>La petite ligne grise</dt><dd>L'<b>info</b> : salle, partenaire, nombre de participants…</dd>
-    <dt>Les colonnes grises étroites</dt><dd>Week-ends et jours fériés (survolez ou touchez pour voir lequel).</dd>
+    <dt>Les colonnes grises étroites</dt><dd>Week-ends et jours fériés (survole ou touche pour voir lequel).</dd>
     <dt>Toucher ou cliquer une case</dt><dd>Affiche le détail complet : libellés, infos, lieu.</dd>
    </dl>
-   <div class="tip"><b>Filtrer en un geste.</b> Touchez un élément de la légende (une famille, une absence, un lieu), un élément du résumé de l'agenda, ou une pastille dans une case (puis « Filtrer sur… ») : seules les cases concernées restent en évidence (cadre orange), les autres s'estompent, et seuls les agents concernés restent affichés. Le filtre suit d'une vue à l'autre ; « Effacer le filtre » le retire.</div>
+   <div class="tip"><b>Filtrer en un geste.</b> Touche un élément de la légende (une famille, une absence, un lieu), un élément du résumé de l'agenda, ou une pastille dans une case (puis « Filtrer sur… ») : seules les cases concernées restent en évidence (cadre orange), les autres s'estompent, et seuls les agents concernés restent affichés. Le filtre suit d'une vue à l'autre ; « Effacer le filtre » le retire.</div>
    <div class="ex">${legend().replace('class="legend"','class="legend" style="margin:0"')}</div></section>
 
   <section><h3>3. Les vues ${tag('lecteur')}</h3>
    <dl>
-    <dt>Aujourd'hui</dt><dd>Qui est là le matin et l'après-midi, où, et sur quoi. En haut : nombre de présents (matin, après-midi), d'agents <b>en TAD</b> (avec le détail matin · après-midi), d'absents (au moins une demi-journée), d'agents en inactivité (temps partiel) et d'agents sans encodage. <b>Touchez un chiffre</b> pour n'afficher que ces agents ; « Tout afficher » revient à toute l'équipe. Les flèches ‹ › passent au jour ouvré précédent ou suivant.</dd>
-    <dt>Agenda par agent</dt><dd>Le récapitulatif d'<b>une seule personne</b>, comme un agenda : par <b>semaine</b> (une carte par jour, matin et après-midi, avec le lieu, chaque activité en toutes lettres et ses infos) ou par <b>mois</b> (un calendrier ; touchez un jour pour ouvrir sa semaine). En haut, un résumé : jours de TAD, nombre d'activités par famille, absences, inactivité. Il s'ouvre sur votre propre agenda ; « Imprimer » donne une version papier.</dd>
-    <dt>Accueil · dispatch</dt><dd>La vue de l'accueil pour le jour choisi, matin et après-midi côte à côte (la demi-journée en cours est entourée en bleu). En haut : qui est <b>au CDM</b>, <b>en TAD</b>, ailleurs ou absent. Ensuite, par blocs : qui est en <b>permanence téléphonique</b> (codes TEL…, pour transférer les appels), en <b>MITI</b> (MITI accueil, conseil, courrier, réserve), en <b>back-office</b> (disponible pour traiter les e-mails), à l'accueil ou en permanence sur place, et qui est occupé (entretiens, ateliers, réunions). Dans chaque bloc, les agents au CDM sont listés avant ceux en TAD. Touchez un nom pour ouvrir son agenda.</dd>
+    <dt>Aujourd'hui</dt><dd>Qui est là le matin et l'après-midi, où, et sur quoi. En haut : nombre de présents (matin, après-midi), d'agents <b>en TAD</b> (avec le détail matin · après-midi), d'absents (au moins une demi-journée), d'agents en inactivité (temps partiel) et d'agents sans encodage. <b>Touche un chiffre</b> pour n'afficher que ces agents ; « Tout afficher » revient à toute l'équipe. Les flèches ‹ › passent au jour ouvré précédent ou suivant.</dd>
+    <dt>Agenda par agent</dt><dd>Le récapitulatif d'<b>une seule personne</b>, comme un agenda : par <b>semaine</b> (une carte par jour, matin et après-midi, avec le lieu, chaque activité en toutes lettres et ses infos) ou par <b>mois</b> (un calendrier ; touche un jour pour ouvrir sa semaine). En haut, un résumé : jours de TAD, nombre d'activités par famille, absences, inactivité. Il s'ouvre sur ton propre agenda ; « Imprimer » donne une version papier.</dd>
+    <dt>Accueil · dispatch</dt><dd>La vue de l'accueil pour le jour choisi, matin et après-midi côte à côte (la demi-journée en cours est entourée en bleu). En haut : qui est <b>au CDM</b>, <b>en TAD</b>, ailleurs ou absent. Ensuite, par blocs : qui est en <b>permanence téléphonique</b> (codes TEL…, pour transférer les appels), en <b>MITI</b> (MITI accueil, conseil, courrier, réserve), en <b>back-office</b> (disponible pour traiter les e-mails), à l'accueil ou en permanence sur place, et qui est occupé (entretiens, ateliers, réunions). Dans chaque bloc, les agents au CDM sont listés avant ceux en TAD. Touche un nom pour ouvrir son agenda.</dd>
     <dt>Agenda de l'équipe</dt><dd>Toute l'équipe, au choix par <b>Semaine</b> ou par <b>Mois</b> (boutons en haut), avec un résumé de la période (jours de TAD, activités par famille, absences, inactivité, en jours cumulés pour les agents affichés).</dd>
-    <dt>· en Semaine</dt><dd>La grille du lundi au vendredi. <b>Sur téléphone</b>, choisissez le jour avec les boutons en haut. Le menu « Agents » permet de n'afficher qu'une ou plusieurs personnes : cochez celles que vous voulez voir.</dd>
-    <dt>· en Mois</dt><dd>Tout le mois d'un coup d'œil (touchez une date pour ouvrir sa semaine) : <b>M</b> = matin, <b>AM</b> = après-midi. Chaque case montre la première activité ; <b>+1</b>, <b>+2</b> signale d'autres activités. Une fine barre de couleur au-dessus = lieu inhabituel. Faites défiler de gauche à droite ; les noms restent visibles.</dd>
+    <dt>· en Semaine</dt><dd>La grille du lundi au vendredi. <b>Sur téléphone</b>, choisis le jour avec les boutons en haut. Le menu « Agents » permet de n'afficher qu'une ou plusieurs personnes : coche celles que tu veux voir.</dd>
+    <dt>· en Mois</dt><dd>Tout le mois d'un coup d'œil (touche une date pour ouvrir sa semaine) : <b>M</b> = matin, <b>AM</b> = après-midi. Chaque case montre la première activité ; <b>+1</b>, <b>+2</b> signale d'autres activités. Une fine barre de couleur au-dessus = lieu inhabituel. Fais défiler de gauche à droite ; les noms restent visibles.</dd>
     <dt>Tableau de bord</dt><dd>Les chiffres de l'équipe, d'un agent ou de plusieurs agents cochés ensemble, sur l'année ou un mois (voir point 4).</dd>
-    <dt>Bilan</dt><dd>Un tableau <b>code × agent</b> : combien de fois chaque activité a été encodée par chacun. Filtrez par période et par famille ; « Copier pour Excel » permet de coller le tableau dans Excel.</dd>
+    <dt>Bilan</dt><dd>Un tableau <b>code × agent</b> : combien de fois chaque activité a été encodée par chacun. Filtre par période et par famille ; « Copier pour Excel » permet de coller le tableau dans Excel.</dd>
    </dl></section>
 
   <section><h3>Ma journée ${tag('lecteur')}</h3>
-   <p>C'est la page d'accueil quand votre compte est relié à un agent : où vous êtes et ce que vous faites le <b>matin</b> et l'<b>après-midi</b>, avec qui (même activité), le <b>jour suivant</b> et <b>votre semaine</b> en un coup d'œil (touchez un jour pour l'afficher). Boutons <b>Mon agenda</b> et <b>Outlook</b> en haut.</p>
-   <p><b>Ce qui a changé</b> : quand un collègue modifie votre planning, un encadré orange « Depuis votre dernière visite » montre avant → après. Dans les agendas, un <b>point orange</b> marque les demi-journées modifiées par d'autres. « <b>J'ai vu</b> » efface ces repères.</p></section>
+   <p>C'est la page d'accueil quand ton compte est relié à un agent : où tu es et ce que tu fais le <b>matin</b> et l'<b>après-midi</b>, avec qui (même activité), le <b>jour suivant</b> et <b>ta semaine</b> en un coup d'œil (touche un jour pour l'afficher). Boutons <b>Mon agenda</b> et <b>Outlook</b> en haut.</p>
+   <p><b>Ce qui a changé</b> : quand un collègue modifie ton planning, un encadré orange « Depuis ta dernière visite » montre avant → après. Dans les agendas, un <b>point orange</b> marque les demi-journées modifiées par d'autres. « <b>J'ai vu</b> » efface ces repères.</p></section>
   <section><h3>Recherche, raccourcis et affichage ${tag('lecteur')}</h3>
-   <ul><li><b>Rechercher</b> (en haut, ou <kbd>Ctrl</kbd>+<kbd>K</kbd>) : tapez un nom, un code (TEL, EI-ORI1…), un lieu ou une date (« 12 mars », « demain », « jeudi ») puis Entrée.</li>
+   <ul><li><b>Rechercher</b> (en haut, ou <kbd>Ctrl</kbd>+<kbd>K</kbd>) : tape un nom, un code (TEL, EI-ORI1…), un lieu ou une date (« 12 mars », « demain », « jeudi ») puis Entrée.</li>
    <li><b>Clavier</b> : <kbd>←</kbd> <kbd>→</kbd> pour le jour, la semaine ou le mois précédent/suivant, <kbd>T</kbd> pour revenir à aujourd'hui, <kbd>?</kbd> pour la liste des raccourcis.</li>
-   <li><b>Téléphone</b> : la barre du bas donne accès à Ma journée, Aujourd'hui, l'Équipe et le Dispatch ; glissez le doigt vers la gauche ou la droite pour changer de jour.</li>
-   <li><b>Menu de votre compte → Affichage</b> : densité <b>Confortable</b> ou <b>Compact</b>, <b>taille</b> du texte (A− / A+), et la page d'ouverture (<b>Ma journée</b> ou la <b>dernière page</b> consultée). L'app retient aussi vos filtres d'agents, le mode semaine/mois et les blocs ouverts.</li>
-   <li><b>Panneau de droite</b> : sur Aujourd'hui, l'Agenda de l'équipe, l'Agenda par agent et le Tableau de bord, les chiffres, le résumé et la légende sont rangés dans une colonne à droite, pour garder le planning en face. Le résumé et la légende (Activités, Absences, Lieux) sont en accordéons : touchez un titre pour le déplier ou le replier ; l'app s'en souvient. « Masquer » replie toute la colonne (pour élargir le planning). Sur l'Agenda de l'équipe, elle est repliée par défaut : touchez la bande « Résumé et légende » pour l'ouvrir ; la flèche la rouvre. Sur un écran étroit, ces éléments repassent au-dessus.</li>
+   <li><b>Téléphone</b> : la barre du bas donne accès à Ma journée, Aujourd'hui, l'Équipe et le Dispatch ; glisse le doigt vers la gauche ou la droite pour changer de jour.</li>
+   <li><b>Menu de ton compte → Affichage</b> : densité <b>Confortable</b> ou <b>Compact</b>, <b>taille</b> du texte (A− / A+), et la page d'ouverture (<b>Ma journée</b> ou la <b>dernière page</b> consultée). L'app retient aussi tes filtres d'agents, le mode semaine/mois et les blocs ouverts.</li>
+   <li><b>Panneau de droite</b> : sur Aujourd'hui, l'Agenda de l'équipe, l'Agenda par agent et le Tableau de bord, les chiffres, le résumé et la légende sont rangés dans une colonne à droite, pour garder le planning en face. Le résumé et la légende (Activités, Absences, Lieux) sont en accordéons : touche un titre pour le déplier ou le replier ; l'app s'en souvient. « Masquer » replie toute la colonne (pour élargir le planning). Sur l'Agenda de l'équipe, elle est repliée par défaut : touche la bande « Résumé et légende » pour l'ouvrir ; la flèche la rouvre. Sur un écran étroit, ces éléments repassent au-dessus.</li>
    <li><b>Choisir une date</b> : partout dans l'app, le bouton avec le petit calendrier (entre ‹ et ›) et chaque champ de date ouvrent le même sélecteur : raccourcis en haut (Aujourd'hui, Cette semaine, Mois prochain…), saisie au clavier (Du / Au), calendrier avec mois et année, puis « Appliquer ». Les flèches ‹ › font toujours avancer ou reculer d'un pas ; la touche <kbd>T</kbd> ramène au jour actuel.</li>
-   <li><b>Revenir au départ</b> : cliquez sur le <b>logo de la Cité des Métiers</b> en haut du menu : l'app revient à sa page d'ouverture, avec l'adresse de base (sans « #… »). La <b>déconnexion</b> ramène aussi à l'adresse de base.</li>
-   <li><b>Visite guidée</b> : elle s'affiche à la première connexion ; revoyez-la depuis le menu de votre compte.</li></ul></section>
+   <li><b>Revenir au départ</b> : clique sur le <b>logo de la Cité des Métiers</b> en haut du menu : l'app revient à sa page d'ouverture, avec l'adresse de base (sans « #… »). La <b>déconnexion</b> ramène aussi à l'adresse de base.</li>
+   <li><b>Visite guidée</b> : elle s'affiche à la première connexion ; revois-la depuis le menu de ton compte.</li></ul></section>
   <section><h3>Couverture des permanences ${tag('lecteur')}</h3>
-   <p>Dans le <b>dispatch</b> et l'<b>Agenda de l'équipe</b> (encadré « Couverture des permanences »), une pastille indique s'il y a assez de monde au téléphone, en MITI, à l'accueil ou en back-office : <span class="cv cv-ok">2/2</span> assez, <span class="cv cv-mid">1/2</span> en dessous du minimum, <span class="cv cv-ko">0/2</span> personne. Touchez une pastille de l'agenda pour ouvrir le dispatch de ce jour.</p></section>
+   <p>Dans le <b>dispatch</b> et l'<b>Agenda de l'équipe</b> (encadré « Couverture des permanences »), une pastille indique s'il y a assez de monde au téléphone, en MITI, à l'accueil ou en back-office : <span class="cv cv-ok">2/2</span> assez, <span class="cv cv-mid">1/2</span> en dessous du minimum, <span class="cv cv-ko">0/2</span> personne. Touche une pastille de l'agenda pour ouvrir le dispatch de ce jour.</p></section>
   <section><h3>Mon planning dans Outlook ${tag('lecteur')}</h3>
-   <ol><li>Menu de votre compte → <b>Mon planning dans Outlook</b> (ou bouton <b>Outlook</b> dans l'Agenda par agent).</li>
-   <li>Choisissez la <b>période</b> : un jour, une semaine, un mois, des jours choisis un à un, une période « du … au … », ou plus long. Vous pouvez garder seulement certains <b>jours de la semaine</b> (ex. les mardis) et seulement le <b>matin</b> ou l'<b>après-midi</b>. Le nombre de rendez-vous s'affiche avant le téléchargement. Vérifiez les <b>horaires</b> du matin et de l'après-midi (l'app les retient), puis <b>Télécharger le fichier .ics</b>.</li>
+   <ol><li>Menu de ton compte → <b>Mon planning dans Outlook</b> (ou bouton <b>Outlook</b> dans l'Agenda par agent).</li>
+   <li>Choisis la <b>période</b> : un jour, une semaine, un mois, des jours choisis un à un, une période « du … au … », ou plus long. Tu peux garder seulement certains <b>jours de la semaine</b> (ex. les mardis) et seulement le <b>matin</b> ou l'<b>après-midi</b>. Le nombre de rendez-vous s'affiche avant le téléchargement. Vérifie les <b>horaires</b> du matin et de l'après-midi (l'app les retient), puis <b>Télécharger le fichier .ics</b>.</li>
    <li>Dans <b>Outlook sur le web / nouvel Outlook</b> : Calendrier → Ajouter un calendrier → Charger à partir d'un fichier. Dans <b>Outlook classique</b> : Fichier → Ouvrir et exporter → Importer/Exporter → fichier iCalendar → « Ouvrir en tant que nouveau calendrier ».</li></ol>
    <p>Chaque demi-journée devient un rendez-vous : le code et son libellé, le lieu, les infos. Une journée identique matin et après-midi devient un seul rendez-vous. Les absences apparaissent « Absent(e) », le TAD « Travaille ailleurs ». Les jours d'inactivité d'un temps partiel ne sont pas exportés.</p>
-   <div class="warn">Le fichier est une <b>photo</b> du planning au moment du téléchargement : il ne se met pas à jour tout seul. Importez-le dans un calendrier séparé ; si le planning change, supprimez ce calendrier et importez un nouveau fichier.</div></section>
+   <div class="warn">Le fichier est une <b>photo</b> du planning au moment du téléchargement : il ne se met pas à jour tout seul. Importe-le dans un calendrier séparé ; si le planning change, supprime ce calendrier et importe un nouveau fichier.</div></section>
   <section><h3>4. Comprendre les chiffres ${tag('lecteur')}</h3>
-   <p><b>Tableau de bord</b> : en haut, quatre vignettes (<b>Objectifs par famille</b>, <b>Mois par mois</b>, <b>Comparer les agents</b> — administrateurs —, <b>Détail par code</b>) ; touchez-en une pour afficher son analyse juste en dessous, une seule à la fois. Les chiffres clés sont dans la colonne de droite : touchez-en un pour son détail. Dans « Mois par mois », touchez un mois pour filtrer tout le tableau de bord sur ce mois ; dans « Objectifs par famille », touchez une famille pour voir le détail de ses codes.</p>
+   <p><b>Tableau de bord</b> : en haut, quatre vignettes (<b>Objectifs par famille</b>, <b>Mois par mois</b>, <b>Comparer les agents</b> — administrateurs —, <b>Détail par code</b>) ; touches-en une pour afficher son analyse juste en dessous, une seule à la fois. Les chiffres clés sont dans la colonne de droite : touches-en un pour son détail. Dans « Mois par mois », touche un mois pour filtrer tout le tableau de bord sur ce mois ; dans « Objectifs par famille », touche une famille pour voir le détail de ses codes.</p>
    <p class="note" style="margin:0 0 8px"><b>Confidentialité</b> : dans le Tableau de bord et le Bilan, chacun voit <b>les chiffres de toute l'équipe</b> et <b>ses propres chiffres</b> (boutons « Équipe » / « Mes chiffres »). Le détail <b>par agent</b> (comparaisons entre collègues) est réservé aux administrateurs ; de même, le résumé chiffré de l'Agenda par agent ne s'affiche que pour son propre agenda.</p>
    <dl>
     <dt>Demi-journées d'activité</dt><dd>Nombre de demi-journées où la première ligne est une activité (pas une absence).</dd>
@@ -2392,51 +2392,51 @@ V.aide=()=>{
     <li>L'<b>inactivité d'un temps partiel</b> (horaire type ou code « Inactivité ») n'est <b>pas</b> une absence : elle n'est comptée ni dans les jours d'absence ni dans le taux de présence, mais dans son propre chiffre.</li>
     <li>Une demi-journée <b>non encodée</b> ne compte nulle part : ni présence, ni absence.</li>
     <li>Les week-ends et jours fériés ne sont jamais comptés.</li></ul></div>
-   <div class="tip"><b>Tout est cliquable.</b> Touchez un chiffre du haut pour voir son détail par agent (classé du plus haut au plus bas). Touchez un agent pour filtrer tout le tableau de bord sur lui ; ses absences et congés s'affichent alors date par date, et toucher une date ouvre la vue Aujourd'hui de ce jour. Touchez une famille pour voir le détail de ses codes.</div>
-   <div class="tip">Le planning encodé à l'avance compte déjà dans « Planifié ». Pour suivre ce qui a vraiment eu lieu, regardez « dont réalisé ».</div></section>`;
+   <div class="tip"><b>Tout est cliquable.</b> Touche un chiffre du haut pour voir son détail par agent (classé du plus haut au plus bas). Touche un agent pour filtrer tout le tableau de bord sur lui ; ses absences et congés s'affichent alors date par date, et toucher une date ouvre la vue Aujourd'hui de ce jour. Touche une famille pour voir le détail de ses codes.</div>
+   <div class="tip">Le planning encodé à l'avance compte déjà dans « Planifié ». Pour suivre ce qui a vraiment eu lieu, regarde « dont réalisé ».</div></section>`;
   const B1=`
 
   <section><h3>Absence imprévue et remplacements ${tag('encodeur')}</h3>
    <ol><li>Bouton rouge <b>Absence imprévue</b> (dans Aujourd'hui, le Dispatch, l'Agenda par agent ou Encoder).</li>
-   <li>Choisissez l'<b>agent</b>, la période (du … matin/après-midi au … matin/après-midi) et le <b>motif</b>.</li>
+   <li>Choisis l'<b>agent</b>, la période (du … matin/après-midi au … matin/après-midi) et le <b>motif</b>.</li>
    <li>L'app liste les <b>activités prévues</b> pendant l'absence et propose pour chacune un remplaçant : d'abord les agents <b>libres</b>, puis ceux en <b>back-office</b> (leur back-office est alors remplacé), en privilégiant ceux qui font souvent cette activité (★) et en répartissant la charge. Un agent en TAD est signalé (⚠) pour une permanence sur place. Les réunions, formations et le back-office ne sont pas réattribués par défaut.</li>
-   <li>Changez librement chaque choix, ou laissez « à reprogrammer », puis <b>Appliquer</b>.</li></ol>
+   <li>Change librement chaque choix, ou laisse « à reprogrammer », puis <b>Appliquer</b>.</li></ol>
    <p>L'absence est encodée (avec, dans son info, les activités qui étaient prévues), les activités confiées portent la mention « remplace … », et un <b>récapitulatif</b> prêt à copier dans un e-mail ou Teams s'affiche. « <b>↶ Annuler</b> » remet tout comme avant.</p></section>
   <section><h3>Copier une semaine ${tag('encodeur')}</h3>
-   <p>Dans <b>Encoder le planning</b>, sous la grille : « <b>Copier une semaine vers d'autres semaines</b> ». Choisissez la semaine à copier, la période visée (chaque semaine, une sur deux, toutes les 4 semaines) et les agents. Par défaut, seules les <b>demi-journées vides</b> sont complétées ; « <b>Remplacer tout</b> » recopie la semaine à l'identique. Les absences ne sont ni copiées ni écrasées, sauf si vous cochez la case. Le nombre de demi-journées concernées s'affiche avant de copier, et « <b>Annuler</b> » défait la copie.</p></section>
+   <p>Dans <b>Encoder le planning</b>, sous la grille : « <b>Copier une semaine vers d'autres semaines</b> ». Choisis la semaine à copier, la période visée (chaque semaine, une sur deux, toutes les 4 semaines) et les agents. Par défaut, seules les <b>demi-journées vides</b> sont complétées ; « <b>Remplacer tout</b> » recopie la semaine à l'identique. Les absences ne sont ni copiées ni écrasées, sauf si tu coches la case. Le nombre de demi-journées concernées s'affiche avant de copier, et « <b>Annuler</b> » défait la copie.</p></section>
   <section><h3>Alertes « À vérifier » ${tag('encodeur')}</h3>
-   <p>Au-dessus de la grille d'encodage, l'encadré <b>À vérifier</b> liste, pour la période et les agents affichés : les permanences <b>en dessous du minimum</b> ou <b>sans personne</b>, un agent <b>en TAD</b> avec une permanence sur place, une activité posée sur une demi-journée <b>non prestée</b> (temps partiel). Touchez-le pour déplier la liste.</p></section>
+   <p>Au-dessus de la grille d'encodage, l'encadré <b>À vérifier</b> liste, pour la période et les agents affichés : les permanences <b>en dessous du minimum</b> ou <b>sans personne</b>, un agent <b>en TAD</b> avec une permanence sur place, une activité posée sur une demi-journée <b>non prestée</b> (temps partiel). Touche-le pour déplier la liste.</p></section>
   <section><h3>Historique ${tag('encodeur')}</h3>
-   <p>Le menu <b>Historique</b> montre chaque modification : <b>qui</b>, <b>quand</b>, l'agent et les demi-journées <b>avant → après</b>. Filtrez par agent, par personne ou par période. « <b>↶ Rétablir</b> » remet les demi-journées comme avant ce changement, sauf celles modifiées depuis (elles sont laissées telles quelles).</p>
+   <p>Le menu <b>Historique</b> montre chaque modification : <b>qui</b>, <b>quand</b>, l'agent et les demi-journées <b>avant → après</b>. Filtre par agent, par personne ou par période. « <b>↶ Rétablir</b> » remet les demi-journées comme avant ce changement, sauf celles modifiées depuis (elles sont laissées telles quelles).</p>
    <p><b>Raccourcis d'encodage</b> : <kbd>1</kbd>…<kbd>9</kbd> choisissent les activités fréquentes (le petit chiffre sur chaque bouton), <kbd>0</kbd> ou <kbd>G</kbd> la gomme, <kbd>A</kbd>/<kbd>R</kbd> Ajouter/Remplacer, <kbd>Ctrl</kbd>+<kbd>Z</kbd> annule.</p></section>
   <section><h3>5. Encoder une demi-journée ${tag('encodeur')}</h3>
-   <ol><li>Dans <b>Aujourd'hui</b>, l'<b>Agenda de l'équipe</b> ou l'<b>Agenda par agent</b>, touchez la case voulue.</li>
-   <li>Dans la fenêtre, touchez la ligne 1 : la <b>liste des codes</b> s'ouvre, rangée par famille. Tapez quelques lettres pour filtrer (ex. « perm tel », « cong »), puis choisissez avec le doigt, la souris ou les flèches + Entrée.</li>
-   <li>Ajoutez si besoin une <b>info</b> (salle, partenaire…) et d'autres activités sur les lignes 2 à 4.</li>
-   <li>Choisissez un <b>lieu</b> seulement si l'agent n'est pas à son lieu habituel.</li>
-   <li>Touchez <b>Enregistrer</b>. « Vider la demi-journée » efface tout le contenu de la case.</li></ol>
-   <p><b>Exceptions à l'horaire type</b> (TAD déplacé, temps partiel qui travaille exceptionnellement) : ouvrez la case concernée.</p>
-   <ul><li>TAD déplacé du jeudi au mardi : le jeudi, choisissez le lieu <b>CDM</b> (ou cochez « Ne pas appliquer l'horaire type ») ; le mardi, choisissez le lieu <b>TAD</b>.</li>
-   <li>Jour d'inactivité travaillé exceptionnellement : encodez simplement l'activité, l'inactivité disparaît pour cette demi-journée. Jour d'inactivité déplacé : encodez « Inactivité » sur le nouveau jour.</li>
+   <ol><li>Dans <b>Aujourd'hui</b>, l'<b>Agenda de l'équipe</b> ou l'<b>Agenda par agent</b>, touche la case voulue.</li>
+   <li>Dans la fenêtre, touche la ligne 1 : la <b>liste des codes</b> s'ouvre, rangée par famille. Tape quelques lettres pour filtrer (ex. « perm tel », « cong »), puis choisis avec le doigt, la souris ou les flèches + Entrée.</li>
+   <li>Ajoute si besoin une <b>info</b> (salle, partenaire…) et d'autres activités sur les lignes 2 à 4.</li>
+   <li>Choisis un <b>lieu</b> seulement si l'agent n'est pas à son lieu habituel.</li>
+   <li>Touche <b>Enregistrer</b>. « Vider la demi-journée » efface tout le contenu de la case.</li></ol>
+   <p><b>Exceptions à l'horaire type</b> (TAD déplacé, temps partiel qui travaille exceptionnellement) : ouvre la case concernée.</p>
+   <ul><li>TAD déplacé du jeudi au mardi : le jeudi, choisis le lieu <b>CDM</b> (ou coche « Ne pas appliquer l'horaire type ») ; le mardi, choisis le lieu <b>TAD</b>.</li>
+   <li>Jour d'inactivité travaillé exceptionnellement : encode simplement l'activité, l'inactivité disparaît pour cette demi-journée. Jour d'inactivité déplacé : encode « Inactivité » sur le nouveau jour.</li>
    <li>« Vider la demi-journée » remet la case selon l'horaire type.</li></ul>
-   <div class="warn">Une <b>absence</b> se met toujours sur la <b>ligne 1</b>. Un code qui n'est pas dans la liste est refusé : demandez à un administrateur de l'ajouter.</div></section>
+   <div class="warn">Une <b>absence</b> se met toujours sur la <b>ligne 1</b>. Un code qui n'est pas dans la liste est refusé : demande à un administrateur de l'ajouter.</div></section>
 
   <section><h3>6. Encoder le planning « au pinceau » ${tag('encodeur')}</h3>
    <p>L'écran <b>Encoder le planning</b> sert à remplir vite le planning de toute l'équipe.</p>
-   <ol><li><b>Choisissez le pinceau</b> dans la palette à gauche (les familles — Absences, Entretiens individuels… — se déplient et se replient d'un clic ; « Tout déplier / Tout replier » au-dessus). Les <b>activités fréquentes</b> (entretiens orientation, info & conseil, ateliers ORI, santé et light, back-office, permanences, téléphone) sont en raccourci tout en haut, à côté de la gomme. Le bloc <b>Lieu</b>, encadré en bleu, sert à indiquer où se trouve l'agent quand il n'est pas à son lieu habituel : un code — tapez quelques lettres dans « Rechercher une activité » (par exemple « entretien », « tel », « congé ») et choisissez dans les propositions, avec la souris ou les flèches puis Entrée — ou prenez-le dans « Récents », un <b>lieu</b> (TAD, Mission…) ou la <b>gomme</b>. Ajoutez si besoin une info (salle, partenaire…).</li>
-   <li><b>Choisissez la période</b> : Jour, Semaine ou Mois, avec les flèches ‹ ›. Le menu « Agents » limite la grille à certaines personnes.</li>
-   <li><b>Touchez les demi-journées</b> à remplir. Avec la souris, <b>maintenez et glissez</b> pour en peindre plusieurs d'un coup.</li>
-   <li>Raccourcis : touchez une <b>date</b> en haut pour toute l'équipe ce jour-là, « <b>Matin</b> » ou « <b>Ap.-midi</b> » pour toute l'équipe sur cette demi-journée, ou un <b>nom</b> pour cette personne sur toute la période affichée.</li></ol>
-   <dl><dt>Ajouter</dt><dd>Le code s'ajoute aux activités déjà présentes, jusqu'à 4 par demi-journée. Le même code peut être posé plusieurs fois (par exemple deux entretiens le même matin) : touchez simplement la case une seconde fois.</dd>
+   <ol><li><b>Choisis le pinceau</b> dans la palette à gauche (les familles — Absences, Entretiens individuels… — se déplient et se replient d'un clic ; « Tout déplier / Tout replier » au-dessus). Les <b>activités fréquentes</b> (entretiens orientation, info & conseil, ateliers ORI, santé et light, back-office, permanences, téléphone) sont en raccourci tout en haut, à côté de la gomme. Le bloc <b>Lieu</b>, encadré en bleu, sert à indiquer où se trouve l'agent quand il n'est pas à son lieu habituel : un code — tape quelques lettres dans « Rechercher une activité » (par exemple « entretien », « tel », « congé ») et choisis dans les propositions, avec la souris ou les flèches puis Entrée — ou prends-le dans « Récents », un <b>lieu</b> (TAD, Mission…) ou la <b>gomme</b>. Ajoute si besoin une info (salle, partenaire…).</li>
+   <li><b>Choisis la période</b> : Jour, Semaine ou Mois, avec les flèches ‹ ›. Le menu « Agents » limite la grille à certaines personnes.</li>
+   <li><b>Touche les demi-journées</b> à remplir. Avec la souris, <b>maintiens et glisse</b> pour en peindre plusieurs d'un coup.</li>
+   <li>Raccourcis : touche une <b>date</b> en haut pour toute l'équipe ce jour-là, « <b>Matin</b> » ou « <b>Ap.-midi</b> » pour toute l'équipe sur cette demi-journée, ou un <b>nom</b> pour cette personne sur toute la période affichée.</li></ol>
+   <dl><dt>Ajouter</dt><dd>Le code s'ajoute aux activités déjà présentes, jusqu'à 4 par demi-journée. Le même code peut être posé plusieurs fois (par exemple deux entretiens le même matin) : touche simplement la case une seconde fois.</dd>
    <dt>Remplacer</dt><dd>Le code remplace tout le contenu de la demi-journée. Une absence remplace toujours le contenu.</dd>
    <dt>Annuler</dt><dd>Défait la dernière action, même si elle portait sur toute une semaine.</dd></dl>
    <div class="tip">Tout est enregistré aussitôt et apparaît chez les collègues. Le message au-dessus de la grille confirme le nombre de demi-journées enregistrées.</div></section>
 
   <section><h3>7. Encodage répétitif ${tag('encodeur')}</h3>
-   <p>En bas de l'écran d'encodage, ouvrez <b>« Encodage répétitif »</b> pour une période avec répétition (par exemple chaque mardi).</p>
+   <p>En bas de l'écran d'encodage, ouvre <b>« Encodage répétitif »</b> pour une période avec répétition (par exemple chaque mardi).</p>
    <p>Pour un congé de plusieurs jours, une formation, ou une activité qui revient chaque semaine.</p>
    <dl>
-    <dt>Agent(s)</dt><dd>Cochez un ou plusieurs agents, ou laissez « Toute l'équipe » pour tous les agents actifs.</dd>
+    <dt>Agent(s)</dt><dd>Coche un ou plusieurs agents, ou laisse « Toute l'équipe » pour tous les agents actifs.</dd>
     <dt>Du / Au</dt><dd>La période. Même date deux fois = une seule journée. Week-ends et fériés sont sautés automatiquement.</dd>
     <dt>Moment</dt><dd>Journée entière, matin ou après-midi.</dd>
     <dt>Répétition</dt><dd>Tous les jours ouvrés, ou seulement un jour de la semaine (« Chaque mardi »…).</dd>
@@ -2445,59 +2445,59 @@ V.aide=()=>{
    </dl>
    <p>Le nombre de demi-journées concernées s'affiche avant d'encoder. <b>Encoder</b> applique ; <b>Effacer cette ligne sur la période</b> vide la ligne choisie.</p>
    <div class="tip">Exemple : réunion d'équipe chaque mardi matin de février → Agent : Toute l'équipe · Du 01/02 au 28/02 · Moment : Matin · Répétition : Chaque mardi · Ligne : Activité 1 · Code : Réunion CDM.</div>
-   <div class="warn">Vérifiez le résultat dans l'Agenda de l'équipe : vos collègues le voient immédiatement.</div></section>`;
+   <div class="warn">Vérifie le résultat dans l'Agenda de l'équipe : tes collègues le voient immédiatement.</div></section>`;
   const B2=`
 
   <section><h3>Se repérer dans les Paramètres ${tag('admin')}</h3>
-   <p>Les réglages sont rangés en <b>blocs de couleur</b> qui se déplient d'un clic : <b>Agents</b> (bleu), <b>Activités et familles</b> (violet), <b>Lieux et absences</b> (vert), <b>Année et jours fériés</b> (orange), <b>Couverture minimale</b> (rouge), <b>Accès</b> et <b>Sauvegarde</b>. Les pastilles en haut ouvrent directement un bloc ; « Tout déplier / Tout replier » à droite. Chaque bloc affiche un résumé (nombre d'agents actifs, de codes…). Dans Agents et Activités, le champ <b>Filtrer</b> retrouve vite une ligne. Un bloc modifié porte l'étiquette orange « <b>modifié</b> » et le bas de page rappelle « Modifications non enregistrées » tant que vous n'avez pas cliqué sur <b>Enregistrer les paramètres</b> (les accès, eux, sont enregistrés tout de suite).</p></section>
+   <p>Les réglages sont rangés en <b>blocs de couleur</b> qui se déplient d'un clic : <b>Agents</b> (bleu), <b>Activités et familles</b> (violet), <b>Lieux et absences</b> (vert), <b>Année et jours fériés</b> (orange), <b>Couverture minimale</b> (rouge), <b>Accès</b> et <b>Sauvegarde</b>. Les pastilles en haut ouvrent directement un bloc ; « Tout déplier / Tout replier » à droite. Chaque bloc affiche un résumé (nombre d'agents actifs, de codes…). Dans Agents et Activités, le champ <b>Filtrer</b> retrouve vite une ligne. Un bloc modifié porte l'étiquette orange « <b>modifié</b> » et le bas de page rappelle « Modifications non enregistrées » tant que tu n'as pas cliqué sur <b>Enregistrer les paramètres</b> (les accès, eux, sont enregistrés tout de suite).</p></section>
   <section><h3>Activité active ou inactive ${tag('admin')}</h3>
-   <p>Dans <b>Paramètres → Activités et familles</b>, la colonne <b>Active</b> permet de mettre une activité au repos en cours d'année sans la supprimer : avec « Non », elle reste dans le planning déjà encodé, l'agenda, le tableau de bord et le bilan, mais <b>disparaît des listes d'encodage</b> (palette, activités fréquentes, recherche d'activité, case) et ne peut plus être encodée. Les lignes inactives sont hachurées ; le menu « Toutes / Actives seulement / Inactives seulement » les trie. Remettez « Oui » pour la réactiver.</p></section>
+   <p>Dans <b>Paramètres → Activités et familles</b>, la colonne <b>Active</b> permet de mettre une activité au repos en cours d'année sans la supprimer : avec « Non », elle reste dans le planning déjà encodé, l'agenda, le tableau de bord et le bilan, mais <b>disparaît des listes d'encodage</b> (palette, activités fréquentes, recherche d'activité, case) et ne peut plus être encodée. Les lignes inactives sont hachurées ; le menu « Toutes / Actives seulement / Inactives seulement » les trie. Remets « Oui » pour la réactiver.</p></section>
   <section><h3>Planification assistée ${tag('admin')}</h3>
-   <ol><li>Menu <b>Planification assistée</b>, bloc « <b>1. Mes besoins</b> » : « + Ajouter un besoin », puis choisissez l'<b>activité</b>, la <b>période</b> (du … au …), la <b>quantité</b> (par semaine ou au total), le <b>moment</b> (indifférent, matin, après-midi), les <b>jours</b> possibles et, si besoin, une info (salle, groupe…). Les besoins sont enregistrés automatiquement et restent pour la prochaine fois.</li>
-   <li><b>Atelier en plusieurs séances</b> (« + Atelier en plusieurs séances ») : l'app pose les questions une à une — quelle activité ; combien de personnes et de demi-journées ; matin ou après-midi ; dates déjà fixées (vous les ajoutez) ou à trouver dans une période (jours possibles, jours qui se suivent ou non) ; toujours les mêmes personnes ou pas ; une 2<sup>e</sup> activité à prévoir (ex. entretien de suivi : combien, quel moment, entre combien de jours après la dernière séance, par les mêmes personnes ou non). Exemple : atelier ORI santé = 3 matinées qui se suivent, 2 agents (les mêmes), puis un entretien de suivi un autre jour par ces 2 agents. L'app cherche une équipe disponible sur <b>toutes</b> les séances (et le suivi) ; vous pouvez remplacer une personne par une autre disponible. Une fois inscrit, le besoin affiche « ✓ Planifié » (« Replanifier » pour en refaire un).</li>
+   <ol><li>Menu <b>Planification assistée</b>, bloc « <b>1. Mes besoins</b> » : « + Ajouter un besoin », puis choisis l'<b>activité</b>, la <b>période</b> (du … au …), la <b>quantité</b> (par semaine ou au total), le <b>moment</b> (indifférent, matin, après-midi), les <b>jours</b> possibles et, si besoin, une info (salle, groupe…). Les besoins sont enregistrés automatiquement et restent pour la prochaine fois.</li>
+   <li><b>Atelier en plusieurs séances</b> (« + Atelier en plusieurs séances ») : l'app pose les questions une à une — quelle activité ; combien de personnes et de demi-journées ; matin ou après-midi ; dates déjà fixées (tu les ajoutes) ou à trouver dans une période (jours possibles, jours qui se suivent ou non) ; toujours les mêmes personnes ou pas ; une 2<sup>e</sup> activité à prévoir (ex. entretien de suivi : combien, quel moment, entre combien de jours après la dernière séance, par les mêmes personnes ou non). Exemple : atelier ORI santé = 3 matinées qui se suivent, 2 agents (les mêmes), puis un entretien de suivi un autre jour par ces 2 agents. L'app cherche une équipe disponible sur <b>toutes</b> les séances (et le suivi) ; tu peux remplacer une personne par une autre disponible. Une fois inscrit, le besoin affiche « ✓ Planifié » (« Replanifier » pour en refaire un).</li>
    <li>Pour les activités répétées, « <b>Déjà planifié</b> » compte ce qui est déjà encodé dans le planning et indique combien il reste à planifier.</li>
    <li>Bloc « <b>2. Propositions</b> » → <b>Proposer un planning</b>. L'app ne propose que ce qui manque, et seulement à des agents : à qui l'activité est <b>attribuée</b> ; <b>présents</b> (ni absents, ni en jour non presté) ; <b>libres</b> ou en <b>back-office</b> (le back-office est alors remplacé) ; pas en TAD pour une permanence sur place. Elle privilégie les habitués (★), répartit la charge et étale sur la semaine.</li>
-   <li>Pour chaque proposition : gardez-la, <b>Refuser</b>, ou choisissez <b>un autre agent</b> dans la liste. « Tout accepter / Tout refuser » existent aussi. Si l'app manque de disponibilités, elle le signale.</li>
+   <li>Pour chaque proposition : garde-la, <b>Refuser</b>, ou choisis <b>un autre agent</b> dans la liste. « Tout accepter / Tout refuser » existent aussi. Si l'app manque de disponibilités, elle le signale.</li>
    <li><b>Inscrire … dans le planning</b> écrit les activités acceptées. « <b>↶ Annuler</b> » remet tout comme avant ; l'historique garde la trace.</li></ol></section>
   <section><h3>Activités attribuées par agent ${tag('admin')}</h3>
-   <p><b>Paramètres → Agents</b> : à gauche la liste des agents (recherche, filtre Actifs / Inactifs / Tous, badges : horaire type, activités, « sans compte »), à droite la <b>fiche de l'agent sélectionné</b> : identité (prénom, e-mail du compte, interrupteur Actif, quota avec − / +), <b>lieu habituel</b> en boutons de couleur, <b>horaire type</b> en aperçu (bouton Modifier), et <b>activités attribuées</b> directement dans la fiche, avec un champ « Tapez : atelier, EI-ORI, santé… » qui retrouve les activités correspondantes. Pour les activités attribuées : cochez les activités que l'agent peut recevoir (par famille ou une par une, ou « Reprendre les choix de » un collègue). <b>Modèles</b> : réglez un agent type, puis « Enregistrer ces choix comme modèle… » (par exemple « Classique ») ; ensuite, pour n'importe quel agent, choisissez le modèle et « Appliquer le modèle », puis ajoutez ou retirez ce qui convient. Le modèle coché « nouveaux agents » est appliqué automatiquement à chaque agent ajouté. La colonne affiche le modèle de chaque agent (et les écarts, par exemple « Classique (+2) »). Une activité non attribuée ne peut plus lui être encodée : le pinceau l'ignore (cases hachurées en rouge), la case et l'encodage répétitif la refusent, et elle ne lui est jamais proposée en remplacement. Si son planning en contient déjà, l'encadré « À vérifier » le signale. Les absences restent toujours possibles, et une nouvelle activité est attribuée à tout le monde par défaut.</p></section>
+   <p><b>Paramètres → Agents</b> : à gauche la liste des agents (recherche, filtre Actifs / Inactifs / Tous, badges : horaire type, activités, « sans compte »), à droite la <b>fiche de l'agent sélectionné</b> : identité (prénom, e-mail du compte, interrupteur Actif, quota avec − / +), <b>lieu habituel</b> en boutons de couleur, <b>horaire type</b> en aperçu (bouton Modifier), et <b>activités attribuées</b> directement dans la fiche, avec un champ « Tape : atelier, EI-ORI, santé… » qui retrouve les activités correspondantes. Pour les activités attribuées : coche les activités que l'agent peut recevoir (par famille ou une par une, ou « Reprendre les choix de » un collègue). <b>Modèles</b> : règle un agent type, puis « Enregistrer ces choix comme modèle… » (par exemple « Classique ») ; ensuite, pour n'importe quel agent, choisis le modèle et « Appliquer le modèle », puis ajoute ou retire ce qui convient. Le modèle coché « nouveaux agents » est appliqué automatiquement à chaque agent ajouté. La colonne affiche le modèle de chaque agent (et les écarts, par exemple « Classique (+2) »). Une activité non attribuée ne peut plus lui être encodée : le pinceau l'ignore (cases hachurées en rouge), la case et l'encodage répétitif la refusent, et elle ne lui est jamais proposée en remplacement. Si son planning en contient déjà, l'encadré « À vérifier » le signale. Les absences restent toujours possibles, et une nouvelle activité est attribuée à tout le monde par défaut.</p></section>
   <section><h3>Couverture minimale et historique ${tag('admin')}</h3>
    <p><b>Paramètres → Couverture minimale par demi-journée</b> : nombre de personnes souhaité au téléphone, en MITI, à l'accueil sur place et en back-office (0 = pas de suivi). Ces minimums alimentent les pastilles et les alertes.</p>
-   <p><b>Activer l'historique (une seule fois)</b> : dans Supabase → SQL Editor, collez et exécutez le fichier <b>journal-setup.sql</b>. Dès lors, chaque modification du planning est notée automatiquement (un peu plus d'un an d'historique est conservé).</p></section>
+   <p><b>Activer l'historique (une seule fois)</b> : dans Supabase → SQL Editor, colle et exécute le fichier <b>journal-setup.sql</b>. Dès lors, chaque modification du planning est notée automatiquement (un peu plus d'un an d'historique est conservé).</p></section>
   <section><h3>Voir l'app comme un autre rôle ${tag('admin')}</h3>
-   <p>Dans le menu de votre compte (vos initiales en haut à droite), « <b>Voir l'app comme</b> » : <b>Lecteur</b>, <b>Contributeur</b> ou <b>Admin</b>. L'app s'affiche alors exactement comme pour ce rôle (boutons d'encodage, paramètres, aide…). Un bandeau de la couleur du rôle (bleu, vert ou orange) rappelle que vous êtes en aperçu ; « Revenir à la vue administrateur » le referme. Vos droits réels ne changent pas.</p></section>
+   <p>Dans le menu de ton compte (tes initiales en haut à droite), « <b>Voir l'app comme</b> » : <b>Lecteur</b>, <b>Contributeur</b> ou <b>Admin</b>. L'app s'affiche alors exactement comme pour ce rôle (boutons d'encodage, paramètres, aide…). Un bandeau de la couleur du rôle (bleu, vert ou orange) rappelle que tu es en aperçu ; « Revenir à la vue administrateur » le referme. Tes droits réels ne changent pas.</p></section>
   <section><h3>8. Paramètres ${tag('admin')}</h3>
-   <ul><li><b>Agents</b> : ajoutez un agent avec « + Ajouter ». Ne supprimez jamais un agent qui part : mettez <b>Actif = Non</b>, il reste dans les bilans.</li>
-   <li><b>Horaire type</b> (colonne des agents → « Définir » ou « Modifier ») : pour chaque jour et chaque demi-journée, choisissez <i>Normal</i>, <i>TAD</i> (ou un autre lieu) ou <i>Inactivité (temps partiel)</i>. C'est appliqué automatiquement à toutes les semaines à partir de la date « Valable à partir du ». Un changement de régime en cours d'année ? « + Nouvel horaire à partir d'une date » : les semaines d'avant gardent l'ancien horaire.</li>
+   <ul><li><b>Agents</b> : ajoute un agent avec « + Ajouter ». Ne supprime jamais un agent qui part : mets <b>Actif = Non</b>, il reste dans les bilans.</li>
+   <li><b>Horaire type</b> (colonne des agents → « Définir » ou « Modifier ») : pour chaque jour et chaque demi-journée, choisis <i>Normal</i>, <i>TAD</i> (ou un autre lieu) ou <i>Inactivité (temps partiel)</i>. C'est appliqué automatiquement à toutes les semaines à partir de la date « Valable à partir du ». Un changement de régime en cours d'année ? « + Nouvel horaire à partir d'une date » : les semaines d'avant gardent l'ancien horaire.</li>
    <li><b>Activités</b> : un nouveau code se crée avec son libellé et sa famille. Le code d'une activité existante ne se modifie pas (le planning y fait référence), mais son libellé et son objectif oui.</li>
    <li><b>Lieux et absences</b> : couleur de 1 à 10 (aperçu à côté du choix).</li>
    <li><b>Familles et objectifs</b> : objectif annuel de l'équipe, et groupe de couleur (E entretiens, C collectif, P accueil/permanences, I interne, A absences).</li>
    <li><b>Jours fériés et fermetures</b> : ils deviennent gris et sont sautés lors de l'encodage.</li></ul>
-   <div class="warn">Rien n'est appliqué tant que vous n'avez pas touché <b>Enregistrer les paramètres</b> (en bas). « Annuler les changements » revient à la version enregistrée.</div></section>
+   <div class="warn">Rien n'est appliqué tant que tu n'as pas touché <b>Enregistrer les paramètres</b> (en bas). « Annuler les changements » revient à la version enregistrée.</div></section>
 
   <section><h3>9. Donner un accès à un collègue ${tag('admin')}</h3>
-   <ol><li>Dans <b>Supabase</b> → Authentication → Users → <b>Add user</b> → Create new user : son e-mail, un mot de passe provisoire, cochez « Auto Confirm User ».</li>
-   <li>Dans l'app, <b>Paramètres → Accès à l'application</b> : ajoutez le même e-mail et choisissez le rôle (Lecteur, Contributeur ou Administrateur).</li>
-   <li>Communiquez-lui l'adresse de l'app et son mot de passe provisoire (de vive voix, pas dans le même e-mail que l'adresse).</li></ol>
-   <p><b>Mot de passe oublié</b> : dans Supabase, supprimez l'utilisateur puis recréez-le avec un nouveau mot de passe provisoire. Son rôle est conservé, car il est lié à son e-mail. <b>Départ</b> : « Retirer » dans la liste des accès, puis supprimez son compte dans Supabase.</p></section>
+   <ol><li>Dans <b>Supabase</b> → Authentication → Users → <b>Add user</b> → Create new user : son e-mail, un mot de passe provisoire, coche « Auto Confirm User ».</li>
+   <li>Dans l'app, <b>Paramètres → Accès à l'application</b> : ajoute le même e-mail et choisis le rôle (Lecteur, Contributeur ou Administrateur).</li>
+   <li>Communique-lui l'adresse de l'app et son mot de passe provisoire (de vive voix, pas dans le même e-mail que l'adresse).</li></ol>
+   <p><b>Mot de passe oublié</b> : dans Supabase, supprime l'utilisateur puis recrée-le avec un nouveau mot de passe provisoire. Son rôle est conservé, car il est lié à son e-mail. <b>Départ</b> : « Retirer » dans la liste des accès, puis supprime son compte dans Supabase.</p></section>
 
   <section><h3>10. Sauvegarde, import et nouvelle année ${tag('admin')}</h3>
-   <ul><li><b>Télécharger une sauvegarde (.xlsx)</b> : tout le planning de l'année et les paramètres. Faites-le chaque semaine et rangez le fichier sur le serveur de l'équipe. La version gratuite de Supabase ne garde pas de sauvegarde.</li>
-   <li><b>Importer depuis Excel</b> : remplace les paramètres et tout le planning de l'année par ceux du fichier (votre Excel d'origine ou une sauvegarde).</li>
-   <li><b>Nouvelle année</b> : changez l'année dans Paramètres, mettez à jour les fériés, enregistrez. Le planning de l'année précédente reste en base.</li></ul>
-   <div class="warn">Supabase (version gratuite) met en pause un projet inutilisé pendant 7 jours, par exemple pendant les vacances. Si vous recevez son e-mail d'avertissement, ouvrez le projet dans Supabase pour l'éviter. Un projet en pause se relance depuis le tableau de bord Supabase, sans perte de données.</div></section>`;
+   <ul><li><b>Télécharger une sauvegarde (.xlsx)</b> : tout le planning de l'année et les paramètres. Faites-le chaque semaine et range le fichier sur le serveur de l'équipe. La version gratuite de Supabase ne garde pas de sauvegarde.</li>
+   <li><b>Importer depuis Excel</b> : remplace les paramètres et tout le planning de l'année par ceux du fichier (ton Excel d'origine ou une sauvegarde).</li>
+   <li><b>Nouvelle année</b> : change l'année dans Paramètres, mets à jour les fériés, enregistre. Le planning de l'année précédente reste en base.</li></ul>
+   <div class="warn">Supabase (version gratuite) met en pause un projet inutilisé pendant 7 jours, par exemple pendant les vacances. Si tu reçois son e-mail d'avertissement, ouvre le projet dans Supabase pour l'éviter. Un projet en pause se relance depuis le tableau de bord Supabase, sans perte de données.</div></section>`;
   const sep=(k,t)=>`<div class="hsep r-${k}">${svg(RLI[k],16)}<span>${t}</span></div>`;
   if(lvl===2)h+=sep('admin','Propre aux administrateurs')+B2+sep('encodeur','Commun aux contributeurs et aux administrateurs')+B1+sep('lecteur','Pour tout le monde')+B0;
   else if(lvl===1)h+=sep('encodeur','Propre aux contributeurs (et aux administrateurs)')+B1+sep('lecteur','Pour tout le monde')+B0;
   else h+=B0;
   h+=`
   <section><h3>Questions fréquentes</h3>
-   <details><summary>Je ne peux pas modifier les cases.</summary><p>Votre rôle est « Lecteur ». Demandez à un administrateur si vous devez encoder.</p></details>
-   <details><summary>La page reste sur « Chargement… » ou affiche « Hors ligne ».</summary><p>Vérifiez la connexion internet et rechargez la page. Si cela continue, la base Supabase est peut-être en pause : prévenez l'administrateur.</p></details>
-   <details><summary>Mon compte « n'a pas encore accès au planning ».</summary><p>Votre compte existe mais aucun rôle ne lui est attribué. L'administrateur doit ajouter votre e-mail dans Paramètres → Accès.</p></details>
-   <details><summary>J'ai oublié mon mot de passe.</summary><p>Adressez-vous à l'administrateur : il vous donnera un nouveau mot de passe provisoire.</p></details>
+   <details><summary>Je ne peux pas modifier les cases.</summary><p>Ton rôle est « Lecteur ». Demande à un administrateur si tu dois encoder.</p></details>
+   <details><summary>La page reste sur « Chargement… » ou affiche « Hors ligne ».</summary><p>Vérifie la connexion internet et recharge la page. Si cela continue, la base Supabase est peut-être en pause : préviens l'administrateur.</p></details>
+   <details><summary>Mon compte « n'a pas encore accès au planning ».</summary><p>Ton compte existe mais aucun rôle ne lui est attribué. L'administrateur doit ajouter ton e-mail dans Paramètres → Accès.</p></details>
+   <details><summary>J'ai oublié mon mot de passe.</summary><p>Adresse-toi à l'administrateur : il te donnera un nouveau mot de passe provisoire.</p></details>
    <details><summary>Un code n'existe pas dans la liste.</summary><p>Seuls les administrateurs peuvent créer un code (Paramètres → Activités).</p></details>
-   <details><summary>Sur téléphone, la grille du mois est trop large.</summary><p>Faites glisser le tableau de gauche à droite, ou passez l'Agenda de l'équipe en Semaine, qui s'affiche jour par jour sur téléphone.</p></details>
+   <details><summary>Sur téléphone, la grille du mois est trop large.</summary><p>Fais glisser le tableau de gauche à droite, ou passe l'Agenda de l'équipe en Semaine, qui s'affiche jour par jour sur téléphone.</p></details>
   </section></div>`;
   return h.replace(/<h3>\d+\.\s*/g,'<h3>');
 };
@@ -2522,7 +2522,7 @@ function render(full){
   const rt=V[r]&&ROUTES.some(x=>x[0]===r)&&vis(r)?r:homeRoute();if(r!==rt&&location.hash)history.replaceState(null,'','#'+rt);
   $('#nav').innerHTML=ROUTES.filter(([k])=>vis(k)).map(([k,t])=>`<a href="#${k}" title="${t}" ${k===rt?'aria-current="page"':''}>${svg(ICO[k])}<span class="lbl">${t}</span></a>`).join('');
   $('#pgTitle').textContent=(ROUTES.find(x=>x[0]===rt)||[])[1]||'';document.body.classList.remove('side-o');$('#scrim').hidden=true;
-  if(!cfg){$('#view').innerHTML=cfgLoaded?`<div class="empty">Le planning n'est pas encore configuré.${canA?'':' Demandez à l\'administrateur de l\'initialiser.'}</div>`:'<div class="empty">Chargement…</div>';return}
+  if(!cfg){$('#view').innerHTML=cfgLoaded?`<div class="empty">Le planning n'est pas encore configuré.${canA?'':' Demande à l\'administrateur de l\'initialiser.'}</div>`:'<div class="empty">Chargement…</div>';return}
   if(rt!==route||full){route=rt;$('#view').innerHTML=`<div class="ctl" id="ctl">${V[rt].ctl()}</div>${rt==='encoder'||rt==='parametres'||rt==='aide'?'':roNote()}<div id="body"></div>`}
   else if(rt==='encoder'||rt==='parametres'){if(rt==='encoder'){fPreview();pzRefresh()}return}
   $('#body').innerHTML=V[rt]();itApply();chgApply();
@@ -2547,16 +2547,16 @@ function alertHide(k){const el=ALERT[k];if(el){el.remove();delete ALERT[k]}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-alr]');if(!b)return;if(b.dataset.alr==='reload')location.reload();else alertHide(b.closest('.alrt').dataset.k)});
 /* erreurs de programmation imprévues */
 let ERRN=0;
-function onBug(msg){if(++ERRN>20)return;alertShow('bug','Une erreur inattendue s\'est produite'+(msg?` (${String(msg).slice(0,140)})`:'')+'. Si l\'affichage semble bloqué, rechargez la page ; vos modifications déjà enregistrées ne sont pas perdues.',{reload:true});try{console.error('[planning]',msg)}catch{}}
+function onBug(msg){if(++ERRN>20)return;alertShow('bug','Une erreur inattendue s\'est produite'+(msg?` (${String(msg).slice(0,140)})`:'')+'. Si l\'affichage semble bloqué, recharge la page ; tes modifications déjà enregistrées ne sont pas perdues.',{reload:true});try{console.error('[planning]',msg)}catch{}}
 addEventListener('error',e=>{if(!e.filename||!e.filename.startsWith(location.origin))return;if(/ResizeObserver loop/.test(e.message))return;onBug(e.message)});
 addEventListener('unhandledrejection',e=>{const r=e.reason,m=r?.message||String(r||'');if(/AbortError|ResizeObserver/.test(m))return;
-  if(/Failed to fetch|NetworkError|Load failed|fetch failed/i.test(m))return alertShow('net','Le serveur est injoignable : vérifiez votre connexion Internet. Les modifications ne peuvent pas être enregistrées pour l\'instant.',{reload:true});onBug(m)});
+  if(/Failed to fetch|NetworkError|Load failed|fetch failed/i.test(m))return alertShow('net','Le serveur est injoignable : vérifie ta connexion Internet. Les modifications ne peuvent pas être enregistrées pour l\'instant.',{reload:true});onBug(m)});
 /* connexion Internet */
 if(!navigator.onLine)setTimeout(()=>alertShow('net','Pas de connexion Internet : l\'application s\'ouvre, mais le planning ne peut pas être chargé ni modifié tant que la connexion n\'est pas revenue.'),0);
-addEventListener('offline',()=>alertShow('net','Pas de connexion Internet : vous voyez la dernière version chargée, et les modifications ne peuvent pas être enregistrées.'));
+addEventListener('offline',()=>alertShow('net','Pas de connexion Internet : tu vois la dernière version chargée, et les modifications ne peuvent pas être enregistrées.'));
 addEventListener('online',()=>{if(ALERT.net){alertHide('net');alertShow('ok','Connexion rétablie. Mise à jour du planning…',{auto:4000,kind:'ok'});resync()}});
 function resync(){try{if(db?.resync)db.resync()}catch(e){}}
-function status(){const s=$('#status');s.classList.remove('err');s.textContent=!db?'Connexion requise':ready?`Synchronisé · ${canA?'vous pouvez encoder et régler les paramètres':canW?'vous pouvez encoder':'consultation seule'}`:'Chargement du planning…'}
+function status(){const s=$('#status');s.classList.remove('err');s.textContent=!db?'Connexion requise':ready?`Synchronisé · ${canA?'tu peux encoder et régler les paramètres':canW?'tu peux encoder':'consultation seule'}`:'Chargement du planning…'}
 
 addEventListener('hashchange',()=>{fDone=false;render(true)});
 document.addEventListener('click',e=>{
@@ -2569,7 +2569,7 @@ document.addEventListener('click',e=>{
     if(k==='month')ui.month=n?Math.min(12,Math.max(1,ui.month+n)):+defDay().slice(5,7);
     return render(true)}
   if(t.dataset.copy){const tb=document.getElementById(t.dataset.copy);const txt=[...tb.rows].map(r=>[...r.cells].map(c=>c.textContent.trim()).join('\t')).join('\n');
-    navigator.clipboard.writeText(txt).then(()=>flash('Tableau copié : collez-le dans Excel.'),()=>flash('Copie refusée par le navigateur.',true));return}
+    navigator.clipboard.writeText(txt).then(()=>flash('Tableau copié : colle-le dans Excel.'),()=>flash('Copie refusée par le navigateur.',true));return}
   if(t.dataset.add){const row=TB[t.dataset.add].add();if(t.dataset.add==='agents'){const m=(draft.modeles||[]).find(x=>x.def);if(m){const ok=new Set(m.ok);row.no=(draft.codes||[]).map(c=>c.code).filter(c=>!ok.has(c))}}draft[t.dataset.add].push(row);return body()}
   if(t.dataset.del){const [k,i]=t.dataset.del.split(':');draft[k].splice(+i,1);return body()}
   if(t.id==='fGo'||t.id==='fErase'){e.preventDefault();t.disabled=true;fApply(t.id==='fErase').finally(()=>t.disabled=!canW);return}
@@ -2605,7 +2605,7 @@ function subPlan(){
     plan=new Map(s.docs.map(d=>[d.id,d.data()]));
     if(!s.metadata.fromCache&&!ready){ready=true;clearTimeout(tm);status();alertHide('load');setTimeout(bdGreet,1200)}
     schedule();jrSoon();
-  },e=>{clearTimeout(tm);flash('Le planning ne peut pas être lu ('+(e?.code||'erreur')+').',true);alertShow('load','Le planning n\'a pas pu être chargé : '+humanErr(e?.message||e?.code||'erreur')+'. Réessayez dans un instant.',{reload:true})});
+  },e=>{clearTimeout(tm);flash('Le planning ne peut pas être lu ('+(e?.code||'erreur')+').',true);alertShow('load','Le planning n\'a pas pu être chargé : '+humanErr(e?.message||e?.code||'erreur')+'. Réessaie dans un instant.',{reload:true})});
 }
 render(true);
 (async()=>{
@@ -2625,7 +2625,7 @@ render(true);
     if(!PL.dirty)PL.bs=null;
     subPlan();build();render(route!=='parametres'&&route!=='encoder'&&route!=='planif'||first);if(first)tourMaybe();
     if(!first&&route==='encoder'){const pl=$('#palList');if(pl)pl.innerHTML=palList();const pf=document.querySelector('.pfav');if(pf){const t=document.createElement('div');t.innerHTML=V.encoder();const n=t.querySelector('.pfav');if(n)pf.replaceWith(n)}}
-  },e=>{clearTimeout(tm);flash('Paramètres illisibles ('+(e?.code||'erreur')+').',true);alertShow('load','Les paramètres de l\'app n\'ont pas pu être chargés : '+humanErr(e?.message||e?.code||'erreur')+'. Réessayez dans un instant.',{reload:true})});
+  },e=>{clearTimeout(tm);flash('Paramètres illisibles ('+(e?.code||'erreur')+').',true);alertShow('load','Les paramètres de l\'app n\'ont pas pu être chargés : '+humanErr(e?.message||e?.code||'erreur')+'. Réessaie dans un instant.',{reload:true})});
 })();
 }
 
