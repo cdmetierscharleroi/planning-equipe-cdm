@@ -182,17 +182,25 @@ const roNote=()=>canW?'':`<div class="note">Tu consultes le planning (consultati
 document.addEventListener('mouseover',e=>{const c=e.target.closest?.('#tBi td,#tBi th');const t=$('#tBi');if(!t)return;t.querySelectorAll('.hc').forEach(x=>x.classList.remove('hc'));if(!c||c.cellIndex<2)return;const i=c.cellIndex;t.querySelectorAll('tr').forEach(r=>r.cells[i]?.classList.add('hc'))});
 
 /* Ma journée : avec qui je travaille, et ce qui arrive */
-function mjBd(a,s){const L=agents().filter(o=>o.id!==a.id&&bdOn(o,s)).map(o=>esc(o.nom));const me=bdOn(a,s);
+function mjBd(a,s){const L=agents().filter(o=>o.id!==a.id&&bdOn(o,s)).map(o=>esc(o.nom));const me=bdOn(a,s);const RP=rpDue(s);
   const nx=[];for(let i=1;i<=7;i++){const d=addD(s,i);agents().forEach(o=>{if(o.id!==a.id&&bdOn(o,d))nx.push(`${esc(o.nom)} <span class="muted">(${esc(fmt(d,{weekday:'short',day:'numeric'}))})</span>`)})}
-  if(!L.length&&!me&&!nx.length)return '';
-  return `<div class="mjbd">${me?`<p><b>🎉 Joyeux anniversaire, ${esc(String(a.nom).split(/\s+/)[0])} !</b></p>`:''}${L.length?`<p>🎂 Anniversaire ${s===TODAY?'aujourd\'hui':'ce jour-là'} : <b>${L.join(', ')}</b></p>`:''}${nx.length?`<p class="muted">Bientôt : ${nx.join(', ')}</p>`:''}</div>`}
+  if(!L.length&&!me&&!nx.length&&!RP.length)return '';
+  return `<div class="mjbd">${me?`<p><b>🎉 Joyeux anniversaire, ${esc(String(a.nom).split(/\s+/)[0])} !</b></p>`:''}${L.length?`<p>🎂 Anniversaire ${s===TODAY?'aujourd\'hui':'ce jour-là'} : <b>${L.join(', ')}</b></p>`:''}${RP.map(x=>`<p>${esc(rpTxt(x))}</p>`).join('')}${nx.length?`<p class="muted">Bientôt : ${nx.join(', ')}</p>`:''}</div>`}
 
+/* rappels hors planning (responsable, partenaires, événements) */
+function rpDay(r,y){if(r.type==='event')return r.date&&r.date.startsWith(String(y))?r.date:'';if(!/^\d\d-\d\d$/.test(r.md||''))return '';let d=y+'-'+r.md;if(r.md==='02-29'&&!(y%4===0&&(y%100||y%400===0)))d=y+'-02-28';return d}
+function rpDue(s){const y=+s.slice(0,4),out=[];for(const r of (cfg?.rappels||[])){for(const yy of [y,y+1]){const d=rpDay(r,yy);if(!d)continue;const from=addD(d,-(+r.avant||0));if(s>=from&&s<=d)out.push({r,d,days:Math.round((pd(d)-pd(s))/864e5)})}}return out.sort((a,b)=>a.d<b.d?-1:1)}
+function rpTxt(x){const r=x.r,ic=r.type==='event'?'📌':'🎂',when=x.days===0?'aujourd\'hui':x.days===1?'demain':`${fmt(x.d,{weekday:'long',day:'numeric',month:'long'})} (dans ${x.days} jours)`;
+  return r.type==='event'?`${ic} ${r.qui} : ${when}${r.note?' — '+r.note:''}`:`${ic} Anniversaire de ${r.qui} ${when}${r.note?' — '+r.note:''}`}
+
+function rpIco(s){const L=(cfg?.rappels||[]).filter(r=>rpDay(r,+s.slice(0,4))===s);return L.length?` <span class="bday" title="${esc(L.map(r=>(r.type==='event'?'📌 ':'🎂 Anniversaire de ')+r.qui+(r.note?' — '+r.note:'')).join(' · '))}">${L.some(r=>r.type!=='event')?'🎂':'📌'}</span>`:''}
 /* message d'anniversaire à la connexion (une fois par jour) */
 function bdGreet(){if(!cfg||!ready)return;const k='cdm-bd-'+TODAY;let seen={};try{seen=JSON.parse(localStorage.getItem(k)||'{}')}catch{}
   const me=myAgent();
   if(me&&bdOn(me,TODAY)&&!seen.me){seen.me=1;bdParty(me)}
   const L=agents().filter(o=>o.id!==me?.id&&bdOn(o,TODAY));
   if(L.length&&!seen.team){seen.team=1;alertShow('bd',`🎂 Aujourd'hui, c'est l'anniversaire de ${L.map(o=>o.nom).join(', ').replace(/, ([^,]*)$/,' et $1')} : pense à le lui souhaiter !`,{kind:'ok',auto:15000})}
+  const RP=rpDue(TODAY);if(RP.length&&!seen.rp){seen.rp=1;alertShow('rp',RP.map(rpTxt).join('  ·  ')+(RP.some(x=>x.days===0&&x.r.type!=='event')?' : pense à le lui souhaiter !':''),{kind:'ok',auto:20000})}
   try{localStorage.setItem(k,JSON.stringify(seen))}catch{}}
 function bdParty(a){let d=$('#bdDlg');if(!d){d=document.createElement('dialog');d.id='bdDlg';d.className='bddlg';document.body.append(d)}
   const real=TODAY.slice(0,4)+'-'+a.anniv,pren=String(a.nom).split(/\s+/)[0];
@@ -327,7 +335,7 @@ V.semaine=()=>{
     const rows=shown().map(a=>`<tr><td class="ag">${esc(a.nom)}${cake(a,s)}</td>${['M','A'].map(dj=>`<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}">${chips(eff(a.id,s,dj))||'<span class="muted">—</span>'}</td>`).join('')}</tr>`).join('');
     return emptyNote()+pick+legend()+`<div class="wrap"><table class="g wk" style="width:100%"><thead><tr><th class="ag">Agent</th><th style="width:45%">${dji('M')} Matin</th><th style="width:45%">${dji('A')} Après-midi</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
-  const head=days.map(s=>`<th colspan="2" class="${isWork(s)?'':'off'}">${esc(fmt(s,{weekday:'short',day:'numeric',month:'short'}))}${FER[s]?' · '+esc(FER[s]):''}</th>`).join('');
+  const head=days.map(s=>`<th colspan="2" class="${isWork(s)?'':'off'}">${esc(fmt(s,{weekday:'short',day:'numeric',month:'short'}))}${FER[s]?' · '+esc(FER[s]):''}${rpIco(s)}</th>`).join('');
   const head2=days.map(s=>`<th class="${isWork(s)?'':'off'}">${dji('M',13)} Matin</th><th class="${isWork(s)?'':'off'}">${dji('A',13)} Après-midi</th>`).join('');
   const rows=shown().map(a=>`<tr><td class="ag">${esc(a.nom)}${cake(a,days)}</td>${days.map(s=>['M','A'].map(dj=>isWork(s)?`<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}">${chips(eff(a.id,s,dj))}</td>`:`<td class="off"></td>`).join('')).join('')}</tr>`).join('');
   return emptyNote()+legend()+`<div class="wrap"><table class="g wk"><thead><tr><th class="ag">Agent</th>${head}</tr><tr><th class="ag"></th>${head2}</tr></thead><tbody>${rows}</tbody></table></div>`;
@@ -1640,12 +1648,17 @@ const TB={
   lieux:{t:'Lieux',add:()=>({nom:'',coul:1}),cols:[['nom','Lieu','code'],['coul','Couleur','coul']]},
   absences:{t:'Absences',add:()=>({nom:'',coul:1}),cols:[['nom','Absence','code'],['coul','Couleur','coul']]},
   familles:{t:'Familles et objectifs',add:()=>({nom:'',grp:'I',obj:null}),cols:[['nom','Famille','code'],['grp','Groupe','grp'],['obj','Objectif annuel équipe','num']],help:'Groupe : E = entretiens (violet), C = collectif (vert), P = accueil / permanences (rose), I = interne (beige), A = absences.'},
-  feries:{t:'Jours fériés et fermetures',add:()=>({date:'',lib:''}),cols:[['date','Date','date'],['lib','Libellé']]}
+  feries:{t:'Jours fériés et fermetures',add:()=>({date:'',lib:''}),cols:[['date','Date','date'],['lib','Libellé']]},
+  rappels:{t:'Rappels',add:()=>({type:'anniv',qui:'',md:'',date:'',avant:0,note:''}),cols:[['type','Type','rtype'],['qui','Pour qui / quoi'],['md','Date','rdate'],['avant','Rappel','ravant'],['note','Message (facultatif)']]}
 };
 function field(t,i,[k,,type],v,row){
   const a=`data-t="${t}" data-i="${i}" data-k="${k}" ${canA?'':'disabled'}`;
   if(type==='acts'){const n=(row.no||[]).filter(c=>(draft.codes||[]).some(x=>x.code===c)).length,T=(draft.codes||[]).length;const md=modOf(row);return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-size:13px">${md&&md.d===0?`<b>${esc(md.m.nom)}</b>`:md&&md.d<=10?`${esc(md.m.nom)} <span class="muted">(${md.plus?'+'+md.plus:''}${md.plus&&md.minus?' / ':''}${md.minus?'−'+md.minus:''})</span>`:n?`${T-n} sur ${T}`:'Toutes'}</span><button type="button" class="btn" data-acts="${i}" ${canA?'':'disabled'}>Choisir</button></div>`}
   if(type==='hor')return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-size:13px">${esc(horSum(row))}</span><button type="button" class="btn" data-hor="${i}" ${canA?'':'disabled'}>${(row.hor||[]).length?'Modifier':'Définir'}</button></div>`;
+  if(type==='rtype')return `<select ${a} data-rre="1"><option value="anniv" ${v!=='event'?'selected':''}>🎂 Anniversaire</option><option value="event" ${v==='event'?'selected':''}>📌 Événement</option></select>`;
+  if(type==='rdate'){if(row.type==='event')return `<input type="date" data-t="${t}" data-i="${i}" data-k="date" value="${esc(row.date||'')}" ${canA?'':'disabled'} aria-label="Date de l'événement">`;
+    const md=row.md||'';return `<span class="rdmd"><select data-rmd="${i}|d" ${canA?'':'disabled'} aria-label="Jour"><option value="">jour</option>${Array.from({length:31},(_,k)=>`<option ${md&&+md.slice(3)===k+1?'selected':''}>${k+1}</option>`).join('')}</select><select data-rmd="${i}|m" ${canA?'':'disabled'} aria-label="Mois"><option value="">mois</option>${MOIS.map((m,k)=>`<option value="${k+1}" ${md&&+md.slice(0,2)===k+1?'selected':''}>${m}</option>`).join('')}</select></span>`}
+  if(type==='ravant')return `<select ${a}>${[[0,'le jour même'],[1,'1 jour avant'],[3,'3 jours avant'],[7,'1 semaine avant']].map(([n,l])=>`<option value="${n}" ${+v===n?'selected':''}>${l}</option>`).join('')}</select>`;
   if(type==='bool')return `<select ${a}><option value="1" ${v!==false?'selected':''}>Oui</option><option value="0" ${v===false?'selected':''}>Non</option></select>`;
   if(type==='lieu')return `<select ${a}>${(draft.lieux||[]).map(l=>`<option ${l.nom===v?'selected':''}>${esc(l.nom)}</option>`).join('')}</select>`;
   if(type==='fam')return `<select ${a}><option value=""></option>${(draft.familles||[]).filter(f=>f.grp!=='A').map(f=>`<option ${f.nom===v?'selected':''}>${esc(f.nom)}</option>`).join('')}</select>`;
@@ -1748,6 +1761,9 @@ document.addEventListener('click',e=>{if(route!=='parametres')return;const t=e.t
   if(t.closest('#agAdd')){const row=TB.agents.add();const m=(draft.modeles||[]).find(x=>x.def);if(m){const ok=new Set(m.ok);row.no=(draft.codes||[]).map(c=>c.code).filter(c=>!ok.has(c))}draft.agents.push(row);ui.agSel=draft.agents.length-1;ui.agF='tous';body();setTimeout(()=>document.querySelector(`[data-i="${ui.agSel}"][data-k="nom"]`)?.focus(),50);return}});
 document.addEventListener('change',e=>{const t=e.target;if(route!=='parametres')return;
   if(t.dataset.agact!==undefined){draft.agents[+t.dataset.agact].actif=t.checked;agRepaint();return}
+  if(t.dataset.rre){setTimeout(body,0);return}
+  if(t.dataset.rmd){const i=+t.dataset.rmd.split('|')[0],r=draft.rappels[i],d=document.querySelector(`[data-rmd="${i}|d"]`).value,m=document.querySelector(`[data-rmd="${i}|m"]`).value;
+    if(d&&m){const max=[31,29,31,30,31,30,31,31,30,31,30,31][m-1];if(+d>max){flash(`${MOIS[m-1]} n'a que ${max} jours.`,true);t.value='';r.md='';return}r.md=pad(m)+'-'+pad(d)}else r.md='';pDirtySoon();return}
   if(t.dataset.agbdok!==undefined){const a=draft.agents[+t.dataset.agbdok];if(t.checked)delete a.annivOk;else a.annivOk=false;pDirtySoon();return}
   if(t.dataset.agbd){const i=+t.dataset.agbd.split('|')[0],a=draft.agents[i],d=document.querySelector(`[data-agbd="${i}|d"]`).value,m=document.querySelector(`[data-agbd="${i}|m"]`).value;
     if(d&&m){const max=[31,29,31,30,31,30,31,31,30,31,30,31][m-1];if(+d>max){flash(`${MOIS[m-1]} n'a que ${max} jours.`,true);t.value='';delete a.anniv;return}a.anniv=pad(m)+'-'+pad(d)}else delete a.anniv;pDirtySoon();return}
@@ -1792,7 +1808,7 @@ V.parametres=()=>{
   if(!draft)draft=JSON.parse(JSON.stringify(cfg));
   const tbl=(t,o={})=>{const d=TB[t],list=draft[t]||[];
     return `<div class="psbar">${d.help&&!o.nohelp?`<p class="muted psh">${d.help}</p>`:'<span></span>'}<div class="psact">${t==='codes'?`<select data-pfa="codes" aria-label="Afficher"><option value="">Toutes</option><option value="1">Actives seulement</option><option value="0">Inactives seulement</option></select>`:''}${o.filter?`<label class="psf">${svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',15)}<input type="search" data-pf="${t}" placeholder="${o.filter}" aria-label="${o.filter}"></label>`:''}${canA?`<button class="btn sm" data-add="${t}">+ Ajouter</button>`:''}</div></div>
-    <div class="wrap pswrap"><table class="t pt" data-ptab="${t}"><thead><tr>${d.cols.map(c=>`<th>${c[1]}</th>`).join('')}${(t==='feries'||t==='codes')&&canA?'<th></th>':''}</tr></thead><tbody>${list.map((r,i)=>`<tr${r.actif===false?' class="roff"':''}>${d.cols.map(c=>`<td>${field(t,i,c,r[c[0]],r)}</td>`).join('')}${(t==='feries'||t==='codes'&&r._new)&&canA?`<td><button class="btn" data-del="${t}:${i}" aria-label="Supprimer">✕</button></td>`:t==='codes'&&canA?'<td></td>':''}</tr>`).join('')}</tbody></table></div>`};
+    <div class="wrap pswrap"><table class="t pt" data-ptab="${t}"><thead><tr>${d.cols.map(c=>`<th>${c[1]}</th>`).join('')}${(t==='feries'||t==='codes'||t==='rappels')&&canA?'<th></th>':''}</tr></thead><tbody>${list.map((r,i)=>`<tr${r.actif===false?' class="roff"':''}>${d.cols.map(c=>`<td>${field(t,i,c,r[c[0]],r)}</td>`).join('')}${(t==='feries'||t==='rappels'||t==='codes'&&r._new)&&canA?`<td><button class="btn" data-del="${t}:${i}" aria-label="Supprimer">✕</button></td>`:t==='codes'&&canA?'<td></td>':''}</tr>`).join('')}</tbody></table></div>`};
   const sub=(t,x)=>`<h4 class="pssub">${t}</h4>${x}`;
   const nA=(draft.agents||[]).filter(a=>a.actif!==false).length;
   const S=[
@@ -1800,6 +1816,7 @@ V.parametres=()=>{
    {k:'activites',t:'Activités et familles',c:'#a58cc4',i:'<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/>',d:'Codes, libellés, familles, objectifs annuels',n:`${(draft.codes||[]).filter(c=>c.actif!==false).length} actives${(draft.codes||[]).some(c=>c.actif===false)?` · ${(draft.codes||[]).filter(c=>c.actif===false).length} inactive(s)`:''}`,x:sub('Activités',tbl('codes',{filter:'Filtrer : code, libellé, famille'}))+sub('Familles et objectifs',tbl('familles'))},
    {k:'lieux',t:'Lieux et absences',c:'#5fc59e',i:'<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',d:'Lieux de travail, motifs d\'absence et leurs couleurs',n:`${(draft.lieux||[]).length} lieux · ${(draft.absences||[]).length} absences`,x:`<div class="ps2">${sub('Lieux',tbl('lieux'))}<div>${sub('Absences',tbl('absences'))}</div></div>`},
    {k:'cal',t:'Année et jours fériés',c:'#f39008',i:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',d:'Année du planning, jours fériés et fermetures',n:`${draft.annee} · ${(draft.feries||[]).length} jours`,x:`<div class="psyr"><label>Année du planning <input type="number" data-t="annee" value="${draft.annee}" style="width:110px" ${canA?'':'disabled'}></label><span class="muted">Nouvelle année : change l'année, puis mets à jour les fériés. Le planning de l'année précédente reste enregistré.</span></div>`+sub('Jours fériés et fermetures',tbl('feries',{nohelp:1}))},
+   {k:'rappels',t:'Rappels de l\'équipe',c:'#d4508b',i:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',d:'Anniversaires et dates à ne pas oublier pour des personnes hors planning (responsable, partenaires…)',n:`${(draft.rappels||[]).length} rappel(s)`,x:tbl('rappels',{nohelp:1})+`<p class="muted psh" style="margin-top:8px">Le jour venu (ou quelques jours avant, selon le choix), un bandeau le rappelle à tous à la connexion, et le rappel apparaît dans « Ma journée ». Pour un anniversaire, seuls le jour et le mois sont gardés. Pour les agents du planning, l'anniversaire se met plutôt dans leur fiche (Agents).</p>`},
    {k:'couv',t:'Couverture minimale',c:'#e5484d',i:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>',d:'Nombre de personnes souhaité au téléphone, en MITI, à l\'accueil…',n:COV.map(([k,t])=>`${t.split(' ')[0]} ${(draft.couv||{})[k]??covMin()[k]}`).join(' · '),x:`<p class="muted psh">Par demi-journée. En dessous du minimum, une pastille orange (rouge s'il n'y a personne) apparaît dans le dispatch, l'Agenda de l'équipe et l'écran d'encodage. 0 = pas de suivi.</p><div class="cvp">${COV.map(([k,t])=>`<label>${t}<input type="number" min="0" max="20" data-cv="${k}" value="${(draft.couv||{})[k]??covMin()[k]}" ${canA?'':'disabled'}></label>`).join('')}</div>`},
    {k:'acces',t:'Accès à l\'application',c:'#14233a',i:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',d:'Qui peut se connecter, et avec quel rôle',n:'',x:`<p class="muted psh"><b>Lecteur</b> : consulte. <b>Contributeur</b> : encode aussi. <b>Administrateur</b> : encode, règle les paramètres et les accès. Le compte (e-mail + mot de passe provisoire) se crée d'abord dans Supabase → Authentication → Add user. Les changements d'accès sont enregistrés tout de suite.</p><div id="acc" class="muted">Chargement…</div>`},
    {k:'sauv',t:'Sauvegarde et import Excel',c:'#55627a',i:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',d:'Télécharger une sauvegarde, restaurer depuis Excel',n:'',x:`<div class="ps2"><div class="pscard"><b>Sauvegarde</b><p class="muted">Tout le planning ${cfg.annee} et les paramètres dans un fichier Excel, réimportable tel quel. Conseil : une sauvegarde par semaine, rangée sur le serveur de l'équipe.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="bkGo" ${canA?'':'disabled'}>Télécharger une sauvegarde (.xlsx)</button><span id="bkRes" style="font-size:14px" aria-live="polite"></span></div></div>
@@ -1813,7 +1830,7 @@ V.parametres=()=>{
    <button class="btn pri" id="pSave" ${canA?'':'disabled'}>Enregistrer les paramètres</button><button class="btn" id="pReset" ${canA?'':'disabled'}>Annuler les changements</button><span id="pDirty" class="pdirty" hidden>● Modifications non enregistrées</span><span id="pRes" class="muted" aria-live="polite"></span></div>`,`<p class="sdlt">Aller à la section</p><nav class="psnav psv" aria-label="Sections des paramètres">${S.map(x=>`<button type="button" data-psgo="${x.k}" style="--pc:${x.c}"><span class="psdot"></span><span class="psvt">${x.t}${x.n?`<small>${esc(x.n)}</small>`:''}</span></button>`).join('')}</nav><div class="psvall"><button type="button" class="btn sm" data-psall="1">Tout déplier</button><button type="button" class="btn sm" data-psall="0">Tout replier</button></div>`,'Sections')}`;
 };
 /* aide à la navigation dans les paramètres */
-const PSK={agents:['agents','modeles'],activites:['codes','familles'],lieux:['lieux','absences'],cal:['annee','feries'],couv:['couv']};
+const PSK={agents:['agents','modeles'],activites:['codes','familles'],lieux:['lieux','absences'],cal:['annee','feries'],rappels:['rappels'],couv:['couv']};
 function pDirtyUpd(){if(route!=='parametres'||!draft||!cfg)return;let any=false;
   for(const [k,keys] of Object.entries(PSK)){const d=keys.some(x=>JSON.stringify(draft[x]??null)!==JSON.stringify(cfg[x]??null));any=any||d;document.querySelector(`details.pset[data-ps="${k}"]`)?.classList.toggle('dirty',d)}
   const el=$('#pDirty');if(el)el.hidden=!any}
@@ -1833,6 +1850,7 @@ async function pSave(){
   const dup=(l,k)=>{const s=new Set();for(const x of l){const v=(x[k]||'').trim();if(!v)return 'vide';if(s.has(v))return v;s.add(v)}return null};
   for(const [t,k] of [['agents','nom'],['codes','code'],['lieux','nom'],['absences','nom'],['familles','nom']]){const e=dup(d[t],k);if(e){r.textContent=`${TB[t].t} : ${e==='vide'?'une ligne est vide':'« '+e+' » existe deux fois'}.`;return}}
   if(d.feries.some(f=>!f.date)){r.textContent='Un jour férié n\'a pas de date.';return}
+  const rb=(d.rappels||[]).find(x=>!String(x.qui||'').trim()||(x.type==='event'?!x.date:!x.md));if(rb){r.textContent=`Rappel${rb.qui?' « '+rb.qui+' »':''} : indique ${!String(rb.qui||'').trim()?'pour qui ou quoi':'la date'}.`;return}
   const nd=d.agents.find(a=>(a.hor||[]).some(h=>!h.du));if(nd){r.textContent=`Horaire type de ${nd.nom} : une période n'a pas de date de début.`;return}
   const out=JSON.parse(JSON.stringify(d));out.codes.forEach(c=>delete c._new);if(cfg.besoins)out.besoins=cfg.besoins;out.annee=+out.annee;
   out.agents.sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));out.feries.sort((a,b)=>a.date<b.date?-1:1);
@@ -2359,6 +2377,7 @@ V.aide=()=>{
    <li><b>Clavier</b> : <kbd>←</kbd> <kbd>→</kbd> pour le jour, la semaine ou le mois précédent/suivant, <kbd>T</kbd> pour revenir à aujourd'hui, <kbd>?</kbd> pour la liste des raccourcis.</li>
    <li><b>Téléphone</b> : la barre du bas donne accès à Ma journée, Aujourd'hui, l'Équipe et le Dispatch ; glisse le doigt vers la gauche ou la droite pour changer de jour.</li>
    <li><b>Menu de ton compte → Affichage</b> : densité <b>Confortable</b> ou <b>Compact</b>, <b>taille</b> du texte (A− / A+), et la page d'ouverture (<b>Ma journée</b> ou la <b>dernière page</b> consultée). L'app retient aussi tes filtres d'agents, le mode semaine/mois et les blocs ouverts.</li>
+   <li><b>Rappels de l'équipe</b> (administrateur) : Paramètres → « Rappels de l'équipe » pour les anniversaires ou dates importantes de personnes hors planning (responsable, partenaires…). Le jour venu, ou quelques jours avant, un bandeau le rappelle à tous et il apparaît dans « Ma journée ».</li>
    <li><b>Panneau de droite</b> : sur Aujourd'hui, l'Agenda de l'équipe, l'Agenda par agent et le Tableau de bord, les chiffres, le résumé et la légende sont rangés dans une colonne à droite, pour garder le planning en face. Le résumé et la légende (Activités, Absences, Lieux) sont en accordéons : touche un titre pour le déplier ou le replier ; l'app s'en souvient. « Masquer » replie toute la colonne (pour élargir le planning). Sur l'Agenda de l'équipe, elle est repliée par défaut : touche la bande « Résumé et légende » pour l'ouvrir ; la flèche la rouvre. Sur un écran étroit, ces éléments repassent au-dessus.</li>
    <li><b>Choisir une date</b> : partout dans l'app, le bouton avec le petit calendrier (entre ‹ et ›) et chaque champ de date ouvrent le même sélecteur : raccourcis en haut (Aujourd'hui, Cette semaine, Mois prochain…), saisie au clavier (Du / Au), calendrier avec mois et année, puis « Appliquer ». Les flèches ‹ › font toujours avancer ou reculer d'un pas ; la touche <kbd>T</kbd> ramène au jour actuel.</li>
    <li><b>Revenir au départ</b> : clique sur le <b>logo de la Cité des Métiers</b> en haut du menu : l'app revient à sa page d'ouverture, avec l'adresse de base (sans « #… »). La <b>déconnexion</b> ramène aussi à l'adresse de base.</li>
@@ -2570,7 +2589,7 @@ document.addEventListener('click',e=>{
     return render(true)}
   if(t.dataset.copy){const tb=document.getElementById(t.dataset.copy);const txt=[...tb.rows].map(r=>[...r.cells].map(c=>c.textContent.trim()).join('\t')).join('\n');
     navigator.clipboard.writeText(txt).then(()=>flash('Tableau copié : colle-le dans Excel.'),()=>flash('Copie refusée par le navigateur.',true));return}
-  if(t.dataset.add){const row=TB[t.dataset.add].add();if(t.dataset.add==='agents'){const m=(draft.modeles||[]).find(x=>x.def);if(m){const ok=new Set(m.ok);row.no=(draft.codes||[]).map(c=>c.code).filter(c=>!ok.has(c))}}draft[t.dataset.add].push(row);return body()}
+  if(t.dataset.add){const row=TB[t.dataset.add].add();if(t.dataset.add==='agents'){const m=(draft.modeles||[]).find(x=>x.def);if(m){const ok=new Set(m.ok);row.no=(draft.codes||[]).map(c=>c.code).filter(c=>!ok.has(c))}}(draft[t.dataset.add]=draft[t.dataset.add]||[]).push(row);return body()}
   if(t.dataset.del){const [k,i]=t.dataset.del.split(':');draft[k].splice(+i,1);return body()}
   if(t.id==='fGo'||t.id==='fErase'){e.preventDefault();t.disabled=true;fApply(t.id==='fErase').finally(()=>t.disabled=!canW);return}
   if(t.id==='pSave')return pSave();
@@ -2586,7 +2605,7 @@ document.addEventListener('input',e=>{
   if(t.dataset.f){fDone=false;F[t.dataset.f]=t.value;if(t.dataset.f==='code'){const sm=t.parentElement.querySelector('small');if(sm)sm.textContent=F.code?(info(F.code)?.lib||'Code inconnu')+(info(F.code)?.abs?' · absence':''):''}fPreview();return}
   if(t.dataset.t==='annee'){draft.annee=+t.value;return}
   if(t.dataset.cv){draft.couv={...covMin(),...(draft.couv||{}),[t.dataset.cv]:Math.max(0,+t.value||0)};return}
-  if(t.dataset.t){const row=draft[t.dataset.t][+t.dataset.i],k=t.dataset.k;row[k]=k==='actif'?t.value==='1':['quota','obj','coul'].includes(k)?(t.value===''?null:+t.value):t.value;if(k==='coul')t.previousElementSibling.style.background=PAL[t.value]}
+  if(t.dataset.t){const row=draft[t.dataset.t][+t.dataset.i],k=t.dataset.k;row[k]=k==='actif'?t.value==='1':['quota','obj','coul','avant'].includes(k)?(t.value===''?null:+t.value):t.value;if(k==='coul')t.previousElementSibling.style.background=PAL[t.value]}
 });
 document.addEventListener('change',e=>{
   const t=e.target;

@@ -931,3 +931,7 @@ small{font-size:max(11px,.85em)}
 .bdconf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .bdconf i{position:absolute;top:-12px;left:var(--x);width:8px;height:14px;background:var(--c);border-radius:2px;transform:rotate(var(--r));animation:bdfall 3.2s linear var(--d) 2 forwards}
 @keyframes bdfall{to{transform:translateY(420px) rotate(calc(var(--r) + 540deg))}}
+
+.rdmd{display:flex;gap:6px}.rdmd select{min-width:70px}
+table[data-ptab=rappels] [data-k=qui]{min-width:200px}table[data-ptab=rappels] [data-k=note]{min-width:180px}
+table[data-ptab=rappels] [data-k=type]{min-width:150px}table[data-ptab=rappels] [data-k=avant]{min-width:140px}table[data-ptab=rappels] [data-k=date]{min-width:160px}
