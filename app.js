@@ -2352,8 +2352,9 @@ function mkDemo(){
     onSnapshot(next){P.range=[fl.find(x=>x[1]==='>=')?.[2]||'',fl.find(x=>x[1]==='<=')?.[2]||'~'];P.subs=[next];setTimeout(emit,0);return()=>{P.subs=[]}},
     doc:pdoc});
   return{doc:()=>cfgDoc,collection:()=>q([]),resync:async()=>{}}}
-function demoEnter(){if(cfg&&!dGet(DKC()))dPut(DKC(),cfg);try{sessionStorage.setItem('cdm-demo','1')}catch{}location.replace(location.origin+location.pathname+'#majournee')}
-function demoLeave(){try{sessionStorage.removeItem('cdm-demo')}catch{}location.replace(location.origin+location.pathname+'#majournee')}
+function demoGo(){history.replaceState(null,'',location.pathname+'#majournee');location.reload()}
+function demoEnter(){if(cfg&&!dGet(DKC()))dPut(DKC(),cfg);try{sessionStorage.setItem('cdm-demo','1')}catch{}demoGo()}
+function demoLeave(){try{sessionStorage.removeItem('cdm-demo')}catch{}demoGo()}
 async function demoReset(){if(!await askOk('Recommencer la démo ?','Tous tes essais dans l\'espace DEMO seront effacés et remplacés par un planning d\'exemple neuf, avec les paramètres actuels du vrai planning. Le vrai planning n\'est pas touché.','Recommencer'))return;
   try{localStorage.removeItem(DKP());localStorage.removeItem(DKC())}catch{}const r=await sb.from('config').select('data').eq('id','main').maybeSingle();if(r.data?.data)dPut(DKC(),r.data.data);location.reload()}
 function demoBar(){if(!DEMO||$('#demoBar'))return;const b=document.createElement('div');b.id='demoBar';b.className='demobar';b.setAttribute('role','status');
