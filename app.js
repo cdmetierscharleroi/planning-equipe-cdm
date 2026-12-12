@@ -754,7 +754,7 @@ new MutationObserver(stickSoon).observe(document.getElementById('body')||documen
 /* ---------- préférences mémorisées ---------- */
 const PREF=(()=>{try{return JSON.parse(localStorage.getItem('cdm-pref')||'{}')}catch{return {}}})();
 const savePref=()=>{try{localStorage.setItem('cdm-pref',JSON.stringify(PREF))}catch{}};
-const navGrp=k=>k==='planif'||k==='parametres'?'a':k==='encoder'||k==='remplacements'||k==='historique'?'c':k==='aide'?'h':'';
+const navGrp=k=>k==='planif'||k==='parametres'?'a':k==='encoder'||k==='remplacements'||k==='historique'?'c':k==='aide'?'h':'l';
 const visR=k=>k==='parametres'||k==='planif'?canA:k==='encoder'||k==='historique'||k==='remplacements'?canW:true;
 let prefDone=false;
 function prefLoad(){if(prefDone||!cfg)return;prefDone=true;
@@ -2763,10 +2763,10 @@ function render(full){
   let r=(location.hash.slice(1)||homeRoute());if(r==='semaine'||r==='mois'){ui.eq=r==='mois'?'m':'w';r='equipe';history.replaceState(null,'','#equipe')}
   const vis=visR;prefLoad();
   const rt=V[r]&&ROUTES.some(x=>x[0]===r)&&vis(r)?r:homeRoute();if(r!==rt&&location.hash)history.replaceState(null,'','#'+rt);
-  {let g0='';const NG={c:['Contributeurs','encodeur'],a:['Admin','admin']};
+  {let g0='';const NG={l:['Lecteurs','lecteur'],c:['Contributeurs','encodeur'],a:['Admin','admin']};
    $('#nav').innerHTML=ROUTES.filter(([k])=>vis(k)).map(([k,t])=>{const g=navGrp(k);let h='';
     if(g!==g0){h=g==='h'?'<hr class="nsep">':NG[g]?`<p class="ngrp ng-${g}" title="${NG[g][0]}">${svg(RLI[NG[g][1]],13)}<span class="lbl">${NG[g][0]}</span></p>`:'';g0=g}
-    return h+`<a href="#${k}" title="${t}${NG[g]?' ('+NG[g][0].toLowerCase()+')':''}" class="${NG[g]?'ni-'+g:''}" ${k===rt?'aria-current="page"':''}>${svg(ICO[k])}<span class="lbl">${t}</span></a>`}).join('')}
+    return h+`<a href="#${k}" title="${t}${g==='c'||g==='a'?' ('+NG[g][0].toLowerCase()+')':''}" class="ni-${g==='h'?'l':g}" ${k===rt?'aria-current="page"':''}>${svg(ICO[k])}<span class="lbl">${t}</span></a>`}).join('')}
   $('#pgTitle').textContent=(ROUTES.find(x=>x[0]===rt)||[])[1]||'';document.body.classList.remove('side-o');$('#scrim').hidden=true;
   if(!cfg){$('#view').innerHTML=cfgLoaded?`<div class="empty">Le planning n'est pas encore configuré.${canA?'':' Demande à l\'administrateur de l\'initialiser.'}</div>`:'<div class="empty">Chargement…</div>';return}
   if(rt!==route||full){route=rt;$('#view').innerHTML=`<div class="ctl" id="ctl">${V[rt].ctl()}</div>${rt==='encoder'||rt==='parametres'||rt==='aide'?'':roNote()}<div id="body"></div>`}

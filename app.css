@@ -1085,3 +1085,9 @@ body.side-c #side nav a.ni-c[aria-current=page]{box-shadow:inset 3px 0 0 var(--g
 #side nav a.ni-c:hover{background:color-mix(in srgb,var(--gc) 20%,transparent)}#side nav a.ni-a:hover{background:color-mix(in srgb,var(--ga) 20%,transparent)}
 #side nav a.ni-c[aria-current=page]{background:color-mix(in srgb,var(--gc) 24%,transparent);color:var(--ink)}#side nav a.ni-a[aria-current=page]{background:color-mix(in srgb,var(--ga) 24%,transparent);color:var(--ink)}
 #side nav a.ni-c,#side nav a.ni-a{color:var(--ink)}
+#side nav{--gl:light-dark(#1d77a6,#68c8f1)}
+#side nav .ng-l{color:var(--gl)}#side nav .ngrp.ng-l{margin-top:2px}
+#side nav a.ni-l{color:var(--ink);background:color-mix(in srgb,var(--gl) 10%,transparent)}#side nav a.ni-l svg{color:var(--gl)}
+#side nav a.ni-l:hover{background:color-mix(in srgb,var(--gl) 19%,transparent)}
+#side nav a.ni-l[aria-current=page]{background:color-mix(in srgb,var(--gl) 23%,transparent);border-left-color:var(--gl)}
+body.side-c #side nav a.ni-l[aria-current=page]{box-shadow:inset 3px 0 0 var(--gl)}
