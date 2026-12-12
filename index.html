@@ -13,7 +13,7 @@
 <script src="vendor/supabase-2.119.2.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=db15186d23">
+<link rel="stylesheet" href="app.css?v=5b3862fec4">
 </head>
 <body>
 <a class="skip" href="#view" id="skipLink">Aller au contenu</a>
@@ -97,24 +97,32 @@
 <label class="muted" style="display:grid;gap:4px;font-size:13px">Confirmer<input type="password" id="pw2" autocomplete="new-password" minlength="8" required></label>
 <div id="pwErr" style="color:var(--acc2);font-size:13px;min-height:18px" role="alert"></div>
 <div class="dact"><span></span><button type="button" class="btn" id="pwCancel">Annuler</button><button type="submit" class="btn pri">Enregistrer</button></div></form></dialog>
-<dialog id="dlg">
+<dialog id="dlg" class="edlg">
   <form method="dialog" id="eForm">
-    <h3 id="eTitle"></h3>
-    <span class="muted" id="eSub" style="font-size:13px"></span>
-    <label class="muted" style="display:grid;gap:4px;font-size:13px">Lieu (vide = lieu habituel)
-      <select id="eLieu"></select></label>
-    <div class="erow muted" style="font-size:12px"><span></span><span>Activité ou absence</span><span>Info (salle, partenaire…)</span></div>
-    <div id="eRows"></div>
-    <label id="eXw" class="muted" style="display:flex;gap:8px;align-items:flex-start;font-size:13px" hidden><input type="checkbox" id="eX" style="min-height:auto;margin-top:2px"> <span>Ne pas appliquer l'horaire type sur cette demi-journée <span id="eXh"></span></span></label>
-    <div id="eErr" role="alert"></div>
-    <div class="dact">
-      <button type="button" class="btn" id="eClear">Vider la demi-journée</button>
+    <div class="eh" id="eHead">
+      <span class="ehi" id="eIco" aria-hidden="true"></span>
+      <div class="eht"><h3 id="eTitle"></h3><div class="ehd" id="eDate"></div><div class="ehp" id="eSub"></div></div>
+      <button type="button" class="ehx" id="eX0" aria-label="Fermer sans enregistrer">✕</button>
+    </div>
+    <div class="eb">
+      <section class="es" aria-labelledby="eLqT"><h4 class="est" id="eLqT">Où ?</h4>
+        <div class="elq" id="eLq" role="radiogroup" aria-labelledby="eLqT"></div><input type="hidden" id="eLieu"></section>
+      <section class="es" aria-labelledby="eAcT"><h4 class="est" id="eAcT">Quoi ? <span class="esh">jusqu'à 4 activités, ou une absence</span></h4>
+        <div class="efav" id="eFav"></div>
+        <div id="eRows"></div>
+        <button type="button" class="eadd" id="eAdd">+ Ajouter une activité</button>
+        <p class="eabs" id="eAbs" hidden></p></section>
+      <label id="eXw" class="exw" hidden><input type="checkbox" id="eX"> <span>Ne pas appliquer l'horaire type sur cette demi-journée <span id="eXh" class="muted"></span></span></label>
+      <div id="eErr" role="alert"></div>
+    </div>
+    <div class="dact ef">
+      <button type="button" class="btn eclr" id="eClear" title="Vider la demi-journée"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg> Vider la demi-journée</button>
       <button type="button" class="btn" id="eCancel">Annuler</button>
       <button type="submit" class="btn pri" id="eSave">Enregistrer</button>
     </div>
   </form>
 </dialog>
 
-<script src="app.js?v=f83b53e517"></script>
+<script src="app.js?v=a3f7ef57a9"></script>
 </body>
 </html>

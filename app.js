@@ -2010,20 +2010,42 @@ async function saveCells(ag,ym,patch){
 
 /* ---------- éditeur de demi-journée ---------- */
 let ed=null;
+function eRowHtml(i,c,inf,show){return `<div class="ec" id="eR${i}" ${show?'':'hidden'}><span class="ecn" aria-hidden="true">${i+1}</span><div class="ecm"><input class="cb" role="combobox" aria-autocomplete="list" id="eC${i}" value="${esc(c)}" placeholder="${i?'Code d\'une autre activité':'Code : ACC, EI-ORI1, Congé…'}" autocomplete="off" aria-label="Activité ${i+1}" aria-describedby="eL${i}"><span class="ecl" id="eL${i}"></span></div><input class="eci" id="eI${i}" placeholder="Info : salle, partenaire…" value="${esc(inf)}" aria-label="Info ${i+1}" autocomplete="off"><button type="button" class="ecx" data-erm="${i}" aria-label="Retirer l'activité ${i+1}" title="Retirer">✕</button></div>`}
+function eLook(i){const r=$('#eR'+i);if(!r)return;const c=$('#eC'+i).value.trim(),o=c&&info(c),l=$('#eL'+i);
+  r.style.setProperty('--ec',o?bg(c):'var(--line)');r.classList.toggle('ecok',!!o);r.classList.toggle('ecab',!!o?.abs);
+  l.className='ecl'+(c&&!o?' bad':'');l.textContent=!c?'':!o?'Code inconnu : choisis-le dans la liste':o.abs?'Absence':(o.lib||'')+(!canDo(ed.ag,c)?' · non attribué à '+AG[ed.ag].nom:'')+(isOff(c)?' · inactive':'')}
+function eVis(){const n=[0,1,2,3].filter(i=>!$('#eR'+i).hidden).length;$('#eAdd').hidden=!canW||n>=4;[0,1,2,3].forEach(i=>{const b=document.querySelector(`[data-erm="${i}"]`);if(b)b.hidden=!canW||(n===1&&!$('#eC0').value&&!$('#eI0').value)})}
+function eFill(c){let k=[0,1,2,3].find(i=>!$('#eR'+i).hidden&&!$('#eC'+i).value.trim());if(k===undefined){k=[0,1,2,3].find(i=>$('#eR'+i).hidden);if(k===undefined){$('#eErr').textContent='Les 4 lignes sont remplies : retire une activité d\'abord.';return}$('#eR'+k).hidden=false}
+  const inp=$('#eC'+k);inp.value=c;eLook(k);eVis();$('#eErr').textContent='';$('#eI'+k).focus()}
 function openEd(ag,s,dj){
   const a=AG[ag];if(!a)return;const c=getCell(ag,s,dj);ed={ag,s,dj};
-  $('#eTitle').innerHTML=`${dji(dj,22)} ${esc(a.nom)} — ${esc(fmt(s))} ${dj==='M'?'matin':'après-midi'}`;
   const p=isWork(s)?pat(a,s,dj):'',pl=p&&p!=='I'?p:'';ed.pl=pl;
-  $('#eSub').textContent=`Lieu habituel : ${a.lieu}`+(p?` · Horaire type : ${p==='I'?INACT()+' (temps partiel)':p}`:'')+(canW?'':' · lecture seule');
-  $('#eLieu').innerHTML=(pl?`<option value="">— Selon l'horaire type (${esc(pl)}) —</option>`+(cfg.lieux||[]).map(l=>`<option ${c?.l===l.nom?'selected':''}>${esc(l.nom)}</option>`).join('')
-    :`<option value="">— Lieu habituel (${esc(a.lieu)}) —</option>`+(cfg.lieux||[]).filter(l=>l.nom!==a.lieu).map(l=>`<option ${c?.l===l.nom?'selected':''}>${esc(l.nom)}</option>`).join(''));
+  $('#eHead').className='eh '+(dj==='M'?'ehm':'eha');$('#eIco').innerHTML=dji(dj,26);
+  $('#eTitle').textContent=a.nom;$('#eDate').textContent=`${fmt(s,{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · ${dj==='M'?'matin':'après-midi'}${FER[s]?' · '+FER[s]:''}`;
+  $('#eSub').innerHTML=`<span class="ehpl">Lieu habituel : <b>${esc(a.lieu)}</b></span>`+(p?`<span class="ehpl">Horaire type : <b>${esc(p==='I'?INACT()+' (temps partiel)':p)}</b></span>`:'')+(canW?'':'<span class="ehpl">Lecture seule</span>');
+  const cur=c?.l||'',L=(cfg.lieux||[]).filter(l=>pl||l.nom!==a.lieu);
+  const opt=(v,t,sw)=>`<label class="elp"><input type="radio" name="eLq" value="${esc(v)}" ${cur===v?'checked':''}><span>${sw?`<i style="background:${sw}"></i>`:''}${t}</span></label>`;
+  $('#eLq').innerHTML=opt('',pl?`Selon l'horaire type <b>(${esc(pl)})</b>`:`Lieu habituel <b>(${esc(a.lieu)})</b>`,'')+L.map(l=>opt(l.nom,esc(l.nom),lieuBg(l.nom))).join('');
+  if(!$('#eLq').querySelector('input:checked'))$('#eLq').querySelector('input').checked=true;
+  $('#eLieu').value=$('#eLq').querySelector('input:checked').value;
   $('#eXw').hidden=!p;$('#eX').checked=!!c?.x;$('#eXh').textContent=p==='I'?'(l\'agent travaille exceptionnellement ; encoder une activité suffit aussi)':'(l\'agent reste à son lieu habituel)';
-  const x=c?.a||[];
-  $('#eRows').innerHTML=[0,1,2,3].map(i=>`<div class="erow" style="margin-bottom:6px"><span class="muted">${i+1}</span><input class="cb" role="combobox" aria-autocomplete="list" id="eC${i}" value="${esc(x[i]?.[0]||'')}" placeholder="${i?'':'ex. ACC, EI-ORI1, Congé'}" autocomplete="off" aria-label="Activité ${i+1}"><input id="eI${i}" placeholder="Info" value="${esc(x[i]?.[1]||'')}" aria-label="Info ${i+1}"></div>`).join('');
+  const x=c?.a||[];let n=1;x.forEach((r,i)=>{if(r&&(r[0]||r[1]))n=Math.max(n,i+1)});
+  $('#eRows').innerHTML=[0,1,2,3].map(i=>eRowHtml(i,x[i]?.[0]||'',x[i]?.[1]||'',i<n)).join('');
+  [0,1,2,3].forEach(eLook);
+  const F=canW?favCodes().filter(f=>canDo(ag,f)).slice(0,12):[];
+  $('#eFav').innerHTML=F.length?`<span class="efl">Favoris</span>${F.map(f=>`<button type="button" class="efc" data-efav="${esc(f)}" title="${esc(info(f)?.lib||'')}" style="--ec:${bg(f)}">${esc(f)}</button>`).join('')}`:'';
   $('#eErr').textContent='';['eSave','eClear'].forEach(b=>$('#'+b).disabled=!canW);
-  $('#eForm').querySelectorAll('input,select').forEach(el=>el.disabled=!canW);
-  $('#dlg').showModal();setTimeout(()=>$('#eC0').focus(),30);
+  $('#eForm').querySelectorAll('input,select').forEach(el=>el.disabled=!canW);eVis();
+  $('#dlg').showModal();setTimeout(()=>(canW?$('#eC0'):$('#eX0')).focus(),30);
 }
+document.addEventListener('input',e=>{const m=e.target.id?.match(/^eC(\d)$/);if(m){eLook(+m[1]);eVis()}});
+document.addEventListener('change',e=>{if(e.target.name==='eLq')$('#eLieu').value=e.target.value});
+document.addEventListener('click',e=>{if(!e.target.closest?.('#dlg'))return;
+  const f=e.target.closest('[data-efav]');if(f)return eFill(f.dataset.efav);
+  if(e.target.closest('#eX0'))return $('#dlg').close();
+  if(e.target.closest('#eAdd')){const k=[0,1,2,3].find(i=>$('#eR'+i).hidden);if(k!==undefined){$('#eR'+k).hidden=false;eVis();$('#eC'+k).focus()}return}
+  const r=e.target.closest('[data-erm]');if(r){const i=+r.dataset.erm,V=[0,1,2,3].map(k=>[$('#eC'+k).value,$('#eI'+k).value]);V.splice(i,1);V.push(['','']);
+    const n=Math.max(1,[0,1,2,3].filter(k=>!$('#eR'+k).hidden).length-1);V.forEach(([c,t],k)=>{$('#eC'+k).value=c;$('#eI'+k).value=t;$('#eR'+k).hidden=k>=n;eLook(k)});eVis();$('#eC'+Math.min(i,n-1)).focus()}});
 async function saveEd(clear){
   const a=AG[ed.ag];let cell=null;
   if(!clear){
