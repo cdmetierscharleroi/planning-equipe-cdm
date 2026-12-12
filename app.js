@@ -2025,7 +2025,7 @@ async function backup(){
     XLSX.utils.book_append_sheet(wb,wd,'Données');XLSX.utils.book_append_sheet(wb,wp,'Paramètres');XLSX.utils.book_append_sheet(wb,wh,'Horaires');
     const NA=[['Agent','Activité non attribuée']];for(const a of cfg.agents||[])for(const c of a.no||[])NA.push([a.nom,c]);XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(NA),'Non attribuées');
     const t=new Date(),stamp=t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());
-    XLSX.writeFile(wb,`Sauvegarde_planning_${y}_${stamp}.xlsx`);
+    XLSX.writeFile(wb,`${DEMO?'DEMO_':''}Sauvegarde_planning_${y}_${stamp}.xlsx`);
     r.textContent=`Fichier téléchargé : ${D.length-1} lignes de planning.`;
   }catch(e){r.textContent='Sauvegarde impossible : '+(e?.message||e)}
 }
@@ -2357,8 +2357,13 @@ function demoLeave(){try{sessionStorage.removeItem('cdm-demo')}catch{}location.r
 async function demoReset(){if(!await askOk('Recommencer la démo ?','Tous tes essais dans l\'espace DEMO seront effacés et remplacés par un planning d\'exemple neuf, avec les paramètres actuels du vrai planning. Le vrai planning n\'est pas touché.','Recommencer'))return;
   try{localStorage.removeItem(DKP());localStorage.removeItem(DKC())}catch{}const r=await sb.from('config').select('data').eq('id','main').maybeSingle();if(r.data?.data)dPut(DKC(),r.data.data);location.reload()}
 function demoBar(){if(!DEMO||$('#demoBar'))return;const b=document.createElement('div');b.id='demoBar';b.className='demobar';b.setAttribute('role','status');
-  b.innerHTML=`<span class="dmt"><b>ESPACE DEMO</b> · entraînement : rien n'est enregistré dans le vrai planning, les collègues ne voient pas tes essais.</span><span class="dma"><button type="button" class="btn sm" id="dmReset">Recommencer la démo</button><button type="button" class="btn sm pri" id="dmLeave">Quitter la démo</button></span>`;
-  $('#view').before(b);document.body.classList.add('isdemo');document.title='DEMO · '+document.title}
+  b.innerHTML=`<span class="dmt"><b>ESPACE DEMO</b><span class="dml"> · entraînement : rien n'est enregistré dans le vrai planning, les collègues ne voient pas tes essais.</span></span><span class="dma"><button type="button" class="btn sm" id="dmReset">Recommencer<span class="dml"> la démo</span></button><button type="button" class="btn sm pri" id="dmLeave">Quitter<span class="dml"> la démo</span></button></span>`;
+  $('#view').before(b);document.body.classList.add('isdemo');
+  const tag=()=>{const t=document.createElement('span');t.className='demotag';t.textContent='DEMO';t.setAttribute('aria-label','Espace DEMO');return t};
+  $('#pgTitle')?.after(tag());const sb2=document.querySelector('.sbrand');if(sb2)sb2.append(tag());
+  const wm=document.createElement('div');wm.className='demowm';wm.setAttribute('aria-hidden','true');document.body.append(wm);
+  const bn=document.createElement('div');bn.className='demobot';bn.setAttribute('aria-hidden','true');bn.textContent='DEMO · entraînement';document.body.append(bn);
+  const fix=()=>{if(!document.title.startsWith('DEMO'))document.title='DEMO · '+document.title};fix();new MutationObserver(fix).observe(document.querySelector('title'),{childList:true})}
 document.addEventListener('click',e=>{if(e.target.closest?.('#dmLeave'))demoLeave();else if(e.target.closest?.('#dmReset'))demoReset();else if(e.target.closest?.('#aDemo'))DEMO?demoLeave():demoEnter()});
 
 
@@ -2383,7 +2388,7 @@ function icsBuild(id,dates,o){
   const a=AG[id],stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Cite des Metiers de Charleroi//Planning equipe//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+icsEsc('Planning CDM – '+a.nom),'X-WR-TIMEZONE:Europe/Brussels',...ICS_TZ];
   const T=(s,h)=>s.replace(/-/g,'')+'T'+h.replace(':','')+'00';let n=0;
-  const ev=(s,uid,x,h1,h2)=>{n++;L.push('BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+stamp,'DTSTART;TZID=Europe/Brussels:'+T(s,h1),'DTEND;TZID=Europe/Brussels:'+T(s,h2),'SUMMARY:'+icsEsc(x.t),...(x.loc?['LOCATION:'+icsEsc(x.loc)]:[]),'DESCRIPTION:'+icsEsc(x.d.join('\n')+'\n\nPlanning d\'équipe – Cité des Métiers de Charleroi'),'CATEGORIES:Planning CDM','TRANSP:OPAQUE','X-MICROSOFT-CDO-BUSYSTATUS:'+x.busy,'X-MICROSOFT-CDO-INTENDEDSTATUS:'+x.busy,'END:VEVENT')};
+  const ev=(s,uid,x,h1,h2)=>{n++;L.push('BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+stamp,'DTSTART;TZID=Europe/Brussels:'+T(s,h1),'DTEND;TZID=Europe/Brussels:'+T(s,h2),'SUMMARY:'+icsEsc((DEMO?'[DEMO] ':'')+x.t),...(x.loc?['LOCATION:'+icsEsc(x.loc)]:[]),'DESCRIPTION:'+icsEsc(x.d.join('\n')+'\n\nPlanning d\'équipe – Cité des Métiers de Charleroi'),'CATEGORIES:Planning CDM','TRANSP:OPAQUE','X-MICROSOFT-CDO-BUSYSTATUS:'+x.busy,'X-MICROSOFT-CDO-INTENDEDSTATUS:'+x.busy,'END:VEVENT')};
   for(const s of dates){
     if(!isWork(s))continue;const M=o.dj.includes('M')?icsHalf(id,s,'M',o):null,A=o.dj.includes('A')?icsHalf(id,s,'A',o):null,base=`cdm-${icsSlug(id)}-${s.replace(/-/g,'')}`;
     if(M&&A&&JSON.stringify(M)===JSON.stringify(A))ev(s,base+'-J@planning-cdm',M,o.m1,o.a2);
@@ -2465,7 +2470,7 @@ document.addEventListener('click',e=>{
     if(!r.n){$('#icsMsg').textContent='Rien à exporter sur cette période pour cet agent.';return}
     const f=dates[0],t=dates[dates.length-1];
     const blob=new Blob([r.txt],{type:'text/calendar;charset=utf-8'}),u=URL.createObjectURL(blob),l=document.createElement('a');
-    l.href=u;l.download=`Planning-CDM-${icsSlug(AG[id].nom)}-${f}${t!==f?'-au-'+t:''}.ics`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
+    l.href=u;l.download=`${DEMO?'DEMO-':''}Planning-CDM-${icsSlug(AG[id].nom)}-${f}${t!==f?'-au-'+t:''}.ics`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
     $('#icsMsg').innerHTML=`<b style="color:var(--ink)">Fichier téléchargé.</b> Ouvre « Comment l'ajouter dans Outlook ? » ci-dessous.`;
     $('#icsDlg .ichelp').open=true;
   }
@@ -2599,7 +2604,7 @@ V.aide=()=>{
    <p>Le menu <b>Historique</b> montre chaque modification : <b>qui</b>, <b>quand</b>, l'agent et les demi-journées <b>avant → après</b>. Filtre par agent, par personne ou par période. « <b>↶ Rétablir</b> » remet les demi-journées comme avant ce changement, sauf celles modifiées depuis (elles sont laissées telles quelles). Une fenêtre demande toujours de confirmer et permet de <b>décocher les demi-journées</b> à ne pas rétablir. Pour annuler plusieurs modifications d'un coup (des essais, par exemple), coche-les dans la liste puis « <b>Rétablir la sélection</b> ». Le rétablissement est lui-même noté dans l'historique.</p>
    <p><b>Raccourcis d'encodage</b> : <kbd>1</kbd>…<kbd>9</kbd> choisissent les favoris (le petit chiffre sur chaque bouton), <kbd>0</kbd> ou <kbd>G</kbd> la gomme, <kbd>A</kbd>/<kbd>R</kbd> Ajouter/Remplacer, <kbd>Ctrl</kbd>+<kbd>Z</kbd> annule.</p></section>
   <section><h3>S'entraîner : l'espace DEMO ${tag('encodeur')}</h3>
-   <p>Menu de ton compte (en haut à droite) → « <b>Espace DEMO (s'entraîner)</b> ». Tu retrouves toute l'app, avec les vrais agents et paramètres, mais sur un <b>planning d'exemple</b> : rien de ce que tu y fais n'est enregistré dans le vrai planning, et les collègues ne le voient pas. Un bandeau rayé orange rappelle que tu es en démo.</p>
+   <p>Menu de ton compte (en haut à droite) → « <b>Espace DEMO (s'entraîner)</b> ». Tu retrouves toute l'app, avec les vrais agents et paramètres, mais sur un <b>planning d'exemple</b> : rien de ce que tu y fais n'est enregistré dans le vrai planning, et les collègues ne le voient pas. La démo se reconnaît partout : bandeau rayé orange qui reste en haut, étiquette <b>DEMO</b> à côté du titre et sous le logo, filigrane « DEMO » en fond, pastille en bas de l'écran, cadre orange autour des fenêtres, et « DEMO » devant le nom de l'onglet. Les fichiers exportés depuis la démo (sauvegarde Excel, fichier Outlook) portent aussi la mention DEMO, et les rendez-vous Outlook commencent par [DEMO].</p>
    <ul><li>Tes essais restent sur cet ordinateur ou ce téléphone, jusqu'à « <b>Recommencer la démo</b> » (planning d'exemple neuf) ou jusqu'à ta déconnexion.</li><li>« <b>Quitter la démo</b> » ramène au vrai planning. Fermer l'onglet quitte aussi la démo.</li><li>En démo, les lecteurs peuvent encoder, pour s'exercer. L'historique n'est pas tenu et les accès ne se gèrent pas.</li></ul></section>
    <section><h3>5. Encoder une demi-journée ${tag('encodeur')}</h3>
    <ol><li>Dans <b>Aujourd'hui</b>, l'<b>Agenda de l'équipe</b> ou l'<b>Agenda par agent</b>, touche la case voulue.</li>
