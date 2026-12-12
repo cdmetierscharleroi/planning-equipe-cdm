@@ -1032,6 +1032,7 @@ const cellTxt=c=>{if(!c)return '';const x=acts(c);return (x.map(z=>z.code).join(
 const cellChips=c=>{if(!c||(!acts(c).length&&!c.l))return '<span class="muted">vide</span>';return grpX(acts(c)).map(g=>chipG(g)).join('')+(c.l?` <span class="lieu" style="background:${lieuBg(c.l)}">${esc(c.l)}</span>`:'')};
 async function jrLoad(){if(!sb||JR.loading)return;JR.loading=true;
   const since=new Date(Date.now()-JR.days*864e5).toISOString();
+  if(DEMO){JR.ok=true;JR.err='';JR.rows=[];JR.loading=false;return}
   try{const {data,error}=await sb.from('journal').select('*').gte('at',since).order('at',{ascending:false}).limit(3000);
     if(error)throw error;JR.ok=true;JR.err='';JR.rows=(data||[]).sort((a,b)=>a.at<b.at?1:-1)}
   catch(e){JR.ok=false;JR.err=e?.message||String(e)}
@@ -1056,7 +1057,7 @@ function mjChanges(a){if(!JR.ok)return '';const L=[...CHG.values()].filter(c=>c.
    <div class="mjchgf">${others?`<span class="muted">${others} autre(s) changement(s) dans l'équipe${canW?' · <a href="#historique">historique</a>':''}.</span>`:''}<button type="button" class="btn" data-chgseen>J'ai vu</button></div></section>`}
 /* vue Historique */
 ui.hi={ag:'',who:''};
-V.historique=()=>{
+V.historique=()=>{if(DEMO)return '<div class="empty">L\'historique n\'est pas tenu dans l\'espace DEMO : tes essais ne sont notés nulle part. Pour annuler un essai, utilise « Annuler » dans l\'écran Encoder, ou « Recommencer la démo » en haut.</div>';
   if(JR.ok===null){jrLoad();return '<div class="empty">Chargement de l\'historique…</div>'}
   if(JR.ok===false)return `<div class="note"><b>L'historique n'est pas encore activé.</b><br>${canA?'Dans Supabase → SQL Editor, exécute une fois le fichier <b>journal-setup.sql</b> (fourni avec l\'app), puis recharge la page.':'Demande à l\'administrateur de l\'activer.'}<br><small class="muted">${esc(JR.err)}</small></div>`;
   const F=ui.hi,rows=JR.rows.filter(r=>(!F.ag||r.agent===F.ag)&&(!F.who||r.email===F.who));
@@ -1888,6 +1889,7 @@ V.parametres=()=>{
    {k:'couv',t:'Couverture minimale',c:'#e5484d',i:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>',d:'Nombre de personnes souhaité au téléphone, en MITI, à l\'accueil…',n:COV.map(([k,t])=>`${t.split(' ')[0]} ${(draft.couv||{})[k]??covMin()[k]}`).join(' · '),x:`<p class="muted psh">Par demi-journée. En dessous du minimum, une pastille orange (rouge s'il n'y a personne) apparaît dans le dispatch, l'Agenda de l'équipe et l'écran d'encodage. 0 = pas de suivi.</p><div class="cvp">${COV.map(([k,t])=>`<label>${t}<input type="number" min="0" max="20" data-cv="${k}" value="${(draft.couv||{})[k]??covMin()[k]}" ${canA?'':'disabled'}></label>`).join('')}</div>`},
    {k:'acces',t:'Accès à l\'application',c:'#14233a',i:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',d:'Qui peut se connecter, et avec quel rôle',n:'',x:`<p class="muted psh"><b>Lecteur</b> : consulte. <b>Contributeur</b> : encode aussi. <b>Administrateur</b> : encode, règle les paramètres et les accès. Le compte (e-mail + mot de passe provisoire) se crée d'abord dans Supabase → Authentication → Add user. Les changements d'accès sont enregistrés tout de suite.</p><div id="acc" class="muted">Chargement…</div>`},
    {k:'sauv',t:'Sauvegarde et import Excel',c:'#55627a',i:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',d:'Télécharger une sauvegarde, restaurer depuis Excel',n:'',x:`<div class="ps2"><div class="pscard"><b>Sauvegarde</b><p class="muted">Tout le planning ${cfg.annee} et les paramètres dans un fichier Excel, réimportable tel quel. Conseil : une sauvegarde par semaine, rangée sur le serveur de l'équipe.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="bkGo" ${canA?'':'disabled'}>Télécharger une sauvegarde (.xlsx)</button><span id="bkRes" style="font-size:14px" aria-live="polite"></span></div></div>
+     <div class="pscard wpcard"><b>Effacer les encodages${DEMO?' (espace DEMO)':''}</b><p class="muted">Vide toutes les demi-journées encodées sur une période, par exemple après des essais. Les paramètres et les horaires types restent. Une sauvegarde et une confirmation sont demandées avant.</p><div class="wprow"><label>Du <input type="date" id="wpDu" value="${cfg.annee}-01-01" min="${cfg.annee}-01-01" max="${cfg.annee}-12-31" ${canA?'':'disabled'}></label><label>Au <input type="date" id="wpAu" value="${cfg.annee}-12-31" min="${cfg.annee}-01-01" max="${cfg.annee}-12-31" ${canA?'':'disabled'}></label><button class="btn danger" id="wpOpen" ${canA?'':'disabled'}>Effacer…</button></div><div id="wpRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div></div>
      <div class="pscard"><b>Importer depuis Excel</b><p class="muted">Fichier « Planning_${cfg.annee}… .xlsx » : ses paramètres et tout le planning de l'année <b>remplacent</b> ce qui est enregistré ici.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="xFile" accept=".xlsx,.xlsm" ${canA?'':'disabled'}><button class="btn pri" id="xGo" disabled>Importer</button></div><div id="xRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div><div class="prog" id="xProg" hidden><i></i></div></div></div>`}
   ];
   ui.psOpen=ui.psOpen||{};
@@ -2039,6 +2041,33 @@ async function saveCells(ag,ym,patch){
   try{await job}catch(e){flash('Modification non enregistrée : '+(e?.code==='invalid_argument'?'tu n\'as pas le droit de modifier':e?.message||'erreur'),true);if(e?.code==='invalid_argument'){canW=false;render(true)}throw e}
 }
 
+/* ---------- petite fenêtre de confirmation ---------- */
+function askOk(title,html,ok,danger){return new Promise(res=>{let d=$('#askDlg');if(!d){d=document.createElement('dialog');d.id='askDlg';d.className='hrdlg';document.body.append(d)}
+  d.innerHTML=`<h3>${esc(title)}</h3><p>${html}</p><div class="dact"><button type="button" class="btn" data-ask="0">Annuler</button><button type="button" class="btn ${danger?'danger':'pri'}" data-ask="1">${esc(ok)}</button></div>`;
+  const done=v=>{d.close();res(v)};d.onclick=e=>{const b=e.target.closest('[data-ask]');if(b)done(b.dataset.ask==='1')};d.oncancel=()=>res(false);d.showModal();d.querySelector('[data-ask="0"]').focus()})}
+/* ---------- effacer les encodages d'une période (administrateur) ---------- */
+function wipeList(du,au){const L=[];for(const [id,d] of plan){if(!d||d.mois<du.slice(0,7)||d.mois>au.slice(0,7))continue;const ks=Object.keys(d.cells||{}).filter(k=>{const s=d.mois+'-'+k.slice(0,2);return s>=du&&s<=au&&d.cells[k]});if(ks.length)L.push({ag:d.agent,ym:d.mois,ks})}return L}
+function wipeOpen(){const du=$('#wpDu').value,au=$('#wpAu').value,r=$('#wpRes');if(!du||!au||au<du){r.textContent='Choisis une période valide (du … au …).';return}
+  const L=wipeList(du,au),n=L.reduce((t,x)=>t+x.ks.length,0),nag=new Set(L.map(x=>x.ag)).size;if(!n){r.textContent='Rien à effacer sur cette période : aucune demi-journée encodée.';return}r.textContent='';
+  let d=$('#wpDlg');if(!d){d=document.createElement('dialog');d.id='wpDlg';d.className='hrdlg wpdlg';document.body.append(d)}const word='EFFACER';
+  d.innerHTML=`<h3>Effacer ${n} demi-journée(s) encodée(s) ?</h3>
+   <p>${DEMO?'Dans l\'<b>espace DEMO</b>, ':''}Du <b>${esc(fmt(du,{day:'numeric',month:'long',year:'numeric'}))}</b> au <b>${esc(fmt(au,{day:'numeric',month:'long',year:'numeric'}))}</b>, pour <b>${nag} agent(s)</b> : activités, absences, lieux et exceptions encodés seront vidés. Les paramètres (agents, activités, horaires types, favoris, rappels) ne bougent pas, et les horaires types (TAD, temps partiel) restent appliqués.</p>
+   ${DEMO?'':`<ol class="wpst"><li><b>Télécharge d'abord une sauvegarde</b> : c'est ta seule façon de tout récupérer d'un coup. <button type="button" class="btn sm" id="wpBk">Télécharger une sauvegarde (.xlsx)</button> <span id="wpBkR" class="muted"></span></li>
+   <li><label class="wpck"><input type="checkbox" id="wpOk"> J'ai une sauvegarde récente du planning.</label></li></ol>`}
+   <label class="wpw"><span>Pour confirmer, tape <b>${word}</b> :</span><input id="wpWord" autocomplete="off" spellcheck="false" aria-label="Tape ${word} pour confirmer"></label>
+   <div class="prog" id="wpProg" hidden><i></i></div><p id="wpMsg" class="muted" aria-live="polite"></p>
+   <div class="dact"><button type="button" class="btn" id="wpNo">Annuler</button><button type="button" class="btn danger" id="wpGo" disabled>Effacer ${n} demi-journée(s)</button></div>`;
+  const chk=()=>{$('#wpGo').disabled=$('#wpWord').value.trim().toUpperCase()!==word||(!DEMO&&!$('#wpOk').checked)};
+  d.oninput=chk;d.onchange=chk;d.onclick=async e=>{
+    if(e.target.closest('#wpNo'))return d.close();
+    if(e.target.closest('#wpBk')){$('#wpBkR').textContent='Préparation…';try{await backup();$('#wpBkR').textContent='✓ Sauvegarde téléchargée.';$('#wpOk').checked=true;chk()}catch{$('#wpBkR').textContent='La sauvegarde a échoué.'}return}
+    if(e.target.closest('#wpGo')){const b=$('#wpGo');b.disabled=true;$('#wpNo').disabled=true;const pg=$('#wpProg');pg.hidden=false;let i=0,bad=0;
+      for(const x of L){const patch={};x.ks.forEach(k=>patch[k]=null);try{await saveCells(x.ag,x.ym,patch)}catch{bad++}i++;pg.firstChild.style.width=Math.round(i/L.length*100)+'%';$('#wpMsg').textContent=`${i} / ${L.length} mois d'agent traités…`}
+      $('#wpNo').disabled=false;$('#wpNo').textContent='Fermer';
+      $('#wpMsg').innerHTML=bad?`<b style="color:#b4232a">${bad} mois d'agent n'ont pas pu être effacés.</b> Recharge la page et recommence pour les terminer.`:`✓ ${n} demi-journée(s) effacée(s).${DEMO?'':' Chaque changement est noté dans l\'Historique : tu peux encore le rétablir de là, ou réimporter ta sauvegarde.'}`;
+      flash(`${n} demi-journée(s) effacée(s).`)}};
+  d.showModal();$('#wpWord').focus()}
+
 /* ---------- éditeur de demi-journée ---------- */
 let ed=null;
 function eRowHtml(i,c,inf,show){return `<div class="ec" id="eR${i}" ${show?'':'hidden'}><span class="ecn" aria-hidden="true">${i+1}</span><div class="ecm"><input class="cb" role="combobox" aria-autocomplete="list" id="eC${i}" value="${esc(c)}" placeholder="${i?'Code d\'une autre activité':'Code : ACC, EI-ORI1, Congé…'}" autocomplete="off" aria-label="Activité ${i+1}" aria-describedby="eL${i}"><span class="ecl" id="eL${i}"></span></div><input class="eci" id="eI${i}" placeholder="Info : salle, partenaire…" value="${esc(inf)}" aria-label="Info ${i+1}" autocomplete="off"><button type="button" class="ecx" data-erm="${i}" aria-label="Retirer l'activité ${i+1}" title="Retirer">✕</button></div>`}
@@ -2182,6 +2211,7 @@ function acct(){
     <button type="button" class="ait" id="aMine" role="menuitem" hidden>${svg('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>')}Mon agenda<span class="ch">${ch}</span></button>
     <button type="button" class="ait" id="aIcs" role="menuitem" hidden>${svg('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M12 13v5M9.5 15.5L12 18l2.5-2.5"/>')}Mon planning dans Outlook<span class="ch">${ch}</span></button>
     <button type="button" class="ait" id="aPw" role="menuitem">${svg('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>')}Mon mot de passe<span class="ch">${ch}</span></button>
+    <button type="button" class="ait aitdemo" id="aDemo" role="menuitem">${svg('<path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7 15h10"/>')}${DEMO?'Quitter l\'espace DEMO':'Espace DEMO (s\'entraîner)'}<span class="ch">${ch}</span></button>
     <a class="ait" href="#aide" role="menuitem">${svg(ICO.aide)}Aide et mode d'emploi<span class="ch">${ch}</span></a>
     <button type="button" class="ait" id="aTour" role="menuitem">${svg('<circle cx="12" cy="12" r="10"/><path d="M16.2 7.8l-2.1 6.4-6.3 2 2.1-6.3z"/>')}Revoir la visite guidée<span class="ch">${ch}</span></button>
     <button type="button" class="ait" id="aKb" role="menuitem">${svg('<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>')}Raccourcis clavier<span class="ch">${ch}</span></button>
@@ -2223,14 +2253,14 @@ function aMenu(open){const m=$('#aMenu'),c=$('#aChip');if(!m)return;if(open)horB
 document.addEventListener('click',e=>{
   if(e.target.closest('#aChip')){aMenu($('#aMenu').hidden);return}
   if(e.target.closest('[data-thm]')){const k=e.target.closest('[data-thm]').dataset.thm;thm=(thm===k)?'auto':k;try{localStorage.setItem('cdm-theme',thm)}catch{}applyThm();return}
-  if($('#aMenu')&&!$('#aMenu').hidden&&(!e.target.closest('#aMenu')||e.target.closest('a,#aPw,#aOut,#aMine,#aIcs,#aTour,#aKb')))aMenu(false);
+  if($('#aMenu')&&!$('#aMenu').hidden&&(!e.target.closest('#aMenu')||e.target.closest('a,#aPw,#aOut,#aMine,#aIcs,#aTour,#aKb,#aDemo')))aMenu(false);
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList?.contains('sbrand'))e.target.click()});
 document.addEventListener('click',e=>{const b=e.target.closest('.sbrand');if(!b)return;e.preventDefault();if(location.hash||location.search)history.pushState(null,'',location.pathname);if(typeof fDone!=='undefined')fDone=false;render(true);scrollTo(0,0)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#aMenu')&&!$('#aMenu').hidden){aMenu(false);$('#aChip').focus()}});
 document.addEventListener('click',async e=>{
   const t=e.target;
-  if(t.id==='aOut'){await sb.auth.signOut();location.replace(location.origin+location.pathname)}
+  if(t.id==='aOut'){try{sessionStorage.removeItem('cdm-demo');Object.keys(localStorage).filter(k=>k.startsWith('cdm-demo-')).forEach(k=>localStorage.removeItem(k))}catch{}await sb.auth.signOut();location.replace(location.origin+location.pathname)}
   if(t.id==='aPw'){$('#pwErr').textContent='';$('#pw1').value=$('#pw2').value='';$('#pwDlg').showModal()}
   if(t.id==='pwCancel')$('#pwDlg').close();
   if(t.id==='accAdd'){const m=$('#accMail').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){flash('Adresse e-mail invalide.',true);return}
@@ -2242,7 +2272,7 @@ $('#pwForm').addEventListener('submit',async e=>{e.preventDefault();const a=$('#
   if(a.length<8){$('#pwErr').textContent='8 caractères minimum.';return}if(a!==b){$('#pwErr').textContent='Les deux mots de passe ne correspondent pas.';return}
   const {error}=await sb.auth.updateUser({password:a});if(error){$('#pwErr').textContent='Échec : '+error.message;return}
   $('#pwDlg').close();flash('Mot de passe modifié.')});
-async function loadAcc(){
+async function loadAcc(){if(DEMO){const el=$('#acc');if(el)el.innerHTML='Dans l\'espace DEMO, les accès ne se gèrent pas : quitte la démo pour donner ou retirer un accès.';return}
   const el=$('#acc');if(!el||!sb)return;
   const r=await sb.from('roles').select('email,role').order('email');
   if(r.error){el.textContent='Liste des accès illisible.';return}
@@ -2285,6 +2315,51 @@ function mkShim(){
     }catch(e){alertShow('net','Le serveur ne répond pas : '+humanErr(e?.message||'erreur')+'.',{reload:true})}};
   return{doc:p=>cfgDoc,collection:()=>q([]),resync:resyncFn};
 }
+
+/* ---------- espace DEMO : tout reste dans ce navigateur, rien n'est écrit sur le serveur ---------- */
+let DEMO=false;try{DEMO=sessionStorage.getItem('cdm-demo')==='1'}catch{}
+const DKC=()=>'cdm-demo-cfg:'+(me.email||''),DKP=()=>'cdm-demo-plan:'+(me.email||'');
+const dGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}};
+function dPut(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{flash('Démo : la mémoire du navigateur est pleine. Utilise « Recommencer la démo ».',true);return false}}
+/* planning d'exemple : activités tirées au sort parmi les favoris attribués, quelques congés */
+function demoSeed(c){const out={},y=+c.annee,fer=new Set((c.feries||[]).map(f=>f.date)),abs=new Set((c.absences||[]).map(a=>a.nom));
+  const act=new Set((c.codes||[]).filter(x=>x.actif!==false).map(x=>x.code));const fav=(Array.isArray(c.favoris)&&c.favoris.length?c.favoris:FAV_DEF).filter(x=>act.has(x));
+  const pool=fav.length?fav:[...act].slice(0,12),conge=abs.has('Congé')?'Congé':[...abs][0];
+  const t=TODAY.slice(0,4)===String(y)?+TODAY.slice(5,7):1,months=[t,Math.min(12,t+1)].filter((v,i,a)=>a.indexOf(v)===i);let rnd=7;const R=()=>{rnd=(rnd*9301+49297)%233280;return rnd/233280};
+  for(const a of (c.agents||[]).filter(a=>a.actif!==false)){const ok=pool.filter(x=>!(a.no||[]).includes(x));if(!ok.length)continue;
+    for(const m of months){const ym=y+'-'+String(m).padStart(2,'0'),n=new Date(y,m,0).getDate(),cells={};
+      for(let d=1;d<=n;d++){const ds=ym+'-'+String(d).padStart(2,'0'),w=new Date(y,m-1,d).getDay();if(w===0||w===6||fer.has(ds))continue;
+        if(conge&&R()<.05){for(const dj of ['M','A'])cells[String(d).padStart(2,'0')+dj]={l:'',a:[[conge,'']],x:0};continue}
+        for(const dj of ['M','A']){if(R()<.3)continue;const r=[[ok[Math.floor(R()*ok.length)],'']];if(R()<.2){const b=ok[Math.floor(R()*ok.length)];if(b!==r[0][0])r.push([b,''])}cells[String(d).padStart(2,'0')+dj]={l:'',a:r,x:0}}}
+      out[ym+'~'+a.id]={id:ym+'~'+a.id,agent:a.id,mois:ym,cells}}}
+  return out}
+function mkDemo(){
+  const snap=(id,data)=>({id,exists:!!data,data:()=>data||undefined,metadata:{fromCache:false,hasPendingWrites:false}});
+  const cfgSubs=[],P={subs:[],range:null};let rows=null;
+  const load=()=>{if(!rows){const c=dGet(DKC());rows=dGet(DKP());if(!rows&&c){rows=demoSeed(c);dPut(DKP(),rows)}rows=rows||{}}return rows};
+  const emit=()=>{const [lo,hi]=P.range||['','~'];const docs=Object.values(load()).filter(r=>r.mois>=lo&&r.mois<=hi).map(r=>snap(r.id,{agent:r.agent,mois:r.mois,cells:r.cells||{}}));P.subs.forEach(f=>f({docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false}}))};
+  const save=()=>{dPut(DKP(),rows);emit()};
+  const cfgDoc={
+    onSnapshot(next){cfgSubs.push(next);const c=dGet(DKC());if(c){setTimeout(()=>next(snap('main',c)),0)}
+      else sb.from('config').select('data').eq('id','main').maybeSingle().then(r=>{const d=r.data?.data||null;if(d)dPut(DKC(),d);next(snap('main',d))});return()=>{}},
+    async set(d){dPut(DKC(),d);cfgSubs.forEach(f=>f(snap('main',d)))}};
+  const pdoc=id=>({
+    async set(d){load()[id]={id,agent:d.agent,mois:d.mois,cells:d.cells||{}};save()},
+    async update(d){const R=load(),[ym,ag]=id.split('~'),row=R[id]||(R[id]={id,agent:ag,mois:ym,cells:{}});for(const [k,v] of Object.entries(d.cells||{})){if(v==null)delete row.cells[k];else row.cells[k]=v}save()},
+    async delete(){delete load()[id];save()}});
+  const q=fl=>({where:(f,o,v)=>q([...fl,[f,o,v]]),
+    async get(){const [lo,hi]=[fl.find(x=>x[1]==='>=')?.[2]||'',fl.find(x=>x[1]==='<=')?.[2]||'~'];const docs=Object.values(load()).filter(r=>r.mois>=lo&&r.mois<=hi).map(r=>snap(r.id,{agent:r.agent,mois:r.mois,cells:r.cells}));return{docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false}}},
+    onSnapshot(next){P.range=[fl.find(x=>x[1]==='>=')?.[2]||'',fl.find(x=>x[1]==='<=')?.[2]||'~'];P.subs=[next];setTimeout(emit,0);return()=>{P.subs=[]}},
+    doc:pdoc});
+  return{doc:()=>cfgDoc,collection:()=>q([]),resync:async()=>{}}}
+function demoEnter(){if(cfg&&!dGet(DKC()))dPut(DKC(),cfg);try{sessionStorage.setItem('cdm-demo','1')}catch{}location.replace(location.origin+location.pathname+'#majournee')}
+function demoLeave(){try{sessionStorage.removeItem('cdm-demo')}catch{}location.replace(location.origin+location.pathname+'#majournee')}
+async function demoReset(){if(!await askOk('Recommencer la démo ?','Tous tes essais dans l\'espace DEMO seront effacés et remplacés par un planning d\'exemple neuf, avec les paramètres actuels du vrai planning. Le vrai planning n\'est pas touché.','Recommencer'))return;
+  try{localStorage.removeItem(DKP());localStorage.removeItem(DKC())}catch{}const r=await sb.from('config').select('data').eq('id','main').maybeSingle();if(r.data?.data)dPut(DKC(),r.data.data);location.reload()}
+function demoBar(){if(!DEMO||$('#demoBar'))return;const b=document.createElement('div');b.id='demoBar';b.className='demobar';b.setAttribute('role','status');
+  b.innerHTML=`<span class="dmt"><b>ESPACE DEMO</b> · entraînement : rien n'est enregistré dans le vrai planning, les collègues ne voient pas tes essais.</span><span class="dma"><button type="button" class="btn sm" id="dmReset">Recommencer la démo</button><button type="button" class="btn sm pri" id="dmLeave">Quitter la démo</button></span>`;
+  $('#view').before(b);document.body.classList.add('isdemo');document.title='DEMO · '+document.title}
+document.addEventListener('click',e=>{if(e.target.closest?.('#dmLeave'))demoLeave();else if(e.target.closest?.('#dmReset'))demoReset();else if(e.target.closest?.('#aDemo'))DEMO?demoLeave():demoEnter()});
 
 
 /* ---------- export Outlook (.ics) ---------- */
@@ -2523,7 +2598,10 @@ V.aide=()=>{
   <section><h3>Historique ${tag('encodeur')}</h3>
    <p>Le menu <b>Historique</b> montre chaque modification : <b>qui</b>, <b>quand</b>, l'agent et les demi-journées <b>avant → après</b>. Filtre par agent, par personne ou par période. « <b>↶ Rétablir</b> » remet les demi-journées comme avant ce changement, sauf celles modifiées depuis (elles sont laissées telles quelles). Une fenêtre demande toujours de confirmer et permet de <b>décocher les demi-journées</b> à ne pas rétablir. Pour annuler plusieurs modifications d'un coup (des essais, par exemple), coche-les dans la liste puis « <b>Rétablir la sélection</b> ». Le rétablissement est lui-même noté dans l'historique.</p>
    <p><b>Raccourcis d'encodage</b> : <kbd>1</kbd>…<kbd>9</kbd> choisissent les favoris (le petit chiffre sur chaque bouton), <kbd>0</kbd> ou <kbd>G</kbd> la gomme, <kbd>A</kbd>/<kbd>R</kbd> Ajouter/Remplacer, <kbd>Ctrl</kbd>+<kbd>Z</kbd> annule.</p></section>
-  <section><h3>5. Encoder une demi-journée ${tag('encodeur')}</h3>
+  <section><h3>S'entraîner : l'espace DEMO ${tag('encodeur')}</h3>
+   <p>Menu de ton compte (en haut à droite) → « <b>Espace DEMO (s'entraîner)</b> ». Tu retrouves toute l'app, avec les vrais agents et paramètres, mais sur un <b>planning d'exemple</b> : rien de ce que tu y fais n'est enregistré dans le vrai planning, et les collègues ne le voient pas. Un bandeau rayé orange rappelle que tu es en démo.</p>
+   <ul><li>Tes essais restent sur cet ordinateur ou ce téléphone, jusqu'à « <b>Recommencer la démo</b> » (planning d'exemple neuf) ou jusqu'à ta déconnexion.</li><li>« <b>Quitter la démo</b> » ramène au vrai planning. Fermer l'onglet quitte aussi la démo.</li><li>En démo, les lecteurs peuvent encoder, pour s'exercer. L'historique n'est pas tenu et les accès ne se gèrent pas.</li></ul></section>
+   <section><h3>5. Encoder une demi-journée ${tag('encodeur')}</h3>
    <ol><li>Dans <b>Aujourd'hui</b>, l'<b>Agenda de l'équipe</b> ou l'<b>Agenda par agent</b>, touche la case voulue.</li>
    <li>En haut de la fenêtre : l'agent, la date et la demi-journée (orange le matin, violet l'après-midi).</li>
    <li><b>Quoi ?</b> Touche un <b>favori</b> pour le mettre sur la première ligne libre, ou touche la ligne 1 : la <b>liste des codes</b> s'ouvre, favoris en tête puis rangée par famille. Tape quelques lettres pour filtrer (ex. « perm tel », « cong »), puis choisis avec le doigt, la souris ou les flèches + Entrée. Le libellé s'affiche sous le code, et la ligne prend la couleur de l'activité.</li>
@@ -2566,6 +2644,7 @@ V.aide=()=>{
   <section><h3>Se repérer dans les Paramètres ${tag('admin')}</h3>
    <p>Les réglages sont rangés en <b>blocs de couleur</b> qui se déplient d'un clic : <b>Agents</b> (bleu), <b>Activités et familles</b> (violet), <b>Lieux et absences</b> (vert), <b>Année et jours fériés</b> (orange), <b>Couverture minimale</b> (rouge), <b>Accès</b> et <b>Sauvegarde</b>. La colonne de droite ouvre directement un bloc, avec « Tout déplier / Tout replier ». Sur un écran étroit, elle repasse au-dessus. Chaque bloc affiche un résumé (nombre d'agents actifs, de codes…). Dans Agents et Activités, le champ <b>Filtrer</b> retrouve vite une ligne. Un bloc modifié porte l'étiquette orange « <b>modifié</b> » et le bas de page rappelle « Modifications non enregistrées » tant que tu n'as pas cliqué sur <b>Enregistrer les paramètres</b> (les accès, eux, sont enregistrés tout de suite).</p></section>
   <section><h3>Activité active ou inactive ${tag('admin')}</h3>
+   <p><b>Effacer les encodages</b> (par exemple après des essais) : Paramètres → Sauvegarde et import Excel → « Effacer les encodages ». Choisis la période (toute l'année par défaut), puis « Effacer… » : l'app compte les demi-journées concernées, demande de télécharger une sauvegarde et de taper EFFACER. Seules les demi-journées encodées sont vidées : agents, activités, horaires types, favoris et rappels restent. Chaque changement est noté dans l'Historique et peut y être rétabli.</p>
    <p><b>Favoris de l'équipe</b> : en bas de <b>Paramètres → Activités et familles</b>, choisis les activités montrées en tête de la palette et des listes de codes pour tous les contributeurs : « + Ajouter », ↑ ↓ pour l'ordre (les neuf premières ont un raccourci clavier), ✕ pour retirer, puis « Enregistrer les paramètres ». Le lien « Modifier » à côté de « Favoris », dans l'écran Encoder, y mène directement.</p>
    <p>Dans <b>Paramètres → Activités et familles</b>, la colonne <b>Active</b> permet de mettre une activité au repos en cours d'année sans la supprimer : avec « Non », elle reste dans le planning déjà encodé, l'agenda, le tableau de bord et le bilan, mais <b>disparaît des listes d'encodage</b> (palette, favoris, recherche d'activité, case) et ne peut plus être encodée. Les lignes inactives sont hachurées ; le menu « Toutes / Actives seulement / Inactives seulement » les trie. Remets « Oui » pour la réactiver.</p></section>
   <section><h3>Planification assistée ${tag('admin')}</h3>
@@ -2678,7 +2757,7 @@ function status(){const s=$('#status');s.classList.remove('err');s.textContent=!
 
 addEventListener('hashchange',()=>{fDone=false;render(true)});
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-go],[data-copy],[data-add],[data-del],td.cell,#fGo,#fErase,#pSave,#pReset,#xGo,#bkGo,#eCancel,#eClear');if(!t)return;
+  const t=e.target.closest('[data-go],[data-copy],[data-add],[data-del],td.cell,#fGo,#fErase,#pSave,#pReset,#xGo,#bkGo,#wpOpen,#eCancel,#eClear');if(!t)return;
   if(t.matches('td.cell'))return openEd(t.dataset.ag,t.dataset.d,t.dataset.dj);
   if(t.dataset.go){const [k,v]=t.dataset.go.split(':');const n=+v;
     if(k==='day')ui.day=n?(()=>{let s=ui.day;do{s=addD(s,n)}while(!isWork(s)&&+s.slice(0,4)===cfg.annee);return s})():defDay();
@@ -2695,6 +2774,7 @@ document.addEventListener('click',e=>{
   if(t.id==='pReset'){draft=null;return render(true)}
   if(t.id==='xGo')return xGo();
   if(t.id==='bkGo')return backup();
+  if(t.id==='wpOpen')return wipeOpen();
   if(t.id==='eCancel')return $('#dlg').close();
   if(t.id==='eClear')return saveEd(true);
 });
@@ -2729,7 +2809,8 @@ render(true);
 (async()=>{
   await login();
   loggedIn=true;render(true);
-  db=mkShim();user={canEdit:async()=>me.role==='admin',can:async()=>['encodeur','admin'].includes(me.role)};
+  if(DEMO&&me.role==='lecteur')me.role='encodeur';
+  db=DEMO?mkDemo():mkShim();user={canEdit:async()=>me.role==='admin',can:async()=>['encodeur','admin'].includes(me.role)};demoBar();
   me.view=me.role;canA=me.role==='admin';canW=canA||me.role==='encodeur';
   const tm=setTimeout(()=>{if(!cfgLoaded)flash('Les paramètres ne répondent pas encore…',true)},10000);
   db.doc('config/main').onSnapshot(s=>{
