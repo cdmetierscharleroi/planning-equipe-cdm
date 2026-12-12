@@ -1129,17 +1129,25 @@ body.side-c #side nav a{padding:7px 0}}
 .help details.hsec .hsb:hover .hfold{color:var(--ink)}
 @media print{.help .hfold{display:none}}
 
-/* vidéos tutos */
-.help .hvids{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
-.help .hvt{display:flex;align-items:center;gap:8px;margin:0 0 10px}
-.help .hvl{display:flex;flex-wrap:wrap;gap:8px}
-.help .hvb{display:flex;align-items:center;gap:10px;padding:10px 16px 10px 12px;border-radius:10px;border:1px solid var(--line);border-left:5px solid var(--c);background:var(--c-s);color:var(--c-t);cursor:pointer;text-align:left;min-height:52px;font:inherit}
-.help .hvb svg{flex:none;color:var(--c)}.help .hvb span{display:flex;flex-direction:column}.help .hvb small{font-size:12px;opacity:.85}
-.help .hvb:hover{filter:brightness(.97)}.help .hvb.first{box-shadow:0 0 0 2px var(--c)}
+/* vidéos tutos : colonne de droite de l'Aide */
+.hlay{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+.hlay>.help{min-width:0}
+.hvside{position:sticky;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.hvside h3{display:flex;align-items:center;gap:8px;margin:0;font-size:17px;font-weight:800}
+.hvside>p{margin:-6px 0 0;font-size:13px}
+.hvc{display:flex;flex-direction:column;gap:6px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;font:inherit;overflow:hidden}
+.hvc:hover{border-color:var(--mute)}.hvc:hover .hvp{transform:translate(-50%,-50%) scale(1.08)}
+.hvi{position:relative;display:block;aspect-ratio:16/9;background:#14233a}
+.hvi img{display:block;width:100%;height:100%;object-fit:cover}
+.hvp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.92);color:#14233a;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:transform .15s}
+.hvp svg{margin-left:3px}
+.hvd{position:absolute;right:6px;bottom:6px;background:rgba(12,21,36,.85);color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px}
+.hvx{display:flex;flex-direction:column;padding:2px 10px 10px}.hvx small{color:var(--mute);font-size:12px}
+@media(max-width:1180px){.hlay{grid-template-columns:1fr}.hvside{position:static;order:-1}.hvside{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.hvside h3,.hvside>p{grid-column:1/-1}}
+@media print{.hvside{display:none}.hlay{display:block}}
 .viddlg{padding:0;border:0;border-radius:14px;width:min(1100px,96vw);background:#0c1524;color:#fff;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 .viddlg::backdrop{background:rgba(12,21,36,.7)}
 .vidh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:4px solid var(--c)}
 .vidh h3{margin:0;font-size:17px;color:#fff}.vidh .muted{color:#c9d6e6;font-weight:400}
 .viddlg video{display:block;width:100%;max-height:80vh;background:#000}
 .vidm{padding:12px 16px;margin:0;color:#ffd7a8}
-@media print{.help .hvids{display:none}}
