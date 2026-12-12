@@ -2745,13 +2745,15 @@ V.aide=()=>{
    <details><summary>Un code n'existe pas dans la liste.</summary><p>Seuls les administrateurs peuvent créer un code (Paramètres → Activités).</p></details>
    <details><summary>Sur téléphone, la grille du mois est trop large.</summary><p>Fais glisser le tableau de gauche à droite, ou passe l'Agenda de l'équipe en Semaine, qui s'affiche jour par jour sur téléphone.</p></details>
   </section></div></div>`;
-  return h.replace(/<h3>\d+\.\s*/g,'<h3>').replace(/<section><h3>([\s\S]*?)<\/h3>([\s\S]*?)<\/section>/g,(m,ti,b)=>`<details class="hsec"><summary><h3>${ti}</h3><span class="hchev" aria-hidden="true">${svg('<path d="M6 9l6 6 6-6"/>',18)}</span></summary><div class="hsb">${b}</div></details>`);
+  return h.replace(/<h3>\d+\.\s*/g,'<h3>').replace(/<section><h3>([\s\S]*?)<\/h3>([\s\S]*?)<\/section>/g,(m,ti,b)=>`<details class="hsec"><summary><h3>${ti}</h3><span class="hchev" aria-hidden="true">${svg('<path d="M6 9l6 6 6-6"/>',18)}</span></summary><div class="hsb" title="Clique pour replier">${b}<p class="hfold">${svg('<path d="M18 15l-6-6-6 6"/>',16)} Clique n'importe où ici pour replier</p></div></details>`);
 };
 V.aide.ctl=()=>`<h2>Aide</h2>`;
 const HLP={all:false};
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('.hsec')||!d.open||HLP.all||$('#hQ')?.value.trim())return;
   document.querySelectorAll('.hsec[open]').forEach(x=>{if(x!==d)x.open=false});setTimeout(()=>{const r=d.getBoundingClientRect();if(r.top<70||r.top>innerHeight*.6)d.scrollIntoView({block:'start',behavior:'smooth'})},0)},true);
 document.addEventListener('click',e=>{const t=e.target;
+  const hb=t.closest?.('.hsec>.hsb');
+  if(hb&&!t.closest('a,button,input,select,textarea,label,summary,details details,kbd,code')&&!String(getSelection()||'').trim()){const d=hb.parentElement;d.open=false;const r=d.getBoundingClientRect();if(r.top<70)d.scrollIntoView({block:'start'});d.querySelector('summary')?.focus({preventScroll:true});return}
   if(t.id==='hOpen'){HLP.all=true;document.querySelectorAll('.hsec').forEach(d=>{if(!d.hidden)d.open=true});return}
   if(t.id==='hClose'){HLP.all=false;document.querySelectorAll('.hsec').forEach(d=>d.open=false);return}});
 document.addEventListener('input',e=>{if(e.target.id!=='hQ')return;const q=norm(e.target.value.trim());let n=0;
