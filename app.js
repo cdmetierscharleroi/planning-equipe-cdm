@@ -2600,7 +2600,7 @@ V.aide=()=>{
    <li><b>Visite guidée</b> : elle s'affiche à la première connexion ; revois-la depuis le menu de ton compte.</li></ul></section>
   <section><h3>Couverture des permanences ${tag('lecteur')}</h3>
    <p>Dans le <b>dispatch</b> et l'<b>Agenda de l'équipe</b> (encadré « Couverture des permanences »), une pastille indique s'il y a assez de monde au téléphone, en MITI, à l'accueil ou en back-office : <span class="cv cv-ok">2/2</span> assez, <span class="cv cv-mid">1/2</span> en dessous du minimum, <span class="cv cv-ko">0/2</span> personne. Touche une pastille de l'agenda pour ouvrir le dispatch de ce jour.</p></section>
-  <section><h3>Mon planning dans Outlook ${tag('lecteur')}</h3>
+  <section><h3>Ajouter mon planning dans Outlook ${tag('lecteur')}</h3>
    <ol><li>Menu de ton compte → <b>Mon planning dans Outlook</b> (ou bouton <b>Outlook</b> dans l'Agenda par agent).</li>
    <li>Choisis la <b>période</b> : un jour, une semaine, un mois, des jours choisis un à un, une période « du … au … », ou plus long. Tu peux garder seulement certains <b>jours de la semaine</b> (ex. les mardis) et seulement le <b>matin</b> ou l'<b>après-midi</b>. Le nombre de rendez-vous s'affiche avant le téléchargement. Vérifie les <b>horaires</b> du matin et de l'après-midi (l'app les retient), puis <b>Télécharger le fichier .ics</b>.</li>
    <li>Dans <b>Outlook sur le web / nouvel Outlook</b> : Calendrier → Ajouter un calendrier → Charger à partir d'un fichier. Dans <b>Outlook classique</b> : Fichier → Ouvrir et exporter → Importer/Exporter → fichier iCalendar → « Ouvrir en tant que nouveau calendrier ».</li></ol>
@@ -2689,9 +2689,11 @@ V.aide=()=>{
 
   <section><h3>Se repérer dans les Paramètres ${tag('admin')}</h3>
    <p>Les réglages sont rangés en <b>blocs de couleur</b> qui se déplient d'un clic : <b>Agents</b> (bleu), <b>Activités et familles</b> (violet), <b>Lieux et absences</b> (vert), <b>Année et jours fériés</b> (orange), <b>Couverture minimale</b> (rouge), <b>Accès</b> et <b>Sauvegarde</b>. La colonne de droite ouvre directement un bloc, avec « Tout déplier / Tout replier ». Sur un écran étroit, elle repasse au-dessus. Chaque bloc affiche un résumé (nombre d'agents actifs, de codes…). Dans Agents et Activités, le champ <b>Filtrer</b> retrouve vite une ligne. Un bloc modifié porte l'étiquette orange « <b>modifié</b> » et le bas de page rappelle « Modifications non enregistrées » tant que tu n'as pas cliqué sur <b>Enregistrer les paramètres</b> (les accès, eux, sont enregistrés tout de suite).</p></section>
+  <section><h3>Effacer les encodages d'une période ${tag('admin')}</h3>
+   <p><b>Effacer les encodages</b> (par exemple après des essais) : Paramètres → Sauvegarde et import Excel → « Effacer les encodages ». Choisis la période (toute l'année par défaut), puis « Effacer… » : l'app compte les demi-journées concernées, demande de télécharger une sauvegarde et de taper EFFACER. Seules les demi-journées encodées sont vidées : agents, activités, horaires types, favoris et rappels restent. Chaque changement est noté dans l'Historique et peut y être rétabli.</p></section>
+  <section><h3>Favoris de l'équipe ${tag('admin')}</h3>
+   <p><b>Favoris de l'équipe</b> : en bas de <b>Paramètres → Activités et familles</b>, choisis les activités montrées en tête de la palette et des listes de codes pour tous les contributeurs : « + Ajouter », ↑ ↓ pour l'ordre (les neuf premières ont un raccourci clavier), ✕ pour retirer, puis « Enregistrer les paramètres ». Le lien « Modifier » à côté de « Favoris », dans l'écran Encoder, y mène directement.</p></section>
   <section><h3>Activité active ou inactive ${tag('admin')}</h3>
-   <p><b>Effacer les encodages</b> (par exemple après des essais) : Paramètres → Sauvegarde et import Excel → « Effacer les encodages ». Choisis la période (toute l'année par défaut), puis « Effacer… » : l'app compte les demi-journées concernées, demande de télécharger une sauvegarde et de taper EFFACER. Seules les demi-journées encodées sont vidées : agents, activités, horaires types, favoris et rappels restent. Chaque changement est noté dans l'Historique et peut y être rétabli.</p>
-   <p><b>Favoris de l'équipe</b> : en bas de <b>Paramètres → Activités et familles</b>, choisis les activités montrées en tête de la palette et des listes de codes pour tous les contributeurs : « + Ajouter », ↑ ↓ pour l'ordre (les neuf premières ont un raccourci clavier), ✕ pour retirer, puis « Enregistrer les paramètres ». Le lien « Modifier » à côté de « Favoris », dans l'écran Encoder, y mène directement.</p>
    <p>Dans <b>Paramètres → Activités et familles</b>, la colonne <b>Active</b> permet de mettre une activité au repos en cours d'année sans la supprimer : avec « Non », elle reste dans le planning déjà encodé, l'agenda, le tableau de bord et le bilan, mais <b>disparaît des listes d'encodage</b> (palette, favoris, recherche d'activité, case) et ne peut plus être encodée. Les lignes inactives sont hachurées ; le menu « Toutes / Actives seulement / Inactives seulement » les trie. Remets « Oui » pour la réactiver.</p></section>
   <section><h3>Planification assistée ${tag('admin')}</h3>
    <ol><li>Menu <b>Planification assistée</b>, bloc « <b>1. Mes besoins</b> » : « + Ajouter un besoin », puis choisis l'<b>activité</b>, la <b>période</b> (du … au …), la <b>quantité</b> (par semaine ou au total), le <b>moment</b> (indifférent, matin, après-midi), les <b>jours</b> possibles et, si besoin, une info (salle, groupe…). Les besoins sont enregistrés automatiquement et restent pour la prochaine fois.</li>
@@ -2727,11 +2729,12 @@ V.aide=()=>{
    <li><b>Importer depuis Excel</b> : remplace les paramètres et tout le planning de l'année par ceux du fichier (ton Excel d'origine ou une sauvegarde).</li>
    <li><b>Nouvelle année</b> : change l'année dans Paramètres, mets à jour les fériés, enregistre. Le planning de l'année précédente reste en base.</li></ul>
    <div class="warn">Supabase (version gratuite) met en pause un projet inutilisé pendant 7 jours, par exemple pendant les vacances. Si tu reçois son e-mail d'avertissement, ouvre le projet dans Supabase pour l'éviter. Un projet en pause se relance depuis le tableau de bord Supabase, sans perte de données.</div></section>`;
-  const sep=(k,t)=>`<div class="hsep r-${k}">${svg(RLI[k],16)}<span>${t}</span></div>`;
-  if(lvl===2)h+=sep('admin','Propre aux administrateurs')+B2+sep('encodeur','Commun aux contributeurs et aux administrateurs')+B1+sep('lecteur','Pour tout le monde')+B0;
-  else if(lvl===1)h+=sep('encodeur','Propre aux contributeurs (et aux administrateurs)')+B1+sep('lecteur','Pour tout le monde')+B0;
-  else h+=B0;
-  h+=`
+  const sep=(k,t)=>`<div class="hsep r-${k}">${svg(RLI[k],16)}<span>${t}</span></div>`,grp=(k,t,b)=>`<div class="hgrp r-${k}">${sep(k,t)}${b}</div>`;
+  h+=`<div class="htools"><input type="search" id="hQ" placeholder="Chercher dans l'aide (ex. Outlook, congé, mot de passe…)" aria-label="Chercher dans l'aide" autocomplete="off"><button type="button" class="btn sm" id="hOpen">Tout déplier</button><button type="button" class="btn sm" id="hClose">Tout replier</button></div><p id="hNone" class="muted" hidden>Aucune rubrique ne correspond à ta recherche.</p>`;
+  if(lvl===2)h+=grp('admin','Propre aux administrateurs',B2)+grp('encodeur','Commun aux contributeurs et aux administrateurs',B1)+grp('lecteur','Pour tout le monde',B0);
+  else if(lvl===1)h+=grp('encodeur','Propre aux contributeurs (et aux administrateurs)',B1)+grp('lecteur','Pour tout le monde',B0);
+  else h+=grp('lecteur','Pour tout le monde',B0);
+  h+=`<div class="hgrp hfaq">
   <section><h3>Questions fréquentes</h3>
    <details><summary>Je ne peux pas modifier les cases.</summary><p>Ton rôle est « Lecteur ». Demande à un administrateur si tu dois encoder.</p></details>
    <details><summary>La page reste sur « Chargement… » ou affiche « Hors ligne ».</summary><p>Vérifie la connexion internet et recharge la page. Si cela continue, la base Supabase est peut-être en pause : préviens l'administrateur.</p></details>
@@ -2741,10 +2744,21 @@ V.aide=()=>{
    <details><summary>J'ai oublié mon mot de passe.</summary><p>Adresse-toi à l'administrateur : il te donnera un nouveau mot de passe provisoire.</p></details>
    <details><summary>Un code n'existe pas dans la liste.</summary><p>Seuls les administrateurs peuvent créer un code (Paramètres → Activités).</p></details>
    <details><summary>Sur téléphone, la grille du mois est trop large.</summary><p>Fais glisser le tableau de gauche à droite, ou passe l'Agenda de l'équipe en Semaine, qui s'affiche jour par jour sur téléphone.</p></details>
-  </section></div>`;
-  return h.replace(/<h3>\d+\.\s*/g,'<h3>');
+  </section></div></div>`;
+  return h.replace(/<h3>\d+\.\s*/g,'<h3>').replace(/<section><h3>([\s\S]*?)<\/h3>([\s\S]*?)<\/section>/g,(m,ti,b)=>`<details class="hsec"><summary><h3>${ti}</h3><span class="hchev" aria-hidden="true">${svg('<path d="M6 9l6 6 6-6"/>',18)}</span></summary><div class="hsb">${b}</div></details>`);
 };
 V.aide.ctl=()=>`<h2>Aide</h2>`;
+const HLP={all:false};
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('.hsec')||!d.open||HLP.all||$('#hQ')?.value.trim())return;
+  document.querySelectorAll('.hsec[open]').forEach(x=>{if(x!==d)x.open=false});setTimeout(()=>{const r=d.getBoundingClientRect();if(r.top<70||r.top>innerHeight*.6)d.scrollIntoView({block:'start',behavior:'smooth'})},0)},true);
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.id==='hOpen'){HLP.all=true;document.querySelectorAll('.hsec').forEach(d=>{if(!d.hidden)d.open=true});return}
+  if(t.id==='hClose'){HLP.all=false;document.querySelectorAll('.hsec').forEach(d=>d.open=false);return}});
+document.addEventListener('input',e=>{if(e.target.id!=='hQ')return;const q=norm(e.target.value.trim());let n=0;
+  document.querySelectorAll('.hsec').forEach(d=>{const ok=!q||norm(d.textContent).includes(q);d.hidden=!ok;d.open=!!q&&ok;if(ok)n++});
+  document.querySelectorAll('.hgrp').forEach(g=>{g.hidden=![...g.querySelectorAll('.hsec')].some(d=>!d.hidden)});
+  $('#hNone').hidden=!!n;if(!q)HLP.all=false});
+addEventListener('beforeprint',()=>document.querySelectorAll('.hsec').forEach(d=>{d.hidden=false;d.open=true}));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hr]');if(b){ui.hr=b.dataset.hr;body()}});
 function linkAct(t){
   if(t.dataset.af!==undefined){ui.af=ui.af===t.dataset.af?'':t.dataset.af;return body()}
