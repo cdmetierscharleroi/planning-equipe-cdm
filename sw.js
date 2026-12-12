@@ -9,6 +9,7 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.a
 self.addEventListener('fetch',e=>{
   const r=e.request,u=new URL(r.url);
   if(r.method!=='GET'||u.origin!==location.origin)return; // Supabase et polices : jamais mis en cache ici
+  if(u.pathname.includes('/tutos/')||r.headers.has('range'))return; // vidéos : jamais gardées en mémoire
   e.respondWith(fetch(r).then(res=>{
     if(res.ok&&res.type==='basic'){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp))}
     return res;

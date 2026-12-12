@@ -2525,6 +2525,17 @@ const ch=(code,txt)=>`<span class="chip" style="background:${bg(code)}">${esc(tx
 const lieuEx=l=>`<span class="lieu" style="background:${lieuBg(l)}">${lieuIco(l)}${esc(l)}</span>`;
 const TAGC={lecteur:'#68c8f1',encodeur:'#5fc59e',admin:'#f39008'};
 const tag=r=>`<span class="tag" style="background:${TAGC[r]}">${r==='lecteur'?'Tout le monde':r==='encodeur'?'Contributeurs et administrateurs':'Administrateurs'}</span>`;
+const VIDS=[{k:'lecteur',f:'tutos/lecteur-9b3c4ae42e76.mp4',t:'Tuto Lecteur',s:'Consulter le planning',d:'6 min 32'},{k:'encodeur',f:'tutos/encodeur-1b35a35d1a3d.mp4',t:'Tuto Contributeur',s:'Encoder et remplacer',d:'4 min 31'},{k:'admin',f:'tutos/admin-6adf3a0eea61.mp4',t:'Tuto Administrateur',s:'Régler et planifier',d:'3 min 51'}];
+function vidBox(lvl){const L=VIDS.slice(0,lvl+1).reverse();
+  return `<div class="hvids"><p class="hvt">${svg('<rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3z"/>',18)} <b>Vidéos tutos</b> <span class="muted">— pas à pas, sans le son</span></p><div class="hvl">${L.map((v,i)=>`<button type="button" class="hvb r-${v.k}${i===0?' first':''}" data-vid="${v.k}">${svg('<path d="M8 5v14l11-7z"/>',18)}<span><b>${v.t}</b><small>${v.s} · ${v.d}</small></span></button>`).join('')}</div></div>`}
+function vidOpen(k){const v=VIDS.find(x=>x.k===k);if(!v)return;let d=document.getElementById('vidDlg');
+  if(!d){d=document.createElement('dialog');d.id='vidDlg';d.className='viddlg';d.setAttribute('aria-labelledby','vidT');document.body.append(d);
+    d.addEventListener('close',()=>{const x=d.querySelector('video');if(x){x.pause();x.removeAttribute('src');x.load()}});
+    d.addEventListener('click',e=>{if(e.target===d||e.target.closest('#vidX'))d.close()})}
+  d.innerHTML=`<div class="vidh r-${v.k}"><h3 id="vidT">${v.t} <span class="muted">— ${v.s}</span></h3><button type="button" class="btn" id="vidX" aria-label="Fermer">✕</button></div><video controls playsinline preload="metadata" src="${v.f}"></video><p class="vidm" hidden>La vidéo n'a pas pu se charger. Vérifie ta connexion, puis réessaie.</p>`;
+  const x=d.querySelector('video');x.addEventListener('error',()=>{d.querySelector('.vidm').hidden=false});
+  d.showModal();x.play().catch(()=>{})}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-vid]');if(b)vidOpen(b.dataset.vid)});
 V.aide=()=>{
   const r=ui.hr||me.view||me.role||'lecteur',lvl={lecteur:0,encodeur:1,admin:2}[r];
   const anyAct=(cfg.codes||[])[0]?.code||'ACC',ent=(cfg.codes||[]).find(c=>CODE[c.code]?.grp==='E')?.code||'EI-ORI1',col=(cfg.codes||[]).find(c=>CODE[c.code]?.grp==='C')?.code||'ATELIER ORI',
@@ -2533,10 +2544,12 @@ V.aide=()=>{
   <p class="muted" style="margin:0 0 10px">Choisis un rôle : tu vois tout ce qui le concerne, d'abord ce qui lui est propre, puis ce qu'il partage avec les autres rôles.${me.role?` Ton rôle : <b>${esc(ROLES[me.role])}</b>.`:''}</p>
   <div class="roles">${Object.entries(ROLES).map(([k,t])=>`<button class="btn r-${k}${k===r?' on':''}" data-hr="${k}" aria-pressed="${k===r}">${svg(RLI[k],16)}${t}</button>`).join('')}</div>
   <div class="hrole r-${r}">${svg(RLI[r],18)}<span><b>Aide ${r==='lecteur'?'Lecteur':r==='encodeur'?'Contributeur':'Administrateur'}</b> — ${r==='lecteur'?'consulter et lire le planning.':r==='encodeur'?'encoder le planning, et tout ce qui sert aussi aux lecteurs.':'paramétrer l\'app, gérer les accès et les sauvegardes, et tout ce qui sert aussi aux contributeurs et aux lecteurs.'}</span></div>
+  ${vidBox(lvl)}
   <details class="news"><summary><b>Nouveautés</b> <span class="muted">— décembre 2026</span></summary><ul>
    <li><b>Icônes de lieu</b> : ${lieuIco('TAD')}maison pour le TAD, ${lieuIco('CDM')}bureau pour le CDM.</li>
    <li><b>Espace DEMO</b> pour s'entraîner sans toucher au vrai planning : menu de ton compte → « Espace DEMO ». Il est signalé partout (bandeau, étiquettes, filigrane).</li>
    <li><b>Nouvelle fenêtre d'une demi-journée</b> : plus lisible, lieux en pastilles, favoris en un clic, libellé sous chaque code.</li>
+   <li><b>Vidéos tutos</b> en haut de l'Aide : un tuto pas à pas pour chaque rôle.</li>
    ${lvl>=1?`<li><b>Remplacements</b> : l'ancienne « Absence imprévue » a maintenant son propre écran dans le menu, plus lisible pour choisir les remplaçants.</li>`:''}
    ${lvl>=1?`<li><b>Favoris</b> : en tête de la palette et des listes de codes ; ajoute les tiens avec l'étoile ☆.</li>`:''}
    <li><b>Anniversaires</b> 🎂 et <b>rappels de l'équipe</b> dans le planning et dans « Ma journée ».</li>
