@@ -201,12 +201,7 @@ function rpTxt(x){const r=x.r,ic=r.type==='event'?'📌':'🎂',when=x.days===0?
 function rpIco(s){const L=(cfg?.rappels||[]).filter(r=>{const d=rpDay(r,+s.slice(0,4));return d&&(d===s||rpEff(r,d)===s)});return L.length?` <span class="bday" title="${esc(L.map(r=>(r.type==='event'?'📌 ':'🎂 Anniversaire de ')+r.qui+(rpEff(r,rpDay(r,+s.slice(0,4)))!==rpDay(r,+s.slice(0,4))?` (le ${fmt(rpDay(r,+s.slice(0,4)),{weekday:'long',day:'numeric'})})`:'')+(r.note?' — '+r.note:'')).join(' · '))}">${L.some(r=>r.type!=='event')?'🎂':'📌'}</span>`:''}
 /* message d'anniversaire à la connexion (une fois par jour) */
 function helloGreet(){try{if(sessionStorage.getItem('cdm-hello'))return;sessionStorage.setItem('cdm-hello','1')}catch{}
-  acct();const a=myAgent();const p=String((a?.nc||'').trim()||a?.nom||me.email.split('@')[0].split(/[._-]+/)[0]||'').split(/\s+/)[0];
-  const pr=p?p.charAt(0).toUpperCase()+p.slice(1):'';const h=new Date().getHours();
-  let el=document.getElementById('hello');if(!el){el=document.createElement('div');el.id='hello';el.setAttribute('role','status');document.body.append(el)}
-  el.innerHTML='<span class="hw" aria-hidden="true">👋</span><span></span>';el.lastChild.textContent=(h>=18?'Bonsoir':'Bonjour')+(pr?' '+pr:'')+' !';
-  el.classList.remove('out');void el.offsetWidth;el.classList.add('in');clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.add('out');el.classList.remove('in')},4500);
-  el.onclick=()=>{el.classList.add('out');el.classList.remove('in')}}
+  acct.wave=true;acct()}
 function bdGreet(){if(!cfg||!ready)return;const k='cdm-bd-'+TODAY;let seen={};try{seen=JSON.parse(localStorage.getItem(k)||'{}')}catch{}
   const me=myAgent();
   if(me&&bdOn(me,TODAY)&&!seen.me){seen.me=1;bdParty(me)}
@@ -2210,7 +2205,9 @@ function acct(){
   const ini=(parts.length>1?parts[0][0]+parts[parts.length-1][0]:(parts[0]||'?').slice(0,2)).toUpperCase();
   const v=me.view||me.role;if(me.role)document.documentElement.dataset.vr=v;
   const ch=svg('<path d="M9 6l6 6-6 6"/>',18);
-  $('#acct').innerHTML=`<button type="button" class="achip" id="aChip" aria-haspopup="true" aria-expanded="false" aria-controls="aMenu"><span class="av">${esc(ini)}</span><span class="who"><b>${esc(name)}</b><small>${me.role?(v!==me.role?'Aperçu · '+RLN[v]:RLN[me.role]||esc(me.role)):esc(me.email)}</small></span><span class="chev">${svg('<path d="M6 9l6 6 6-6"/>',18)}</span></button>
+  const ag=myAgent(),pr0=String(nc||ag?.nom||parts[0]||'').split(/\s+/)[0],pr=pr0?pr0.charAt(0).toUpperCase()+pr0.slice(1):'';
+  const hi=(new Date().getHours()>=18?'Bonsoir':'Bonjour')+(pr?' '+pr:''),wave=acct.wave;acct.wave=false;
+  $('#acct').innerHTML=`<button type="button" class="achip" id="aChip" aria-haspopup="true" aria-expanded="false" aria-controls="aMenu" aria-label="${esc(name)} : ton compte" title="${esc(name)}"><span class="av">${esc(ini)}</span><span class="who"><b>${esc(hi)} <span class="hw${wave?' go':''}" aria-hidden="true">👋</span></b><small>${me.role?(v!==me.role?'Aperçu · '+RLN[v]:RLN[me.role]||esc(me.role)):esc(me.email)}</small></span><span class="chev">${svg('<path d="M6 9l6 6 6-6"/>',18)}</span></button>
   <div class="amenu" id="aMenu" hidden role="menu">
    <div class="ahead"><span class="av">${esc(ini)}</span><div class="aid"><b>${esc(name)}</b><small>${esc(me.email)}</small>${me.role?`<span class="rpill r-${me.role}">${svg(RLI[me.role]||'',14)}${RLN[me.role]||esc(me.role)}</span>${v!==me.role?`<span class="rpill r-${v} prev">Aperçu ${RLN[v]}</span>`:''}`:''}</div></div>
    ${me.role==='admin'?`<div class="asec"><p class="ast">Voir l'app comme</p><div class="rseg" role="group" aria-label="Voir l'app comme">${['lecteur','encodeur','admin'].map(k=>`<button type="button" data-view="${k}" class="r-${k}${v===k?' on':''}" aria-pressed="${v===k}">${svg(RLI[k],18)}<span>${k==='admin'?'Admin':RLN[k]}</span></button>`).join('')}</div><p class="rdesc">${RLD[v]}${v!==me.role?' Tes droits réels ne changent pas.':''}</p></div>`:''}
