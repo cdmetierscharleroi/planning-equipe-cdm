@@ -1151,3 +1151,7 @@ body.side-c #side nav a{padding:7px 0}}
 .vidh h3{margin:0;font-size:17px;color:#fff}.vidh .muted{color:#c9d6e6;font-weight:400}
 .viddlg video{display:block;width:100%;max-height:80vh;background:#000}
 .vidm{padding:12px 16px;margin:0;color:#ffd7a8}
+.hvtip{display:flex;gap:8px;align-items:flex-start;margin:0;padding:8px 10px;border-radius:8px;background:var(--soft);font-size:13px;line-height:1.4}.hvtip svg{flex:none;margin-top:1px;color:var(--mute)}
+.hvc .hvtag{align-self:flex-start;margin:8px 10px 0;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}.hvc .hvtag.mine{color:var(--ink)}
+@media(max-width:1180px){.hvtip{grid-column:1/-1}}
+@media(min-width:1181px){.hvside{max-height:calc(100dvh - 90px);overflow-y:auto}}
