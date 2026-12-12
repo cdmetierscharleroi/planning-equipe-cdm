@@ -200,6 +200,13 @@ function rpTxt(x){const r=x.r,ic=r.type==='event'?'📌':'🎂',when=x.days===0?
 
 function rpIco(s){const L=(cfg?.rappels||[]).filter(r=>{const d=rpDay(r,+s.slice(0,4));return d&&(d===s||rpEff(r,d)===s)});return L.length?` <span class="bday" title="${esc(L.map(r=>(r.type==='event'?'📌 ':'🎂 Anniversaire de ')+r.qui+(rpEff(r,rpDay(r,+s.slice(0,4)))!==rpDay(r,+s.slice(0,4))?` (le ${fmt(rpDay(r,+s.slice(0,4)),{weekday:'long',day:'numeric'})})`:'')+(r.note?' — '+r.note:'')).join(' · '))}">${L.some(r=>r.type!=='event')?'🎂':'📌'}</span>`:''}
 /* message d'anniversaire à la connexion (une fois par jour) */
+function helloGreet(){try{if(sessionStorage.getItem('cdm-hello'))return;sessionStorage.setItem('cdm-hello','1')}catch{}
+  acct();const a=myAgent();const p=String((a?.nc||'').trim()||a?.nom||me.email.split('@')[0].split(/[._-]+/)[0]||'').split(/\s+/)[0];
+  const pr=p?p.charAt(0).toUpperCase()+p.slice(1):'';const h=new Date().getHours();
+  let el=document.getElementById('hello');if(!el){el=document.createElement('div');el.id='hello';el.setAttribute('role','status');document.body.append(el)}
+  el.innerHTML='<span class="hw" aria-hidden="true">👋</span><span></span>';el.lastChild.textContent=(h>=18?'Bonsoir':'Bonjour')+(pr?' '+pr:'')+' !';
+  el.classList.remove('out');void el.offsetWidth;el.classList.add('in');clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.add('out');el.classList.remove('in')},4500);
+  el.onclick=()=>{el.classList.add('out');el.classList.remove('in')}}
 function bdGreet(){if(!cfg||!ready)return;const k='cdm-bd-'+TODAY;let seen={};try{seen=JSON.parse(localStorage.getItem(k)||'{}')}catch{}
   const me=myAgent();
   if(me&&bdOn(me,TODAY)&&!seen.me){seen.me=1;bdParty(me)}
@@ -1787,6 +1794,7 @@ function agPanel(){const i=Math.min(ui.agSel,(draft.agents||[]).length-1);ui.agS
   return `<div class="fa-agph"><span class="fa-agav big" style="background:${lieuBg(a.lieu)}">${esc((a.nom||'?').slice(0,2).toUpperCase())}</span><div><h4>${esc(a.nom||'Nouvel agent')}</h4><span class="muted">${a.actif===false?'Inactif · reste dans les bilans':'Actif'}${a.email?' · '+esc(a.email):''}</span></div></div>
   <div class="fa-agcard"><h5>${svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',16)} Identité</h5><div class="fa-agg">
    <label class="plf"><span>Prénom (tel qu'il apparaît dans le planning)</span><input data-t="agents" data-i="${i}" data-k="nom" value="${esc(a.nom||'')}" ${dis}></label>
+   <label class="plf"><span>Nom complet (affiché sur son compte)</span><input data-t="agents" data-i="${i}" data-k="nc" value="${esc(a.nc||'')}" placeholder="ex. Nadina D'Arcangelo" maxlength="60" ${dis}></label>
    <label class="plf"><span>E-mail du compte (relie l'agent à son compte)</span><input type="email" data-t="agents" data-i="${i}" data-k="email" value="${esc(a.email||'')}" placeholder="prenom.nom@cdmetiers.be" ${dis}></label>
    <div class="plf"><span>Statut</span><label class="fa-sw2"><input type="checkbox" data-agact="${i}" ${a.actif!==false?'checked':''} ${dis}><i></i><b>${a.actif!==false?'Actif':'Inactif'}</b></label></div>
    <div class="plf"><span>Quota de congés (jours)</span><span class="fa-stp"><button type="button" class="btn sm" data-agq="${i}|-1" aria-label="Moins" ${dis}>−</button><input type="number" data-t="agents" data-i="${i}" data-k="quota" value="${a.quota??''}" ${dis}><button type="button" class="btn sm" data-agq="${i}|1" aria-label="Plus" ${dis}>+</button></span></div></div></div>
@@ -2196,8 +2204,9 @@ const RLN={lecteur:'Lecteur',encodeur:'Contributeur',admin:'Administrateur'};
 const RLD={lecteur:'Consultation du planning, sans modification.',encodeur:'Consultation et encodage du planning, sans les paramètres.',admin:'Tous les droits : encodage, paramètres, comptes et sauvegardes.'};
 const RLI={lecteur:'<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',encodeur:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',admin:'<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/>'};
 function acct(){
-  const parts=me.email.split('@')[0].split(/[._-]+/).filter(Boolean);
-  const name=parts.map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(' ')||me.email;
+  const nc=(myAgent()?.nc||'').trim();
+  const parts=nc?nc.split(/\s+/):me.email.split('@')[0].split(/[._-]+/).filter(Boolean);
+  const name=nc||parts.map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(' ')||me.email;
   const ini=(parts.length>1?parts[0][0]+parts[parts.length-1][0]:(parts[0]||'?').slice(0,2)).toUpperCase();
   const v=me.view||me.role;if(me.role)document.documentElement.dataset.vr=v;
   const ch=svg('<path d="M9 6l6 6-6 6"/>',18);
@@ -2264,7 +2273,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#aMenu')&&!$('#a
 document.addEventListener('click',async e=>{
   const t=e.target;
   if(t.id==='sideOut'||t.closest?.('#sideOut')){$('#aOut')?$('#aOut').click():(await sb.auth.signOut(),location.replace(location.origin+location.pathname));return}
-  if(t.id==='aOut'){try{sessionStorage.removeItem('cdm-demo');Object.keys(localStorage).filter(k=>k.startsWith('cdm-demo-')).forEach(k=>localStorage.removeItem(k))}catch{}await sb.auth.signOut();location.replace(location.origin+location.pathname)}
+  if(t.id==='aOut'){try{sessionStorage.removeItem('cdm-demo');sessionStorage.removeItem('cdm-hello');Object.keys(localStorage).filter(k=>k.startsWith('cdm-demo-')).forEach(k=>localStorage.removeItem(k))}catch{}await sb.auth.signOut();location.replace(location.origin+location.pathname)}
   if(t.id==='aPw'){$('#pwErr').textContent='';$('#pw1').value=$('#pw2').value='';$('#pwDlg').showModal()}
   if(t.id==='pwCancel')$('#pwDlg').close();
   if(t.id==='accAdd'){const m=$('#accMail').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){flash('Adresse e-mail invalide.',true);return}
@@ -2822,7 +2831,7 @@ function subPlan(){
   const tm=setTimeout(()=>{if(!ready){flash('Le planning ne répond pas encore : les données affichées peuvent être incomplètes.',true);alertShow('load','Le planning met du temps à répondre : les données affichées peuvent être incomplètes.',{reload:true})}},10000);
   unsubPlan=db.collection('planning').where('mois','>=',y+'-01').where('mois','<=',y+'-12').onSnapshot(s=>{
     plan=new Map(s.docs.map(d=>[d.id,d.data()]));
-    if(!s.metadata.fromCache&&!ready){ready=true;clearTimeout(tm);status();alertHide('load');setTimeout(bdGreet,1200)}
+    if(!s.metadata.fromCache&&!ready){ready=true;clearTimeout(tm);status();alertHide('load');helloGreet();setTimeout(bdGreet,1200)}
     schedule();jrSoon();
   },e=>{clearTimeout(tm);flash('Le planning ne peut pas être lu ('+(e?.code||'erreur')+').',true);alertShow('load','Le planning n\'a pas pu être chargé : '+humanErr(e?.message||e?.code||'erreur')+'. Réessaie dans un instant.',{reload:true})});
 }
@@ -2841,6 +2850,7 @@ render(true);
     if(!cfg){render(true);return}
     if(cfgOrtho(cfg)&&canA&&!cfgFixed){cfgFixed=true;db.doc('config/main').set(cfg).catch(()=>{})}
     indexCfg();
+    {const nn=(myAgent()?.nc||'').trim();if(me.email&&nn!==acct.nc){acct.nc=nn;acct()}}
     if(first){ui.day=defDay();ui.week=monday(ui.day);ui.month=+ui.day.slice(5,7);const d=defDay();F.du=F.du||d;F.au=F.au||d}
     if(!PL.dirty)PL.bs=null;
     subPlan();build();render(route!=='parametres'&&route!=='encoder'&&route!=='planif'||first);if(first)tourMaybe();
