@@ -2263,6 +2263,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.sbrand');if(!b)
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#aMenu')&&!$('#aMenu').hidden){aMenu(false);$('#aChip').focus()}});
 document.addEventListener('click',async e=>{
   const t=e.target;
+  if(t.id==='sideOut'||t.closest?.('#sideOut')){$('#aOut')?$('#aOut').click():(await sb.auth.signOut(),location.replace(location.origin+location.pathname));return}
   if(t.id==='aOut'){try{sessionStorage.removeItem('cdm-demo');Object.keys(localStorage).filter(k=>k.startsWith('cdm-demo-')).forEach(k=>localStorage.removeItem(k))}catch{}await sb.auth.signOut();location.replace(location.origin+location.pathname)}
   if(t.id==='aPw'){$('#pwErr').textContent='';$('#pw1').value=$('#pw2').value='';$('#pwDlg').showModal()}
   if(t.id==='pwCancel')$('#pwDlg').close();
