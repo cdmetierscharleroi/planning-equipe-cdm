@@ -2523,7 +2523,7 @@ V.aide=()=>{
 
 
   <section><h3>1. Se connecter et s'installer ${tag('lecteur')}</h3>
-   <ol><li>Ouvre l'adresse de l'app et entre ton <b>e-mail</b> et ton <b>mot de passe</b>. La première fois, c'est un mot de passe provisoire donné par l'administrateur : change-le aussitôt : touche <b>tes initiales en haut à droite</b>, puis <b>« Mon mot de passe »</b>.</li>
+   <ol><li>Ouvre l'adresse de l'app et entre ton <b>e-mail</b> et ton <b>mot de passe</b> (l'<b>œil</b> à droite du champ l'affiche en clair, pour vérifier ce que tu as tapé). La première fois, c'est un mot de passe provisoire donné par l'administrateur : change-le aussitôt : touche <b>tes initiales en haut à droite</b>, puis <b>« Mon mot de passe »</b>.</li>
    <li>L'app fonctionne sur ordinateur, tablette et téléphone. Tu peux l'<b>installer</b> pour l'ouvrir comme une application, avec sa propre icône : sur ordinateur (Edge ou Chrome), icône « Installer » au bout de la barre d'adresse ; sur téléphone, menu du navigateur → « Ajouter à l'écran d'accueil » (ou « Installer l'application »). Sans connexion, l'app s'ouvre mais le planning n'est pas affiché : il n'est jamais gardé sur l'appareil, par confidentialité.</li>
    <li>Le <b>menu de ton compte</b> (tes initiales en haut à droite) affiche ton <b>horaire type</b> (jour de TAD, demi-journées d'inactivité) ton <b>rôle</b> (pastille de couleur : bleu = Lecteur, vert = Contributeur, orange = Administrateur), un raccourci vers <b>Mon agenda</b>, et permet de te déconnecter.</li>
    <li>Le <b>thème</b> se change en haut à droite avec le <b>soleil</b> (clair) et la <b>lune</b> (sombre). Par défaut, l'app suit le réglage de ton appareil ; clique une seconde fois sur l'icône active pour revenir à ce mode automatique. Ton choix est retenu sur cet appareil.</li>
@@ -2889,3 +2889,15 @@ if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname
 
 /* lien « Aller au contenu » (sans toucher à l'adresse, qui sert à la navigation) */
 document.addEventListener('click',e=>{if(e.target.closest('#skipLink')){e.preventDefault();const m=document.getElementById('view');m.focus();m.scrollIntoView({block:'start'})}});
+
+/* bouton « œil » : afficher / masquer le mot de passe dans chaque champ mot de passe */
+(()=>{const EYE='<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',EYEOFF='<path d="M17.9 17.9A10.8 10.8 0 0 1 12 19c-7 0-11-7-11-7a19.6 19.6 0 0 1 5.1-5.9M9.9 5.2A10 10 0 0 1 12 5c7 0 11 7 11 7a19.7 19.7 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M1 1l22 22"/>';
+  const ic=d=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const add=inp=>{if(inp.dataset.eye)return;inp.dataset.eye='1';const w=document.createElement('span');w.className='pwf';inp.parentNode.insertBefore(w,inp);w.appendChild(inp);
+    const b=document.createElement('button');b.type='button';b.className='pweye';b.setAttribute('aria-label','Afficher le mot de passe');b.setAttribute('aria-pressed','false');b.title='Afficher le mot de passe';b.innerHTML=ic(EYE);w.appendChild(b);
+    b.addEventListener('click',e=>{e.preventDefault();const show=inp.type==='password';inp.type=show?'text':'password';b.innerHTML=ic(show?EYEOFF:EYE);const t=show?'Masquer le mot de passe':'Afficher le mot de passe';b.setAttribute('aria-label',t);b.title=t;b.setAttribute('aria-pressed',String(show));inp.focus()})};
+  const scan=()=>document.querySelectorAll('input[type=password]:not([data-eye])').forEach(add);
+  scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
+  /* remet en mode masqué quand la fenêtre se ferme ou après connexion */
+  document.addEventListener('close',e=>{e.target.querySelectorAll?.('input[data-eye]').forEach(i=>{if(i.type==='text')i.nextElementSibling?.click()})},true);
+})();
