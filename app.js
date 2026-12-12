@@ -2494,9 +2494,10 @@ V.aide=()=>{
    <p><b>Raccourcis d'encodage</b> : <kbd>1</kbd>…<kbd>9</kbd> choisissent les favoris (le petit chiffre sur chaque bouton), <kbd>0</kbd> ou <kbd>G</kbd> la gomme, <kbd>A</kbd>/<kbd>R</kbd> Ajouter/Remplacer, <kbd>Ctrl</kbd>+<kbd>Z</kbd> annule.</p></section>
   <section><h3>5. Encoder une demi-journée ${tag('encodeur')}</h3>
    <ol><li>Dans <b>Aujourd'hui</b>, l'<b>Agenda de l'équipe</b> ou l'<b>Agenda par agent</b>, touche la case voulue.</li>
-   <li>Dans la fenêtre, touche la ligne 1 : la <b>liste des codes</b> s'ouvre, rangée par famille. Tape quelques lettres pour filtrer (ex. « perm tel », « cong »), puis choisis avec le doigt, la souris ou les flèches + Entrée.</li>
-   <li>Ajoute si besoin une <b>info</b> (salle, partenaire…) et d'autres activités sur les lignes 2 à 4.</li>
-   <li>Choisis un <b>lieu</b> seulement si l'agent n'est pas à son lieu habituel.</li>
+   <li>En haut de la fenêtre : l'agent, la date et la demi-journée (orange le matin, violet l'après-midi).</li>
+   <li><b>Quoi ?</b> Touche un <b>favori</b> pour le mettre sur la première ligne libre, ou touche la ligne 1 : la <b>liste des codes</b> s'ouvre, favoris en tête puis rangée par famille. Tape quelques lettres pour filtrer (ex. « perm tel », « cong »), puis choisis avec le doigt, la souris ou les flèches + Entrée. Le libellé s'affiche sous le code, et la ligne prend la couleur de l'activité.</li>
+   <li>Ajoute si besoin une <b>info</b> (salle, partenaire…). « <b>+ Ajouter une activité</b> » ouvre une ligne de plus (4 au maximum) ; le ✕ retire une ligne.</li>
+   <li><b>Où ?</b> Touche un autre <b>lieu</b> seulement si l'agent n'est pas à son lieu habituel.</li>
    <li>Touche <b>Enregistrer</b>. « Vider la demi-journée » efface tout le contenu de la case.</li></ol>
    <p><b>Exceptions à l'horaire type</b> (TAD déplacé, temps partiel qui travaille exceptionnellement) : ouvre la case concernée.</p>
    <ul><li>TAD déplacé du jeudi au mardi : le jeudi, choisis le lieu <b>CDM</b> (ou coche « Ne pas appliquer l'horaire type ») ; le mardi, choisis le lieu <b>TAD</b>.</li>
