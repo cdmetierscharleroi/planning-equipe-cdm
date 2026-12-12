@@ -2507,7 +2507,17 @@ V.aide=()=>{
   let h=`<div class="help" style="--hc:${TAGC[r]}">
   <p class="muted" style="margin:0 0 10px">Choisis un rôle : tu vois tout ce qui le concerne, d'abord ce qui lui est propre, puis ce qu'il partage avec les autres rôles.${me.role?` Ton rôle : <b>${esc(ROLES[me.role])}</b>.`:''}</p>
   <div class="roles">${Object.entries(ROLES).map(([k,t])=>`<button class="btn r-${k}${k===r?' on':''}" data-hr="${k}" aria-pressed="${k===r}">${svg(RLI[k],16)}${t}</button>`).join('')}</div>
-  <div class="hrole r-${r}">${svg(RLI[r],18)}<span><b>Aide ${r==='lecteur'?'Lecteur':r==='encodeur'?'Contributeur':'Administrateur'}</b> — ${r==='lecteur'?'consulter et lire le planning.':r==='encodeur'?'encoder le planning, et tout ce qui sert aussi aux lecteurs.':'paramétrer l\'app, gérer les accès et les sauvegardes, et tout ce qui sert aussi aux contributeurs et aux lecteurs.'}</span></div>`;
+  <div class="hrole r-${r}">${svg(RLI[r],18)}<span><b>Aide ${r==='lecteur'?'Lecteur':r==='encodeur'?'Contributeur':'Administrateur'}</b> — ${r==='lecteur'?'consulter et lire le planning.':r==='encodeur'?'encoder le planning, et tout ce qui sert aussi aux lecteurs.':'paramétrer l\'app, gérer les accès et les sauvegardes, et tout ce qui sert aussi aux contributeurs et aux lecteurs.'}</span></div>
+  <details class="news"><summary><b>Nouveautés</b> <span class="muted">— décembre 2026</span></summary><ul>
+   <li><b>Icônes de lieu</b> : ${lieuIco('TAD')}maison pour le TAD, ${lieuIco('CDM')}bureau pour le CDM.</li>
+   <li><b>Espace DEMO</b> pour s'entraîner sans toucher au vrai planning : menu de ton compte → « Espace DEMO ». Il est signalé partout (bandeau, étiquettes, filigrane).</li>
+   <li><b>Nouvelle fenêtre d'une demi-journée</b> : plus lisible, lieux en pastilles, favoris en un clic, libellé sous chaque code.</li>
+   ${lvl>=1?`<li><b>Favoris</b> : en tête de la palette et des listes de codes ; ajoute les tiens avec l'étoile ☆.</li>`:''}
+   <li><b>Anniversaires</b> 🎂 et <b>rappels de l'équipe</b> dans le planning et dans « Ma journée ».</li>
+   ${lvl>=2?`<li><b>Planification assistée</b> : dispatching équilibré (tirage au sort, les moins chargés d'abord), tableau d'équilibre de la charge, actions dans la colonne de droite.</li>
+   <li><b>Effacer les encodages</b> d'une période (Paramètres → Sauvegarde), avec sauvegarde et confirmation.</li>
+   <li><b>Favoris de l'équipe</b> à régler dans Paramètres → Activités et familles.</li>`:''}
+  </ul></details>`;
   const B0=`
 
 
@@ -2525,6 +2535,7 @@ V.aide=()=>{
     <dt>La pastille</dt><dd>Le <b>code</b> de l'activité. Sa <b>couleur</b> indique la famille : ${ch(ent)} entretiens, ${ch(col)} collectif (ateliers, séances d'info, animations, événements), ${ch(acc)} accueil et permanences, ${ch(intn)} interne (réunions, formations, back-office).</dd>
     <dt>Une absence</dt><dd>Elle a sa propre couleur, par exemple ${ch(ab)}. Elle occupe toujours la première ligne.</dd>
     <dt>La pastille encadrée</dt><dd>${lieuEx(l2)} : l'agent ne travaille <b>pas à son lieu habituel</b> ce jour-là. Sans pastille de lieu, il est à son lieu habituel (en général CDM).</dd>
+    <dt>Les icônes de lieu</dt><dd>${lieuIco('TAD')}<b>maison</b> = télétravail (TAD) ; ${lieuIco('CDM')}<b>bureau</b> = à la Cité des Métiers (CDM). Elles s'affichent partout où le lieu apparaît : agendas, Aujourd'hui, dispatch, fenêtre d'une case, palette et légende.</dd>
     <dt>En pointillé</dt><dd>Une pastille ou une barre en pointillé vient de l'<b>horaire type</b> de l'agent (son jour de TAD, l'inactivité d'un temps partiel) : l'app l'ajoute toute seule chaque semaine, sans que personne ne l'encode.</dd>
     <dt>La petite ligne grise</dt><dd>L'<b>info</b> : salle, partenaire, nombre de participants…</dd>
     <dt>Les colonnes grises étroites</dt><dd>Week-ends et jours fériés (survole ou touche pour voir lequel).</dd>
