@@ -2754,7 +2754,10 @@ function render(full){
   if(rt==='parametres'){loadAcc();pDirtySoon();agMount();favFocusGo()}
   bnav(rt);prefSave();
 }
-const body=()=>{if(cfg&&$('#body')){$('#body').innerHTML=V[route]();if(route==='parametres'){loadAcc();pDirtySoon();agMount();favFocusGo()}itApply();chgApply()}};
+const SCK=['#agLs','#agP','#body','#view','main',null];
+const scGet=()=>SCK.map(s=>{const e=s?document.querySelector(s):document.scrollingElement;return e?e.scrollTop:0});
+const scSet=v=>SCK.forEach((s,i)=>{const e=s?document.querySelector(s):document.scrollingElement;if(e&&v[i])e.scrollTop=v[i]});
+const body=()=>{if(cfg&&$('#body')){const keep=route==='parametres'&&!ui.favFocus?scGet():null;$('#body').innerHTML=V[route]();if(route==='parametres'){loadAcc();pDirtySoon();agMount();favFocusGo();if(keep){scSet(keep);requestAnimationFrame(()=>scSet(keep))}}itApply();chgApply()}};
 let rq=0;function schedule(){cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{build();render(false)})}
 function flash(t,bad){const s=$('#status');t=humanErr(t);s.textContent=t;s.classList.toggle('err',!!bad);clearTimeout(flash.t);flash.t=setTimeout(status,4000);if(bad)alertShow('err',t,{auto:9000})}
 /* ---------- messages d'erreur visibles ---------- */
