@@ -1243,6 +1243,11 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.closest?.('#remDlg
 
 /* ---------- planification assistée ---------- */
 const PL={bs:null,dirty:false,props:null,undo:null,msg:''};
+/* dispatching : « eq » = équilibré (tirage au sort, les moins chargés d'abord), « hab » = habitués d'abord */
+try{PL.mode=localStorage.getItem('cdm-plmode')||'eq'}catch{PL.mode='eq'}
+let PRE={};
+function plPre(from,to){PRE={};for(const a of agents()){let av=0,ba=0;for(let s=from;s<=to;s=addD(s,1)){if(!isWork(s))continue;for(const dj of ['M','A']){const e=eff(a.id,s,dj);if(e.ab||e.pI)continue;av++;if(e.x.some(x=>!isBO(x.code)))ba++}}PRE[a.id]={av,ba}}}
+const plRatio=(ag,load)=>{const p=PRE[ag]||{av:0,ba:0};return (p.ba+(load[ag]||0))/Math.max(p.av,1)};
 const plB=()=>{if(!PL.bs)PL.bs=JSON.parse(JSON.stringify(cfg.besoins||[]));return PL.bs};
 let plT=0;
 function plSave(){clearTimeout(plT);PL.dirty=true;plStat('Enregistrement…');plT=setTimeout(async()=>{try{const B=JSON.parse(JSON.stringify(plB()));await db.doc('config/main').set({...cfg,besoins:B});PL.dirty=false;plStat('✓ Besoins enregistrés')}catch(e){plStat('Échec de l\'enregistrement : '+(e?.message||'erreur'))}},700)}
@@ -1287,7 +1292,7 @@ function plAv(ag,s,dj,code,occ){if(!canDo(ag,code)||occ[ag+'|'+s+'|'+dj])return 
 function plTeam(slots,codes,k,occ,load,excl=[]){const L=[];
   for(const a of agents()){if(excl.includes(a.id)||!codes.every(c=>canDo(a.id,c)))continue;let sc=0,ok=true;
     for(const x of slots){const v=plAv(a.id,x.s,x.dj,x.code||codes[0],occ);if(!v){ok=false;break}sc+=v==='libre'?1:.6}
-    if(!ok)continue;sc+=Math.min(habit(codes[0],a.id),20)/10+(codes[1]?Math.min(habit(codes[1],a.id),20)/20:0)-(load[a.id]||0)*.3;L.push({ag:a.id,sc})}
+    if(!ok)continue;if(PL.mode==='eq')sc+=-plRatio(a.id,load)*12+Math.random()*.9;else sc+=Math.min(habit(codes[0],a.id),20)/10+(codes[1]?Math.min(habit(codes[1],a.id),20)/20:0)-(load[a.id]||0)*.3;L.push({ag:a.id,sc})}
   L.sort((x,y)=>y.sc-x.sc);return L.length>=k?L.slice(0,k).map(x=>x.ag):null}
 function plTeamAlts(slots,codes,occ,team){return agents().filter(a=>!team.includes(a.id)&&codes.every(c=>canDo(a.id,c))&&slots.every(x=>plAv(a.id,x.s,x.dj,x.code||codes[0],occ))).map(a=>a.id)}
 function sesPropose(b,occ,load,start){
@@ -1355,6 +1360,9 @@ function plRows(){const B=plB();
      </div></div>`}).join('')}</div>`}
 /* moteur de propositions */
 function plPropose(){const B=plB().filter(b=>b.type!=='ses'&&b.code&&b.du&&b.au&&b.au>=b.du&&+b.nb>0);const P=[],occ={},load={},start=TODAY.slice(0,4)===String(cfg.annee)?TODAY:cfg.annee+'-01-01';let short=[];
+  const BB=plB().filter(b=>b.code&&b.du&&b.au&&b.au>=b.du);let rf=BB.map(b=>b.du).sort()[0],rt=BB.map(b=>b.au).sort().pop();
+  plB().filter(b=>b.type==='ses'&&b.fixed).forEach(b=>(b.dates||[]).forEach(d=>{if(!rf||d<rf)rf=d;if(!rt||d>rt)rt=d}));
+  if(rf&&rf<start)rf=start;if(rf&&rt&&rt>=rf)plPre(rf,rt);else PRE={};
   for(const b of B){
     for(const t of plTargets(b)){let miss=t.need-t.done;if(miss<=0)continue;
       const slots=[];for(let s=t.from<start?start:t.from;s<=t.to;s=addD(s,1)){if(!isWork(s)||!(b.jours||[1,2,3,4,5]).includes(pd(s).getDay()))continue;for(const dj of b.dj?[b.dj]:['M','A'])slots.push({s,dj})}
@@ -1364,20 +1372,30 @@ function plPropose(){const B=plB().filter(b=>b.type!=='ses'&&b.code&&b.du&&b.au&
           for(const a of agents()){if(!canDo(a.id,b.code))continue;const k=a.id+'|'+sl.s+'|'+sl.dj;if(occ[k])continue;
             const e=eff(a.id,sl.s,sl.dj);if(e.ab||e.pI)continue;if(isOnSite(b.code)&&e.lieu==='TAD')continue;
             const bo=e.x.length&&e.x.every(x=>isBO(x.code));if(e.x.length&&!bo)continue;
-            const h=habit(b.code,a.id),sc=(bo?2:3)+Math.min(h,20)/20-(load[a.id]||0)*.35-su*.8+(sl.dj==='M'?.01:0);
+            const h=habit(b.code,a.id),sc=PL.mode==='eq'?(bo?-.4:0)-plRatio(a.id,load)*12-su*.8+Math.random()*.9:(bo?2:3)+Math.min(h,20)/20-(load[a.id]||0)*.35-su*.8+(sl.dj==='M'?.01:0);
             if(!best||sc>best.sc)best={sc,a,sl,st:bo?'bo':'libre',h}}}
         if(!best){short.push({b,t,miss});break}
         const k=best.a.id+'|'+best.sl.s+'|'+best.sl.dj;occ[k]=1;load[best.a.id]=(load[best.a.id]||0)+1;use[best.sl.s+best.sl.dj]=(use[best.sl.s+best.sl.dj]||0)+1;
         P.push({id:P.length,bid:b.id,code:b.code,info:b.info||'',s:best.sl.s,dj:best.sl.dj,ag:best.a.id,st:best.st,h:best.h,on:true});miss--}}}
   for(const p of P)p.alts=plAlts(p,occ);
   const SS=[];for(const b of plB()){if(b.type!=='ses'||b.plan||!b.code)continue;const r=sesPropose(b,occ,load,start);SS.push({bid:b.id,code:b.code,on:!r.fail,...r})}
-  PL.props={P,S:SS,short,at:new Date()};HAB=null}
+  PL.props={P,S:SS,short,at:new Date(),rf,rt,mode:PL.mode};HAB=null}
 function plAlts(p,occ){const L=[];for(const a of agents()){if(a.id!==p.ag&&(!canDo(a.id,p.code)||occ[a.id+'|'+p.s+'|'+p.dj]))continue;const e=eff(a.id,p.s,p.dj);if(e.ab||e.pI)continue;if(isOnSite(p.code)&&e.lieu==='TAD')continue;const bo=e.x.length&&e.x.every(x=>isBO(x.code));if(e.x.length&&!bo&&a.id!==p.ag)continue;L.push({ag:a.id,st:a.id===p.ag?p.st:bo?'bo':'libre',h:habit(p.code,a.id)})}
   return L.sort((x,y)=>(x.ag===p.ag?-1:y.ag===p.ag?1:0)||(x.st==='libre'?0:1)-(y.st==='libre'?0:1)||y.h-x.h||AG[x.ag].nom.localeCompare(AG[y.ag].nom,'fr'))}
+function plBalHtml(R){if(!R.rf||!R.rt||!Object.keys(PRE).length)return '';
+  const codes=new Set(plB().flatMap(b=>[b.code,b.suivi?.on?b.suivi.code:null]).filter(Boolean));
+  const pr={};for(const p of R.P)if(p.on)pr[p.ag]=(pr[p.ag]||0)+1;for(const x of sesItems())pr[x.ag]=(pr[x.ag]||0)+1;
+  const L=agents().filter(a=>PRE[a.id]&&([...codes].some(c=>canDo(a.id,c))||pr[a.id])).map(a=>{const p=PRE[a.id],n=pr[a.id]||0;return {a,av:p.av,ba:p.ba,n,r:p.av?(p.ba+n)/p.av:0}}).sort((x,y)=>y.r-x.r||x.a.nom.localeCompare(y.a.nom,'fr'));
+  if(!L.length)return '';const act=L.filter(x=>x.av),mx=Math.max(...act.map(x=>x.r),.01),mn=Math.min(...act.map(x=>x.r)),avg=act.reduce((t,x)=>t+x.r,0)/(act.length||1);
+  const pc=v=>Math.round(v*100)+' %';
+  return `<details class="plbal" ${PL.balOpen!==false?'open':''}><summary><b>Équilibre de la charge</b> <span class="muted">du ${esc(fmt(R.rf,{day:'numeric',month:'short'}))} au ${esc(fmt(R.rt,{day:'numeric',month:'short'}))} · écart entre le plus et le moins chargé : <b>${Math.round((mx-mn)*100)} points</b></span></summary>
+   <p class="muted hint">Charge = demi-journées occupées par une activité (hors back-office), déjà prévues et proposées, divisées par les demi-journées de présence (absences, congés et jours non prestés retirés). Le trait vertical marque la moyenne de l'équipe (${pc(avg)}).</p>
+   <div class="wrap"><table class="t plbt"><thead><tr><th>Agent</th><th class="num">Présent</th><th class="num">Déjà prévu</th><th class="num">Proposé</th><th>Charge</th></tr></thead><tbody>${L.map(x=>`<tr><th scope="row">${esc(x.a.nom)}</th><td class="num">${x.av}</td><td class="num">${x.ba}</td><td class="num">${x.n?'+'+x.n:'—'}</td><td><div class="plbb" title="${pc(x.r)}"><i style="width:${Math.min(100,x.r/Math.max(mx,1)*100)}%"></i><b style="left:${Math.min(100,avg/Math.max(mx,1)*100)}%"></b></div><span class="plbv">${x.av?pc(x.r):'absent'}</span></td></tr>`).join('')}</tbody></table></div></details>`}
 function plPropsHtml(){const R=PL.props;if(!R)return `<p class="muted">Remplis tes besoins, puis clique sur « Proposer un planning ». Rien n'est enregistré dans le planning avant que tu acceptes.</p>`;
   const P=R.P,SO=(R.S||[]).filter(x=>x.on&&!x.fail),on=P.filter(p=>p.on).length+sesItems().length,tot=P.length+(R.S||[]).filter(x=>!x.fail).length;
   let h=`<div class="plsum"><span><b>${tot}</b> proposition(s)${(R.S||[]).length?` dont ${(R.S||[]).filter(x=>!x.fail).length} atelier(s)`:''} · <b>${on}</b> activité(s) à inscrire</span><button type="button" class="btn sm" data-plall="1">Tout accepter</button><button type="button" class="btn sm" data-plall="0">Tout refuser</button><span class="actsp"></span><button type="button" class="btn pri" id="plGo" ${on?'':'disabled'}>Inscrire ${on} activité(s) dans le planning</button></div>`;
   if(R.short.length)h+=`<div class="pzal" style="margin:8px 0"><b>Pas assez de disponibilités</b><ul>${R.short.map(x=>`<li><b>${esc(x.b.code)}</b> · ${x.t.from===x.t.to?esc(fmt(x.t.from,{day:'numeric',month:'short'})):`semaine du ${esc(fmt(x.t.from,{day:'numeric',month:'short'}))}`} : ${x.miss} manquant(e)(s) — aucun agent libre ou en back-office à qui l'activité est attribuée.</li>`).join('')}</ul></div>`;
+  h+=plBalHtml(R);
   h+=sesHtml(R);
   if(!P.length)return h+(R.short.length||(R.S||[]).length?'':`<div class="pzal ok">${svg('<path d="M20 6L9 17l-5-5"/>',16)} Tout est déjà planifié : rien à proposer.</div>`);
   let k='';
@@ -1390,10 +1408,11 @@ V.planif=()=>{if(!canA)return '<div class="empty">La planification assistée est
   return `<div class="plw"><section class="plsec"><div class="sec" style="margin-top:0"><h3>1. Mes besoins</h3><span id="plStat" class="muted" style="font-size:13px"></span><button type="button" class="btn" id="plAdd">+ Activité répétée</button><button type="button" class="btn" id="plAddS">+ Atelier en plusieurs séances</button></div>
    <p class="muted hint">Indique ce qu'il faut planifier : l'activité, la période, combien (par semaine ou au total), le moment et les jours possibles. L'app compte ce qui est déjà encodé et ne propose que ce qui manque. Les besoins sont gardés pour la prochaine fois.</p>
    <div id="plRows">${plRows()}</div></section>
-   <section class="plsec"><div class="sec"><h3>2. Propositions</h3><button type="button" class="btn pri" id="plRun">${svg('<path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8l1.4 1.4M17.8 6.2l1.4-1.4M12.2 6.2l-1.4-1.4M3 21l9-9"/>',16)} Proposer un planning</button></div>
-   <p class="muted hint">L'app choisit parmi les agents à qui l'activité est <b>attribuée</b>, qui sont <b>présents</b> (ni absents, ni en jour non presté) et <b>libres</b> ou en <b>back-office</b> ; elle privilégie ceux qui font souvent l'activité (★), répartit la charge entre agents et étale sur la semaine. Une permanence sur place n'est pas proposée à un agent en TAD.</p>
+   <section class="plsec"><div class="sec"><h3>2. Propositions</h3><div class="seg2 plmode" role="radiogroup" aria-label="Mode de répartition"><button type="button" role="radio" aria-checked="${PL.mode==='eq'}" data-plmode="eq" class="${PL.mode==='eq'?'on':''}" title="Tirage au sort parmi les agents disponibles, les moins chargés d'abord">Dispatching équilibré</button><button type="button" role="radio" aria-checked="${PL.mode==='hab'}" data-plmode="hab" class="${PL.mode==='hab'?'on':''}" title="Ceux qui font souvent l'activité d'abord">Habitués d'abord</button></div><button type="button" class="btn pri" id="plRun">${svg('<path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8l1.4 1.4M17.8 6.2l1.4-1.4M12.2 6.2l-1.4-1.4M3 21l9-9"/>',16)} ${PL.props?'Nouveau tirage':'Proposer un planning'}</button></div>
+   <p class="muted hint">L'app choisit parmi les agents à qui l'activité est <b>attribuée</b>, qui sont <b>présents</b> (ni absents, ni en jour non presté) et <b>libres</b> ou en <b>back-office</b>. Une permanence sur place n'est pas proposée à un agent en TAD. ${PL.mode==='eq'?`<b>Dispatching équilibré</b> : tirage au sort, en donnant la priorité aux agents les moins chargés par rapport à leur temps de présence (activités déjà prévues et absences comprises). Chaque « Nouveau tirage » donne une autre répartition.`:`<b>Habitués d'abord</b> : priorité à ceux qui font souvent l'activité (★), puis répartition de la charge.`}</p>
    <div id="plProps">${plPropsHtml()}</div>${PL.msg?`<div class="icprev" style="margin-top:10px">${PL.msg}</div>`:''}</section></div>`};
 V.planif.ctl=()=>`<h2>Planification assistée</h2>`;
+document.addEventListener('toggle',e=>{if(e.target.matches?.('details.plbal'))PL.balOpen=e.target.open},true);
 let plRT=0;const plRefresh=()=>{clearTimeout(plRT);plRT=setTimeout(()=>{const f=document.activeElement,fk=f?.dataset?.plk?f.dataset.plk+'|'+f.dataset.pli:null;const r=$('#plRows');if(r)r.innerHTML=plRows();const p=$('#plProps');if(p)p.innerHTML=plPropsHtml();if(fk){const [k,i]=fk.split('|');document.querySelector(`[data-plk="${k}"][data-pli="${i}"]`)?.focus()}},0)};
 document.addEventListener('change',e=>{const t=e.target;if(route!=='planif')return;
   if(t.dataset.plk){const b=plB()[+t.dataset.pli];if(!b)return;const k=t.dataset.plk;sp(b,k,PLNUM.includes(k)?Math.max(k.endsWith('dmin')?0:1,+t.value||0):t.value);if(k==='du'&&b.au<b.du)b.au=b.du;PL.props=null;plSave();plRefresh();return}
@@ -1412,7 +1431,8 @@ document.addEventListener('click',async e=>{if(route!=='planif')return;const t=e
   const sn=t.closest('[data-psno]');if(sn){const x=PL.props.S[+sn.dataset.psno];x.on=!x.on;plRefresh();return}
   const d=t.closest('[data-pldel]');if(d){plB().splice(+d.dataset.pldel,1);PL.props=null;plSave();plRefresh();return}
   const j=t.closest('[data-plj]');if(j){const [i,k]=j.dataset.plj.split(':').map(Number),b=plB()[i];b.jours=b.jours||[];b.jours=b.jours.includes(k)?b.jours.filter(x=>x!==k):[...b.jours,k].sort();if(!b.jours.length)b.jours=[k];PL.props=null;plSave();plRefresh();return}
-  if(t.closest('#plRun')){PL.msg='';const bad=plB().find(b=>!b.code||(b.type==='ses'&&b.suivi?.on&&!b.suivi.code));if(bad){flash('Choisis l\'activité de chaque besoin (et la 2e activité si tu en as prévu une).',true);return}plPropose();plRefresh();$('#plProps')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+  const pm=t.closest('[data-plmode]');if(pm){PL.mode=pm.dataset.plmode;try{localStorage.setItem('cdm-plmode',PL.mode)}catch{}if(PL.props){plPropose();flash(PL.mode==='eq'?'Nouveau tirage : dispatching équilibré.':'Nouvelle proposition : habitués d\'abord.')}body();return}
+  if(t.closest('#plRun')){PL.msg='';const bad=plB().find(b=>!b.code||(b.type==='ses'&&b.suivi?.on&&!b.suivi.code));if(bad){flash('Choisis l\'activité de chaque besoin (et la 2e activité si tu en as prévu une).',true);return}plPropose();plRefresh();const rb=$('#plRun');if(rb&&rb.lastChild)rb.lastChild.textContent=' Nouveau tirage';$('#plProps')?.scrollIntoView({behavior:'smooth',block:'start'});return}
   const a=t.closest('[data-plall]');if(a){PL.props.P.forEach(p=>p.on=a.dataset.plall==='1');(PL.props.S||[]).forEach(x=>{if(!x.fail)x.on=a.dataset.plall==='1'});plRefresh();return}
   const n=t.closest('[data-plno]');if(n){const p=PL.props.P[+n.dataset.plno];p.on=!p.on;plRefresh();return}
   if(t.closest('#plGo'))return plApply();
@@ -2541,7 +2561,7 @@ V.aide=()=>{
    <ol><li>Menu <b>Planification assistée</b>, bloc « <b>1. Mes besoins</b> » : « + Ajouter un besoin », puis choisis l'<b>activité</b>, la <b>période</b> (du … au …), la <b>quantité</b> (par semaine ou au total), le <b>moment</b> (indifférent, matin, après-midi), les <b>jours</b> possibles et, si besoin, une info (salle, groupe…). Les besoins sont enregistrés automatiquement et restent pour la prochaine fois.</li>
    <li><b>Atelier en plusieurs séances</b> (« + Atelier en plusieurs séances ») : l'app pose les questions une à une — quelle activité ; combien de personnes et de demi-journées ; matin ou après-midi ; dates déjà fixées (tu les ajoutes) ou à trouver dans une période (jours possibles, jours qui se suivent ou non) ; toujours les mêmes personnes ou pas ; une 2<sup>e</sup> activité à prévoir (ex. entretien de suivi : combien, quel moment, entre combien de jours après la dernière séance, par les mêmes personnes ou non). Exemple : atelier ORI santé = 3 matinées qui se suivent, 2 agents (les mêmes), puis un entretien de suivi un autre jour par ces 2 agents. L'app cherche une équipe disponible sur <b>toutes</b> les séances (et le suivi) ; tu peux remplacer une personne par une autre disponible. Une fois inscrit, le besoin affiche « ✓ Planifié » (« Replanifier » pour en refaire un).</li>
    <li>Pour les activités répétées, « <b>Déjà planifié</b> » compte ce qui est déjà encodé dans le planning et indique combien il reste à planifier.</li>
-   <li>Bloc « <b>2. Propositions</b> » → <b>Proposer un planning</b>. L'app ne propose que ce qui manque, et seulement à des agents : à qui l'activité est <b>attribuée</b> ; <b>présents</b> (ni absents, ni en jour non presté) ; <b>libres</b> ou en <b>back-office</b> (le back-office est alors remplacé) ; pas en TAD pour une permanence sur place. Elle privilégie les habitués (★), répartit la charge et étale sur la semaine.</li>
+   <li>Bloc « <b>2. Propositions</b> » → <b>Proposer un planning</b>. L'app ne propose que ce qui manque, et seulement à des agents : à qui l'activité est <b>attribuée</b> ; <b>présents</b> (ni absents, ni en jour non presté) ; <b>libres</b> ou en <b>back-office</b> (le back-office est alors remplacé) ; pas en TAD pour une permanence sur place. Deux modes de répartition, au-dessus du bouton :<ul><li><b>Dispatching équilibré</b> (par défaut) : tirage au sort parmi les agents possibles, en donnant la priorité aux <b>moins chargés</b> par rapport à leur temps de présence. Les activités déjà prévues et les absences (congés, maladie, jours non prestés) sont prises en compte. Chaque « <b>Nouveau tirage</b> » donne une autre répartition.</li><li><b>Habitués d'abord</b> : priorité à ceux qui font souvent l'activité (★), puis répartition de la charge.</li></ul>Le tableau « <b>Équilibre de la charge</b> » montre pour chaque agent ses demi-journées de présence, ce qui est déjà prévu, ce qui est proposé et sa charge en %, avec la moyenne de l'équipe. Il se met à jour quand tu changes un agent ou refuses une proposition.</li>
    <li>Pour chaque proposition : garde-la, <b>Refuser</b>, ou choisis <b>un autre agent</b> dans la liste. « Tout accepter / Tout refuser » existent aussi. Si l'app manque de disponibilités, elle le signale.</li>
    <li><b>Inscrire … dans le planning</b> écrit les activités acceptées. « <b>↶ Annuler</b> » remet tout comme avant ; l'historique garde la trace.</li></ol></section>
   <section><h3>Activités attribuées par agent ${tag('admin')}</h3>

@@ -989,3 +989,13 @@ dialog.edlg[open]{max-height:94vh;display:flex;flex-direction:column}.edlg form{
 .ef{padding:14px 20px;border-top:1px solid var(--line);background:var(--soft);margin:0}
 .eclr{margin-right:auto;display:inline-flex;align-items:center;gap:6px;color:light-dark(#b4232a,#ff9a9a)}
 @media (max-width:560px){.ec{grid-template-columns:26px minmax(0,1fr) 34px}.ecx{grid-column:3;grid-row:1}.ec .eci{grid-column:2}.eh{padding:14px}.eb{padding:12px 14px 4px}.edlg h3{font-size:21px}.ef{padding:10px 12px;gap:6px}.ef .btn{padding-inline:12px}.eclr{font-size:0;gap:0;padding-inline:12px}.eclr svg{width:20px;height:20px}.efav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.efc{flex:none}.ehp{margin-top:6px}}
+/* dispatching équilibré */
+.plmode{margin-left:auto}.plmode button{min-height:38px;padding:7px 12px;font-size:13px}
+.plbal{margin:10px 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px 12px}
+.plbal summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;min-height:34px;padding:4px 0}
+.plbt{width:100%;max-width:780px}.plbt th[scope=row]{font-weight:600;text-align:left;white-space:nowrap}.plbt .num{text-align:right;width:90px}
+.plbt td:last-child{display:flex;align-items:center;gap:8px;min-width:220px}
+.plbb{position:relative;flex:1;height:12px;border-radius:6px;background:var(--soft);overflow:visible}
+.plbb i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:#3fa9dc}
+.plbb b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.6}
+.plbv{width:52px;text-align:right;font-weight:700;font-size:13px}
