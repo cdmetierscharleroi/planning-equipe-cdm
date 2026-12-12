@@ -1091,3 +1091,13 @@ body.side-c #side nav a.ni-c[aria-current=page]{box-shadow:inset 3px 0 0 var(--g
 #side nav a.ni-l:hover{background:color-mix(in srgb,var(--gl) 19%,transparent)}
 #side nav a.ni-l[aria-current=page]{background:color-mix(in srgb,var(--gl) 23%,transparent);border-left-color:var(--gl)}
 body.side-c #side nav a.ni-l[aria-current=page]{box-shadow:inset 3px 0 0 var(--gl)}
+/* menu compact (ordinateur) */
+@media(min-width:821px){
+#side nav{gap:2px;padding:10px 12px}
+#side nav a{min-height:38px;padding:7px 12px}
+#side nav .ngrp{margin:8px 0 1px}#side nav .ngrp.ng-l{margin-top:0}
+#side nav .nsep{margin:6px 4px 2px}
+body.side-c #side nav .ngrp{margin:6px 14px 1px}
+body.side-c #side nav a{padding:7px 0}}
+@media(min-width:821px){#side nav a{min-height:36px;padding:6px 12px}#side nav .ngrp{margin:6px 0 1px}}
+@media(min-width:821px) and (max-height:860px){.sbrand{padding-top:10px;padding-bottom:10px}.sbrand img{width:52px;height:52px}.sbrand small,.sbrand p{display:none}}
