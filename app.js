@@ -1830,6 +1830,7 @@ function favEdInner(){const L=fvList(),dis=canA?'':'disabled';
   return `<ol class="fvl">${L.map((c,i)=>{const k=fvKnown(c),o=(draft.codes||[]).find(x=>x.code===c);return `<li class="fvi${k&&o?.actif!==false?'':' fvbad'}"><span class="fvn">${i+1}</span><span class="chip" style="background:${bg(c)}">${esc(c)}</span><span class="pl">${esc(o?.lib||(k?'Absence':'code inconnu'))}${o?.actif===false?' · inactive':''}</span><span class="fvb"><button type="button" class="btn sm" data-fvmv="${i}|-1" ${i&&canA?'':'disabled'} aria-label="Monter ${esc(c)}">↑</button><button type="button" class="btn sm" data-fvmv="${i}|1" ${i<L.length-1&&canA?'':'disabled'} aria-label="Descendre ${esc(c)}">↓</button><button type="button" class="btn sm" data-fvdel="${i}" ${dis} aria-label="Retirer ${esc(c)} des favoris">✕</button></span></li>`}).join('')||'<li class="muted">Aucun favori : le bloc « Favoris » de la palette ne montrera que la gomme et les favoris personnels.</li>'}</ol>
   <div class="fvadd"><input class="cb" id="fvIn" data-nofav="1" role="combobox" aria-autocomplete="list" placeholder="Ajouter une activité : tape quelques lettres…" aria-label="Activité à ajouter aux favoris de l'équipe" autocomplete="off" ${dis}><button type="button" class="btn sm" id="fvAddGo" ${dis}>+ Ajouter</button><button type="button" class="btn sm" id="fvDef" ${dis} title="${esc(FAV_DEF.join(', '))}">Revenir à la liste conseillée</button></div>`}
 function favEditor(){return `<p class="muted psh">Ces activités sont en tête de la palette d'encodage (touches 1 à 9 pour les neuf premières) et en tête des listes de codes, pour tous les contributeurs et administrateurs. La liste conseillée reprend les 12 activités les plus encodées en 2026. Chacun peut aussi ajouter ses propres favoris avec l'étoile, dans la palette.</p><div id="fvEd">${favEdInner()}</div>`}
+function favFocusGo(){if(!ui.favFocus)return;ui.favFocus=false;const go=()=>{const el=$('#fvSec');if(!el)return;el.scrollIntoView({block:'start'});const h=el.querySelector('.pssub');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}};requestAnimationFrame(go);setTimeout(go,250)}
 function fvSet(L){draft.favoris=L;const el=$('#fvEd');if(el)el.innerHTML=favEdInner();pDirtySoon()}
 document.addEventListener('click',e=>{if(route!=='parametres'||!canA)return;const t=e.target.closest?.('[data-fvmv],[data-fvdel],#fvAddGo,#fvDef');if(!t)return;const L=[...fvList()];
   if(t.dataset.fvmv){const [i,d]=t.dataset.fvmv.split('|').map(Number);[L[i],L[i+d]]=[L[i+d],L[i]];fvSet(L);document.querySelector(`[data-fvmv="${i+d}|${d}"]`)?.focus();return}
@@ -2590,10 +2591,10 @@ function render(full){
   else if(rt==='encoder'||rt==='parametres'){if(rt==='encoder'){fPreview();pzRefresh()}return}
   $('#body').innerHTML=V[rt]();itApply();chgApply();
   if(rt==='encoder')fPreview();
-  if(rt==='parametres'){loadAcc();pDirtySoon();agMount()}
+  if(rt==='parametres'){loadAcc();pDirtySoon();agMount();favFocusGo()}
   bnav(rt);prefSave();
 }
-const body=()=>{if(cfg&&$('#body')){$('#body').innerHTML=V[route]();if(route==='parametres'){loadAcc();pDirtySoon();agMount();if(ui.favFocus){ui.favFocus=false;setTimeout(()=>$('#fvSec')?.scrollIntoView({block:'start'}),60)}}itApply();chgApply()}};
+const body=()=>{if(cfg&&$('#body')){$('#body').innerHTML=V[route]();if(route==='parametres'){loadAcc();pDirtySoon();agMount();favFocusGo()}itApply();chgApply()}};
 let rq=0;function schedule(){cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{build();render(false)})}
 function flash(t,bad){const s=$('#status');t=humanErr(t);s.textContent=t;s.classList.toggle('err',!!bad);clearTimeout(flash.t);flash.t=setTimeout(status,4000);if(bad)alertShow('err',t,{auto:9000})}
 /* ---------- messages d'erreur visibles ---------- */
