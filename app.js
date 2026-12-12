@@ -11,6 +11,9 @@ const ICO={planif:'<path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8l1.4 1.4M17.8
 const DJP={M:'<path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 9V2M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M8 5l4-3 4 3"/>',A:'<path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 2v7M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M16 6l-4 3-4-3"/>'};
 const dji=(dj,w=15)=>`<svg class="dji dji-${dj}" viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DJP[dj]}</svg>`;
 const svg=(d,w=20)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+/* icône de lieu : maison pour le télétravail (TAD), bureau pour la Cité des Métiers (CDM) */
+const LICO={tad:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',cdm:'<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2M10 21v-3h4v3"/>'};
+const lieuIco=n=>{const k=String(n||'').trim().toLowerCase();const d=k==='tad'?LICO.tad:k==='cdm'?LICO.cdm:'';return d?`<svg class="lico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`:''};
 
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -112,16 +115,16 @@ const chipG=(g,cls='chip',extra='')=>`<span class="${cls}" data-code="${esc(g.co
 function chips(e,noL){
   let h=grpX(e.x).map(g=>chipG(g)).join('');
   if(e.pI)h+=`<span class="chip virt" style="background:${bg(INACT())}" title="Horaire type : temps partiel">${esc(INACT())}</span>`;
-  if(!noL&&e.lieu&&e.lieu!==e.a.lieu)h+=` <span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}" title="${e.lieuV?'Horaire type':'Lieu encodé'}">${esc(e.lieu)}</span>`;
+  if(!noL&&e.lieu&&e.lieu!==e.a.lieu)h+=` <span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}" title="${e.lieuV?'Horaire type':'Lieu encodé'}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`;
   const inf=e.x.filter(x=>x.info).map(x=>x.info).join(' · ');
   if(inf)h+=`<span class="inf">${esc(inf)}</span>`;
   return h;
 }
 function legend(){
-  const B=(k,v,sw,t)=>`<button type="button" class="lg${ui.it&&ui.it.k===k&&ui.it.v===v?' on':''}" data-it="${k}|${esc(v)}" title="Filtrer sur « ${esc(t)} »"><span class="sw" style="background:${sw}"></span> ${esc(t)}</button>`;
+  const B=(k,v,sw,t,ic='')=>`<button type="button" class="lg${ui.it&&ui.it.k===k&&ui.it.v===v?' on':''}" data-it="${k}|${esc(v)}" title="Filtrer sur « ${esc(t)} »"><span class="sw" style="background:${sw}"></span> ${ic}${esc(t)}</button>`;
   return `<div class="legend">${Object.entries(GRP).filter(([k])=>k!=='A').map(([g,v])=>B('grp',g,v[0],v[1])).join('')}
   <span>· Absences :</span>${(cfg.absences||[]).map(a=>B('code',a.nom,PAL[a.coul],a.nom)).join('')}
-  <span>· Lieux :</span>${(cfg.lieux||[]).map(l=>B('lieu',l.nom,PAL[l.coul],l.nom)).join('')}</div>`;
+  <span>· Lieux :</span>${(cfg.lieux||[]).map(l=>B('lieu',l.nom,PAL[l.coul],l.nom,lieuIco(l.nom))).join('')}</div>`;
 }
 /* ---------- filtre par élément (code, famille, lieu…) ---------- */
 ui.it=null;
@@ -133,7 +136,7 @@ function itMatch(e){const it=ui.it;if(!it)return true;const v=it.v;
   if(it.k==='grp')return e.x.some(x=>info(x.code)?.grp===v)||(v==='A'&&e.ab);
   return true}
 function itChip(){const it=ui.it,v=it.v;
-  if(it.k==='lieu')return `<span class="lieu" style="background:${lieuBg(v)}">${esc(v)}</span>`;
+  if(it.k==='lieu')return `<span class="lieu" style="background:${lieuBg(v)}">${lieuIco(v)}${esc(v)}</span>`;
   if(it.k==='code')return `<span class="chip" style="background:${bg(v)}">${esc(v)}</span> <span class="muted">${esc(info(v)?.lib&&info(v).lib!==v?info(v).lib:'')}</span>`;
   if(it.k==='absany')return '<b>Toutes les absences</b>';
   if(it.k==='grp')return `<span class="sw" style="background:${GRP[v]?.[0]}"></span> <b>${esc(GRP[v]?.[1]||v)}</b>`;
@@ -219,7 +222,7 @@ function mjWith(a,s){
     if(e.ab||e.pI||!e.x.length)return `<div class="mjw"><p class="mjwh">${dji(dj,14)} ${lbl}</p><p class="muted mjwl">${e.ab||e.pI?'Tu n\'es pas en activité.':'Rien d\'encodé pour toi.'}</p></div>`;
     const mine=new Set(e.x.map(x=>x.code)),same=[],here=[];
     O.forEach(o=>{const f=eff(o.id,s,dj);if(f.ab||f.pI||!f.x.length)return;const c=f.x.map(x=>x.code).filter(c=>mine.has(c));if(c.length)same.push(`<b>${esc(o.nom)}</b> <span class="muted">(${esc(c.join(', '))})</span>`);else if(f.lieu===e.lieu)here.push(esc(o.nom))});
-    return `<div class="mjw"><p class="mjwh">${dji(dj,14)} ${lbl} · <span class="lieu" style="background:${lieuBg(e.lieu)}">${esc(e.lieu)}</span></p>
+    return `<div class="mjw"><p class="mjwh">${dji(dj,14)} ${lbl} · <span class="lieu" style="background:${lieuBg(e.lieu)}">${lieuIco(e.lieu)}${esc(e.lieu)}</span></p>
       ${same.length?`<p class="mjwl">Même activité : ${same.join(', ')}</p>`:'<p class="mjwl muted">Personne d\'autre sur ton activité.</p>'}
       ${here.length?`<details class="mjwd"><summary>Aussi ${e.lieu==='TAD'?'en TAD':'sur place ('+esc(e.lieu)+')'} : ${here.length} collègue${here.length>1?'s':''}</summary><p class="mjwl">${here.join(', ')}</p></details>`:''}</div>`};
   const abs=O.filter(o=>['M','A'].some(dj=>{const f=eff(o.id,s,dj);return f.ab&&!f.pI&&!isInact(f.x[0]?.code||'')})).map(o=>esc(o.nom));
@@ -251,11 +254,11 @@ function sda(k,t,h,def,n){if(!h)return '';const o=(PREF.sda||{})[k];return `<det
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details[data-sda]')){PREF.sda={...(PREF.sda||{}),[d.dataset.sda]:d.open};savePref()}},true);
 function sumSide(h){if(!h)return '';const m=h.match(/^<div class="sum"><b>(.*?)<\/b>([\s\S]*)<\/div>$/);return m?sda('sum',m[1],`<div class="sum">${m[2]}</div>`,true):h}
 function legendSide(){
-  const B=(k,v,sw,t)=>`<button type="button" class="lg${ui.it&&ui.it.k===k&&ui.it.v===v?' on':''}" data-it="${k}|${esc(v)}" title="Filtrer sur « ${esc(t)} »"><span class="sw" style="background:${sw}"></span> ${esc(t)}</button>`;
+  const B=(k,v,sw,t,ic='')=>`<button type="button" class="lg${ui.it&&ui.it.k===k&&ui.it.v===v?' on':''}" data-it="${k}|${esc(v)}" title="Filtrer sur « ${esc(t)} »"><span class="sw" style="background:${sw}"></span> ${ic}${esc(t)}</button>`;
   const g=Object.entries(GRP).filter(([k])=>k!=='A'),ab=cfg.absences||[],li=cfg.lieux||[];
   return `<p class="sdlt">Légende · touche pour filtrer</p>`+sda('lga','Activités',`<div class="legend">${g.map(([k,v])=>B('grp',k,v[0],v[1])).join('')}</div>`,true,g.length)
    +sda('lgb','Absences',`<div class="legend">${ab.map(a=>B('code',a.nom,PAL[a.coul],a.nom)).join('')}</div>`,false,ab.length)
-   +sda('lgl','Lieux',`<div class="legend">${li.map(l=>B('lieu',l.nom,PAL[l.coul],l.nom)).join('')}</div>`,false,li.length)}
+   +sda('lgl','Lieux',`<div class="legend">${li.map(l=>B('lieu',l.nom,PAL[l.coul],l.nom,lieuIco(l.nom))).join('')}</div>`,false,li.length)}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-sdt]'))return;PREF.sideMap={...(PREF.sideMap||{}),[sideKey()]:sideOn()};delete PREF.sideOff;savePref();body()});
 /* ---------- views ---------- */
 const V={};
@@ -266,7 +269,7 @@ const nextWork=(s,n)=>{let d=s,g=0;do{d=addD(d,n)}while(!isWork(d)&&g++<15);retu
 function mjHalf(a,s,dj,big){
   const e=eff(a.id,s,dj);
   if(!isWork(s))return `<div class="mjh off">${FER[s]?esc(FER[s]):'Week-end'}</div>`;
-  const head=`<div class="mjt">${dji(dj,big?20:15)}<b>${dj==='M'?'Matin':'Après-midi'}</b>${e.ab?'':`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}" title="Lieu${e.lieuV?' (horaire type)':''}">${esc(e.lieu||'—')}</span>`}</div>`;
+  const head=`<div class="mjt">${dji(dj,big?20:15)}<b>${dj==='M'?'Matin':'Après-midi'}</b>${e.ab?'':`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}" title="Lieu${e.lieuV?' (horaire type)':''}">${lieuIco(e.lieu||'—')}${esc(e.lieu||'—')}</span>`}</div>`;
   let bodyH;
   if(e.pI||e.ab){const c=e.pI?INACT():e.x[0].code;bodyH=`<div class="mja"><span class="chip" style="background:${bg(c)}">${esc(c)}</span>${e.pI?'<span class="muted">jour non presté (horaire type)</span>':''}</div>`}
   else if(!e.x.length)bodyH=`<p class="muted mje">Rien d'encodé${e.lieu&&e.lieu!==a.lieu?'':' : présence au '+esc(e.lieu||'lieu habituel')}.</p>`;
@@ -312,7 +315,7 @@ V.aujourdhui=()=>{
     const k={pm:!!isP(m),pa:!!isP(p),ab:isA(m)||isA(p),in:isI(m)||isI(p),tad:isT(m)||isT(p),ne:!m.x.length&&!p.x.length&&!m.pI&&!p.pI};st[a.id]=k;
     for(const z in k)if(k[z])n[z]++;});
   const AF={pm:'présents le matin',pa:"présents l'après-midi",ab:'absents',in:'en inactivité (temps partiel)',tad:'en TAD',ne:'sans encodage'};
-  const L=e=>e.ab?'—':esc(e.lieu)+(e.lieuV?' <span class="muted">(horaire type)</span>':'');
+  const L=e=>e.ab?'—':lieuIco(e.lieu)+esc(e.lieu)+(e.lieuV?' <span class="muted">(horaire type)</span>':'');
   const rows=ags.filter(a=>!ui.af||st[a.id][ui.af]).map(a=>{
     const m=eff(a.id,s,'M'),p=eff(a.id,s,'A');
     return `<tr><td class="ag">${esc(a.nom)}${cake(a,s)}</td>${[['M',m],['A',p]].map(([dj,e])=>`<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}"><span class="muted" style="font-size:12px">${L(e)}</span><br>${chips(e,1)||'<span class="muted">—</span>'}</td>`).join('')}</tr>`;
@@ -321,7 +324,7 @@ V.aujourdhui=()=>{
   return emptyNote()+sideL(`
   ${ui.af?`<div class="fbar">Affichés : <b>${AF[ui.af]}</b> (${n[ui.af]}) <button type="button" class="btn" data-af="">Tout afficher</button></div>`:''}
   ${FER[s]?`<div class="note">Jour férié : ${esc(FER[s])}</div>`:''}
-  <div class="wrap"><table class="g wk" style="width:100%"><thead><tr><th class="ag">Agent</th><th style="width:45%">${dji('M')} Matin</th><th style="width:45%">${dji('A')} Après-midi</th></tr></thead><tbody>${rows||`<tr><td colspan="3" class="muted">Aucun agent dans ce cas.</td></tr>`}</tbody></table></div>`,`<div class="kpis kv">${K('pm','présents le matin')}${K('pa',"présents l'après-midi")}${K('tad',`en TAD <small>(${dji('M',11)} ${tm} · ${dji('A',11)} ${ta})</small>`)}${K('ab','absents (au moins une demi-journée)')}${K('in','inactivité (temps partiel)')}${K('ne','sans encodage')}</div><p class="muted ajh">${ui.af?'Touche à nouveau le chiffre ou « Tout afficher » pour revoir tout le monde.':'Touche un chiffre pour n\'afficher que ces agents.'}</p>`,'Chiffres du jour');
+  <div class="wrap"><table class="g wk" style="width:100%"><thead><tr><th class="ag">Agent</th><th style="width:45%">${dji('M')} Matin</th><th style="width:45%">${dji('A')} Après-midi</th></tr></thead><tbody>${rows||`<tr><td colspan="3" class="muted">Aucun agent dans ce cas.</td></tr>`}</tbody></table></div>`,`<div class="kpis kv">${K('pm','présents le matin')}${K('pa',"présents l'après-midi")}${K('tad',`${lieuIco('TAD')}en TAD <small>(${dji('M',11)} ${tm} · ${dji('A',11)} ${ta})</small>`)}${K('ab','absents (au moins une demi-journée)')}${K('in','inactivité (temps partiel)')}${K('ne','sans encodage')}</div><p class="muted ajh">${ui.af?'Touche à nouveau le chiffre ou « Tout afficher » pour revoir tout le monde.':'Touche un chiffre pour n\'afficher que ces agents.'}</p>`,'Chiffres du jour');
 };
 V.aujourdhui.ctl=()=>`<h2>${esc(fmt(ui.day,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</h2>
   <div class="grp"><button class="btn" data-go="day:-1" aria-label="Jour précédent">‹</button>${dnb('day')}<button class="btn" data-go="day:1" aria-label="Jour suivant">›</button></div>
@@ -374,7 +377,7 @@ document.addEventListener('click',e=>{
   const val=ch.dataset.code||ch.textContent.trim(),isL=ch.classList.contains('lieu'),it=isL?{k:'lieu',v:val}:{k:'code',v:val};
   const pop=document.createElement('div');pop.id='chipPop';pop.setAttribute('role','menu');
   const act=host.matches('[data-agweek]')?'Voir cette semaine':canW?'Ouvrir la demi-journée':'Voir le détail';
-  pop.innerHTML=`<button type="button" class="ait" data-pf>${svg('<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',18)}<span>Filtrer sur ${isL?`<span class="lieu" style="background:${lieuBg(val)}">${esc(val)}</span>`:`<span class="chip" style="background:${bg(val)}">${esc(val)}</span>`}</span></button>
+  pop.innerHTML=`<button type="button" class="ait" data-pf>${svg('<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',18)}<span>Filtrer sur ${isL?`<span class="lieu" style="background:${lieuBg(val)}">${lieuIco(val)}${esc(val)}</span>`:`<span class="chip" style="background:${bg(val)}">${esc(val)}</span>`}</span></button>
    ${ui.it&&ui.it.k===it.k&&ui.it.v===it.v?`<button type="button" class="ait" data-pc>${svg('<path d="M6 6l12 12M18 6L6 18"/>',18)}Enlever ce filtre</button>`:''}
    <button type="button" class="ait" data-po>${svg('<path d="M4 20h4L19 9l-4-4L4 16v4z"/>',18)}${act}</button>`;
   (host.closest('dialog')||document.body).appendChild(pop);
@@ -404,12 +407,12 @@ function dHalf(s,dj){
     const L=e.lieu||a.lieu;(L==='TAD'?pres.tad:L===a.lieu||L==='CDM'?pres.cdm:pres.aut).push({a,e});
     for(const c of DCAT){const xs=e.x.filter(x=>c.m(x.code));if(xs.length)cats[c.k].push({a,e,xs})}}
   const ord=o=>{const L=o.e.lieu||o.a.lieu;return L==='TAD'?1:L===o.a.lieu||L==='CDM'?0:2};
-  const lieuB=(o)=>{const L=o.e.lieu||o.a.lieu;return `<span class="lieu${o.e.lieuV?' virt':''}" style="background:${lieuBg(L)}">${esc(L)}</span>`};
+  const lieuB=(o)=>{const L=o.e.lieu||o.a.lieu;return `<span class="lieu${o.e.lieuV?' virt':''}" style="background:${lieuBg(L)}">${lieuIco(L)}${esc(L)}</span>`};
   const nm=o=>`<button type="button" class="dn2" data-dag="${o.a.id}" title="Voir l'agenda de ${esc(o.a.nom)}">${esc(o.a.nom)}</button>`;
   const pill=(k,t,L,cls)=>`<div class="dp ${cls}"><div class="dpn"><b>${L.length}</b> ${t}</div><div class="dpl">${L.map(o=>nm(o)+(k==='aut'?` <small>${esc(o.e.lieu)}</small>`:k==='abs'?` <small>${esc(o.e.pI?'temps partiel':o.e.x[0]?.code||'')}</small>`:'')).join('<span class="sep">·</span>')||'<span class="muted">—</span>'}</div></div>`;
   const now=s===TODAY&&((new Date().getHours()<13)===(dj==='M'));const covN=covCount(s,dj);
   return `<section class="dh${now?' now':''}"><h3>${dji(dj,22)} ${dj==='M'?'Matin':'Après-midi'}${now?' <span class="nowb">en ce moment</span>':''}</h3>
-   <div class="dps">${pill('cdm','au CDM',pres.cdm,'cdm')}${pill('tad','en TAD',pres.tad,'tad')}${pill('aut','ailleurs',pres.aut,'aut')}${pill('abs','absents',pres.abs,'abs')}</div>
+   <div class="dps">${pill('cdm',lieuIco('CDM')+'au CDM',pres.cdm,'cdm')}${pill('tad',lieuIco('TAD')+'en TAD',pres.tad,'tad')}${pill('aut','ailleurs',pres.aut,'aut')}${pill('abs','absents',pres.abs,'abs')}</div>
    ${DCAT.map(c=>{const L=cats[c.k].sort((x,y)=>ord(x)-ord(y)||x.a.nom.localeCompare(y.a.nom,'fr'));
      const key=c.k+'|'+dj,op=L.length&&ui.dOpen[key];
      const prev=L.length?L.map(o=>`${esc(o.a.nom)}${(o.e.lieu||o.a.lieu)==='TAD'?' <i>(TAD)</i>':''}`).join(' · '):'Personne';
@@ -510,13 +513,13 @@ function agSummary(ids,days,side){
     for(const x of e.x){const f=info(x.code)?.fam||'Autres';fam[f]=(fam[f]||0)+1;tot++}}}
   const fc=f=>GRP[(cfg.familles||[]).find(z=>z.nom===f)?.grp]?.[0]||'#eee';
   const on=(k,v)=>ui.it&&ui.it.k===k&&ui.it.v===v?' on':'';
-  const items=[...Object.entries(lieux).map(([l,n])=>`<button type="button" class="sumi lg${on('lieu',l)}" data-it="lieu|${esc(l)}"><span class="lieu" style="background:${lieuBg(l)}">${esc(l)}</span> ${nf(n)} j</button>`),
+  const items=[...Object.entries(lieux).map(([l,n])=>`<button type="button" class="sumi lg${on('lieu',l)}" data-it="lieu|${esc(l)}"><span class="lieu" style="background:${lieuBg(l)}">${lieuIco(l)}${esc(l)}</span> ${nf(n)} j</button>`),
     ...Object.entries(fam).sort((a,b)=>b[1]-a[1]).map(([f,n])=>`<button type="button" class="sumi lg${on('fam',f)}" data-it="fam|${esc(f)}"><span class="sw" style="background:${fc(f)}"></span> ${esc(f)} <b>${n}</b></button>`),
     ab?`<button type="button" class="sumi lg${on('absany','')}" data-it="absany|"><span class="sw" style="background:${bg('Maladie')}"></span> Absences <b>${nf(ab)} j</b>${cong?` (dont congés ${nf(cong)} j)`:''}</button>`:'',
     ina?`<button type="button" class="sumi lg${on('code',INACT())}" data-it="code|${esc(INACT())}"><span class="sw" style="background:${bg(INACT())}"></span> Inactivité <b>${nf(ina)} j</b></button>`:''].filter(Boolean);
   if(side){
     const row=(k,v,lead,t,n)=>`<button type="button" class="sumi lg sdrow${on(k,v)}" data-it="${k}|${esc(v)}">${lead}<span class="t">${t}</span><b>${n}</b></button>`;
-    const L=Object.entries(lieux).map(([l,n])=>row('lieu',l,`<span class="lieu" style="background:${lieuBg(l)}">${esc(l)}</span>`,'',nf(n)+' j'));
+    const L=Object.entries(lieux).map(([l,n])=>row('lieu',l,`<span class="lieu" style="background:${lieuBg(l)}">${lieuIco(l)}${esc(l)}</span>`,'',nf(n)+' j'));
     const F=Object.entries(fam).sort((a,b)=>b[1]-a[1]).map(([f,n])=>row('fam',f,`<span class="sw" style="background:${fc(f)}"></span>`,esc(f),n));
     const A=[ab?row('absany','',`<span class="sw" style="background:${bg('Maladie')}"></span>`,'Absences'+(cong?` <small class="muted">dont congés ${nf(cong)} j</small>`:''),nf(ab)+' j'):'',ina?row('code',INACT(),`<span class="sw" style="background:${bg(INACT())}"></span>`,'Inactivité',nf(ina)+' j'):''].filter(Boolean);
     if(!L.length&&!F.length&&!A.length)return `<p class="sdlt">En résumé</p><p class="muted" style="font-size:12px;margin:0 2px 8px">Rien d'encodé sur cette période.</p>`;
@@ -546,7 +549,7 @@ V.agenda=()=>{
   const weeks=[];for(let w=monday(first);w<=last;w=addD(w,7))weeks.push(w);
   const all=[];weeks.forEach(w=>[0,1,2,3,4].forEach(i=>{const s=addD(w,i);if(s.slice(0,7)===first.slice(0,7))all.push(s)}));
   const mini=(s,dj)=>{const e=eff(id,s,dj);const c=e.x[0]?grpX(e.x).map(g=>chipG(g)).join(''):e.pI?`<span class="chip virt" style="background:${bg(INACT())}">${esc(INACT())}</span>`:'<span class="muted">·</span>';
-    const l=!e.ab&&e.lieu&&e.lieu!==e.a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${esc(e.lieu)}</span>`:'';const inf=e.x.filter(z=>z.info).map(z=>z.info);return `<div class="mm"><span class="mk" title="${dj==='M'?'Matin':'Après-midi'}">${dji(dj,12)}</span>${c}${l}${inf.length?`<span class="mi">${esc(inf.join(' · '))}</span>`:''}</div>`};
+    const l=!e.ab&&e.lieu&&e.lieu!==e.a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`:'';const inf=e.x.filter(z=>z.info).map(z=>z.info);return `<div class="mm"><span class="mk" title="${dj==='M'?'Matin':'Après-midi'}">${dji(dj,12)}</span>${c}${l}${inf.length?`<span class="mi">${esc(inf.join(' · '))}</span>`:''}</div>`};
   return emptyNote()+sideL(`<div class="wrap"><table class="agm"><thead><tr>${['Lundi','Mardi','Mercredi','Jeudi','Vendredi'].map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${weeks.map(w=>`<tr>${[0,1,2,3,4].map(i=>{const s=addD(w,i),inm=s.slice(0,7)===first.slice(0,7);
     return `<td class="${inm?'':'out'}${s===TODAY?' today':''}${isWork(s)?'':' fer'}" ${inm?`data-agweek="${w}" data-agd="${s}" tabindex="0" title="Voir la semaine"`:''}><div class="dn">${+s.slice(8)}${inm?cake(AG[id],s):''}${FER[s]&&inm?` <small>${esc(FER[s])}</small>`:''}</div>${inm&&isWork(s)?mini(s,'M')+mini(s,'A'):''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="muted hint" style="margin-top:8px">Touche un jour pour voir sa semaine en détail.</p>`,agSummary(id,all,true),'Résumé');
 };
@@ -621,7 +624,7 @@ function pzDays(){
 function brushHtml(){const b=PZ.brush;
   if(!b)return '<span class="muted">Choisis un code, un lieu ou la gomme dans la palette.</span>';
   if(b.t==='erase')return `<span class="bz er">${svg('<path d="M20 20H8l-5-5 10-10 8 8-5 5"/><path d="M6 11l7 7"/>',18)} Gomme</span><span class="muted">vide les demi-journées</span>`;
-  if(b.t==='lieu')return `<span class="lieu bz" style="background:${lieuBg(b.v)}">${esc(b.v)}</span><span class="muted">lieu de la demi-journée</span>`;
+  if(b.t==='lieu')return `<span class="lieu bz" style="background:${lieuBg(b.v)}">${lieuIco(b.v)}${esc(b.v)}</span><span class="muted">lieu de la demi-journée</span>`;
   const i=info(b.code);return `<span class="chip bz" style="background:${bg(b.code)}">${esc(b.code)}</span><span class="bl">${esc(i?.lib||'')}${i?.abs?' <span class="muted">(absence)</span>':''}</span>`}
 /* favoris : liste de l'équipe (Paramètres, administrateur) + favoris personnels (étoile dans la palette, sur cet appareil) */
 const FAV_DEF=['PERM','TEL','EI-ORI1-HPE','ACC','ACC TEL','BACK-OFF','INFO & CONSEIL-P','EI-SCOL1','Réunion CDM','EI-ORI2-HPE','DIVERS','ANI.SCOL.']; // les plus utilisées dans le planning 2026
@@ -644,7 +647,7 @@ function palList(){
   const pc=c=>{const t=favTeam().includes(c.code),f=t||myFav().includes(c.code);return `<div class="pkw"><button type="button" class="pk${on('code',c.code)}${one&&!canDo(one,c.code)?' na':''}" data-pb="code|${esc(c.code)}" title="${esc(c.lib)}"><span class="chip" style="background:${bg(c.code)}">${esc(c.code)}</span><span class="pl">${esc(c.lib)}</span></button><button type="button" class="pkst${f?' on':''}" ${t?'disabled':''} data-myfav="${esc(c.code)}" aria-pressed="${f}" aria-label="${t?esc(c.code)+' : favori de l\'équipe':(f?'Retirer '+esc(c.code)+' de mes favoris':'Ajouter '+esc(c.code)+' à mes favoris')}" title="${t?'Favori de l\'équipe (modifiable par un administrateur dans les Paramètres)':f?'Retirer de mes favoris':'Ajouter à mes favoris'}">${starSvg(f)}</button></div>`};
   let h='';PZ.open=PZ.open||{rec:true,lieu:true};
   const LX=(cfg.lieux||[]).filter(l=>!qw.length||qw.every(x=>norm(l.nom+' lieu').split(/[^a-z0-9]+/).some(y=>y.startsWith(x))));
-  if(LX.length)h+=`<details class="pgd plieu" data-pgk="lieu" ${q||PZ.open.lieu?'open':''}><summary class="ps">${svg('<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',16)} Lieu<span class="preq">à préciser</span><span class="pgn">${LX.length}</span><span class="pgc">${svg('<path d="M6 9l6 6 6-6"/>',16)}</span></summary><p class="plh">Indique où se trouve l'agent s'il n'est pas à son lieu habituel. Le pinceau « lieu » change seulement le lieu de la demi-journée, sans toucher aux activités.</p><div class="ptools plx">${LX.map(l=>`<button type="button" class="pk${on('lieu',l.nom)}" data-pb="lieu|${esc(l.nom)}"><span class="lieu" style="background:${lieuBg(l.nom)}">${esc(l.nom)}</span></button>`).join('')}</div></details>`;
+  if(LX.length)h+=`<details class="pgd plieu" data-pgk="lieu" ${q||PZ.open.lieu?'open':''}><summary class="ps">${svg('<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',16)} Lieu<span class="preq">à préciser</span><span class="pgn">${LX.length}</span><span class="pgc">${svg('<path d="M6 9l6 6 6-6"/>',16)}</span></summary><p class="plh">Indique où se trouve l'agent s'il n'est pas à son lieu habituel. Le pinceau « lieu » change seulement le lieu de la demi-journée, sans toucher aux activités.</p><div class="ptools plx">${LX.map(l=>`<button type="button" class="pk${on('lieu',l.nom)}" data-pb="lieu|${esc(l.nom)}"><span class="lieu" style="background:${lieuBg(l.nom)}">${lieuIco(l.nom)}${esc(l.nom)}</span></button>`).join('')}</div></details>`;
   const grp=(k,title,L)=>{const op=q||PZ.open[k];return `<details class="pgd" data-pgk="${esc(k)}" ${op?'open':''}><summary class="ps">${title}<span class="pgn">${L.length}</span><span class="pgc">${svg('<path d="M6 9l6 6 6-6"/>',16)}</span></summary><div class="pg">${L.map(pc).join('')}</div></details>`};
   const rec=RECENT.filter(c=>info(c)&&!isOff(c)).map(c=>({code:c,lib:info(c).lib,fam:info(c).fam})).filter(m);
   if(rec.length&&!q)h+=grp('rec','Récents',rec);
@@ -667,7 +670,7 @@ function pzGrid(){
   const head2=days.map(s=>['M','A'].map(dj=>`<th class="pdh2${isWork(s)?'':' off'}" ${isWork(s)?`data-pcol="${s}|${dj}" title="Appliquer à toute l'équipe ce ${dj==='M'?'matin':'après-midi'}"`:''}>${dji(dj,13)} ${PZ.scope==='m'?'':dj==='M'?'Matin':'Ap.-midi'}</th>`).join('')).join('');
   const rows=ags.map(a=>`<tr><th class="ag prow" data-prow="${a.id}" title="Appliquer à ${esc(a.nom)} sur toute la période">${esc(a.nom)}</th>${days.map(s=>['M','A'].map(dj=>{
     if(!isWork(s))return '<td class="pc off"></td>';
-    const e=eff(a.id,s,dj);return `<td class="pc${PZ.brush?.t==='code'&&!canDo(a.id,PZ.brush.code)?' na':''}" data-ag="${a.id}" data-d="${s}" data-dj="${dj}">${grpX(e.x).map(g=>chipG(g)).join('')}${e.pI?`<span class="chip virt" style="background:${bg(INACT())}">${esc(INACT())}</span>`:''}${!e.ab&&e.lieu&&e.lieu!==a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${esc(e.lieu)}</span>`:''}</td>`}).join('')).join('')}</tr>`).join('');
+    const e=eff(a.id,s,dj);return `<td class="pc${PZ.brush?.t==='code'&&!canDo(a.id,PZ.brush.code)?' na':''}" data-ag="${a.id}" data-d="${s}" data-dj="${dj}">${grpX(e.x).map(g=>chipG(g)).join('')}${e.pI?`<span class="chip virt" style="background:${bg(INACT())}">${esc(INACT())}</span>`:''}${!e.ab&&e.lieu&&e.lieu!==a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`:''}</td>`}).join('')).join('')}</tr>`).join('');
   return `<table class="g pzg ${PZ.scope}"><thead><tr><th class="ag">Agent</th>${head}</tr><tr><th class="ag"></th>${head2}</tr></thead><tbody>${rows}</tbody></table>`;
 }
 function pzTitle(){return PZ.scope==='d'?fmt(ui.day,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):PZ.scope==='w'?`Semaine du ${fmt(ui.week,{day:'numeric',month:'long'})} au ${fmt(addD(ui.week,4),{day:'numeric',month:'long'})}`:`${MOIS[ui.month-1]} ${cfg.annee}`}
@@ -779,7 +782,7 @@ function qsItems(q){const w=norm(q).split(/[^a-z0-9]+/).filter(Boolean),R=[];
   return R.slice(0,14)}
 let QS=[],qsI=0;
 function qsRender(){const q=$('#qsIn').value;QS=qsItems(q);qsI=Math.min(qsI,Math.max(0,QS.length-1));
-  $('#qsRes').innerHTML=QS.length?QS.map((r,i)=>`<button type="button" class="qso${i===qsI?' on':''}" role="option" aria-selected="${i===qsI}" data-qs="${i}">${r.chip?`<span class="chip" style="background:${bg(r.chip)}">${esc(r.chip)}</span>`:r.lieu?`<span class="lieu" style="background:${lieuBg(r.lieu)}">${esc(r.lieu)}</span>`:svg(r.ico,18)}<span class="qst"><b>${esc(r.t)}</b><small>${esc(r.s)}</small></span></button>`).join(''):`<p class="muted" style="padding:12px;margin:0">${q.trim()?'Aucun résultat.':'Tape un nom, un code, un lieu ou une date.'}</p>`}
+  $('#qsRes').innerHTML=QS.length?QS.map((r,i)=>`<button type="button" class="qso${i===qsI?' on':''}" role="option" aria-selected="${i===qsI}" data-qs="${i}">${r.chip?`<span class="chip" style="background:${bg(r.chip)}">${esc(r.chip)}</span>`:r.lieu?`<span class="lieu" style="background:${lieuBg(r.lieu)}">${lieuIco(r.lieu)}${esc(r.lieu)}</span>`:svg(r.ico,18)}<span class="qst"><b>${esc(r.t)}</b><small>${esc(r.s)}</small></span></button>`).join(''):`<p class="muted" style="padding:12px;margin:0">${q.trim()?'Aucun résultat.':'Tape un nom, un code, un lieu ou une date.'}</p>`}
 function qsOpen(){if(!cfg||!loggedIn)return;const d=$('#qsDlg');if(d.open)return;$('#qsIn').value='';qsI=0;qsRender();d.showModal();$('#qsIn').focus()}
 function qsGo(i){const r=QS[i];if(!r)return;$('#qsDlg').close();r.go()}
 $('#qsBtn').addEventListener('click',qsOpen);
@@ -1029,7 +1032,7 @@ const JR={ok:null,rows:[],days:30,loading:false,err:''};
 let SEEN=(()=>{try{return localStorage.getItem('cdm-seen')||''}catch{return ''}})();
 const whoName=em=>{if(!em)return 'inconnu';if(em===me.email)return 'toi';const a=(cfg?.agents||[]).find(x=>x.email&&x.email.trim().toLowerCase()===em);if(a)return a.nom;const p=em.split('@')[0].split(/[._-]+/)[0]||em;return p.charAt(0).toUpperCase()+p.slice(1)};
 const cellTxt=c=>{if(!c)return '';const x=acts(c);return (x.map(z=>z.code).join(' + ')||'')+(c.l?(x.length?' · ':'')+c.l:'')};
-const cellChips=c=>{if(!c||(!acts(c).length&&!c.l))return '<span class="muted">vide</span>';return grpX(acts(c)).map(g=>chipG(g)).join('')+(c.l?` <span class="lieu" style="background:${lieuBg(c.l)}">${esc(c.l)}</span>`:'')};
+const cellChips=c=>{if(!c||(!acts(c).length&&!c.l))return '<span class="muted">vide</span>';return grpX(acts(c)).map(g=>chipG(g)).join('')+(c.l?` <span class="lieu" style="background:${lieuBg(c.l)}">${lieuIco(c.l)}${esc(c.l)}</span>`:'')};
 async function jrLoad(){if(!sb||JR.loading)return;JR.loading=true;
   const since=new Date(Date.now()-JR.days*864e5).toISOString();
   if(DEMO){JR.ok=true;JR.err='';JR.rows=[];JR.loading=false;return}
@@ -1549,7 +1552,7 @@ function sugBuild(){
   const wd=o=>norm(o.v+' '+o.lib+' '+o.fam).split(/[^a-z0-9]+/).filter(Boolean);
   sugL=all.filter(o=>{const W=wd(o);return w.every(x=>W.some(y=>y.startsWith(x)))}).map(o=>{const c=norm(o.v),l=norm(o.lib);return {...o,sc:c.startsWith(q)?0:c.includes(q)?1:l.startsWith(q)?2:l.includes(q)?3:4}}).sort((a,b)=>a.sc-b.sc||a.v.localeCompare(b.v,'fr')).slice(0,10);
   sugI=0;
-  box.innerHTML=sugL.length?sugL.map((o,i)=>`<div class="so${i===sugI?' on':''}" role="option" data-si="${i}">${o.t==='lieu'?`<span class="lieu" style="background:${lieuBg(o.v)}">${esc(o.v)}</span>`:`<span class="chip" style="background:${bg(o.v)}">${esc(o.v)}</span>`}<span class="sl">${esc(o.lib)}<small>${esc(o.fam)}</small></span></div>`).join(''):'<div class="none muted" style="padding:10px">Aucune activité ne correspond.</div>';
+  box.innerHTML=sugL.length?sugL.map((o,i)=>`<div class="so${i===sugI?' on':''}" role="option" data-si="${i}">${o.t==='lieu'?`<span class="lieu" style="background:${lieuBg(o.v)}">${lieuIco(o.v)}${esc(o.v)}</span>`:`<span class="chip" style="background:${bg(o.v)}">${esc(o.v)}</span>`}<span class="sl">${esc(o.lib)}<small>${esc(o.fam)}</small></span></div>`).join(''):'<div class="none muted" style="padding:10px">Aucune activité ne correspond.</div>';
   box.hidden=false;inp.setAttribute('aria-expanded','true');
 }
 function sugPick(i){const o=sugL[i];if(!o)return;pzSetBrush(o.t==='lieu'?{t:'lieu',v:o.v}:{t:'code',code:o.v});PZ.q='';const inp=$('#palQ');inp.value='';$('#palSug').hidden=true;inp.setAttribute('aria-expanded','false');$('#palList').innerHTML=palList();pzMsg(`Pinceau prêt : ${o.v}. Touche les demi-journées à remplir.`)}
@@ -2082,10 +2085,10 @@ function openEd(ag,s,dj){
   const p=isWork(s)?pat(a,s,dj):'',pl=p&&p!=='I'?p:'';ed.pl=pl;
   $('#eHead').className='eh '+(dj==='M'?'ehm':'eha');$('#eIco').innerHTML=dji(dj,26);
   $('#eTitle').textContent=a.nom;$('#eDate').textContent=`${fmt(s,{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · ${dj==='M'?'matin':'après-midi'}${FER[s]?' · '+FER[s]:''}`;
-  $('#eSub').innerHTML=`<span class="ehpl">Lieu habituel : <b>${esc(a.lieu)}</b></span>`+(p?`<span class="ehpl">Horaire type : <b>${esc(p==='I'?INACT()+' (temps partiel)':p)}</b></span>`:'')+(canW?'':'<span class="ehpl">Lecture seule</span>');
+  $('#eSub').innerHTML=`<span class="ehpl">Lieu habituel : <b>${lieuIco(a.lieu)}${esc(a.lieu)}</b></span>`+(p?`<span class="ehpl">Horaire type : <b>${esc(p==='I'?INACT()+' (temps partiel)':p)}</b></span>`:'')+(canW?'':'<span class="ehpl">Lecture seule</span>');
   const cur=c?.l||'',L=(cfg.lieux||[]).filter(l=>pl||l.nom!==a.lieu);
   const opt=(v,t,sw)=>`<label class="elp"><input type="radio" name="eLq" value="${esc(v)}" ${cur===v?'checked':''}><span>${sw?`<i style="background:${sw}"></i>`:''}${t}</span></label>`;
-  $('#eLq').innerHTML=opt('',pl?`Selon l'horaire type <b>(${esc(pl)})</b>`:`Lieu habituel <b>(${esc(a.lieu)})</b>`,'')+L.map(l=>opt(l.nom,esc(l.nom),lieuBg(l.nom))).join('');
+  $('#eLq').innerHTML=opt('',pl?`Selon l'horaire type <b>(${lieuIco(pl)}${esc(pl)})</b>`:`Lieu habituel <b>(${lieuIco(a.lieu)}${esc(a.lieu)})</b>`,'')+L.map(l=>opt(l.nom,lieuIco(l.nom)+esc(l.nom),lieuBg(l.nom))).join('');
   if(!$('#eLq').querySelector('input:checked'))$('#eLq').querySelector('input').checked=true;
   $('#eLieu').value=$('#eLq').querySelector('input:checked').value;
   $('#eXw').hidden=!p;$('#eX').checked=!!c?.x;$('#eXh').textContent=p==='I'?'(l\'agent travaille exceptionnellement ; encoder une activité suffit aussi)':'(l\'agent reste à son lieu habituel)';
@@ -2494,7 +2497,7 @@ $('#scrim').addEventListener('click',()=>{document.body.classList.remove('side-o
 matchMedia('(max-width:820px)').addEventListener('change',()=>{if(route==='equipe'||route==='aide')body()});
 ui.hr=null;
 const ch=(code,txt)=>`<span class="chip" style="background:${bg(code)}">${esc(txt||code)}</span>`;
-const lieuEx=l=>`<span class="lieu" style="background:${lieuBg(l)}">${esc(l)}</span>`;
+const lieuEx=l=>`<span class="lieu" style="background:${lieuBg(l)}">${lieuIco(l)}${esc(l)}</span>`;
 const TAGC={lecteur:'#68c8f1',encodeur:'#5fc59e',admin:'#f39008'};
 const tag=r=>`<span class="tag" style="background:${TAGC[r]}">${r==='lecteur'?'Tout le monde':r==='encodeur'?'Contributeurs et administrateurs':'Administrateurs'}</span>`;
 V.aide=()=>{

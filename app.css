@@ -1032,3 +1032,4 @@ body.isdemo dialog[open]::before{content:"DEMO · entraînement : rien n'est enr
 @media (max-width:820px){.demobar{top:60px;padding:6px 10px;flex-wrap:nowrap;gap:8px}.demobar .dml{display:none}.demobar .dmt{font-size:13px}.demobar .btn{min-height:40px;padding:4px 10px}.demobot{bottom:76px}}
 @media print{.demowm{position:fixed;opacity:.12;-webkit-print-color-adjust:exact;print-color-adjust:exact}.demobar{position:static;display:flex!important}.demobot{display:none}}
 .demobar .btn{background:#fff;color:#14233a;border-color:#c26f00}.demobar .btn.pri{background:#14233a;color:#fff;border-color:#14233a}.demobar .btn:hover{filter:brightness(.95)}
+.lico{display:inline-block;vertical-align:-1px;margin-right:3px;flex:none}.lieu .lico{width:11px;height:11px}
