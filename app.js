@@ -623,13 +623,25 @@ function brushHtml(){const b=PZ.brush;
   if(b.t==='erase')return `<span class="bz er">${svg('<path d="M20 20H8l-5-5 10-10 8 8-5 5"/><path d="M6 11l7 7"/>',18)} Gomme</span><span class="muted">vide les demi-journées</span>`;
   if(b.t==='lieu')return `<span class="lieu bz" style="background:${lieuBg(b.v)}">${esc(b.v)}</span><span class="muted">lieu de la demi-journée</span>`;
   const i=info(b.code);return `<span class="chip bz" style="background:${bg(b.code)}">${esc(b.code)}</span><span class="bl">${esc(i?.lib||'')}${i?.abs?' <span class="muted">(absence)</span>':''}</span>`}
-const FAV_DEF=['EI-ORI1','EI-ORI2','INFO & CONSEIL-P','INFO & CONSEIL-D','ATELIER ORI','AT-ORI SANTE','ORI LIGHT','BACK-OFF','PERM','TEL'];
-const favCodes=()=>(cfg.favoris&&cfg.favoris.length?cfg.favoris:FAV_DEF).filter(c=>(CODE[c]&&!isOff(c))||ABS[c]);
+/* favoris : liste de l'équipe (Paramètres, administrateur) + favoris personnels (étoile dans la palette, sur cet appareil) */
+const FAV_DEF=['PERM','TEL','EI-ORI1-HPE','ACC','ACC TEL','BACK-OFF','INFO & CONSEIL-P','EI-SCOL1','Réunion CDM','EI-ORI2-HPE','DIVERS','ANI.SCOL.']; // les plus utilisées dans le planning 2026
+const favOk=c=>(CODE[c]&&!isOff(c))||ABS[c];
+const favTeam=()=>(Array.isArray(cfg.favoris)?cfg.favoris:FAV_DEF).filter(favOk);
+const MYFK=()=>'cdm-myfav:'+(me.email||'');
+let MYFAV=null;const myFav=()=>{if(!MYFAV){try{MYFAV=JSON.parse(localStorage.getItem(MYFK())||'[]')}catch{MYFAV=[]}}return MYFAV};
+function myFavToggle(c){const L=myFav(),i=L.indexOf(c);if(i>=0)L.splice(i,1);else L.push(c);try{localStorage.setItem(MYFK(),JSON.stringify(L))}catch{}return i<0}
+const favMine=()=>{const T=new Set(favTeam());return myFav().filter(c=>favOk(c)&&!T.has(c))};
+const favCodes=()=>[...favTeam(),...favMine()];
+const isFav=c=>favTeam().includes(c)||myFav().includes(c);
+const starSvg=on=>svg('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"'+(on?' fill="currentColor"':'')+'/>',15);
+function favBlock(){const T=favTeam(),M=favMine(),n=T.length;
+  const b=(c,i)=>`<button type="button" class="pk${PZ.brush?.t==='code'&&PZ.brush.code===c?' on':''}${i>=n?' pmine':''}" data-pb="code|${esc(c)}" title="${esc(info(c)?.lib||'')}${i>=n?' · mon favori':''}${i<9?' · touche '+(i+1):''}"><span class="chip" style="background:${bg(c)};margin:0">${esc(c)}</span>${i<9?`<kbd class="kh">${i+1}</kbd>`:''}</button>`;
+  return `<div class="pt pfh"><span>${starSvg(1)} Favoris</span>${canA?'<a href="#parametres" data-favgo="1" class="pfm">Modifier</a>':''}</div><div class="ptools"><button type="button" class="pk${PZ.brush?.t==='erase'?' on':''}" data-pb="erase|">${svg('<path d="M20 20H8l-5-5 10-10 8 8-5 5"/><path d="M6 11l7 7"/>',16)} Gomme</button>${T.map(b).join('')}</div>${M.length?`<div class="pt pfh2">Mes favoris</div><div class="ptools">${M.map((c,j)=>b(c,n+j)).join('')}</div>`:`<p class="pfhint">Touche l'étoile ${starSvg(0)} à côté d'une activité pour l'ajouter à tes favoris.</p>`}`}
 function palList(){
   const q=norm(PZ.q).trim(),qw=q.split(/\s+/).filter(Boolean),m=c=>{if(!qw.length)return true;const W=norm(c.code+' '+c.lib+' '+(c.fam||'')).split(/[^a-z0-9]+/).filter(Boolean);return qw.every(x=>W.some(y=>y.startsWith(x)))};
   const on=(t,v)=>PZ.brush&&PZ.brush.t===t&&(PZ.brush.code===v||PZ.brush.v===v)?' on':'';
   const one=ui.q.length===1?ui.q[0]:null;
-  const pc=c=>`<button type="button" class="pk${on('code',c.code)}${one&&!canDo(one,c.code)?' na':''}" data-pb="code|${esc(c.code)}" title="${esc(c.lib)}"><span class="chip" style="background:${bg(c.code)}">${esc(c.code)}</span><span class="pl">${esc(c.lib)}</span></button>`;
+  const pc=c=>{const t=favTeam().includes(c.code),f=t||myFav().includes(c.code);return `<div class="pkw"><button type="button" class="pk${on('code',c.code)}${one&&!canDo(one,c.code)?' na':''}" data-pb="code|${esc(c.code)}" title="${esc(c.lib)}"><span class="chip" style="background:${bg(c.code)}">${esc(c.code)}</span><span class="pl">${esc(c.lib)}</span></button><button type="button" class="pkst${f?' on':''}" ${t?'disabled':''} data-myfav="${esc(c.code)}" aria-pressed="${f}" aria-label="${t?esc(c.code)+' : favori de l\'équipe':(f?'Retirer '+esc(c.code)+' de mes favoris':'Ajouter '+esc(c.code)+' à mes favoris')}" title="${t?'Favori de l\'équipe (modifiable par un administrateur dans les Paramètres)':f?'Retirer de mes favoris':'Ajouter à mes favoris'}">${starSvg(f)}</button></div>`};
   let h='';PZ.open=PZ.open||{rec:true,lieu:true};
   const LX=(cfg.lieux||[]).filter(l=>!qw.length||qw.every(x=>norm(l.nom+' lieu').split(/[^a-z0-9]+/).some(y=>y.startsWith(x))));
   if(LX.length)h+=`<details class="pgd plieu" data-pgk="lieu" ${q||PZ.open.lieu?'open':''}><summary class="ps">${svg('<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',16)} Lieu<span class="preq">à préciser</span><span class="pgn">${LX.length}</span><span class="pgc">${svg('<path d="M6 9l6 6 6-6"/>',16)}</span></summary><p class="plh">Indique où se trouve l'agent s'il n'est pas à son lieu habituel. Le pinceau « lieu » change seulement le lieu de la demi-journée, sans toucher aux activités.</p><div class="ptools plx">${LX.map(l=>`<button type="button" class="pk${on('lieu',l.nom)}" data-pb="lieu|${esc(l.nom)}"><span class="lieu" style="background:${lieuBg(l.nom)}">${esc(l.nom)}</span></button>`).join('')}</div></details>`;
@@ -643,6 +655,10 @@ function palList(){
   if(h&&!q)h=`<div class="pgtools"><button type="button" data-pgall="1">Tout déplier</button><button type="button" data-pgall="0">Tout replier</button></div>`+h;
   return h||'<p class="muted" style="padding:8px">Aucun code ne correspond.</p>';
 }
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-myfav]');if(!b||b.disabled)return;e.preventDefault();const c=b.dataset.myfav,added=myFavToggle(c);
+  const sc=$('#palList')?.scrollTop;const pl=$('#palList');if(pl){pl.innerHTML=palList();pl.scrollTop=sc}const pf=$('#pzFav');if(pf)pf.innerHTML=favBlock();
+  document.querySelector(`[data-myfav="${CSS.escape(c)}"]`)?.focus();pzMsg?.(added?`« ${c} » ajouté à tes favoris.`:`« ${c} » retiré de tes favoris.`)});
+document.addEventListener('click',e=>{const a=e.target.closest?.('[data-favgo]');if(!a)return;e.preventDefault();ui.psOpen=ui.psOpen||{};ui.psOpen.activites=true;ui.favFocus=true;location.hash='parametres'});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details.pgd')&&!norm(PZ.q||'').trim()){PZ.open=PZ.open||{};PZ.open[d.dataset.pgk]=d.open}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pgall]');if(!b)return;const o=b.dataset.pgall==='1';PZ.open=PZ.open||{};document.querySelectorAll('details.pgd').forEach(d=>{d.open=o;PZ.open[d.dataset.pgk]=o})});
 function pzGrid(){
@@ -664,7 +680,7 @@ V.encoder=()=>{
     <div class="pbrush"><div class="pbh"><span class="pt">Pinceau</span><div id="pzBrush" class="pbv">${brushHtml()}</div></div>
      <input id="pzInfo" class="pinf2" value="${esc(PZ.info)}" placeholder="Info facultative : salle, partenaire…" aria-label="Info ajoutée (facultatif)" autocomplete="off">
      <div class="seg2" role="group" aria-label="Mode"><button type="button" data-pzm="add" class="${PZ.mode==='add'?'on':''}" title="Ajoute l'activité à ce qui est déjà dans la case">Ajouter</button><button type="button" data-pzm="rep" class="${PZ.mode==='rep'?'on':''}" title="Remplace tout le contenu de la case">Remplacer</button></div></div>
-    <div class="pfav"><div class="pt">Activités fréquentes</div><div class="ptools"><button type="button" class="pk${PZ.brush?.t==='erase'?' on':''}" data-pb="erase|">${svg('<path d="M20 20H8l-5-5 10-10 8 8-5 5"/><path d="M6 11l7 7"/>',16)} Gomme</button>${favCodes().map((c,i)=>`<button type="button" class="pk${PZ.brush?.t==='code'&&PZ.brush.code===c?' on':''}" data-pb="code|${esc(c)}" title="${esc(info(c)?.lib||'')}${i<9?' · touche '+(i+1):''}"><span class="chip" style="background:${bg(c)};margin:0">${esc(c)}</span>${i<9?`<kbd class="kh">${i+1}</kbd>`:''}</button>`).join('')}</div></div>
+    <div class="pfav" id="pzFav">${favBlock()}</div>
     <div id="palList" class="plist">${palList()}</div>
   </aside>
   <section class="pmain">
@@ -1807,6 +1823,23 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.closest?.('#actBox
 document.addEventListener('click',e=>{const x=e.target.closest?.('#actB [data-actfam]');if(!x)return;e.preventDefault();e.stopPropagation();
   const f=x.dataset.actfam,L=(draft.codes||[]).filter(c=>c.fam===f),no=new Set(draft.agents[actI].no||[]),all=L.every(c=>!no.has(c.code));
   L.forEach(c=>actSet(c.code,!all));const op=[...document.querySelectorAll('#actB details')].map(d=>d.open);actRender();document.querySelectorAll('#actB details').forEach((d,i)=>d.open=op[i])},true);
+/* favoris de l'équipe (Paramètres) */
+const fvList=()=>Array.isArray(draft.favoris)?draft.favoris:[...FAV_DEF];
+const fvKnown=c=>(draft.codes||[]).some(x=>x.code===c)||(draft.absences||[]).some(a=>a.nom===c);
+function favEdInner(){const L=fvList(),dis=canA?'':'disabled';
+  return `<ol class="fvl">${L.map((c,i)=>{const k=fvKnown(c),o=(draft.codes||[]).find(x=>x.code===c);return `<li class="fvi${k&&o?.actif!==false?'':' fvbad'}"><span class="fvn">${i+1}</span><span class="chip" style="background:${bg(c)}">${esc(c)}</span><span class="pl">${esc(o?.lib||(k?'Absence':'code inconnu'))}${o?.actif===false?' · inactive':''}</span><span class="fvb"><button type="button" class="btn sm" data-fvmv="${i}|-1" ${i&&canA?'':'disabled'} aria-label="Monter ${esc(c)}">↑</button><button type="button" class="btn sm" data-fvmv="${i}|1" ${i<L.length-1&&canA?'':'disabled'} aria-label="Descendre ${esc(c)}">↓</button><button type="button" class="btn sm" data-fvdel="${i}" ${dis} aria-label="Retirer ${esc(c)} des favoris">✕</button></span></li>`}).join('')||'<li class="muted">Aucun favori : le bloc « Favoris » de la palette ne montrera que la gomme et les favoris personnels.</li>'}</ol>
+  <div class="fvadd"><input class="cb" id="fvIn" data-nofav="1" role="combobox" aria-autocomplete="list" placeholder="Ajouter une activité : tape quelques lettres…" aria-label="Activité à ajouter aux favoris de l'équipe" autocomplete="off" ${dis}><button type="button" class="btn sm" id="fvAddGo" ${dis}>+ Ajouter</button><button type="button" class="btn sm" id="fvDef" ${dis} title="${esc(FAV_DEF.join(', '))}">Revenir à la liste conseillée</button></div>`}
+function favEditor(){return `<p class="muted psh">Ces activités sont en tête de la palette d'encodage (touches 1 à 9 pour les neuf premières) et en tête des listes de codes, pour tous les contributeurs et administrateurs. La liste conseillée reprend les 12 activités les plus encodées en 2026. Chacun peut aussi ajouter ses propres favoris avec l'étoile, dans la palette.</p><div id="fvEd">${favEdInner()}</div>`}
+function fvSet(L){draft.favoris=L;const el=$('#fvEd');if(el)el.innerHTML=favEdInner();pDirtySoon()}
+document.addEventListener('click',e=>{if(route!=='parametres'||!canA)return;const t=e.target.closest?.('[data-fvmv],[data-fvdel],#fvAddGo,#fvDef');if(!t)return;const L=[...fvList()];
+  if(t.dataset.fvmv){const [i,d]=t.dataset.fvmv.split('|').map(Number);[L[i],L[i+d]]=[L[i+d],L[i]];fvSet(L);document.querySelector(`[data-fvmv="${i+d}|${d}"]`)?.focus();return}
+  if(t.dataset.fvdel){L.splice(+t.dataset.fvdel,1);fvSet(L);return}
+  if(t.id==='fvDef'){fvSet([...FAV_DEF]);return}
+  const inp=$('#fvIn'),c=inp.value.trim(),r=$('#pRes');if(!c)return inp.focus();
+  if(!fvKnown(c)){if(r)r.textContent=`Favoris : « ${c} » n'est pas une activité connue. Choisis-la dans la liste.`;return}
+  if(L.includes(c)){if(r)r.textContent=`« ${c} » est déjà dans les favoris.`;return}
+  L.push(c);fvSet(L);if(r)r.textContent='';setTimeout(()=>$('#fvIn')?.focus(),0)});
+document.addEventListener('keydown',e=>{if(e.target.id==='fvIn'&&e.key==='Enter'&&!$('#cbPop')){e.preventDefault();$('#fvAddGo')?.click()}});
 V.parametres=()=>{
   if(!draft)draft=JSON.parse(JSON.stringify(cfg));
   const tbl=(t,o={})=>{const d=TB[t],list=draft[t]||[];
@@ -1816,7 +1849,7 @@ V.parametres=()=>{
   const nA=(draft.agents||[]).filter(a=>a.actif!==false).length;
   const S=[
    {k:'agents',t:'Agents',c:'#3fa9dc',i:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c3 0 5 2 5 5"/>',d:'Prénom, compte, lieu habituel, horaire type, activités attribuées, congés',n:`${nA} actif(s)`,x:agEditor()},
-   {k:'activites',t:'Activités et familles',c:'#a58cc4',i:'<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/>',d:'Codes, libellés, familles, objectifs annuels',n:`${(draft.codes||[]).filter(c=>c.actif!==false).length} actives${(draft.codes||[]).some(c=>c.actif===false)?` · ${(draft.codes||[]).filter(c=>c.actif===false).length} inactive(s)`:''}`,x:sub('Activités',tbl('codes',{filter:'Filtrer : code, libellé, famille'}))+sub('Familles et objectifs',tbl('familles'))},
+   {k:'activites',t:'Activités et familles',c:'#a58cc4',i:'<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/>',d:'Codes, libellés, familles, objectifs annuels, favoris de l\'équipe',n:`${(draft.codes||[]).filter(c=>c.actif!==false).length} actives${(draft.codes||[]).some(c=>c.actif===false)?` · ${(draft.codes||[]).filter(c=>c.actif===false).length} inactive(s)`:''}`,x:sub('Activités',tbl('codes',{filter:'Filtrer : code, libellé, famille'}))+sub('Familles et objectifs',tbl('familles'))+`<div id="fvSec">${sub('Favoris de l\'équipe',favEditor())}</div>`},
    {k:'lieux',t:'Lieux et absences',c:'#5fc59e',i:'<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',d:'Lieux de travail, motifs d\'absence et leurs couleurs',n:`${(draft.lieux||[]).length} lieux · ${(draft.absences||[]).length} absences`,x:`<div class="ps2">${sub('Lieux',tbl('lieux'))}<div>${sub('Absences',tbl('absences'))}</div></div>`},
    {k:'cal',t:'Année et jours fériés',c:'#f39008',i:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',d:'Année du planning, jours fériés et fermetures',n:`${draft.annee} · ${(draft.feries||[]).length} jours`,x:`<div class="psyr"><label>Année du planning <input type="number" data-t="annee" value="${draft.annee}" style="width:110px" ${canA?'':'disabled'}></label><span class="muted">Nouvelle année : change l'année, puis mets à jour les fériés. Le planning de l'année précédente reste enregistré.</span></div>`+sub('Jours fériés et fermetures',tbl('feries',{nohelp:1}))},
    {k:'rappels',t:'Rappels de l\'équipe',c:'#d4508b',i:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',d:'Anniversaires et dates à ne pas oublier pour des personnes hors planning (responsable, partenaires…)',n:`${(draft.rappels||[]).length} rappel(s)`,x:tbl('rappels',{nohelp:1})+`<p class="muted psh" style="margin-top:8px">Le jour venu (ou quelques jours avant, selon le choix), un bandeau le rappelle à tous à la connexion, et le rappel apparaît dans « Ma journée ». Pour un anniversaire, seuls le jour et le mois sont gardés. Pour les agents du planning, l'anniversaire se met plutôt dans leur fiche (Agents).</p>`},
@@ -1833,7 +1866,7 @@ V.parametres=()=>{
    <button class="btn pri" id="pSave" ${canA?'':'disabled'}>Enregistrer les paramètres</button><button class="btn" id="pReset" ${canA?'':'disabled'}>Annuler les changements</button><span id="pDirty" class="pdirty" hidden>● Modifications non enregistrées</span><span id="pRes" class="muted" aria-live="polite"></span></div>`,`<p class="sdlt">Aller à la section</p><nav class="psnav psv" aria-label="Sections des paramètres">${S.map(x=>`<button type="button" data-psgo="${x.k}" style="--pc:${x.c}"><span class="psdot"></span><span class="psvt">${x.t}${x.n?`<small>${esc(x.n)}</small>`:''}</span></button>`).join('')}</nav><div class="psvall"><button type="button" class="btn sm" data-psall="1">Tout déplier</button><button type="button" class="btn sm" data-psall="0">Tout replier</button></div>`,'Sections')}`;
 };
 /* aide à la navigation dans les paramètres */
-const PSK={agents:['agents','modeles'],activites:['codes','familles'],lieux:['lieux','absences'],cal:['annee','feries'],rappels:['rappels'],couv:['couv']};
+const PSK={agents:['agents','modeles'],activites:['codes','familles','favoris'],lieux:['lieux','absences'],cal:['annee','feries'],rappels:['rappels'],couv:['couv']};
 function pDirtyUpd(){if(route!=='parametres'||!draft||!cfg)return;let any=false;
   for(const [k,keys] of Object.entries(PSK)){const d=keys.some(x=>JSON.stringify(draft[x]??null)!==JSON.stringify(cfg[x]??null));any=any||d;document.querySelector(`details.pset[data-ps="${k}"]`)?.classList.toggle('dirty',d)}
   const el=$('#pDirty');if(el)el.hidden=!any}
@@ -1900,6 +1933,7 @@ async function xRead(file){
     if(cfg.couv&&!out.couv)out.couv=cfg.couv;
     if(cfg.modeles&&!out.modeles)out.modeles=cfg.modeles;
     if(cfg.besoins&&!out.besoins)out.besoins=cfg.besoins;
+    for(const k of ['rappels','favoris'])if(cfg[k]&&!out[k])out[k]=cfg[k];
     const byName={};out.agents.forEach(a=>byName[a.nom]=a);
     const h=D[0].map(x=>String(x||''));const ix=n=>h.indexOf(n);
     const [iD,iA,iJ,iL,iC,iR,iI]=['Date','Agent','Demi-journée','Lieu','Code','Rang','Info'].map(ix);
@@ -2011,6 +2045,7 @@ function cbOpen(inp){
   const q=norm(inp.value).split(/\s+/).filter(Boolean);
   const exact=CB.some(o=>o.v===inp.value);
   cbList=CB.filter(o=>exact||!q.length||q.every(w=>norm(o.v+' '+o.l+' '+o.f).includes(w)));
+  if(!q.length&&!exact&&!inp.dataset.nofav){const F=favCodes().map(c=>CB.find(o=>o.v===c)).filter(Boolean).map(o=>({...o,f:'★ Favoris'}));cbList=[...F,...cbList]}
   if(exact)cbSel=cbList.findIndex(o=>o.v===inp.value);
   cbSel=Math.max(0,Math.min(cbSel,cbList.length-1));
   let last='',h='';
@@ -2433,7 +2468,7 @@ V.aide=()=>{
    <p>Au-dessus de la grille d'encodage, l'encadré <b>À vérifier</b> liste, pour la période et les agents affichés : les permanences <b>en dessous du minimum</b> ou <b>sans personne</b>, un agent <b>en TAD</b> avec une permanence sur place, une activité posée sur une demi-journée <b>non prestée</b> (temps partiel). Touche-le pour déplier la liste.</p></section>
   <section><h3>Historique ${tag('encodeur')}</h3>
    <p>Le menu <b>Historique</b> montre chaque modification : <b>qui</b>, <b>quand</b>, l'agent et les demi-journées <b>avant → après</b>. Filtre par agent, par personne ou par période. « <b>↶ Rétablir</b> » remet les demi-journées comme avant ce changement, sauf celles modifiées depuis (elles sont laissées telles quelles). Une fenêtre demande toujours de confirmer et permet de <b>décocher les demi-journées</b> à ne pas rétablir. Pour annuler plusieurs modifications d'un coup (des essais, par exemple), coche-les dans la liste puis « <b>Rétablir la sélection</b> ». Le rétablissement est lui-même noté dans l'historique.</p>
-   <p><b>Raccourcis d'encodage</b> : <kbd>1</kbd>…<kbd>9</kbd> choisissent les activités fréquentes (le petit chiffre sur chaque bouton), <kbd>0</kbd> ou <kbd>G</kbd> la gomme, <kbd>A</kbd>/<kbd>R</kbd> Ajouter/Remplacer, <kbd>Ctrl</kbd>+<kbd>Z</kbd> annule.</p></section>
+   <p><b>Raccourcis d'encodage</b> : <kbd>1</kbd>…<kbd>9</kbd> choisissent les favoris (le petit chiffre sur chaque bouton), <kbd>0</kbd> ou <kbd>G</kbd> la gomme, <kbd>A</kbd>/<kbd>R</kbd> Ajouter/Remplacer, <kbd>Ctrl</kbd>+<kbd>Z</kbd> annule.</p></section>
   <section><h3>5. Encoder une demi-journée ${tag('encodeur')}</h3>
    <ol><li>Dans <b>Aujourd'hui</b>, l'<b>Agenda de l'équipe</b> ou l'<b>Agenda par agent</b>, touche la case voulue.</li>
    <li>Dans la fenêtre, touche la ligne 1 : la <b>liste des codes</b> s'ouvre, rangée par famille. Tape quelques lettres pour filtrer (ex. « perm tel », « cong »), puis choisis avec le doigt, la souris ou les flèches + Entrée.</li>
@@ -2448,7 +2483,7 @@ V.aide=()=>{
 
   <section><h3>6. Encoder le planning « au pinceau » ${tag('encodeur')}</h3>
    <p>L'écran <b>Encoder le planning</b> sert à remplir vite le planning de toute l'équipe.</p>
-   <ol><li><b>Choisis le pinceau</b> dans la palette à gauche (les familles — Absences, Entretiens individuels… — se déplient et se replient d'un clic ; « Tout déplier / Tout replier » au-dessus). Les <b>activités fréquentes</b> (entretiens orientation, info & conseil, ateliers ORI, santé et light, back-office, permanences, téléphone) sont en raccourci tout en haut, à côté de la gomme. Le bloc <b>Lieu</b>, encadré en bleu, sert à indiquer où se trouve l'agent quand il n'est pas à son lieu habituel : un code — tape quelques lettres dans « Rechercher une activité » (par exemple « entretien », « tel », « congé ») et choisis dans les propositions, avec la souris ou les flèches puis Entrée — ou prends-le dans « Récents », un <b>lieu</b> (TAD, Mission…) ou la <b>gomme</b>. Ajoute si besoin une info (salle, partenaire…).</li>
+   <ol><li><b>Choisis le pinceau</b> dans la palette à gauche (les familles — Absences, Entretiens individuels… — se déplient et se replient d'un clic ; « Tout déplier / Tout replier » au-dessus). Les <b>Favoris</b> sont en raccourci tout en haut, à côté de la gomme : d'abord ceux de l'équipe (choisis par un administrateur), puis « Mes favoris ». Pour ajouter une activité à tes favoris, touche l'<b>étoile ☆</b> à sa droite dans la palette ; touche-la à nouveau pour la retirer. Tes favoris sont gardés sur cet ordinateur ou ce téléphone. Les favoris apparaissent aussi en tête de la liste des codes quand tu ouvres une case. Le bloc <b>Lieu</b>, encadré en bleu, sert à indiquer où se trouve l'agent quand il n'est pas à son lieu habituel : un code — tape quelques lettres dans « Rechercher une activité » (par exemple « entretien », « tel », « congé ») et choisis dans les propositions, avec la souris ou les flèches puis Entrée — ou prends-le dans « Récents », un <b>lieu</b> (TAD, Mission…) ou la <b>gomme</b>. Ajoute si besoin une info (salle, partenaire…).</li>
    <li><b>Choisis la période</b> : Jour, Semaine ou Mois, avec les flèches ‹ ›. Le menu « Agents » limite la grille à certaines personnes.</li>
    <li><b>Touche les demi-journées</b> à remplir. Avec la souris, <b>maintiens et glisse</b> pour en peindre plusieurs d'un coup.</li>
    <li>Raccourcis : touche une <b>date</b> en haut pour toute l'équipe ce jour-là, « <b>Matin</b> » ou « <b>Ap.-midi</b> » pour toute l'équipe sur cette demi-journée, ou un <b>nom</b> pour cette personne sur toute la période affichée.</li></ol>
@@ -2476,7 +2511,8 @@ V.aide=()=>{
   <section><h3>Se repérer dans les Paramètres ${tag('admin')}</h3>
    <p>Les réglages sont rangés en <b>blocs de couleur</b> qui se déplient d'un clic : <b>Agents</b> (bleu), <b>Activités et familles</b> (violet), <b>Lieux et absences</b> (vert), <b>Année et jours fériés</b> (orange), <b>Couverture minimale</b> (rouge), <b>Accès</b> et <b>Sauvegarde</b>. La colonne de droite ouvre directement un bloc, avec « Tout déplier / Tout replier ». Sur un écran étroit, elle repasse au-dessus. Chaque bloc affiche un résumé (nombre d'agents actifs, de codes…). Dans Agents et Activités, le champ <b>Filtrer</b> retrouve vite une ligne. Un bloc modifié porte l'étiquette orange « <b>modifié</b> » et le bas de page rappelle « Modifications non enregistrées » tant que tu n'as pas cliqué sur <b>Enregistrer les paramètres</b> (les accès, eux, sont enregistrés tout de suite).</p></section>
   <section><h3>Activité active ou inactive ${tag('admin')}</h3>
-   <p>Dans <b>Paramètres → Activités et familles</b>, la colonne <b>Active</b> permet de mettre une activité au repos en cours d'année sans la supprimer : avec « Non », elle reste dans le planning déjà encodé, l'agenda, le tableau de bord et le bilan, mais <b>disparaît des listes d'encodage</b> (palette, activités fréquentes, recherche d'activité, case) et ne peut plus être encodée. Les lignes inactives sont hachurées ; le menu « Toutes / Actives seulement / Inactives seulement » les trie. Remets « Oui » pour la réactiver.</p></section>
+   <p><b>Favoris de l'équipe</b> : en bas de <b>Paramètres → Activités et familles</b>, choisis les activités montrées en tête de la palette et des listes de codes pour tous les contributeurs : « + Ajouter », ↑ ↓ pour l'ordre (les neuf premières ont un raccourci clavier), ✕ pour retirer, puis « Enregistrer les paramètres ». Le lien « Modifier » à côté de « Favoris », dans l'écran Encoder, y mène directement.</p>
+   <p>Dans <b>Paramètres → Activités et familles</b>, la colonne <b>Active</b> permet de mettre une activité au repos en cours d'année sans la supprimer : avec « Non », elle reste dans le planning déjà encodé, l'agenda, le tableau de bord et le bilan, mais <b>disparaît des listes d'encodage</b> (palette, favoris, recherche d'activité, case) et ne peut plus être encodée. Les lignes inactives sont hachurées ; le menu « Toutes / Actives seulement / Inactives seulement » les trie. Remets « Oui » pour la réactiver.</p></section>
   <section><h3>Planification assistée ${tag('admin')}</h3>
    <ol><li>Menu <b>Planification assistée</b>, bloc « <b>1. Mes besoins</b> » : « + Ajouter un besoin », puis choisis l'<b>activité</b>, la <b>période</b> (du … au …), la <b>quantité</b> (par semaine ou au total), le <b>moment</b> (indifférent, matin, après-midi), les <b>jours</b> possibles et, si besoin, une info (salle, groupe…). Les besoins sont enregistrés automatiquement et restent pour la prochaine fois.</li>
    <li><b>Atelier en plusieurs séances</b> (« + Atelier en plusieurs séances ») : l'app pose les questions une à une — quelle activité ; combien de personnes et de demi-journées ; matin ou après-midi ; dates déjà fixées (tu les ajoutes) ou à trouver dans une période (jours possibles, jours qui se suivent ou non) ; toujours les mêmes personnes ou pas ; une 2<sup>e</sup> activité à prévoir (ex. entretien de suivi : combien, quel moment, entre combien de jours après la dernière séance, par les mêmes personnes ou non). Exemple : atelier ORI santé = 3 matinées qui se suivent, 2 agents (les mêmes), puis un entretien de suivi un autre jour par ces 2 agents. L'app cherche une équipe disponible sur <b>toutes</b> les séances (et le suivi) ; tu peux remplacer une personne par une autre disponible. Une fois inscrit, le besoin affiche « ✓ Planifié » (« Replanifier » pour en refaire un).</li>
@@ -2557,7 +2593,7 @@ function render(full){
   if(rt==='parametres'){loadAcc();pDirtySoon();agMount()}
   bnav(rt);prefSave();
 }
-const body=()=>{if(cfg&&$('#body')){$('#body').innerHTML=V[route]();if(route==='parametres'){loadAcc();pDirtySoon();agMount()}itApply();chgApply()}};
+const body=()=>{if(cfg&&$('#body')){$('#body').innerHTML=V[route]();if(route==='parametres'){loadAcc();pDirtySoon();agMount();if(ui.favFocus){ui.favFocus=false;setTimeout(()=>$('#fvSec')?.scrollIntoView({block:'start'}),60)}}itApply();chgApply()}};
 let rq=0;function schedule(){cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{build();render(false)})}
 function flash(t,bad){const s=$('#status');t=humanErr(t);s.textContent=t;s.classList.toggle('err',!!bad);clearTimeout(flash.t);flash.t=setTimeout(status,4000);if(bad)alertShow('err',t,{auto:9000})}
 /* ---------- messages d'erreur visibles ---------- */
