@@ -13,7 +13,7 @@
 <script src="vendor/supabase-2.119.2.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=3a31e33b2a">
+<link rel="stylesheet" href="app.css?v=39b21fe74c">
 </head>
 <body>
 <a class="skip" href="#view" id="skipLink">Aller au contenu</a>
@@ -81,18 +81,6 @@
 </tbody></table><div class="dact"><span></span><button type="button" class="btn pri" id="kbClose">Fermer</button></div></div></dialog>
 <div id="tour" class="tour" hidden><div class="tspot"></div><div class="tbub" role="dialog" aria-live="polite"><p class="tstep"></p><h4></h4><p class="ttxt"></p><div class="tact"><button type="button" class="btn" id="tSkip">Passer</button><span></span><button type="button" class="btn" id="tPrev">Précédent</button><button type="button" class="btn pri" id="tNext">Suivant</button></div></div></div>
 <nav id="bnav" class="bnav" aria-label="Navigation rapide"></nav>
-<dialog id="remDlg" class="remd" aria-labelledby="remT"><div class="remw">
-<div class="remh"><h3 id="remT">Absence imprévue et remplacements</h3><button type="button" class="btn" id="remX" aria-label="Fermer">✕</button></div>
-<p class="muted rems">Indique l'absence : l'app retrouve les activités prévues pendant cette période et propose qui peut les reprendre.</p>
-<div class="remf">
- <label>Agent absent<select id="remAg"></select></label>
- <label>Du<span class="remdt"><input type="date" id="remD1" data-rng="s"><select id="remM1"><option value="M">matin</option><option value="A">après-midi</option></select></span></label>
- <label>Au<span class="remdt"><input type="date" id="remD2" data-rng="e"><select id="remM2"><option value="M">matin</option><option value="A" selected>après-midi</option></select></span></label>
- <label>Motif<select id="remMot"></select></label>
-</div>
-<div id="remBody" class="remb"></div>
-<div class="remft"><div id="remSum" class="icprev"></div><label class="icc"><input type="checkbox" id="remKeep" checked> Noter les activités prévues dans l'info de l'absence</label><button type="button" class="btn pri" id="remGo">Appliquer</button></div>
-</div></dialog>
 <dialog id="pwDlg"><form id="pwForm" style="padding:18px;display:grid;gap:10px"><h3>Changer mon mot de passe</h3>
 <label class="muted" style="display:grid;gap:4px;font-size:13px">Nouveau mot de passe (8 caractères minimum)<input type="password" id="pw1" autocomplete="new-password" minlength="8" required></label>
 <label class="muted" style="display:grid;gap:4px;font-size:13px">Confirmer<input type="password" id="pw2" autocomplete="new-password" minlength="8" required></label>
@@ -124,6 +112,6 @@
   </form>
 </dialog>
 
-<script src="app.js?v=ed04d8a8d2"></script>
+<script src="app.js?v=05fa60319a"></script>
 </body>
 </html>

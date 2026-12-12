@@ -5,9 +5,9 @@ const GRP={E:['#dccfee','Entretiens'],C:['#c3ebd9','Collectif'],P:['#fcd3d5','Ac
 const MOIS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 const MC=['janv','févr','mars','avr','mai','juin','juil','août','sept','oct','nov','déc'];
 const JOURS=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
-const ROUTES=[['majournee','Ma journée'],['aujourdhui',"Aujourd'hui"],['equipe',"Agenda de l'équipe"],['agenda','Agenda par agent'],['accueil','Accueil · dispatch'],['tableau','Tableau de bord'],['bilan','Bilan'],['encoder','Encoder le planning'],['planif','Planification assistée'],['historique','Historique'],['parametres','Paramètres'],['aide','Aide']];
+const ROUTES=[['majournee','Ma journée'],['aujourdhui',"Aujourd'hui"],['equipe',"Agenda de l'équipe"],['agenda','Agenda par agent'],['accueil','Accueil · dispatch'],['tableau','Tableau de bord'],['bilan','Bilan'],['encoder','Encoder le planning'],['remplacements','Remplacements'],['planif','Planification assistée'],['historique','Historique'],['parametres','Paramètres'],['aide','Aide']];
 const narrow=()=>matchMedia('(max-width:820px)').matches;
-const ICO={planif:'<path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8l1.4 1.4M17.8 6.2l1.4-1.4M12.2 6.2l-1.4-1.4M3 21l9-9"/>',historique:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',majournee:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',accueil:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M19 20a4 4 0 0 1-4 3h-2"/>',equipe:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.6-3.3 3-5 6-5s5.4 1.7 6 5M14.5 14.5c.8-.4 1.6-.5 2.5-.5 2.3 0 4 1.4 4.5 4"/>',agenda:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><circle cx="12" cy="14.5" r="2"/><path d="M8.5 19.5c.8-1.6 2-2.3 3.5-2.3s2.7.7 3.5 2.3"/>',aujourdhui:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',semaine:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 14h10"/>',mois:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h1M11 13h1M15 13h1M7 17h1M11 17h1M15 17h1"/>',encoder:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/>',tableau:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',bilan:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',parametres:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',aide:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>'};
+const ICO={remplacements:'<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',planif:'<path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8l1.4 1.4M17.8 6.2l1.4-1.4M12.2 6.2l-1.4-1.4M3 21l9-9"/>',historique:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',majournee:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',accueil:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M19 20a4 4 0 0 1-4 3h-2"/>',equipe:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.6-3.3 3-5 6-5s5.4 1.7 6 5M14.5 14.5c.8-.4 1.6-.5 2.5-.5 2.3 0 4 1.4 4.5 4"/>',agenda:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><circle cx="12" cy="14.5" r="2"/><path d="M8.5 19.5c.8-1.6 2-2.3 3.5-2.3s2.7.7 3.5 2.3"/>',aujourdhui:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',semaine:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 14h10"/>',mois:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h1M11 13h1M15 13h1M7 17h1M11 17h1M15 17h1"/>',encoder:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/>',tableau:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',bilan:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',parametres:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',aide:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>'};
 const DJP={M:'<path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 9V2M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M8 5l4-3 4 3"/>',A:'<path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 2v7M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M16 6l-4 3-4-3"/>'};
 const dji=(dj,w=15)=>`<svg class="dji dji-${dj}" viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DJP[dj]}</svg>`;
 const svg=(d,w=20)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -330,7 +330,7 @@ V.aujourdhui=()=>{
 };
 V.aujourdhui.ctl=()=>`<h2>${esc(fmt(ui.day,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</h2>
   <div class="grp"><button class="btn" data-go="day:-1" aria-label="Jour précédent">‹</button>${dnb('day')}<button class="btn" data-go="day:1" aria-label="Jour suivant">›</button></div>
-  ${search()}${canW?`<button type="button" class="btn rmb" data-rem="">${svg('<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',16)} Absence imprévue</button>`:''}`;
+  ${search()}${canW?`<button type="button" class="btn rmb" data-rem="">${svg('<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',16)} Remplacements</button>`:''}`;
 
 V.semaine=()=>{
   const days=[0,1,2,3,4].map(i=>addD(ui.week,i));
@@ -473,7 +473,7 @@ V.accueil=()=>{const s=ui.day;
   return emptyNote()+`<div class="dtools"><button type="button" class="btn" data-dall="1">Tout déplier</button><button type="button" class="btn" data-dall="0">Tout replier</button><span class="muted">Touche un intitulé pour voir le détail.</span></div><div class="dgrid">${dHalf(s,'M')}${dHalf(s,'A')}</div>`};
 V.accueil.ctl=()=>`<h2>${esc(fmt(ui.day,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</h2>
   <div class="grp"><button class="btn" data-go="day:-1" aria-label="Jour précédent">‹</button>${dnb('day')}<button class="btn" data-go="day:1" aria-label="Jour suivant">›</button></div>
-  ${search()}${canW?`<button type="button" class="btn rmb" data-rem="">${svg('<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',16)} Absence imprévue</button>`:''}`;
+  ${search()}${canW?`<button type="button" class="btn rmb" data-rem="">${svg('<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',16)} Remplacements</button>`:''}`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dag]');if(!b)return;ui.ag.id=b.dataset.dag;ui.ag.mode='w';ui.ag.week=monday(ui.day);location.hash='agenda'});
 
 /* ---------- agenda de l'équipe (semaine / mois) ---------- */
@@ -561,7 +561,7 @@ V.agenda.ctl=()=>{const g=agState(),a=AG[g.id];
   <div class="grp"><button class="btn${g.mode==='w'?' pri':''}" data-agmode="w">Semaine</button><button class="btn${g.mode==='m'?' pri':''}" data-agmode="m">Mois</button></div>
   <div class="grp"><button class="btn" data-agnav="-1" aria-label="Précédent">‹</button>${dnb('ag')}<button class="btn" data-agnav="1" aria-label="Suivant">›</button></div>
   <label>Agent<select id="agSel">${agents().map(x=>`<option value="${esc(x.id)}" ${x.id===g.id?'selected':''}>${esc(x.nom)}</option>`).join('')}</select></label>
-  <button class="btn" id="agPrint" type="button">Imprimer</button>${canW?`<button type="button" class="btn rmb" data-rem="${esc(g.id)}">${svg('<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',16)} Absence imprévue</button>`:''}
+  <button class="btn" id="agPrint" type="button">Imprimer</button>${canW?`<button type="button" class="btn rmb" data-rem="${esc(g.id)}">${svg('<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',16)} Remplacements</button>`:''}
   <button class="btn" type="button" data-ics="${esc(g.id||'')}" title="Télécharger ce planning pour Outlook">${svg('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',16)} Outlook</button>`};
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-agmode],[data-agnav],[data-agweek],[data-agc],#agPrint');if(!t)return;const g=ui.ag;
@@ -692,7 +692,7 @@ V.encoder=()=>{
     <div class="ptop"><div class="grp">${seg('d','Jour')}${seg('w','Semaine')}${seg('m','Mois')}</div>
      <div class="grp"><button class="btn" data-pzn="-1" aria-label="Précédent">‹</button>${dnb('pz')}<button class="btn" data-pzn="1" aria-label="Suivant">›</button></div>
      <b class="ptt">${esc(pzTitle())}</b>${agPick('q','Agents')}
-     ${canW?`<button type="button" class="btn rmb" data-rem="">${svg('<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',16)} Absence imprévue</button>`:''}<button type="button" class="btn" id="pzUndo" ${PZ.undo.length?'':'disabled'}>${svg('<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',16)} Annuler</button></div>
+     ${canW?`<button type="button" class="btn rmb" data-rem="">${svg('<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',16)} Remplacements</button>`:''}<button type="button" class="btn" id="pzUndo" ${PZ.undo.length?'':'disabled'}>${svg('<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',16)} Annuler</button></div>
     <div id="pzMsg" class="pmsg" aria-live="polite">${esc(PZ.msg)||'Touche une case pour appliquer le pinceau · glisse avec la souris pour en peindre plusieurs · touche un jour, « Matin »/« Ap.-midi » ou un nom pour toute la ligne ou la colonne.'}</div>
     <div id="pzAl">${pzAlertsHtml()}</div>
     <div class="wrap pwrap" id="pgrid" style="--bc:${PZ.brush?.t==='code'?bg(PZ.brush.code):PZ.brush?.t==='lieu'?lieuBg(PZ.brush.v):'#f39008'}">${pzGrid()}</div>
@@ -754,7 +754,7 @@ new MutationObserver(stickSoon).observe(document.getElementById('body')||documen
 /* ---------- préférences mémorisées ---------- */
 const PREF=(()=>{try{return JSON.parse(localStorage.getItem('cdm-pref')||'{}')}catch{return {}}})();
 const savePref=()=>{try{localStorage.setItem('cdm-pref',JSON.stringify(PREF))}catch{}};
-const visR=k=>k==='parametres'||k==='planif'?canA:k==='encoder'||k==='historique'?canW:true;
+const visR=k=>k==='parametres'||k==='planif'?canA:k==='encoder'||k==='historique'||k==='remplacements'?canW:true;
 let prefDone=false;
 function prefLoad(){if(prefDone||!cfg)return;prefDone=true;
   if(PREF.eq)ui.eq=PREF.eq;if(PREF.agMode)ui.ag.mode=PREF.agMode;if(PREF.agId&&AG[PREF.agId])ui.ag.id=PREF.agId;
@@ -984,6 +984,7 @@ function tourSteps(){const S=[
   {sel:'#qsBtn',t:'Recherche rapide',x:'Tape un nom, un code (TEL, EI-ORI1…), un lieu ou une date (« 12 mars », « demain ») pour y aller directement. Raccourci : Ctrl + K.'},
   {sel:'#thSw',t:'Clair ou sombre',x:'Le soleil pour le thème clair, la lune pour le thème sombre.'},
   {sel:'#aChip',t:'Ton compte',x:'Ton horaire type, ton planning dans Outlook, la taille de l\'affichage, la page d\'accueil, les raccourcis clavier et l\'aide.'}];
+  if(canW)S.push({sel:'#nav a[href="#remplacements"]',t:'Remplacements',x:'Un collègue est indisponible ? Indique qui et quand : l\'app retrouve ses activités et propose qui peut les reprendre.'});
   if(canW)S.push({sel:'#nav a[href="#encoder"]',t:'Encoder le planning',x:'Choisis un code (pinceau), puis touche ou glisse sur les demi-journées. Copie une semaine entière, et surveille les alertes « À vérifier ».'},
     {sel:'#nav a[href="#historique"]',t:'Historique',x:'Qui a changé quoi et quand, avec « Rétablir » pour revenir en arrière.'});
   if(canA)S.push({sel:'#nav a[href="#parametres"]',t:'Paramètres',x:'Agents, horaires types, codes, couverture minimale des permanences, accès et sauvegarde.'});
@@ -1197,15 +1198,32 @@ function remRender(){const B=$('#remBody');
 function remSum(){const H=remHalves(),n=REM.rows.filter(r=>REM.sel[r.id]||!noRepl(r.x.code)).length,a=REM.rows.filter(r=>REM.sel[r.id]).length,ok=H.length&&REM.ag&&REM.d2>=REM.d1;
   $('#remSum').innerHTML=REM.done?REM.done:ok?`<b>${H.length}</b> demi-journée(s) d'absence · <b>${a}</b> activité(s) confiée(s)${n-a?` · <b>${n-a}</b> à reprogrammer`:''}`:'<span class="muted">Choisis l\'agent et la période.</span>';
   $('#remGo').disabled=!!REM.done||!(ok&&REM.mot);$('#remGo').textContent=REM.done?'Appliqué':'Appliquer'}
-function remOpen(ag){if(!canW)return;REM.done=null;REM.undo=null;
+function remOpen(ag){if(!canW)return;
   const d=route==='aujourdhui'||route==='accueil'?ui.day:route==='majournee'?(ui.mj||defDay()):isWork(TODAY)&&TODAY.startsWith(String(cfg.annee))?TODAY:defDay();
-  REM.ag=ag&&AG[ag]?ag:(ui.q.length===1?ui.q[0]:'');REM.d1=REM.d2=d;REM.m1='M';REM.m2='A';
-  const abs=(cfg.absences||[]).filter(a=>!isInact(a.nom));REM.mot=abs.find(a=>/maladie/i.test(a.nom))?.nom||abs[0]?.nom||'';
+  REM.pend={ag:ag&&AG[ag]?ag:(route!=='remplacements'&&ui.q.length===1?ui.q[0]:''),d};
+  if(route==='remplacements')remInit();else location.hash='remplacements'}
+function remInit(fresh){if(!$('#remAg'))return;
+  const P=REM.pend;REM.pend=null;
+  if(P||!REM.init||fresh&&REM.done){const d=P?.d||(isWork(TODAY)&&TODAY.startsWith(String(cfg.annee))?TODAY:defDay());REM.done=null;REM.undo=null;REM.ag=P?.ag||'';REM.d1=REM.d2=d;REM.m1='M';REM.m2='A';REM.mot='';REM.init=true}
+  const abs=(cfg.absences||[]).filter(a=>!isInact(a.nom));if(!abs.some(a=>a.nom===REM.mot))REM.mot=abs.find(a=>/maladie/i.test(a.nom))?.nom||abs[0]?.nom||'';
   $('#remAg').innerHTML='<option value="">Choisir…</option>'+agents().map(a=>`<option value="${esc(a.id)}">${esc(a.nom)}</option>`).join('');$('#remAg').value=REM.ag;
   $('#remMot').innerHTML=abs.map(a=>`<option>${esc(a.nom)}</option>`).join('');$('#remMot').value=REM.mot;
   const y=cfg.annee;['remD1','remD2'].forEach(i=>{$('#'+i).min=y+'-01-01';$('#'+i).max=y+'-12-31'});
-  $('#remD1').value=REM.d1;$('#remD2').value=REM.d2;$('#remM1').value='M';$('#remM2').value='A';
-  remBuild();remRender();$('#remDlg').showModal()}
+  $('#remD1').value=REM.d1;$('#remD2').value=REM.d2;$('#remM1').value=REM.m1;$('#remM2').value=REM.m2;
+  const keep=REM.done;remBuild();remRender();if(keep){REM.done=keep;remSum()}}
+V.remplacements=()=>`<div class="rempg"><div class="remw">
+<div class="remh"><h3 id="remT">${svg(ICO.remplacements,20)} Remplacer un collègue indisponible</h3></div>
+<p class="muted rems">Indique qui est indisponible et quand : l'app retrouve ses activités prévues pendant cette période et propose qui peut les reprendre.</p>
+<div class="remf">
+ <label>Agent indisponible<select id="remAg"></select></label>
+ <label>Du<span class="remdt"><input type="date" id="remD1" data-rng="s"><select id="remM1"><option value="M">matin</option><option value="A">après-midi</option></select></span></label>
+ <label>Au<span class="remdt"><input type="date" id="remD2" data-rng="e"><select id="remM2"><option value="M">matin</option><option value="A" selected>après-midi</option></select></span></label>
+ <label>Motif<select id="remMot"></select></label>
+</div>
+<div id="remBody" class="remb"></div>
+<div class="remft"><div id="remSum" class="icprev"></div><label class="icc"><input type="checkbox" id="remKeep" checked> Noter les activités prévues dans l'info de l'absence</label><button type="button" class="btn pri" id="remGo">Appliquer</button></div>
+</div></div>`;
+V.remplacements.ctl=()=>'';
 async function remApply(){const H=remHalves();if(!H.length||!REM.ag)return;
   const W=new Map(),undo=[];
   const get=(ag,s,dj)=>{const k=ag+'|'+s+'|'+dj;if(!W.has(k)){const c=getCell(ag,s,dj);W.set(k,{ag,s,dj,bo:false,prev:c?{l:c.l||'',a:c.a||[],x:c.x?1:0}:null,c:c?{l:c.l||'',a:(c.a||[]).filter(x=>x?.[0]).map(x=>[x[0],x[1]||'']),x:c.x?1:0}:{l:'',a:[],x:0}})}return W.get(k)};
@@ -1232,14 +1250,13 @@ async function remApply(){const H=remHalves();if(!H.length||!REM.ag)return;
   remSum()}
 document.addEventListener('click',async e=>{
   const o=e.target.closest('[data-rem]');if(o){e.preventDefault();remOpen(o.dataset.rem);return}
-  if(!e.target.closest('#remDlg'))return;
-  if(e.target.id==='remX'||e.target===$('#remDlg')){$('#remDlg').close();return}
+  if(!e.target.closest('.rempg'))return;
   if(e.target.id==='remGo')return remApply();
   if(e.target.id==='remCopy'){navigator.clipboard.writeText(REM.txt).then(()=>flash('Récapitulatif copié.'),()=>flash('Copie refusée par le navigateur.',true));return}
   if(e.target.id==='remUndo'&&REM.undo){const u=REM.undo,groups=new Map();for(const {ag,ym,k,prev} of u){const id=docId(ag,ym);if(!groups.has(id))groups.set(id,{ag,ym,p:{}});groups.get(id).p[k]=prev}
     try{for(const g of groups.values())await saveCells(g.ag,g.ym,g.p);REM.undo=null;PZ.undo=PZ.undo.filter(x=>x!==u);REM.done='<b style="color:var(--ink)">↶ Annulé : le planning est revenu comme avant.</b>';remSum()}catch{}}
 });
-document.addEventListener('change',e=>{const t=e.target;if(!t.closest?.('#remDlg'))return;
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest?.('.rempg'))return;
   if(t.dataset.remsel!==undefined){REM.sel[t.dataset.remsel]=t.value;return remSum()}
   if(t.id==='remKeep')return;
   REM.done=null;REM.undo=null;
@@ -2519,6 +2536,7 @@ V.aide=()=>{
    <li><b>Icônes de lieu</b> : ${lieuIco('TAD')}maison pour le TAD, ${lieuIco('CDM')}bureau pour le CDM.</li>
    <li><b>Espace DEMO</b> pour s'entraîner sans toucher au vrai planning : menu de ton compte → « Espace DEMO ». Il est signalé partout (bandeau, étiquettes, filigrane).</li>
    <li><b>Nouvelle fenêtre d'une demi-journée</b> : plus lisible, lieux en pastilles, favoris en un clic, libellé sous chaque code.</li>
+   ${lvl>=1?`<li><b>Remplacements</b> : l'ancienne « Absence imprévue » a maintenant son propre écran dans le menu, plus lisible pour choisir les remplaçants.</li>`:''}
    ${lvl>=1?`<li><b>Favoris</b> : en tête de la palette et des listes de codes ; ajoute les tiens avec l'étoile ☆.</li>`:''}
    <li><b>Anniversaires</b> 🎂 et <b>rappels de l'équipe</b> dans le planning et dans « Ma journée ».</li>
    ${lvl>=2?`<li><b>Planification assistée</b> : dispatching équilibré (tirage au sort, les moins chargés d'abord), tableau d'équilibre de la charge, actions dans la colonne de droite.</li>
@@ -2612,9 +2630,9 @@ V.aide=()=>{
    <div class="tip">Le planning encodé à l'avance compte déjà dans « Planifié ». Pour suivre ce qui a vraiment eu lieu, regarde « dont réalisé ».</div></section>`;
   const B1=`
 
-  <section><h3>Absence imprévue et remplacements ${tag('encodeur')}</h3>
-   <ol><li>Bouton rouge <b>Absence imprévue</b> (dans Aujourd'hui, le Dispatch, l'Agenda par agent ou Encoder).</li>
-   <li>Choisis l'<b>agent</b>, la période (du … matin/après-midi au … matin/après-midi) et le <b>motif</b>.</li>
+  <section><h3>Remplacements ${tag('encodeur')}</h3>
+   <ol><li>Dans le menu, ouvre <b>Remplacements</b> (« Remplacer un collègue indisponible »). Raccourci : le bouton rouge <b>Remplacements</b> dans Aujourd'hui, le Dispatch, l'Agenda par agent ou Encoder ouvre l'écran avec le jour (et l'agent) déjà choisis.</li>
+   <li>Choisis l'<b>agent indisponible</b>, la période (du … matin/après-midi au … matin/après-midi) et le <b>motif</b>.</li>
    <li>L'app liste les <b>activités prévues</b> pendant l'absence et propose pour chacune un remplaçant : d'abord les agents <b>libres</b>, puis ceux en <b>back-office</b> (leur back-office est alors remplacé), en privilégiant ceux qui font souvent cette activité (★) et en répartissant la charge. Un agent en TAD est signalé (⚠) pour une permanence sur place. Les réunions, formations et le back-office ne sont pas réattribués par défaut.</li>
    <li>Change librement chaque choix, ou laisse « à reprogrammer », puis <b>Appliquer</b>.</li></ol>
    <p>L'absence est encodée (avec, dans son info, les activités qui étaient prévues), les activités confiées portent la mention « remplace … », et un <b>récapitulatif</b> prêt à copier dans un e-mail ou Teams s'affiche. « <b>↶ Annuler</b> » remet tout comme avant.</p></section>
@@ -2748,9 +2766,10 @@ function render(full){
   $('#pgTitle').textContent=(ROUTES.find(x=>x[0]===rt)||[])[1]||'';document.body.classList.remove('side-o');$('#scrim').hidden=true;
   if(!cfg){$('#view').innerHTML=cfgLoaded?`<div class="empty">Le planning n'est pas encore configuré.${canA?'':' Demande à l\'administrateur de l\'initialiser.'}</div>`:'<div class="empty">Chargement…</div>';return}
   if(rt!==route||full){route=rt;$('#view').innerHTML=`<div class="ctl" id="ctl">${V[rt].ctl()}</div>${rt==='encoder'||rt==='parametres'||rt==='aide'?'':roNote()}<div id="body"></div>`}
-  else if(rt==='encoder'||rt==='parametres'){if(rt==='encoder'){fPreview();pzRefresh()}return}
+  else if(rt==='encoder'||rt==='parametres'||rt==='remplacements'){if(rt==='encoder'){fPreview();pzRefresh()}return}
   $('#body').innerHTML=V[rt]();itApply();chgApply();
   if(rt==='encoder')fPreview();
+  if(rt==='remplacements')remInit(true);
   if(rt==='parametres'){loadAcc();pDirtySoon();agMount();favFocusGo()}
   bnav(rt);prefSave();
 }
@@ -2853,7 +2872,7 @@ render(true);
     {const nn=(myAgent()?.nc||'').trim();if(me.email&&nn!==acct.nc){acct.nc=nn;acct()}}
     if(first){ui.day=defDay();ui.week=monday(ui.day);ui.month=+ui.day.slice(5,7);const d=defDay();F.du=F.du||d;F.au=F.au||d}
     if(!PL.dirty)PL.bs=null;
-    subPlan();build();render(route!=='parametres'&&route!=='encoder'&&route!=='planif'||first);if(first)tourMaybe();
+    subPlan();build();render(route!=='parametres'&&route!=='encoder'&&route!=='planif'&&route!=='remplacements'||first);if(first)tourMaybe();
     if(!first&&route==='encoder'){const pl=$('#palList');if(pl)pl.innerHTML=palList();const pf=document.querySelector('.pfav');if(pf){const t=document.createElement('div');t.innerHTML=V.encoder();const n=t.querySelector('.pfav');if(n)pf.replaceWith(n)}}
   },e=>{clearTimeout(tm);flash('Paramètres illisibles ('+(e?.code||'erreur')+').',true);alertShow('load','Les paramètres de l\'app n\'ont pas pu être chargés : '+humanErr(e?.message||e?.code||'erreur')+'. Réessaie dans un instant.',{reload:true})});
 })();

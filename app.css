@@ -1058,3 +1058,11 @@ body.isdemo dialog[open]::before{content:"DEMO · entraînement : rien n'est enr
 .achip .who b .hw.go{animation:hwave 1.3s ease-in-out 2 .4s}
 @keyframes hwave{0%,100%{transform:rotate(0)}20%{transform:rotate(18deg)}40%{transform:rotate(-8deg)}60%{transform:rotate(14deg)}80%{transform:rotate(-4deg)}}
 @media (prefers-reduced-motion:reduce){.achip .who b .hw.go{animation:none}}
+
+/* écran Remplacements */
+.rempg{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:1100px}
+.rempg .remw{max-height:none}
+.rempg .remh h3{display:flex;align-items:center;gap:8px}
+.rempg .remb{min-height:200px;overflow:visible}
+.rempg .remft{position:sticky;bottom:0;background:var(--panel);z-index:2;border-radius:0 0 14px 14px}
+@media(max-width:820px){.rempg .remft{position:static}.rempg .remf{grid-template-columns:1fr}.rempg .remdt input{min-width:0}}
