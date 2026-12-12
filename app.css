@@ -1081,3 +1081,7 @@ body.side-c #side nav .ngrp svg{display:none}
 body.side-c #side nav .ngrp::after{height:3px;border-radius:2px;opacity:1}
 body.side-c #side nav a.ni-c[aria-current=page]{box-shadow:inset 3px 0 0 var(--gc)}body.side-c #side nav a.ni-a[aria-current=page]{box-shadow:inset 3px 0 0 var(--ga)}
 @media(max-width:820px){body.side-c #side nav .ngrp{justify-content:flex-start;padding:0 12px;margin:12px 0 2px}body.side-c #side nav .ngrp svg{display:block}body.side-c #side nav .ngrp::after{height:1px;opacity:.35}}
+#side nav a.ni-c{background:color-mix(in srgb,var(--gc) 11%,transparent)}#side nav a.ni-a{background:color-mix(in srgb,var(--ga) 11%,transparent)}
+#side nav a.ni-c:hover{background:color-mix(in srgb,var(--gc) 20%,transparent)}#side nav a.ni-a:hover{background:color-mix(in srgb,var(--ga) 20%,transparent)}
+#side nav a.ni-c[aria-current=page]{background:color-mix(in srgb,var(--gc) 24%,transparent);color:var(--ink)}#side nav a.ni-a[aria-current=page]{background:color-mix(in srgb,var(--ga) 24%,transparent);color:var(--ink)}
+#side nav a.ni-c,#side nav a.ni-a{color:var(--ink)}
