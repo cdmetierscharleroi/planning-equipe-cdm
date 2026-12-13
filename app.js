@@ -1826,7 +1826,7 @@ V.bilan.ctl=()=>{const cg=ui.bi.what==='__cong';return `<h2>${canA?'Bilan à la 
   <label>Quoi<select id="biWhat"><option value="__suivi" ${ui.bi.what==='__suivi'?'selected':''}>Codes suivis</option><option value="" ${ui.bi.what===''?'selected':''}>Toutes les activités</option>${biFams().map(f=>`<option ${ui.bi.what===f.nom?'selected':''}>${esc(f.nom)}</option>`).join('')}<option ${ui.bi.what==='Absences'?'selected':''}>Absences</option><option ${ui.bi.what==='Lieux'?'selected':''}>Lieux</option><option value="__cong" ${ui.bi.what==='__cong'?'selected':''}>Congés (solde)</option></select></label>
   ${ui.bi.what==='__cong'?'':biCodePick()}
   ${canA?agPick('bi','Agents',160)+(cg?'':`<label>Affichage<select id="biLay"><option value="ca" ${ui.bi.lay==='ca'?'selected':''}>Codes × agents</option><option value="ac" ${ui.bi.lay==='ac'?'selected':''}>Agents × codes</option></select></label>`):''}
-  ${cg?'':`<label style="display:flex;gap:6px;align-items:center;flex-direction:row;min-height:40px"><input type="checkbox" id="biZero" ${ui.bi.zero?'checked':''} style="min-height:auto"> Masquer les lignes à zéro</label>`}<button class="btn" data-copy="tBi">Copier pour Excel</button>${canA?'<button class="btn pri" id="biXl" title="Fichier Excel avec Bilan, Mensuel, tableau croisé dynamique et graphiques, pour la période choisie">Rapport Excel (TCD)</button>':''}`};
+  ${cg?'':`<label style="display:flex;gap:6px;align-items:center;flex-direction:row;min-height:40px"><input type="checkbox" id="biZero" ${ui.bi.zero?'checked':''} style="min-height:auto"> Masquer les lignes à zéro</label>`}<button class="btn" data-copy="tBi">Copier pour Excel</button><button class="btn" id="biPr" title="Imprimer ou enregistrer en PDF le tableau affiché">PDF / Imprimer</button>${canA?'<button class="btn pri" id="biXl" title="Fichier Excel avec Bilan, Mensuel, tableau croisé dynamique et graphiques, pour la période choisie">Rapport Excel (TCD)</button>':''}`};
 document.addEventListener('click',e=>{if(route!=='bilan')return;
   const r=e.target.closest('[data-biop]');if(r){const id=r.dataset.biop,S=new Set(ui.bi.open);S.has(id)?S.delete(id):S.add(id);ui.bi.open=[...S];body();return}
   if(e.target.closest('[data-bcok]')){const p=e.target.closest('.mpp');ui.bi.codes=[...p.querySelectorAll('[data-bc]:checked')].map(i=>i.dataset.bc);p.hidden=true;render(true);return}
@@ -2330,6 +2330,16 @@ function xbBuild(M,CFB){
   return CFB.write(z,{type:'array',fileType:'zip',compression:true});
 }
 
+
+/* Bilan : impression / PDF du tableau affiché */
+function biPrint(){const tb=document.getElementById('tBi');if(!tb){flash('Rien à imprimer pour ce choix.',true);return}
+  const [d1,d2]=biRange(),pl=BIQ.find(x=>x[0]===ui.bi.pq)?.[1]||'';const per=ui.bi.pq==='r'?`du ${fmt(d1,{day:'numeric',month:'long'})} au ${fmt(d2,{day:'numeric',month:'long',year:'numeric'})}`:`${pl} ${cfg.annee}`;
+  const q=document.querySelector('#biWhat,[data-bi="what"]');const quoi=q?.selectedOptions?.[0]?.textContent||'';
+  let h=document.getElementById('prHead');if(!h){h=document.createElement('div');h.id='prHead';document.getElementById('view').prepend(h)}
+  const logo=document.querySelector('.sbrand img')?.src||'';
+  h.innerHTML=`${logo?`<img src="${logo}" alt="">`:''}<div><b>Bilan · ${esc(per)}</b><span>Cité des Métiers de Charleroi${quoi?' · '+esc(quoi):''} · édité le ${fmt(TODAY,{day:'numeric',month:'long',year:'numeric'})}</span><small>Activités comptées en nombre ; absences, lieux et congés en jours (1 demi-journée = 0,5).</small></div>`;
+  document.body.classList.add('pr-bi');const done=()=>{document.body.classList.remove('pr-bi');h.remove();window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>window.print(),50)}
+document.addEventListener('click',e=>{if(e.target.closest('#biPr'))biPrint()});
 /* rapport Excel : une ligne par activité, absence (0,5 j) ou demi-journée de lieu (0,5 j) */
 function repRecs(d1,d2,cols){const R=[],ids=new Set(cols.map(a=>a.id));
   for(const e of ENT){if(e.d<d1||e.d>d2||!ids.has(e.ag))continue;const nm=AG[e.ag]?.nom||'';

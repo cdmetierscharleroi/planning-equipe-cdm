@@ -1245,3 +1245,22 @@ body.yr-other .topbar{border-bottom-color:#f39008!important}
 .yrbar .btn{background:#f39008;color:#fff;border-color:#f39008;font-weight:700}
 body.dark .yrbar,[data-theme=dark] .yrbar{background:#3a2610!important;color:#ffe2bf!important}
 @media(max-width:760px){.yrseg button small{display:none}.yrseg button{padding:4px 8px;min-height:36px}.yrseg button b{font-size:14px}.pgy{display:none}}
+
+/* impression du Bilan */
+#prHead{display:none}
+@media print{
+ @page{size:A4 landscape;margin:10mm}
+ body.pr-bi #side,body.pr-bi .topbar,body.pr-bi #bnav,body.pr-bi .yrbar,body.pr-bi #view>*:not(#prHead):not(:has(#tBi)){display:none!important}
+ body.pr-bi #view :is(.ctl,label,select,button,.note,.hint,.bihd,h2,.bitop){display:none!important}
+ body.pr-bi :is(.skip,.binfo,#tBi svg,#tBi .sw,#tBi .dot,#tBi [class*=chev]){display:none!important}
+ body.pr-bi #tBi{table-layout:fixed}body.pr-bi #tBi th:first-child,body.pr-bi #tBi td:first-child{width:34mm}body.pr-bi #tBi th{white-space:normal!important;word-break:normal;overflow-wrap:normal;font-size:7.5px;letter-spacing:-.2px}body.pr-bi #tBi td *{font-size:8px!important}body.pr-bi #tBi td{font-size:9px}
+ body.pr-bi #prHead{display:flex!important;gap:14px;align-items:center;margin:0 0 8px;color:#14233a}
+ body.pr-bi #prHead img{height:44px}body.pr-bi #prHead b{display:block;font-size:17px}body.pr-bi #prHead span{display:block;font-size:11px}body.pr-bi #prHead small{display:block;font-size:10px;font-style:italic;color:#555}
+ body.pr-bi .wrap,body.pr-bi .scroll{overflow:visible!important;max-height:none!important;box-shadow:none!important;border:0!important}
+ body.pr-bi #tBi{width:100%!important;font-size:9.5px;border-collapse:collapse}
+ body.pr-bi #tBi th,body.pr-bi #tBi td{padding:3px 4px!important;border:1px solid #c8d3de!important;position:static!important;background:#fff!important;color:#000!important;min-width:0!important}
+ body.pr-bi #tBi thead{display:table-header-group}body.pr-bi #tBi thead th{background:#14233a!important;color:#fff!important}
+ body.pr-bi #tBi tr{break-inside:avoid}
+ body.pr-bi #tBi :is(.tot,.tadx) td{font-weight:700;background:#e8f4fb!important}
+ body.pr-bi *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
