@@ -1228,3 +1228,20 @@ body.side-c .yrsel .lbl{display:none}body.side-c .yrsel select{padding:2px;font-
 
 /* en-têtes figés des tableaux de Paramètres */
 .pswrap thead th{position:sticky;top:0;z-index:3;background:var(--soft)}
+
+/* sélecteur d'année bien visible */
+.yrseg{display:flex;gap:4px;background:rgba(255,255,255,.1);border-radius:12px;padding:4px;flex:none}
+.yrseg button{display:flex;flex-direction:column;align-items:center;line-height:1.1;border:0;border-radius:9px;padding:5px 12px;background:transparent;color:#fff;cursor:pointer;font:inherit;min-height:40px;justify-content:center}
+.yrseg button b{font-size:16px}.yrseg button small{font-size:10.5px;opacity:.85;white-space:nowrap}
+.yrseg button:hover{background:rgba(255,255,255,.16)}
+.yrseg button.on{background:#fff;color:var(--navy)}.yrseg button.on.oth{background:#f39008;color:#fff}
+.yrseg button:focus-visible{outline:3px solid #f39008;outline-offset:2px}
+.yrseg select{min-height:40px;border-radius:9px}
+.pgy{display:inline-block;margin-left:8px;padding:1px 10px;border-radius:999px;background:rgba(255,255,255,.16);font-size:.85em}
+body.yr-other .pgy{background:#f39008;color:#fff}
+body.yr-other .topbar{border-bottom-color:#f39008!important}
+.yrbar{display:flex!important;align-items:center;gap:12px;flex-wrap:wrap;background:#fff1e0!important;border:2px solid #f39008!important;color:#5a3300!important;border-radius:12px;padding:12px 16px!important;margin-bottom:16px;font-size:15px}
+.yrbar>svg{color:#f39008;flex:none}.yrbar span{flex:1;min-width:200px}
+.yrbar .btn{background:#f39008;color:#fff;border-color:#f39008;font-weight:700}
+body.dark .yrbar,[data-theme=dark] .yrbar{background:#3a2610!important;color:#ffe2bf!important}
+@media(max-width:760px){.yrseg button small{display:none}.yrseg button{padding:4px 8px;min-height:36px}.yrseg button b{font-size:14px}.pgy{display:none}}

@@ -2201,7 +2201,7 @@ async function oRead(file){const r=$('#oRes');r.textContent='Lecture du fichier�
         const ym=d.slice(0,7),id=docId(a.id,ym);if(!docs.has(id))docs.set(id,{agent:a.id,mois:ym,cells:{}});docs.get(id).cells[d.slice(8)+dj]=cell;n++;years.set(d.slice(0,4),(years.get(d.slice(0,4))||0)+1)}}
     const Y=[...years.entries()].sort((x,y)=>y[1]-x[1]);const yr=Y[0]?.[0];
     if(!yr){r.textContent='Aucune date lisible dans la feuille « Prévisions ».';return}
-    if(+yr===+yrBase()){r.textContent=`Ce fichier contient l'année ${yr}, qui est l'année en cours : utilise plutôt « Importer depuis Excel ».`;return}
+    if(+yr===+yrBase()){r.textContent=`Ce fichier contient l'année ${yr}, qui est l'année de travail : utilise plutôt « Importer depuis Excel ».`;return}
     for(const [id,d] of docs)if(!d.mois.startsWith(yr))docs.delete(id);
     oData={yr,docs};const U=[...unk.entries()].sort((x,y)=>y[1]-x[1]);
     r.innerHTML=`<b>${yr}</b> : ${n} demi-journées pour ${blocks.length} agent(s), ${docs.size} fiches agent-mois.${skip.length?`<br>Agents absents de la liste actuelle (ignorés) : ${esc(skip.join(', '))}.`:''}${U.length?`<br>${U.length} code(s) qui n'existent plus aujourd'hui (importés tels quels, comptés « code inconnu ») : ${esc(U.slice(0,12).map(([c,k])=>c+' ('+k+')').join(', '))}${U.length>12?'…':''}.`:''}<br>Les fiches ${yr} déjà présentes pour ces agents seront <b>remplacées</b>.`;
@@ -3000,14 +3000,19 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 
 /* ---------- shell ---------- */
 let route='',loggedIn=false;
-function yrUi(){if(!cfg)return;const f=document.querySelector('#side .sfoot');if(!f)return;let w=document.getElementById('yrW');
-  if(!w){w=document.createElement('label');w.id='yrW';w.className='yrsel';f.prepend(w)}
-  const L=yrList(),b=+yrBase(),cur=+cfg.annee;const sig=L.join()+'|'+cur;if(w.dataset.sig!==sig){w.dataset.sig=sig;
-    w.innerHTML=`<span class="lbl">Année</span><select id="yrSel" aria-label="Année affichée">${L.map(y=>`<option value="${y}" ${y===cur?'selected':''}>${y}${y===b?' (en cours)':''}</option>`).join('')}</select>`}
+const yrLbl=y=>{const c=+String(TODAY||new Date().toISOString()).slice(0,4);return y===c?'année en cours':y>c?'planning en préparation':'année passée'};
+function yrUi(){if(!cfg)return;
+  const L=yrList(),b=+yrBase(),cur=+cfg.annee;document.body.classList.toggle('yr-other',cur!==b);
+  const tb=document.querySelector('.topbar');let w=document.getElementById('yrSeg');
+  if(tb&&!w){w=document.createElement('div');w.id='yrSeg';w.className='yrseg';w.setAttribute('role','group');w.setAttribute('aria-label','Année affichée');document.getElementById('pgTitle')?.after(w)}
+  const sig=L.join()+'|'+cur+'|'+b;if(w&&w.dataset.sig!==sig){w.dataset.sig=sig;
+    w.innerHTML=L.length>4?`<select id="yrSel" aria-label="Année affichée">${L.map(y=>`<option value="${y}" ${y===cur?'selected':''}>${y} · ${yrLbl(y)}</option>`).join('')}</select>`
+      :L.map(y=>`<button type="button" data-yrb="${y}" class="${y===cur?'on':''}${y!==b?' oth':''}" aria-pressed="${y===cur}" title="${y} · ${yrLbl(y)}${y===b?' (année de travail)':''}"><b>${y}</b><small>${yrLbl(y)}</small></button>`).join('')}
+  document.getElementById('yrW')?.remove();
   let bar=document.getElementById('yrBar');
-  if(cur!==b){if(!bar||!bar.isConnected||bar.parentElement!==document.getElementById('view')?.parentElement&&!document.getElementById('view')?.contains(bar)){bar=document.createElement('div');bar.id='yrBar';bar.className='yrbar';document.getElementById('view')?.prepend(bar)}bar.innerHTML=`${svg('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',16)} Tu consultes <b>${cur}</b> — l'année en cours est ${b}. <button type="button" class="btn sm" data-yrb="${b}">Revenir à ${b}</button>`}else bar?.remove()}
+  if(cur!==b){if(!bar||!document.getElementById('view')?.contains(bar)){bar?.remove();bar=document.createElement('div');bar.id='yrBar';bar.className='yrbar';document.getElementById('view')?.prepend(bar)}bar.innerHTML=`${svg('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',20)}<span>Tu regardes <b>${cur}</b> (${yrLbl(cur)}). Tous les écrans affichent ${cur}. L'app travaille sur <b>${b}</b> (${yrLbl(b)}).</span><button type="button" class="btn" data-yrb="${b}">Revenir à ${b}</button>`}else bar?.remove()}
 document.addEventListener('change',e=>{if(e.target.id==='yrSel')yrSet(+e.target.value)});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-yrb]');if(b)yrSet(+b.dataset.yrb)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-yrb]');if(b&&+b.dataset.yrb!==+cfg?.annee)yrSet(+b.dataset.yrb)});
 function render(full){
   if(!loggedIn){return}
   queueMicrotask(yrUi);
@@ -3018,7 +3023,7 @@ function render(full){
    $('#nav').innerHTML=ROUTES.filter(([k])=>vis(k)).map(([k,t])=>{const g=navGrp(k);let h='';
     if(g!==g0){h=g==='h'?'<hr class="nsep">':NG[g]?`<p class="ngrp ng-${g}" title="${NG[g][0]}">${svg(RLI[NG[g][1]],13)}<span class="lbl">${NG[g][0]}</span></p>`:'';g0=g}
     return h+`<a href="#${k}" title="${t}${g==='c'||g==='a'?' ('+NG[g][0].toLowerCase()+')':''}" class="ni-${g==='h'?'l':g}" ${k===rt?'aria-current="page"':''}>${svg(ICO[k])}<span class="lbl">${t}</span></a>`}).join('')}
-  $('#pgTitle').textContent=(ROUTES.find(x=>x[0]===rt)||[])[1]||'';document.body.classList.remove('side-o');$('#scrim').hidden=true;
+  $('#pgTitle').innerHTML=esc((ROUTES.find(x=>x[0]===rt)||[])[1]||'')+(rt!=='aide'&&cfg?` <span class="pgy">${+cfg.annee}</span>`:'');document.body.classList.remove('side-o');$('#scrim').hidden=true;
   if(!cfg){$('#view').innerHTML=cfgLoaded?`<div class="empty">Le planning n'est pas encore configuré.${canA?'':' Demande à l\'administrateur de l\'initialiser.'}</div>`:'<div class="empty">Chargement…</div>';return}
   if(rt!==route||full){route=rt;$('#view').innerHTML=`<div class="ctl" id="ctl">${V[rt].ctl()}</div>${rt==='encoder'||rt==='parametres'||rt==='aide'?'':roNote()}<div id="body"></div>`}
   else if(rt==='encoder'||rt==='parametres'||rt==='remplacements'){if(rt==='encoder'){fPreview();pzRefresh()}return}
