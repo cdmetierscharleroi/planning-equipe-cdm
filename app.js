@@ -2185,6 +2185,7 @@ async function xRead(file){
 }
 /* ---------- import d'une année précédente (ancien format « Prévisions ») ---------- */
 let oData=null;
+const OLDC={'SI-Armée':'Armée'};/* anciens codes → codes actuels */
 async function oRead(file){const r=$('#oRes');r.textContent='Lecture du fichier…';oData=null;$('#oGo').disabled=true;
   try{await loadXLSX();const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false});const ws=wb.Sheets['Prévisions'];if(!ws){r.textContent='Feuille « Prévisions » introuvable : ce n\'est pas l\'ancien format.';return}
     const rg=XLSX.utils.decode_range(ws['!ref']);rg.s.c=0;rg.s.r=0;const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,range:rg});const H=rows[3]||[];
@@ -2194,7 +2195,7 @@ async function oRead(file){const r=$('#oRes');r.textContent='Lecture du fichier�
     const docs=new Map(),unk=new Map(),years=new Map();let n=0;
     const LI=new Set((cfg.lieux||[]).map(l=>l.nom));
     for(let i=4;i<rows.length;i++){const R0=rows[i];const d=ser(R0?.[5]);if(!d)continue;
-      for(const {st,a} of blocks)for(const [k,dj] of [[0,'M'],[2,'A']]){const l=String(R0[st+k]??'').trim(),codes=String(R0[st+k+1]??'').split(/\n/).map(x=>x.trim()).filter(Boolean);
+      for(const {st,a} of blocks)for(const [k,dj] of [[0,'M'],[2,'A']]){const l=String(R0[st+k]??'').trim(),codes=String(R0[st+k+1]??'').split(/\n/).map(x=>x.trim()).filter(Boolean).map(x=>OLDC[x]||x);
         if(!l&&!codes.length)continue;codes.forEach(c=>{if(!info(c))unk.set(c,(unk.get(c)||0)+1)});
         const ab=codes.length&&info(codes[0])?.abs;const cell={l:ab?'':(LI.has(l)?l:''),a:codes.slice(0,4).map(c=>[c,''])};
         const ym=d.slice(0,7),id=docId(a.id,ym);if(!docs.has(id))docs.set(id,{agent:a.id,mois:ym,cells:{}});docs.get(id).cells[d.slice(8)+dj]=cell;n++;years.set(d.slice(0,4),(years.get(d.slice(0,4))||0)+1)}}
