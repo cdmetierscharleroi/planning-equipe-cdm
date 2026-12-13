@@ -1297,3 +1297,17 @@ body.dark .yrbar,[data-theme=dark] .yrbar{background:#3a2610!important;color:#ff
 .qmn{font-weight:800}.qmb{font-weight:800;color:#8a4b00;font-size:14px}.qmp{font-size:11.5px;color:#5a3300;line-height:1.2}
 [data-theme=dark] .qmd.has{background:#3a2610}[data-theme=dark] .qmb,[data-theme=dark] .qmp{color:#ffd9a8}
 @media(max-width:700px){.qmd{min-height:56px;padding:4px}.qmp{display:none}}
+
+/* cartes de demande compactes */
+.dcard{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;padding:10px 14px;border-left-width:6px}
+.dk-conge,.dk-recup,.dk-dispense{border-left-color:#e5474b}.dk-formation,.dk-medical{border-left-color:#f39008}.dk-tad{border-left-color:#68c8f1}.dk-inact{border-left-color:#a58cc4}
+.dmain{display:flex;flex-direction:column;gap:4px;min-width:0}
+.dhd{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;font-size:15px;margin:0}
+.dwho{font-weight:800;font-size:16px}.dty{background:#eef1f5;border-radius:6px;padding:1px 8px;font-size:13.5px}.ddt{font-weight:800;font-size:15.5px;color:#14233a}.dmo{font-size:13px;font-weight:700;color:#8a4b00}
+.dcard .dwarn{margin:0;padding:3px 8px;font-size:13px}.dcard .dnt{margin:0;font-size:13.5px}
+.dsel{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:13.5px;margin:0}.dsel select{min-height:34px;padding:2px 8px;width:auto}
+.dbtn{display:flex;gap:8px}.dok{background:#1d6b45;color:#fff;border-color:#1d6b45;font-weight:700}.dno{color:#a12626;border-color:#e3a3a3;background:#fff;font-weight:700}
+.dref{grid-column:1/-1;display:flex;gap:8px}.dref[hidden]{display:none}.dref input{flex:1}
+#qmSel{scroll-margin-top:90px}
+[data-theme=dark] .ddt{color:#fff}[data-theme=dark] .dty{background:#2b3a52}[data-theme=dark] .dno{background:transparent}
+@media(max-width:700px){.dcard{grid-template-columns:1fr}.dbtn{justify-content:flex-end}}
