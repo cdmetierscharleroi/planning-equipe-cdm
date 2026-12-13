@@ -1214,3 +1214,7 @@ tr.accr td:first-child{box-shadow:inset 4px 0 0 var(--c)}
 .svbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:0 0 8px;padding:8px 12px;background:var(--soft);border-radius:10px;font-size:13px}.svbtn{display:flex;gap:6px;flex-wrap:wrap}
 .svck{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}.svck input{width:18px;height:18px;min-height:0}
 .lnk{background:none;border:0;padding:0;color:var(--acc);cursor:pointer;text-decoration:underline;font:inherit}
+/* rythme des objectifs */
+.pace{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.pace small{font-weight:600;opacity:.85}
+.pace.p-up{background:#e1f5ed;color:#0f5a3e}.pace.p-ok{background:#e3f4fc;color:#0d4a68}.pace.p-low{background:#fff1dc;color:#6b3d00}.pace.p-late{background:#fdecea;color:#a31515}.pace.p-wait{background:var(--soft);color:var(--mute)}
