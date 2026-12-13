@@ -169,7 +169,7 @@ const agPick=(k,cap='Agents',w=200)=>`<div class="mp" data-mp="${k}"><span class
  <div class="mpl2">${agents().map(a=>`<label><input type="checkbox" value="${esc(a.id)}" ${!MP[k].get().length||MP[k].get().includes(a.id)?'checked':''}> ${esc(a.nom)}</label>`).join('')}</div><button type="button" class="btn pri mpok" data-mpok>Valider</button></div></div>`;
 const search=()=>agPick('q','Agents');
 function mpAll(box){const n=box.querySelectorAll('.mpl2 input').length,c=box.querySelectorAll('.mpl2 input:checked').length,t=box.querySelector('[data-mpall]');if(t){t.checked=c===n&&n>0;t.indeterminate=c>0&&c<n}}
-function mpSync(box){mpAll(box);const k=box.dataset.mp,v=[...box.querySelectorAll('.mpl2 input:checked')].map(i=>i.value);MP[k].set(v.length===agents().length&&k!=='fa'?[]:v);box.querySelector('.mpl').textContent=mpLabel(k)}
+function mpSync(box){mpAll(box);const k=box.dataset.mp,v=[...box.querySelectorAll('.mpl2 input:checked')].map(i=>i.value);MP[k].set(v.length===box.querySelectorAll('.mpl2 input').length&&k!=='fa'?[]:v);box.querySelector('.mpl').textContent=mpLabel(k)}
 document.addEventListener('click',e=>{
   const b=e.target.closest('.mpb');
   if(b){const box=b.closest('.mp'),p=box.querySelector('.mpp'),open=p.hidden;document.querySelectorAll('.mpp').forEach(x=>{x.hidden=true;x.previousElementSibling?.setAttribute('aria-expanded','false')});p.hidden=!open;if(open)mpAll(box);b.setAttribute('aria-expanded',String(open));return}
@@ -1698,20 +1698,74 @@ V.tableau.ctl=()=>{const mi=myAgent();if(canA)return `<h2>Tableau de bord ${cfg.
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tbv],[data-tbm]');if(!b||route!=='tableau')return;if(b.dataset.tbv){ui.tb.v=b.dataset.tbv;ui.tb.f='';body()}else{const m=+b.dataset.tbm;ui.tb.per=ui.tb.per===m?0:m;render(true)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tbme]');if(!b)return;const mi=myAgent();ui.tb.ags=b.dataset.tbme==='1'&&mi?[mi.id]:[];render(true)});
 
-/* ---------- bilan ---------- */
-ui.bi={per:0,fam:'',zero:true};
+/* ---------- bilan à la carte ---------- */
+ui.bi={pq:'y',d1:'',d2:'',what:'',codes:[],ags:[],lay:'ca',zero:true,open:[]};
+MP.bi={get:()=>ui.bi.ags,set:v=>{ui.bi.ags=v;body()},all:'Tous'};
+const BIQ=[['y','Année'],['t1','1er trimestre'],['t2','2e trimestre'],['t3','3e trimestre'],['t4','4e trimestre'],['s1','1er semestre'],['s2','2e semestre'],...MOIS.map((m,i)=>['m'+(i+1),m]),['r','Du … au …']];
+function biRange(){const y=cfg.annee,q=ui.bi.pq,p=n=>String(n).padStart(2,'0'),end=m=>`${y}-${p(m)}-${p(new Date(y,m,0).getDate())}`;
+  if(q==='r'){const a=ui.bi.d1||`${y}-01-01`,b=ui.bi.d2||`${y}-12-31`;return a<=b?[a,b]:[b,a]}
+  let m1=1,m2=12;if(q[0]==='t'){m1=(+q[1]-1)*3+1;m2=m1+2}else if(q[0]==='s'){m1=q[1]==='1'?1:7;m2=m1+5}else if(q[0]==='m'){m1=m2=+q.slice(1)}
+  return [`${y}-${p(m1)}-01`,end(m2)]}
+function biItems(){const w=ui.bi.what;
+  const C=(cfg.codes||[]).map(c=>({k:c.code,t:'c',lib:c.lib||'',fam:c.fam})),A=(cfg.absences||[]).map(a=>({k:a.nom,t:'a',lib:'Absence',fam:'Absences'})),L=(cfg.lieux||[]).map(l=>({k:l.nom,t:'l',lib:'Lieu',fam:'Lieux'}));
+  if(w==='')return [...C,...A];if(w==='Absences')return A;if(w==='Lieux')return L;
+  if(w==='sel'){const S=new Set(ui.bi.codes);return [...C,...A,...L].filter(x=>S.has(x.t+'|'+x.k))}
+  return C.filter(c=>c.fam===w)}
 V.bilan=()=>{
-  const mi=myAgent(),ags=canA?agents(false):mi?[mi]:[],E=filt('*',ui.bi.per);
-  const cnt={};for(const e of E){const k=e.code+'|'+e.ag;cnt[k]=(cnt[k]||0)+1}
-  let list=[...(cfg.codes||[]).map(c=>({code:c.code,lib:c.lib,fam:c.fam})),...(cfg.absences||[]).map(a=>({code:a.nom,lib:'Absence (demi-journées)',fam:'Absences'}))];
-  if(ui.bi.fam)list=list.filter(c=>c.fam===ui.bi.fam);
-  const colT=ags.map(()=>0);let gt=0;
-  const ALL=agents(false);const rows=list.map(c=>{const v=ags.map(a=>cnt[c.code+'|'+a.id]||0);const t=canA?v.reduce((a,b)=>a+b,0):ALL.reduce((n,a)=>n+(cnt[c.code+'|'+a.id]||0),0);if(ui.bi.zero&&!t)return '';v.forEach((x,i)=>colT[i]+=x);gt+=t;
-    return `<tr><td class="ag" title="${esc(c.lib||'')}"><span class="sw" style="background:${bg(c.code)}"></span> ${esc(c.code)}</td><td class="n bt"><b>${t}</b></td>${v.map(x=>`<td class="n">${x||''}</td>`).join('')}</tr>`}).join('');
-  return `<div class="wrap"><table class="t g" id="tBi" style="width:auto"><thead><tr><th class="ag">Code</th><th class="n bt">${canA?'Total':'Total équipe'}</th>${ags.map(a=>`<th class="n">${canA?esc(a.nom):'Moi ('+esc(a.nom)+')'}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${ags.length+2}" class="muted">Aucune donnée pour cette sélection.</td></tr>`}<tr class="tot"><td class="ag">Total</td><td class="n bt">${gt}</td>${colT.map(x=>`<td class="n">${x}</td>`).join('')}</tr></tbody></table></div>`;
+  const [d1,d2]=biRange(),mi=myAgent(),ALL=agents(false);
+  const cols=canA?(ui.bi.ags.length?ui.bi.ags.map(id=>AG[id]).filter(Boolean):ALL):mi?[mi]:[];
+  const E=ENT.filter(e=>e.d>=d1&&e.d<=d2&&AG[e.ag]);
+  const items=biItems(),m1=+d1.slice(5,7),m2=+d2.slice(5,7),months=[];for(let m=m1;m<=m2;m++)months.push(m);
+  // compteurs : clé = type|code|agent|mois
+  const cnt=new Map(),add=(k,v)=>cnt.set(k,(cnt.get(k)||0)+v);
+  for(const e of E){
+    if(e.abs){if(e.r===1){add('a|'+e.code+'|'+e.ag+'|'+e.m,.5)}}
+    else{add('c|'+e.code+'|'+e.ag+'|'+e.m,1);if(e.r===1&&e.lieu)add('l|'+e.lieu+'|'+e.ag+'|'+e.m,.5)}}
+  const val=(it,ag,m)=>{let s=0;for(const mm of (m?[m]:months))s+=cnt.get(it.t+'|'+it.k+'|'+ag+'|'+mm)||0;return s};
+  const team=(it,m)=>ALL.reduce((s,a)=>s+val(it,a.id,m),0),sel=(it,m)=>cols.reduce((s,a)=>s+val(it,a.id,m),0);
+  const rowsD=items.map(it=>({it,v:cols.map(a=>val(it,a.id)),t:canA?sel(it):team(it)})).filter(r=>!ui.bi.zero||r.t||r.v.some(x=>x));
+  const u=it=>it.t==='c'?'':' j';const f=(x,it)=>x?nf(x):'';
+  const OPEN=new Set(ui.bi.open);const unit=it=>it.t==='c'?'nombre':'jours';
+  const tot=t=>{const R=rowsD.filter(r=>r.it.t===t);return R.length?{n:R.length,v:cols.map((_,i)=>R.reduce((s,r)=>s+r.v[i],0)),t:R.reduce((s,r)=>s+r.t,0)}:null};
+  const TL={c:'Total activités (nombre)',a:'Total absences (jours)',l:'Total lieux (jours)'};
+  const pl=BIQ.find(x=>x[0]===ui.bi.pq)?.[1]||'';const per=ui.bi.pq==='r'?`du ${fmt(d1,{day:'numeric',month:'short'})} au ${fmt(d2,{day:'numeric',month:'short',year:'numeric'})}`:`${pl} ${cfg.annee}`;
+  const tH=canA?'Total':'Total équipe';
+  let html;
+  if(ui.bi.lay==='ac'&&canA){
+    html=`<table class="t g" id="tBi" style="width:auto"><thead><tr><th class="ag">Agent</th>${rowsD.map(r=>`<th class="n" title="${esc(r.it.lib)}">${esc(r.it.k)}${r.it.t!=='c'?' <small>(j)</small>':''}</th>`).join('')}</tr></thead><tbody>
+    ${cols.map((a,i)=>`<tr><td class="ag">${esc(a.nom)}</td>${rowsD.map(r=>`<td class="n">${f(r.v[i])}</td>`).join('')}</tr>`).join('')}</tbody>
+    <tfoot><tr><th class="ag">${tH}</th>${rowsD.map(r=>`<th class="n">${nf(r.t)}</th>`).join('')}</tr></tfoot></table>`;
+  }else{
+    const body=rowsD.map(r=>{const id=r.it.t+'|'+r.it.k,op=OPEN.has(id)&&months.length>1;
+      const main=`<tr class="bir${op?' op':''}" ${months.length>1?`data-biop="${esc(id)}" tabindex="0" aria-expanded="${op}" title="Voir le détail par mois"`:''}><td class="ag">${months.length>1?`<span class="bich" aria-hidden="true">${svg('<path d="M9 6l6 6-6 6"/>',14)}</span>`:''}<span class="sw" style="background:${r.it.t==='l'?lieuBg(r.it.k):bg(r.it.k)}"></span> ${esc(r.it.k)}${r.it.t!=='c'?' <small class="muted">(jours)</small>':''}<small class="bilib">${esc(r.it.lib)}</small></td><td class="n bt"><b>${nf(r.t)}</b></td>${r.v.map(x=>`<td class="n">${f(x)}</td>`).join('')}</tr>`;
+      const sub=op?months.map(m=>{const vv=cols.map(a=>val(r.it,a.id,m)),tt=canA?sel(r.it,m):team(r.it,m);return `<tr class="bis"><td class="ag">${MOIS[m-1]}</td><td class="n bt">${tt?nf(tt):''}</td>${vv.map(x=>`<td class="n">${f(x)}</td>`).join('')}</tr>`}).join(''):'';
+      return main+sub}).join('');
+    const ft=['c','a','l'].map(t=>{const T=tot(t);return T?`<tr><th class="ag">${TL[t]}</th><th class="n bt">${nf(T.t)}</th>${T.v.map(x=>`<th class="n">${x?nf(x):''}</th>`).join('')}</tr>`:''}).join('');
+    html=`<table class="t g" id="tBi" style="width:auto"><thead><tr><th class="ag">Code</th><th class="n bt">${tH}</th>${cols.map(a=>`<th class="n">${canA?esc(a.nom):'Moi ('+esc(a.nom)+')'}</th>`).join('')}</tr></thead><tbody>${body}</tbody><tfoot>${ft}</tfoot></table>`;
+  }
+  const what=ui.bi.what===''?'toutes les activités et absences':ui.bi.what==='sel'?`${items.length} élément(s) choisi(s)`:ui.bi.what;
+  return `<p class="binfo">${svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',16)}<span><b>${per}</b> · ${esc(what)}${canA&&ui.bi.ags.length?` · ${cols.length} agent(s)`:''}. Activités comptées <b>en nombre</b> ; absences et lieux <b>en jours</b> (1 demi-journée = 0,5).${months.length>1&&ui.bi.lay!=='ac'?' Touche une ligne pour voir le détail mois par mois.':''}</span></p>
+  ${rowsD.length?`<div class="wrap">${html}</div>`:'<div class="empty">Rien à afficher pour ces filtres.</div>'}`;
 };
-V.bilan.ctl=()=>`<h2>${canA?'Bilan · code × agent':'Bilan · équipe et moi'}</h2>${perSel('biPer',ui.bi.per)}<label>Famille<select id="biFam"><option value="">Toutes</option>${(cfg.familles||[]).map(f=>`<option ${ui.bi.fam===f.nom?'selected':''}>${esc(f.nom)}</option>`).join('')}</select></label>
-  <label style="display:flex;gap:6px;align-items:center;flex-direction:row;min-height:40px"><input type="checkbox" id="biZero" ${ui.bi.zero?'checked':''} style="min-height:auto"> Masquer les codes à zéro</label><button class="btn" data-copy="tBi">Copier pour Excel</button>`;
+function biCodePick(){const S=new Set(ui.bi.codes);const G=[...(cfg.familles||[]).map(f=>[f.nom,(cfg.codes||[]).filter(c=>c.fam===f.nom).map(c=>['c|'+c.code,c.code,c.lib])]),['Absences',(cfg.absences||[]).map(a=>['a|'+a.nom,a.nom,''])],['Lieux',(cfg.lieux||[]).map(l=>['l|'+l.nom,l.nom,''])]].filter(g=>g[1].length);
+  return `<div class="mp bcp"><span class="mpc">Codes</span><button type="button" class="mpb" aria-haspopup="true" aria-expanded="false" style="min-width:200px"><span class="mpl">${S.size?S.size+' choisi(s)':'Choisir…'}</span>${svg('<path d="M6 9l6 6 6-6"/>',16)}</button>
+  <div class="mpp bcpp" hidden role="group" aria-label="Codes"><input type="search" id="biCq" placeholder="Chercher un code…" aria-label="Chercher un code" autocomplete="off">
+  <div class="bcl">${G.map(([fam,L])=>`<div class="bcg"><label class="bcf"><input type="checkbox" data-bcfam ${L.every(x=>S.has(x[0]))?'checked':''}> <b>${esc(fam)}</b></label>${L.map(x=>`<label class="bci" data-q="${esc(norm(x[1]+' '+x[2]))}"><input type="checkbox" data-bc="${esc(x[0])}" ${S.has(x[0])?'checked':''}> ${esc(x[1])} <small class="muted">${esc(x[2])}</small></label>`).join('')}</div>`).join('')}</div>
+  <div class="bcft"><button type="button" class="btn" data-bcnone>Tout décocher</button><button type="button" class="btn pri" data-bcok>Valider</button></div></div></div>`}
+V.bilan.ctl=()=>`<h2>${canA?'Bilan à la carte':'Bilan · équipe et moi'}</h2>
+  <label>Période<select id="biPq">${BIQ.map(([k,t])=>`<option value="${k}" ${ui.bi.pq===k?'selected':''}>${t}</option>`).join('')}</select></label>
+  ${ui.bi.pq==='r'?`<label>Du<input type="date" id="biD1" value="${ui.bi.d1||cfg.annee+'-01-01'}" min="${cfg.annee}-01-01" max="${cfg.annee}-12-31"></label><label>Au<input type="date" id="biD2" value="${ui.bi.d2||cfg.annee+'-12-31'}" min="${cfg.annee}-01-01" max="${cfg.annee}-12-31"></label>`:''}
+  <label>Quoi<select id="biWhat"><option value="">Toutes les activités</option>${(cfg.familles||[]).map(f=>`<option ${ui.bi.what===f.nom?'selected':''}>${esc(f.nom)}</option>`).join('')}<option ${ui.bi.what==='Absences'?'selected':''}>Absences</option><option ${ui.bi.what==='Lieux'?'selected':''}>Lieux</option><option value="sel" ${ui.bi.what==='sel'?'selected':''}>Codes choisis…</option></select></label>
+  ${ui.bi.what==='sel'?biCodePick():''}
+  ${canA?agPick('bi','Agents',160)+`<label>Affichage<select id="biLay"><option value="ca" ${ui.bi.lay==='ca'?'selected':''}>Codes × agents</option><option value="ac" ${ui.bi.lay==='ac'?'selected':''}>Agents × codes</option></select></label>`:''}
+  <label style="display:flex;gap:6px;align-items:center;flex-direction:row;min-height:40px"><input type="checkbox" id="biZero" ${ui.bi.zero?'checked':''} style="min-height:auto"> Masquer les lignes à zéro</label><button class="btn" data-copy="tBi">Copier pour Excel</button>`;
+document.addEventListener('click',e=>{if(route!=='bilan')return;
+  const r=e.target.closest('[data-biop]');if(r){const id=r.dataset.biop,S=new Set(ui.bi.open);S.has(id)?S.delete(id):S.add(id);ui.bi.open=[...S];body();return}
+  if(e.target.closest('[data-bcok]')){const p=e.target.closest('.mpp');ui.bi.codes=[...p.querySelectorAll('[data-bc]:checked')].map(i=>i.dataset.bc);p.hidden=true;render(true);return}
+  if(e.target.closest('[data-bcnone]')){e.target.closest('.mpp').querySelectorAll('input[type=checkbox]').forEach(i=>i.checked=false);return}});
+document.addEventListener('keydown',e=>{const r=e.target.closest?.('[data-biop]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();r.click()}});
+document.addEventListener('change',e=>{const i=e.target;if(i.matches?.('[data-bcfam]')){i.closest('.bcg').querySelectorAll('[data-bc]').forEach(x=>{if(!x.closest('.bci').hidden)x.checked=i.checked})}});
+document.addEventListener('input',e=>{if(e.target.id!=='biCq')return;const q=norm(e.target.value.trim());document.querySelectorAll('.bci').forEach(l=>l.hidden=!!q&&!l.dataset.q.includes(q));document.querySelectorAll('.bcg').forEach(g=>g.hidden=![...g.querySelectorAll('.bci')].some(l=>!l.hidden))});
 
 /* ---------- paramètres ---------- */
 let draft=null;
@@ -2553,6 +2607,7 @@ V.aide=()=>{
    <li><b>Icônes de lieu</b> : ${lieuIco('TAD')}maison pour le TAD, ${lieuIco('CDM')}bureau pour le CDM.</li>
    <li><b>Espace DEMO</b> pour s'entraîner sans toucher au vrai planning : menu de ton compte → « Espace DEMO ». Il est signalé partout (bandeau, étiquettes, filigrane).</li>
    <li><b>Nouvelle fenêtre d'une demi-journée</b> : plus lisible, lieux en pastilles, favoris en un clic, libellé sous chaque code.</li>
+   ${lvl>=2?`<li><b>Bilan à la carte</b> : trimestre, semestre ou dates libres, plusieurs codes à la fois, les lieux (TAD…), et le détail mois par mois d'un clic.</li>`:''}
    <li><b>Tutos vidéo</b> et <b>guides PDF à imprimer</b> dans la colonne de droite de l'Aide : un tuto commenté et un guide pas à pas pour chaque rôle.</li>
    ${lvl>=1?`<li><b>Remplacements</b> : l'ancienne « Absence imprévue » a maintenant son propre écran dans le menu, plus lisible pour choisir les remplaçants.</li>`:''}
    ${lvl>=1?`<li><b>Favoris</b> : en tête de la palette et des listes de codes ; ajoute les tiens avec l'étoile ☆.</li>`:''}
@@ -2596,7 +2651,7 @@ V.aide=()=>{
     <dt>· en Semaine</dt><dd>La grille du lundi au vendredi. <b>Sur téléphone</b>, choisis le jour avec les boutons en haut. Le menu « Agents » permet de n'afficher qu'une ou plusieurs personnes : « <b>Tous</b> » est coché par défaut ; coche les personnes voulues, puis <b>Valider</b>. Recoche « Tous » pour revoir toute l'équipe.</dd>
     <dt>· en Mois</dt><dd>Tout le mois d'un coup d'œil (touche une date pour ouvrir sa semaine) : <b>M</b> = matin, <b>AM</b> = après-midi. Chaque case montre la première activité ; <b>+1</b>, <b>+2</b> signale d'autres activités. Une fine barre de couleur au-dessus = lieu inhabituel. Fais défiler de gauche à droite ; les noms restent visibles.</dd>
     <dt>Tableau de bord</dt><dd>Les chiffres de l'équipe, d'un agent ou de plusieurs agents cochés ensemble, sur l'année ou un mois (voir point 4).</dd>
-    <dt>Bilan</dt><dd>Un tableau <b>code × agent</b> : combien de fois chaque activité a été encodée par chacun. Filtre par période et par famille ; « Copier pour Excel » permet de coller le tableau dans Excel.</dd>
+    <dt>Bilan</dt><dd><b>Bilan à la carte</b> (administrateurs) : choisis la <b>période</b> (mois, trimestre, semestre, année ou « du … au … »), <b>quoi</b> compter (une famille, les absences, les lieux ou une sélection de codes) et les <b>agents</b>. Tu obtiens un tableau codes × agents (ou l'inverse) avec les totaux ; touche une ligne pour la détailler mois par mois. Les activités sont comptées en nombre, les absences et les lieux en jours. « Copier pour Excel » colle le tableau dans Excel. Un contributeur voit le total de l'équipe et ses propres chiffres.</dd>
    </dl></section>
 
   <section><h3>Ma journée ${tag('lecteur')}</h3>
@@ -2876,8 +2931,8 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.f){fDone=false;F[t.dataset.f]=t.value;if(t.dataset.f==='line'){render(true)}else fPreview();return}
   if(t.dataset.t==='familles'||t.dataset.t==='lieux'&&t.dataset.k==='nom')return body();
-  const map={dDay:()=>ui.day=t.value||defDay(),mSel:()=>ui.month=+t.value,tbPer:()=>ui.tb.per=+t.value,tbFam:()=>ui.tb.fam=t.value,biPer:()=>ui.bi.per=+t.value,biFam:()=>ui.bi.fam=t.value,biZero:()=>ui.bi.zero=t.checked};
-  if(map[t.id]){map[t.id]();if(t.id==='dDay'||t.id==='mSel')render(true);else body();return}
+  const map={dDay:()=>ui.day=t.value||defDay(),mSel:()=>ui.month=+t.value,tbPer:()=>ui.tb.per=+t.value,tbFam:()=>ui.tb.fam=t.value,biPq:()=>{ui.bi.pq=t.value;ui.bi.open=[]},biD1:()=>ui.bi.d1=t.value,biD2:()=>ui.bi.d2=t.value,biWhat:()=>{ui.bi.what=t.value;ui.bi.open=[]},biLay:()=>ui.bi.lay=t.value,biZero:()=>ui.bi.zero=t.checked};
+  if(map[t.id]){map[t.id]();if(t.id==='dDay'||t.id==='mSel'||t.id==='biPq'||t.id==='biWhat'||t.id==='biLay')render(true);else body();return}
   if(t.id==='xFile'&&t.files[0])xRead(t.files[0]);
 });
 

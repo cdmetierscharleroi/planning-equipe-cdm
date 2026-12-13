@@ -1159,3 +1159,19 @@ body.side-c #side nav a{padding:7px 0}}
 .hgd{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);text-decoration:none;min-height:48px}
 .hgd:hover{border-color:var(--mute)}.hgd svg{flex:none;color:var(--mute)}.hgd span{display:flex;flex-direction:column}.hgd small{color:var(--mute);font-size:12px}
 @media(max-width:1180px){.hvside .hgt{grid-column:1/-1}}
+/* bilan à la carte */
+.binfo{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:13.5px;max-width:980px}.binfo svg{flex:none;margin-top:2px;color:var(--mute)}
+#tBi .bilib{display:block;font-size:11.5px;color:var(--mute);font-weight:400;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tBi tr.bir[data-biop]{cursor:pointer}#tBi tr.bir[data-biop]:hover td{background:var(--soft)}
+#tBi .bich{display:inline-flex;vertical-align:middle;color:var(--mute);transition:transform .15s;margin-right:2px}#tBi tr.op .bich{transform:rotate(90deg)}
+#tBi tr.op td{background:var(--soft);font-weight:600}
+#tBi tr.bis td{font-size:12.5px;color:var(--mute);background:var(--bg)}#tBi tr.bis td.ag{padding-left:34px}
+#tBi tfoot th{background:var(--soft);font-weight:800}
+.bcpp{width:min(420px,90vw);max-height:min(70vh,560px);display:flex;flex-direction:column;gap:8px}
+.bcpp #biCq{min-height:38px}.bcl{overflow:auto;flex:1;display:flex;flex-direction:column;gap:8px}
+.bcg{display:flex;flex-direction:column}.bcf{padding:4px 0;border-bottom:1px solid var(--line)}.bci{padding:3px 0 3px 18px;display:flex;gap:6px;align-items:baseline}
+.bci[hidden],.bcg[hidden]{display:none}.bcft{display:flex;justify-content:space-between;gap:8px}
+.bcpp label{display:flex!important;flex-direction:row!important;flex-wrap:nowrap;align-items:center;gap:8px;font-size:14px;color:var(--ink);font-weight:500}
+.bcpp label input[type=checkbox]{width:18px;height:18px;min-height:0!important;flex:none;margin:0}
+.bcpp .bci small{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bcpp label.bci[hidden],.bcpp .bcg[hidden]{display:none!important}
