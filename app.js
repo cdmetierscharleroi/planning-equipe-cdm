@@ -2425,6 +2425,7 @@ document.addEventListener('click',async e=>{
     const r=await sb.from('roles').upsert({email:m,role:$('#accRole').value});if(r.error)flash('Ajout refusé : '+r.error.message,true);loadAcc()}
   if(t.dataset?.accdel){const r=await sb.from('roles').delete().eq('email',t.dataset.accdel);if(r.error)flash('Suppression refusée : '+r.error.message,true);loadAcc()}
 });
+document.addEventListener('change',e=>{const t=e.target;if(t.classList?.contains('accsel')){['lecteur','encodeur','admin'].forEach(k=>{t.classList.toggle('r-'+k,t.value===k);t.closest('tr.accr')?.classList.toggle('r-'+k,t.value===k)})}});
 document.addEventListener('change',async e=>{const t=e.target;if(t.dataset?.acc){const r=await sb.from('roles').update({role:t.value}).eq('email',t.dataset.acc);if(r.error)flash('Changement refusé : '+r.error.message,true);loadAcc()}});
 $('#pwForm').addEventListener('submit',async e=>{e.preventDefault();const a=$('#pw1').value,b=$('#pw2').value;
   if(a.length<8){$('#pwErr').textContent='8 caractères minimum.';return}if(a!==b){$('#pwErr').textContent='Les deux mots de passe ne correspondent pas.';return}
@@ -2435,8 +2436,8 @@ async function loadAcc(){if(DEMO){const el=$('#acc');if(el)el.innerHTML='Dans l\
   const r=await sb.from('roles').select('email,role').order('email');
   if(r.error){el.textContent='Liste des accès illisible.';return}
   const opt=v=>Object.entries(ROLES).map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${t}</option>`).join('');
-  el.innerHTML=`<div class="wrap" style="max-height:none"><table class="t pt"><thead><tr><th>E-mail</th><th>Rôle</th><th></th></tr></thead><tbody>${r.data.map(x=>`<tr><td>${esc(x.email)}</td><td><select data-acc="${esc(x.email)}" ${canA&&x.email!==me.email?'':'disabled'}>${opt(x.role)}</select></td><td>${canA&&x.email!==me.email?`<button class="btn" data-accdel="${esc(x.email)}">Retirer</button>`:''}</td></tr>`).join('')}
-  ${canA?`<tr><td><input id="accMail" type="email" placeholder="prenom.nom@cdmetiers.be"></td><td><select id="accRole">${opt('lecteur')}</select></td><td><button class="btn pri" id="accAdd">Ajouter</button></td></tr>`:''}</tbody></table></div>`;
+  el.innerHTML=`<div class="wrap" style="max-height:none"><table class="t pt"><thead><tr><th>E-mail</th><th>Rôle</th><th></th></tr></thead><tbody>${r.data.map(x=>`<tr class="accr r-${esc(x.role)}"><td>${esc(x.email)}</td><td><select class="accsel r-${esc(x.role)}" data-acc="${esc(x.email)}" ${canA&&x.email!==me.email?'':'disabled'}>${opt(x.role)}</select></td><td>${canA&&x.email!==me.email?`<button class="btn" data-accdel="${esc(x.email)}">Retirer</button>`:''}</td></tr>`).join('')}
+  ${canA?`<tr><td><input id="accMail" type="email" placeholder="prenom.nom@cdmetiers.be"></td><td><select id="accRole" class="accsel r-lecteur">${opt('lecteur')}</select></td><td><button class="btn pri" id="accAdd">Ajouter</button></td></tr>`:''}</tbody></table></div>`;
 }
 const RT={lost:false,t:0};
 function mkShim(){

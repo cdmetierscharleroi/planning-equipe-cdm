@@ -1206,3 +1206,7 @@ body.side-c #side nav a{padding:7px 0}}
 .cvj td.cvv{font-weight:700;color:var(--ink)}
 .cvj .cvtg{display:flex;align-items:center;gap:4px;background:none;border:0;padding:0 0 4px;color:var(--mute);font-size:12px;cursor:pointer}
 .cvj tr.cvop td{background:color-mix(in srgb,var(--acc) 5%,transparent)}
+/* accès : couleurs des rôles */
+select.accsel{background-color:var(--c-s);color:var(--c-t);border:1px solid var(--c);border-left:6px solid var(--c);font-weight:700}
+tr.accr td:first-child{box-shadow:inset 4px 0 0 var(--c)}
+[data-theme=dark] select.accsel{background-color:color-mix(in srgb,var(--c) 22%,#14233a);color:#fff}
