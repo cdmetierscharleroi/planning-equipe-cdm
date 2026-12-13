@@ -1312,3 +1312,4 @@ body.dark .yrbar,[data-theme=dark] .yrbar{background:#3a2610!important;color:#ff
 [data-theme=dark] .ddt{color:#fff}[data-theme=dark] .dty{background:#2b3a52}[data-theme=dark] .dno{background:transparent}
 @media(max-width:700px){.dcard{grid-template-columns:1fr}.dbtn{justify-content:flex-end}}
 .halt{display:flex!important;flex-direction:row!important;gap:8px;align-items:center;margin:0 0 8px;font-size:14px}.halt input{width:auto;min-height:auto}.hwk{margin:8px 0 4px;font-size:14px}
+.dwhen{margin-left:auto;font-size:12px;color:var(--mute,#778)}
