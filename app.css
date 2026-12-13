@@ -1177,3 +1177,9 @@ body.side-c #side nav a{padding:7px 0}}
 .bcpp label.bci[hidden],.bcpp .bcg[hidden]{display:none!important}
 .bcpp .bcn{margin:0;font-size:12.5px}
 .bcpp .bci{white-space:nowrap;overflow:hidden}
+
+/* congés */
+#tBi .cgr.neg b,.mjcg .neg{color:#c62828}#tBi .cgr.late b{color:#b35f00}
+#tBi .cgt{font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;background:#fdecea;color:#c62828;margin-left:4px}#tBi .cgr.late .cgt{background:#fdf0e0;color:#b35f00}
+.bar.cgb{min-width:110px;height:8px}
+.mjcg{margin-top:14px}.mjcg h4{display:flex;align-items:center;gap:6px}.mjcg p{margin:4px 0 8px}

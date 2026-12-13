@@ -281,6 +281,8 @@ function mjHalf(a,s,dj,big){
       return `<li><span class="chip" data-code="${esc(g.code)}" style="background:${bg(g.code)}">${g.n>1?`<b class="xn">${g.n}×</b>`:''}${esc(g.code)}</span><span><b>${esc(i?.lib&&i.lib!==g.code?i.lib:g.code)}</b>${g.infos.length?`<br><span class="muted">${esc(g.infos.join(' · '))}</span>`:''}${w.length?`<br><small class="mjw">Avec ${esc(w.slice(0,4).join(', '))}${w.length>4?' +'+(w.length-4):''}</small>`:''}</span></li>`}).join('')}</ul>`;
   return `<div class="mjh${big?' big':''}">${head}${bodyH}</div>`;
 }
+function mjCong(a){const c=congOf(a.id),q=+a.quota||0,tot=c.cp+c.cf,rest=q-tot,rc=c.rp+c.rf;
+  return `<section class="mjc mjcg"><h4>${svg('<path d="M3 12h4l3-8 4 16 3-8h4"/>',16)} Mes congés ${cfg.annee}</h4><p><b>${nf(c.cp)}</b> pris · <b>${nf(c.cf)}</b> planifié(s) · <b class="${rest<0?'neg':''}">${nf(rest)}</b> restant(s) <span class="muted">sur ${q} jours</span>${rc?` <span class="muted">· ${esc(RECUP())} : ${nf(rc)} j</span>`:''}</p><div class="bar cgb"><i style="width:${q?Math.min(100,Math.round(100*tot/q)):0}%"></i></div></section>`}
 V.majournee=()=>{
   const a=myAgent();
   if(!a)return `<div class="empty">Ton compte n'est relié à aucun agent du planning. ${canA?'Indique ton e-mail dans <a href="#parametres">Paramètres → Agents → « E-mail du compte »</a>.':'Demande à l\'administrateur de relier ton compte.'}<br><br><a class="btn" href="#aujourdhui">Voir le planning du jour</a></div>`;
@@ -298,7 +300,7 @@ V.majournee=()=>{
    <section class="mjc"><h4>${esc(fmt(nx,{weekday:'long',day:'numeric',month:'long'}))}</h4><div class="mjgrid sm">${mjHalf(a,nx,'M')}${mjHalf(a,nx,'A')}</div></section>
    <section class="mjc"><h4>Ma semaine <span class="muted">du ${esc(fmt(wk,{day:'numeric',month:'long'}))}</span></h4><div class="mjwk">${week}</div><p class="muted" style="font-size:12px;margin:6px 0 0">Touche un jour pour l'afficher ci-dessus.</p></section>
   </div>
-  <div class="mjrow">${mjWith(a,s)}${mjNext(a,s)}</div></div>`;
+  <div class="mjrow">${mjWith(a,s)}${mjNext(a,s)}</div>${mjCong(a)}</div>`;
 };
 V.majournee.ctl=()=>`<h2>Ma journée</h2><div class="grp"><button class="btn" data-mjn="-1" aria-label="Jour précédent">‹</button>${dnb('mj')}<button class="btn" data-mjn="1" aria-label="Jour suivant">›</button></div>`;
 document.addEventListener('click',e=>{
@@ -1711,9 +1713,24 @@ function biBase(){const w=ui.bi.what;
   const C=(cfg.codes||[]).map(c=>({k:c.code,t:'c',lib:c.lib||'',fam:c.fam})),A=(cfg.absences||[]).map(a=>({k:a.nom,t:'a',lib:'Absence',fam:'Absences'})),L=(cfg.lieux||[]).map(l=>({k:l.nom,t:'l',lib:'Lieu',fam:'Lieux'}));
   if(w==='')return [...C,...A];if(w==='Absences')return A;if(w==='Lieux')return L;return C.filter(c=>c.fam===w)}
 function biItems(){const B=biBase();if(!ui.bi.codes.length)return B;const S=new Set(ui.bi.codes);return B.filter(x=>S.has(x.t+'|'+x.k))}
+const RECUP=()=>(cfg.absences||[]).find(x=>norm(String(x.nom))==='recup')?.nom||'Récup';
+function congOf(agId){const r={cp:0,cf:0,rp:0,rf:0,m:{}};const C='Congé',RC=RECUP();
+  for(const e of ENT){if(e.ag!==agId||!e.abs||e.r!==1||(e.code!==C&&e.code!==RC))continue;const k=(e.code===C?'c':'r')+(e.d<=TODAY?'p':'f');r[k]+=.5;const mm=r.m[e.m]||(r.m[e.m]={cp:0,cf:0,rp:0,rf:0});mm[k]+=.5}
+  return r}
+function biConges(cols){const OPEN=new Set(ui.bi.open),late=TODAY>=cfg.annee+'-10-01'&&TODAY.startsWith(String(cfg.annee));let T={q:0,cp:0,cf:0,rp:0,rf:0};
+  const rows=cols.map(a=>{const c=congOf(a.id),q=+a.quota||0,tot=c.cp+c.cf,rest=q-tot;Object.assign(T,{q:T.q+q,cp:T.cp+c.cp,cf:T.cf+c.cf,rp:T.rp+c.rp,rf:T.rf+c.rf});
+    const al=rest<0?'neg':late&&rest>10?'late':'',pc=q?Math.min(100,Math.round(100*tot/q)):0,id='cong|'+a.id,op=OPEN.has(id);
+    const main=`<tr class="bir${op?' op':''}" data-biop="${esc(id)}" tabindex="0" aria-expanded="${op}" title="Voir le détail par mois"><td class="ag"><span class="bich" aria-hidden="true">${svg('<path d="M9 6l6 6-6 6"/>',14)}</span> ${esc(a.nom)}</td><td class="n">${q}</td><td class="n">${nf(c.cp)}</td><td class="n">${nf(c.cf)}</td><td class="n">${nf(tot)}</td><td class="n cgr ${al}"><b>${nf(rest)}</b>${al==='neg'?' <span class="cgt">dépassé</span>':al==='late'?' <span class="cgt">à planifier</span>':''}</td><td><div class="bar cgb"><i style="width:${pc}%"></i></div></td><td class="n">${nf(c.rp)}</td><td class="n">${nf(c.rf)}</td></tr>`;
+    const sub=op?MOIS.map((mn,i)=>{const x=c.m[i+1];if(!x)return '';return `<tr class="bis"><td class="ag">${mn}</td><td></td><td class="n">${x.cp?nf(x.cp):''}</td><td class="n">${x.cf?nf(x.cf):''}</td><td class="n">${nf(x.cp+x.cf)||''}</td><td></td><td></td><td class="n">${x.rp?nf(x.rp):''}</td><td class="n">${x.rf?nf(x.rf):''}</td></tr>`}).join('')||'<tr class="bis"><td class="ag" colspan="9">Aucun congé ni récup encodé.</td></tr>':'';
+    return main+sub}).join('');
+  const RC=esc(RECUP());
+  return `<p class="binfo">${svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',16)}<span><b>Congés ${cfg.annee}</b>, en jours (1 demi-journée = 0,5). <b>Pris</b> : jusqu'à aujourd'hui inclus ; <b>planifiés</b> : encodés après aujourd'hui. Restant = quota − (pris + planifiés). ${RC} : suivie à part (sans quota). Touche une ligne pour le détail par mois.</span></p>
+  <div class="wrap"><table class="t g" id="tBi" style="width:auto"><thead><tr><th class="ag">Agent</th><th class="n">Quota</th><th class="n">Pris</th><th class="n">Planifiés</th><th class="n">Total</th><th class="n">Restant</th><th>Utilisé</th><th class="n">${RC} prise</th><th class="n">${RC} planifiée</th></tr></thead><tbody>${rows}</tbody>
+  ${cols.length>1?`<tfoot><tr><th class="ag">Total équipe</th><th class="n">${T.q}</th><th class="n">${nf(T.cp)}</th><th class="n">${nf(T.cf)}</th><th class="n">${nf(T.cp+T.cf)}</th><th class="n">${nf(T.q-T.cp-T.cf)}</th><th></th><th class="n">${nf(T.rp)}</th><th class="n">${nf(T.rf)}</th></tr></tfoot>`:''}</table></div>`}
 V.bilan=()=>{
   const [d1,d2]=biRange(),mi=myAgent(),ALL=agents(false);
   const cols=canA?(ui.bi.ags.length?ui.bi.ags.map(id=>AG[id]).filter(Boolean):ALL):mi?[mi]:[];
+  if(ui.bi.what==='__cong')return cols.length?biConges(cols):'<div class="empty">Ton compte n\'est relié à aucun agent.</div>';
   const E=ENT.filter(e=>e.d>=d1&&e.d<=d2&&AG[e.ag]);
   const items=biItems(),m1=+d1.slice(5,7),m2=+d2.slice(5,7),months=[];for(let m=m1;m<=m2;m++)months.push(m);
   // compteurs : clé = type|code|agent|mois
@@ -1757,13 +1774,13 @@ function biCodePick(){const S=new Set(ui.bi.codes),w=ui.bi.what;
   <div class="mpp bcpp" hidden role="group" aria-label="Codes"><p class="muted bcn">Laisse tout décoché pour garder tous les codes${w&&w!=='Absences'&&w!=='Lieux'?' de la famille':''}.</p><input type="search" id="biCq" placeholder="Chercher un code…" aria-label="Chercher un code" autocomplete="off">
   <div class="bcl">${G.map(([fam,L])=>`<div class="bcg">${G.length>1?`<label class="bcf"><input type="checkbox" data-bcfam ${L.every(x=>S.has(x[0]))?'checked':''}> <b>${esc(fam)}</b></label>`:''}${L.map(x=>`<label class="bci" data-q="${esc(norm(x[1]+' '+x[2]))}"><input type="checkbox" data-bc="${esc(x[0])}" ${S.has(x[0])?'checked':''}> ${esc(x[1])} <small class="muted">${esc(x[2])}</small></label>`).join('')}</div>`).join('')}</div>
   <div class="bcft"><button type="button" class="btn" data-bcnone>Tout décocher</button><button type="button" class="btn pri" data-bcok>Valider</button></div></div></div>`}
-V.bilan.ctl=()=>`<h2>${canA?'Bilan à la carte':'Bilan · équipe et moi'}</h2>
-  <label>Période<select id="biPq">${BIQ.map(([k,t])=>`<option value="${k}" ${ui.bi.pq===k?'selected':''}>${t}</option>`).join('')}</select></label>
-  ${ui.bi.pq==='r'?`<label>Du<input type="date" id="biD1" value="${ui.bi.d1||cfg.annee+'-01-01'}" min="${cfg.annee}-01-01" max="${cfg.annee}-12-31"></label><label>Au<input type="date" id="biD2" value="${ui.bi.d2||cfg.annee+'-12-31'}" min="${cfg.annee}-01-01" max="${cfg.annee}-12-31"></label>`:''}
-  <label>Quoi<select id="biWhat"><option value="">Toutes les activités</option>${biFams().map(f=>`<option ${ui.bi.what===f.nom?'selected':''}>${esc(f.nom)}</option>`).join('')}<option ${ui.bi.what==='Absences'?'selected':''}>Absences</option><option ${ui.bi.what==='Lieux'?'selected':''}>Lieux</option></select></label>
-  ${biCodePick()}
-  ${canA?agPick('bi','Agents',160)+`<label>Affichage<select id="biLay"><option value="ca" ${ui.bi.lay==='ca'?'selected':''}>Codes × agents</option><option value="ac" ${ui.bi.lay==='ac'?'selected':''}>Agents × codes</option></select></label>`:''}
-  <label style="display:flex;gap:6px;align-items:center;flex-direction:row;min-height:40px"><input type="checkbox" id="biZero" ${ui.bi.zero?'checked':''} style="min-height:auto"> Masquer les lignes à zéro</label><button class="btn" data-copy="tBi">Copier pour Excel</button>`;
+V.bilan.ctl=()=>{const cg=ui.bi.what==='__cong';return `<h2>${canA?'Bilan à la carte':'Bilan · équipe et moi'}</h2>
+  ${cg?'':`<label>Période<select id="biPq">${BIQ.map(([k,t])=>`<option value="${k}" ${ui.bi.pq===k?'selected':''}>${t}</option>`).join('')}</select></label>`}
+  ${!cg&&ui.bi.pq==='r'?`<label>Du<input type="date" id="biD1" value="${ui.bi.d1||cfg.annee+'-01-01'}" min="${cfg.annee}-01-01" max="${cfg.annee}-12-31"></label><label>Au<input type="date" id="biD2" value="${ui.bi.d2||cfg.annee+'-12-31'}" min="${cfg.annee}-01-01" max="${cfg.annee}-12-31"></label>`:''}
+  <label>Quoi<select id="biWhat"><option value="">Toutes les activités</option>${biFams().map(f=>`<option ${ui.bi.what===f.nom?'selected':''}>${esc(f.nom)}</option>`).join('')}<option ${ui.bi.what==='Absences'?'selected':''}>Absences</option><option ${ui.bi.what==='Lieux'?'selected':''}>Lieux</option><option value="__cong" ${ui.bi.what==='__cong'?'selected':''}>Congés (solde)</option></select></label>
+  ${ui.bi.what==='__cong'?'':biCodePick()}
+  ${canA?agPick('bi','Agents',160)+(cg?'':`<label>Affichage<select id="biLay"><option value="ca" ${ui.bi.lay==='ca'?'selected':''}>Codes × agents</option><option value="ac" ${ui.bi.lay==='ac'?'selected':''}>Agents × codes</option></select></label>`):''}
+  ${cg?'':`<label style="display:flex;gap:6px;align-items:center;flex-direction:row;min-height:40px"><input type="checkbox" id="biZero" ${ui.bi.zero?'checked':''} style="min-height:auto"> Masquer les lignes à zéro</label>`}<button class="btn" data-copy="tBi">Copier pour Excel</button>`};
 document.addEventListener('click',e=>{if(route!=='bilan')return;
   const r=e.target.closest('[data-biop]');if(r){const id=r.dataset.biop,S=new Set(ui.bi.open);S.has(id)?S.delete(id):S.add(id);ui.bi.open=[...S];body();return}
   if(e.target.closest('[data-bcok]')){const p=e.target.closest('.mpp');ui.bi.codes=[...p.querySelectorAll('[data-bc]:checked')].map(i=>i.dataset.bc);p.hidden=true;render(true);return}
