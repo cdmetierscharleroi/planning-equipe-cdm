@@ -1198,3 +1198,11 @@ body.side-c #side nav a{padding:7px 0}}
 .cvj tr.cvx td{background:var(--soft)}.cvxh{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--mute)}.cvxh input{flex:1;min-height:32px;font-size:13px}
 .cvxd{display:flex;gap:6px;margin:4px 0;flex-wrap:wrap}.cvxd label{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mute)}.cvxd input{width:132px;min-height:32px;font-size:12.5px;padding:2px 4px}
 .cvj input.cvin{width:100%;min-height:38px;text-align:left}
+/* couverture : accordéon + en-tête figé */
+.cvjw{max-height:70vh;overflow:auto}
+.cvj thead th{position:sticky;z-index:3;background:var(--soft)}.cvj thead tr:first-child th{top:0}.cvj thead tr:nth-child(2) th{top:30px}
+.cvj tr.cvcl{cursor:pointer}.cvj tr.cvcl:hover td{background:var(--soft)}.cvj tr.cvcl td{height:44px}
+.cvj .cvtl{display:flex;align-items:center;gap:6px}.cvj .cvtl svg{flex:none;color:var(--mute)}
+.cvj td.cvv{font-weight:700;color:var(--ink)}
+.cvj .cvtg{display:flex;align-items:center;gap:4px;background:none;border:0;padding:0 0 4px;color:var(--mute);font-size:12px;cursor:pointer}
+.cvj tr.cvop td{background:color-mix(in srgb,var(--acc) 5%,transparent)}
