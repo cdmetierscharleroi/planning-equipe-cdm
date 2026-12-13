@@ -58,7 +58,9 @@ const acts=c=>(c?.a||[]).map((x,i)=>({code:x?.[0]||'',info:x?.[1]||'',r:i+1})).f
 /* horaire type : agent.hor = [{du:'AAAA-MM-JJ', h:{'1M':'TAD','3A':'I',…}}] (jour 1=lundi … 5=vendredi ; 'I' = inactivité) */
 const INACT=()=>(cfg.absences||[]).find(x=>String(x.nom).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')==='inactivite')?.nom||'Inactivité';
 const isInact=c=>c===INACT();
-function horOf(a,s){let r=null;for(const h of (a?.hor||[]))if(h.du&&h.du<=s&&(!r||h.du>=r.du))r=h;return r?r.h:null}
+const horWk=(p,s)=>Math.round((pd(monday(s))-pd(monday(p.du)))/6048e5);/* semaines depuis le début de la période */
+const horB=(p,s)=>!!p?.alt&&Math.abs(horWk(p,s))%2===1;
+function horOf(a,s){let r=null;for(const h of (a?.hor||[]))if(h.du&&h.du<=s&&(!r||h.du>=r.du))r=h;return r?(horB(r,s)?(r.h2||{}):r.h):null}
 const pat=(a,s,dj)=>{const h=horOf(a,s);return h?h[pd(s).getDay()+dj]||'':''};
 function eff(agId,s,dj){
   const a=AG[agId],c=getCell(agId,s,dj),x=acts(c),p=a&&isWork(s)?pat(a,s,dj):'',ign=!!c?.x;
@@ -1877,7 +1879,7 @@ function horSum(a){
   const cur=L.filter(h=>h.du<=TODAY).pop()||L[0],h=cur.h||{},g={};
   for(let d=1;d<=5;d++){const m=h[d+'M']||'',p=h[d+'A']||'';if(m&&m===p)(g[m]=g[m]||[]).push(JC[d]);else{if(m)(g[m]=g[m]||[]).push(JC[d]+' mat.');if(p)(g[p]=g[p]||[]).push(JC[d]+' ap.-m.')}}
   const t=Object.entries(g).map(([k,v])=>(k==='I'?'Inactivité':k)+' : '+v.join(', ')).join(' · ')||'Aucune particularité';
-  return t+(L.length>1?` (${L.length} périodes)`:'');
+  return t+(cur.alt?' · semaine B différente (1 sem. sur 2)':'')+(L.length>1?` (${L.length} périodes)`:'');
 }
 let horI=null;
 function horRender(){
@@ -1886,7 +1888,8 @@ function horRender(){
   const opts=v=>`<option value="" ${!v?'selected':''}>Normal</option><option value="I" ${v==='I'?'selected':''}>Inactivité (temps partiel)</option>${(draft.lieux||[]).filter(l=>l.nom!==a.lieu).map(l=>`<option ${v===l.nom?'selected':''}>${esc(l.nom)}</option>`).join('')}`;
   $('#horB').innerHTML=L.length?L.map((p,pi)=>`<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px">
    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><label class="muted" style="font-size:13px;display:flex;gap:8px;align-items:center">Valable à partir du <input type="date" data-hdu="${pi}" value="${esc(p.du||'')}"></label>${L.length>1?`<button type="button" class="btn" data-hdel="${pi}" style="margin-left:auto">Supprimer cette période</button>`:''}</div>
-   <div class="scroll"><table class="t pt"><thead><tr><th></th>${[1,2,3,4,5].map(d=>`<th>${JL[d]}</th>`).join('')}</tr></thead><tbody>${['M','A'].map(dj=>`<tr><th>${dji(dj)} ${dj==='M'?'Matin':'Après-midi'}</th>${[1,2,3,4,5].map(d=>`<td><select data-hp="${pi}" data-hk="${d}${dj}" aria-label="${JL[d]} ${dj==='M'?'matin':'après-midi'}">${opts(p.h?.[d+dj])}</select></td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`).join('')
+   <label class="halt"><input type="checkbox" data-halt="${pi}" ${p.alt?'checked':''}> Horaire différent <b>une semaine sur deux</b></label>
+   ${(p.alt?[['h','Semaine A',p.du?`semaine du ${fmt(monday(p.du),{day:'numeric',month:'short'})}, puis une semaine sur deux`:''],['h2','Semaine B',p.du?`semaine du ${fmt(addD(monday(p.du),7),{day:'numeric',month:'short'})}, puis une semaine sur deux`:'']]:[['h','','']]).map(([hk,ti,sub])=>`${ti?`<h5 class="hwk">${ti} <small class="muted">${esc(sub)}</small></h5>`:''}<div class="scroll"><table class="t pt"><thead><tr><th></th>${[1,2,3,4,5].map(d=>`<th>${JL[d]}</th>`).join('')}</tr></thead><tbody>${['M','A'].map(dj=>`<tr><th>${dji(dj)} ${dj==='M'?'Matin':'Après-midi'}</th>${[1,2,3,4,5].map(d=>`<td><select data-hp="${pi}" data-hw="${hk}" data-hk="${d}${dj}" aria-label="${ti} ${JL[d]} ${dj==='M'?'matin':'après-midi'}">${opts(p[hk]?.[d+dj])}</select></td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('')}</div>`).join('')
    :`<div class="empty" style="padding:20px">Aucun horaire type pour cet agent.</div>`;
 }
 document.addEventListener('click',e=>{
@@ -1899,7 +1902,9 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{const t=e.target;if(horI==null||!t.closest('#horDlg'))return;const a=draft.agents[horI];
   if(t.dataset.hdu!==undefined){a.hor[+t.dataset.hdu].du=t.value}
-  if(t.dataset.hp!==undefined){const h=a.hor[+t.dataset.hp].h=a.hor[+t.dataset.hp].h||{};if(t.value)h[t.dataset.hk]=t.value;else delete h[t.dataset.hk]}});
+  if(t.dataset.halt!==undefined){const p=a.hor[+t.dataset.halt];p.alt=t.checked;if(t.checked&&!p.h2)p.h2=JSON.parse(JSON.stringify(p.h||{}));if(!t.checked){delete p.alt;delete p.h2}horRender()}
+  if(t.dataset.hdu!==undefined&&a.hor[+t.dataset.hdu]?.alt)horRender();
+  if(t.dataset.hp!==undefined){const P=a.hor[+t.dataset.hp],w=t.dataset.hw||'h';const h=P[w]=P[w]||{};if(t.value)h[t.dataset.hk]=t.value;else delete h[t.dataset.hk]}});
 $('#horDlg').addEventListener('close',()=>{if(route==='parametres')body()});
 
 /* ---------- activités attribuées par agent (paramètres) ---------- */
@@ -2158,7 +2163,7 @@ async function xRead(file){
     if(HS){const rows=XLSX.utils.sheet_to_json(HS,{header:1,raw:true,defval:null}).slice(1);const m={};
       for(const [nom,du,jour,mom,val] of rows){const d=ser(du),j=JL.indexOf(jour);if(!nom||!d||j<1||!val)continue;
         const k=nom+'|'+d;(m[k]=m[k]||{nom,du:d,h:{}}).h[j+(mom==='Matin'?'M':'A')]=norm(val)==='inactivite'?'I':String(val)}
-      out.agents.forEach(a=>{a.hor=Object.values(m).filter(x=>x.nom===a.nom).map(x=>({du:x.du,h:x.h}))});
+      out.agents.forEach(a=>{a.hor=Object.values(m).filter(x=>x.nom===a.nom).map(x=>({du:x.du,h:x.h,...(oldH[a.nom]||[]).filter(o=>o.du===x.du&&o.alt).map(o=>({alt:true,h2:o.h2}))[0]}))});
     }else out.agents.forEach(a=>{if(oldH[a.nom])a.hor=oldH[a.nom]});
     const NS=wb.Sheets['Non attribuées'],oldN={};(cfg.agents||[]).forEach(a=>{if((a.no||[]).length)oldN[a.nom]=a.no});
     if(NS){const rows=XLSX.utils.sheet_to_json(NS,{header:1,raw:true,defval:null}).slice(1);out.agents.forEach(a=>{a.no=rows.filter(r=>r[0]===a.nom&&r[1]).map(r=>String(r[1]))})}
