@@ -5,9 +5,9 @@ const GRP={E:['#dccfee','Entretiens'],C:['#c3ebd9','Collectif'],P:['#fcd3d5','Ac
 const MOIS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 const MC=['janv','févr','mars','avr','mai','juin','juil','août','sept','oct','nov','déc'];
 const JOURS=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
-const ROUTES=[['majournee','Ma journée'],['aujourdhui',"Aujourd'hui"],['equipe',"Agenda de l'équipe"],['agenda','Agenda par agent'],['accueil','Accueil · dispatch'],['tableau','Tableau de bord'],['bilan','Bilan'],['encoder','Encoder le planning'],['remplacements','Remplacements'],['historique','Historique'],['planif','Planification assistée'],['parametres','Paramètres'],['aide','Aide']];
+const ROUTES=[['majournee','Ma journée'],['aujourdhui',"Aujourd'hui"],['equipe',"Agenda de l'équipe"],['agenda','Agenda par agent'],['accueil','Accueil · dispatch'],['tableau','Tableau de bord'],['bilan','Bilan'],['demandes','Mes demandes'],['encoder','Encoder le planning'],['remplacements','Remplacements'],['historique','Historique'],['validation','Demandes à valider'],['planif','Planification assistée'],['parametres','Paramètres'],['aide','Aide']];
 const narrow=()=>matchMedia('(max-width:820px)').matches;
-const ICO={remplacements:'<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',planif:'<path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8l1.4 1.4M17.8 6.2l1.4-1.4M12.2 6.2l-1.4-1.4M3 21l9-9"/>',historique:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',majournee:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',accueil:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M19 20a4 4 0 0 1-4 3h-2"/>',equipe:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.6-3.3 3-5 6-5s5.4 1.7 6 5M14.5 14.5c.8-.4 1.6-.5 2.5-.5 2.3 0 4 1.4 4.5 4"/>',agenda:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><circle cx="12" cy="14.5" r="2"/><path d="M8.5 19.5c.8-1.6 2-2.3 3.5-2.3s2.7.7 3.5 2.3"/>',aujourdhui:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',semaine:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 14h10"/>',mois:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h1M11 13h1M15 13h1M7 17h1M11 17h1M15 17h1"/>',encoder:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/>',tableau:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',bilan:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',parametres:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',aide:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>'};
+const ICO={demandes:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M12 13v5M9.5 15.5h5"/>',validation:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8.5 15l2.5 2.5 4.5-5"/>',remplacements:'<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',planif:'<path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8l1.4 1.4M17.8 6.2l1.4-1.4M12.2 6.2l-1.4-1.4M3 21l9-9"/>',historique:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',majournee:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',accueil:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M19 20a4 4 0 0 1-4 3h-2"/>',equipe:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.6-3.3 3-5 6-5s5.4 1.7 6 5M14.5 14.5c.8-.4 1.6-.5 2.5-.5 2.3 0 4 1.4 4.5 4"/>',agenda:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><circle cx="12" cy="14.5" r="2"/><path d="M8.5 19.5c.8-1.6 2-2.3 3.5-2.3s2.7.7 3.5 2.3"/>',aujourdhui:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',semaine:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 14h10"/>',mois:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h1M11 13h1M15 13h1M7 17h1M11 17h1M15 17h1"/>',encoder:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/>',tableau:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',bilan:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',parametres:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',aide:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>'};
 const DJP={M:'<path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 9V2M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M8 5l4-3 4 3"/>',A:'<path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 2v7M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M16 6l-4 3-4-3"/>'};
 const dji=(dj,w=15)=>`<svg class="dji dji-${dj}" viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DJP[dj]}</svg>`;
 const svg=(d,w=20)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -787,8 +787,8 @@ new MutationObserver(stickSoon).observe(document.getElementById('body')||documen
 /* ---------- préférences mémorisées ---------- */
 const PREF=(()=>{try{return JSON.parse(localStorage.getItem('cdm-pref')||'{}')}catch{return {}}})();
 const savePref=()=>{try{localStorage.setItem('cdm-pref',JSON.stringify(PREF))}catch{}};
-const navGrp=k=>k==='planif'||k==='parametres'?'a':k==='encoder'||k==='remplacements'||k==='historique'?'c':k==='aide'?'h':'l';
-const visR=k=>k==='parametres'||k==='planif'?canA:k==='encoder'||k==='historique'||k==='remplacements'?canW:true;
+const navGrp=k=>k==='planif'||k==='parametres'||k==='validation'?'a':k==='encoder'||k==='remplacements'||k==='historique'?'c':k==='aide'?'h':'l';
+const visR=k=>k==='demandes'?!!(cfg&&myAgent()):k==='validation'?!!(cfg&&isVal()):k==='parametres'||k==='planif'?canA:k==='encoder'||k==='historique'||k==='remplacements'?canW:true;
 let prefDone=false;
 function prefLoad(){if(prefDone||!cfg)return;prefDone=true;
   if(PREF.eq)ui.eq=PREF.eq;if(PREF.agMode)ui.ag.mode=PREF.agMode;if(PREF.agId&&AG[PREF.agId])ui.ag.id=PREF.agId;
@@ -1245,7 +1245,7 @@ function remInit(fresh){if(!$('#remAg'))return;
   const y=cfg.annee;['remD1','remD2'].forEach(i=>{$('#'+i).min=y+'-01-01';$('#'+i).max=y+'-12-31'});
   $('#remD1').value=REM.d1;$('#remD2').value=REM.d2;$('#remM1').value=REM.m1;$('#remM2').value=REM.m2;
   const keep=REM.done;remBuild();remRender();if(keep){REM.done=keep;remSum()}}
-V.remplacements=()=>`<div class="rempg"><div class="remw">
+V.remplacements=()=>`${demRemBlock()}<div class="rempg"><div class="remw">
 <div class="remh"><h3 id="remT">${svg(ICO.remplacements,20)} Remplacer un collègue indisponible</h3></div>
 <p class="muted rems">Indique qui est indisponible et quand : l'app retrouve ses activités prévues pendant cette période et propose qui peut les reprendre.</p>
 <div class="remf">
@@ -2046,7 +2046,8 @@ V.parametres=()=>{
    {k:'sauv',t:'Sauvegarde et import Excel',c:'#55627a',i:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',d:'Télécharger une sauvegarde, restaurer depuis Excel',n:'',x:`<div class="ps2"><div class="pscard"><b>Sauvegarde</b><p class="muted">Tout le planning ${cfg.annee} et les paramètres dans un fichier Excel, réimportable tel quel. Conseil : une sauvegarde par semaine, rangée sur le serveur de l'équipe.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="bkGo" ${canA?'':'disabled'}>Télécharger une sauvegarde (.xlsx)</button><span id="bkRes" style="font-size:14px" aria-live="polite"></span></div></div>
      <div class="pscard wpcard"><b>Effacer les encodages${DEMO?' (espace DEMO)':''}</b><p class="muted">Vide toutes les demi-journées encodées sur une période, par exemple après des essais. Les paramètres et les horaires types restent. Une sauvegarde et une confirmation sont demandées avant.</p><div class="wprow"><label>Du <input type="date" id="wpDu" value="${cfg.annee}-01-01" min="${cfg.annee}-01-01" max="${cfg.annee}-12-31" ${canA?'':'disabled'}></label><label>Au <input type="date" id="wpAu" value="${cfg.annee}-12-31" min="${cfg.annee}-01-01" max="${cfg.annee}-12-31" ${canA?'':'disabled'}></label><button class="btn danger" id="wpOpen" ${canA?'':'disabled'}>Effacer…</button></div><div id="wpRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div></div>
      <div class="pscard"><b>Importer depuis Excel</b><p class="muted">Fichier « Planning_${cfg.annee}… .xlsx » : ses paramètres et tout le planning de l'année <b>remplacent</b> ce qui est enregistré ici.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="xFile" accept=".xlsx,.xlsm" ${canA?'':'disabled'}><button class="btn pri" id="xGo" disabled>Importer</button></div><div id="xRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div><div class="prog" id="xProg" hidden><i></i></div></div>
-     <div class="pscard"><b>Importer une année précédente (ancien Excel)</b><p class="muted">Fichier « Planning_2026… .xlsm » (feuille « Prévisions ») : son planning est ajouté à <b>son année</b> (2026…), consultable avec le sélecteur d'année. L'année en cours et les paramètres ne sont pas modifiés.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="oFile" accept=".xlsx,.xlsm" ${canA?'':'disabled'}><button class="btn pri" id="oGo" disabled>Importer</button></div><div id="oRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div><div class="prog" id="oProg" hidden><i></i></div></div></div>`}
+     <div class="pscard"><b>Importer une année précédente (ancien Excel)</b><p class="muted">Fichier « Planning_2026… .xlsm » (feuille « Prévisions ») : son planning est ajouté à <b>son année</b> (2026…), consultable avec le sélecteur d'année. L'année en cours et les paramètres ne sont pas modifiés.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="oFile" accept=".xlsx,.xlsm" ${canA?'':'disabled'}><button class="btn pri" id="oGo" disabled>Importer</button></div><div id="oRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div><div class="prog" id="oProg" hidden><i></i></div></div>
+     <div class="pscard"><b>Importer les demandes d'absence (fichier « Absences_… .xlsx »)</b><p class="muted">Le tableau mensuel des absences (C, R, D, M, F, T, I). Ce qui est déjà dans le planning est marqué accepté ; le reste arrive chez le valideur comme demandes à valider. Le TAD et l'inactivité habituels (horaire type) ne sont pas repris.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="aFile" accept=".xlsx,.xlsm" ${canA?'':'disabled'}><button class="btn pri" id="aGo" disabled>Importer</button></div><div id="aRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div></div></div>`}
   ];
   ui.psOpen=ui.psOpen||{};
   const chev=svg('<path d="M6 9l6 6 6-6"/>',18);
@@ -2056,7 +2057,7 @@ V.parametres=()=>{
    <button class="btn pri" id="pSave" ${canA?'':'disabled'}>Enregistrer les paramètres</button><button class="btn" id="pReset" ${canA?'':'disabled'}>Annuler les changements</button><span id="pDirty" class="pdirty" hidden>● Modifications non enregistrées</span><span id="pRes" class="muted" aria-live="polite"></span></div>`,`<p class="sdlt">Aller à la section</p><nav class="psnav psv" aria-label="Sections des paramètres">${S.map(x=>`<button type="button" data-psgo="${x.k}" style="--pc:${x.c}"><span class="psdot"></span><span class="psvt">${x.t}${x.n?`<small>${esc(x.n)}</small>`:''}</span></button>`).join('')}</nav><div class="psvall"><button type="button" class="btn sm" data-psall="1">Tout déplier</button><button type="button" class="btn sm" data-psall="0">Tout replier</button></div>`,'Sections')}`;
 };
 /* aide à la navigation dans les paramètres */
-const PSK={agents:['agents','modeles'],activites:['codes','familles','favoris','suivis'],lieux:['lieux','absences','tadW','tadM'],cal:['annee','feries','nextOpen'],rappels:['rappels'],couv:['couv','couvJ']};
+const PSK={acces:['valideur'],agents:['agents','modeles'],activites:['codes','familles','favoris','suivis'],lieux:['lieux','absences','tadW','tadM'],cal:['annee','feries','nextOpen'],rappels:['rappels'],couv:['couv','couvJ']};
 function pDirtyUpd(){if(route!=='parametres'||!draft||!cfg)return;let any=false;
   for(const [k,keys] of Object.entries(PSK)){const d=keys.some(x=>x==='annee'?+draft.annee!==+yrBase():x==='couvJ'?JSON.stringify(covRules(draft))!==JSON.stringify(covRules(cfg)):x==='couv'?false:JSON.stringify(draft[x]??null)!==JSON.stringify(cfg[x]??null));any=any||d;document.querySelector(`details.pset[data-ps="${k}"]`)?.classList.toggle('dirty',d)}
   const el=$('#pDirty');if(el)el.hidden=!any}
@@ -2357,6 +2358,162 @@ async function repXl(){const b=$('#biXl');if(!b)return;b.disabled=true;const old
     l.href=u;l.download=`Reporting_planning_${cfg.annee}_${d1.slice(5).replace('-','')}-${d2.slice(5).replace('-','')}.xlsx`;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);flash('Rapport Excel téléchargé.')}
   catch(e){flash('Rapport impossible : '+(e?.message||e),true)}b.disabled=false;b.textContent=old}
 document.addEventListener('click',e=>{if(e.target.closest('#biXl'))repXl()});
+/* ================= DEMANDES D'ABSENCE ET DE CHANGEMENT ================= */
+let DEM=[],DEMok=false,DEMerr='';const DQ={open:null,todoOpen:null,mois:null};
+const absN=(re,d)=>(cfg.absences||[]).find(a=>re.test(norm(String(a.nom))))?.nom||d;
+const DT={conge:{t:'Congé',k:'a',v:()=>absN(/^conge/,'Congé'),l:'C'},recup:{t:'Récup',k:'a',v:()=>RECUP(),l:'R'},dispense:{t:'Dispense',k:'a',v:()=>absN(/dispense/,'Dispense'),l:'D'},
+  formation:{t:'Formation',k:'c',v:()=>'FORM',l:'F'},medical:{t:'Rendez-vous médical',k:'c',v:()=>'RDV MED',l:'M'},
+  tad:{t:'Télétravail (TAD) en plus ou changé',k:'tad',l:'T'},inact:{t:'Inactivité (temps partiel) en plus ou changée',k:'inact',l:'I'}};
+const DST={attente:'En attente',acceptee:'Acceptée',refusee:'Refusée'};
+const isVal=()=>canA&&(!cfg?.valideur||String(cfg.valideur).toLowerCase()===String(me.email||'').toLowerCase());
+const djT=dj=>dj==='M'?'matin':dj==='A'?'après-midi':'journée';
+const dPer=r=>r.d1===r.d2?`${fmt(r.d1,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}${r.dj!=='J'?' · '+djT(r.dj):''}`:`du ${fmt(r.d1,{day:'numeric',month:'short'})} au ${fmt(r.d2,{day:'numeric',month:'short',year:'numeric'})}${r.dj!=='J'?' · '+djT(r.dj)+'s':''}`;
+async function demLoad(){if(!sb||DEMO){DEMok=true;return}try{const r=await sb.from('demandes').select('*').order('d1');if(r.error)throw r.error;DEM=r.data||[];DEMok=true;DEMerr=''}catch(e){DEMok=true;DEMerr=/relation|does not exist|schema cache/i.test(e?.message||'')?'nosql':(e?.message||'erreur')}demBadge()}
+function demBadge(){const a=document.querySelector('#nav a[href="#validation"]');if(!a)return;a.querySelector('.dbadge')?.remove();const n=DEM.filter(r=>r.statut==='attente').length+DEM.reduce((s,r)=>s+((r.decision?.todo||[]).length),0);if(n){const b=document.createElement('span');b.className='dbadge';b.textContent=n;b.title=n+' à traiter';a.append(b)}}
+/* demi-journées ouvrées d'une demande */
+function demHalf(r){const L=[];for(let s=r.d1;s<=r.d2;s=addD(s,1)){if(!isWork(s))continue;for(const dj of ['M','A'])if(r.dj==='J'||r.dj===dj)L.push([s,dj])}return L}
+/* déjà dans le planning ? */
+function demDone(r){const T=DT[r.type];if(!T)return false;const H=demHalf(r);if(!H.length)return false;
+  return H.every(([s,dj])=>{const v=eff(r.agent,s,dj);if(T.k==='a')return v.x[0]?.code===T.v();if(T.k==='c')return v.x.some(x=>x.code===T.v());if(T.k==='tad')return !v.ab&&v.lieu==='TAD';return v.pI||isInact(v.x[0]?.code)})}
+/* ce qui est déjà prévu et serait remplacé */
+function demConf(r){const T=DT[r.type];if(!T||T.k==='tad')return [];const own=T.k==='inact'?INACT():T.v(),L=[];for(const [s,dj] of demHalf(r)){const v=eff(r.agent,s,dj);for(const x of v.x)if(!info(x.code)?.abs&&x.code!==own)L.push({s,dj,code:x.code,info:x.info||''})}return L}
+/* jour habituel (TAD / inactivité) de la même semaine, pour un échange */
+function demHab(r){const a=AG[r.agent];if(!a)return [];const want=DT[r.type].k==='tad'?'TAD':'I',S=new Set(demHalf(r).map(x=>x[0])),L=[];
+  for(const s0 of new Set(demHalf(r).map(x=>monday(x[0])))){for(let i=0;i<5;i++){const s=addD(s0,i);if(!isWork(s)||S.has(s))continue;for(const dj of ['M','A'])if(pat(a,s,dj)===want&&(r.dj==='J'||r.dj===dj))L.push([s,dj])}}return L}
+function demWarn(r){const W=[],a=AG[r.agent],T=DT[r.type];if(!a||!T)return W;
+  if(T.k==='tad'){const R=tadRule(),H=demHalf(r);const wk=new Set(H.map(x=>monday(x[0])));for(const m of wk){const add=H.filter(x=>monday(x[0])===m).length*.5;if(R.w&&tadWeek(a,m)+add>R.w)W.push(`dépasse le maximum de ${R.w} j de TAD la semaine du ${fmt(m,{day:'numeric',month:'short'})} (en cas d'ajout)`)}
+    const ms=new Set(H.map(x=>x[0].slice(0,7)));for(const ym of ms){const add=H.filter(x=>x[0].startsWith(ym)).length*.5;if(R.m&&tadMonth(a,+ym.slice(0,4),+ym.slice(5))+add>R.m)W.push(`dépasse le maximum de ${R.m} j de TAD en ${fmt(ym+'-01',{month:'long'})} (en cas d'ajout)`)}}
+  if(T.k!=='tad'){try{const K=covKeys();for(const [s,dj] of demHalf(r)){const v=eff(r.agent,s,dj);if(!K.some(k=>covNeed(k,s,dj)))continue;const n=covCount(s,dj);
+      for(const k of K){const m=covNeed(k,s,dj);if(!m)continue;const M=covMatchK(k);if(v.x.some(x=>{try{return M(x.code)}catch{return false}})&&n[k]-1<m)W.push(`${covLab(k)} le ${fmt(s,{weekday:'short',day:'numeric',month:'short'})} ${djT(dj)} : ${n[k]-1}/${m} si la demande est acceptée`)}}}catch{}}
+  if(r.type==='conge'){const c=congOf(r.agent),q=quotaOf(a),add=demHalf(r).length*.5,rest=q-c.cp-c.cf;if(q&&add>rest)W.push(`solde de congés insuffisant : ${nf(rest)} j restant(s) pour ${nf(add)} j demandé(s)`)}
+  return W}
+/* écrit une liste de cellules {ag,s,dj,cell} dans le planning */
+async function demWrite(L){const G=new Map();for(const x of L){const k=x.ag+'|'+x.s.slice(0,7);if(!G.has(k))G.set(k,{});G.get(k)[x.s.slice(8)+x.dj]=x.cell}
+  for(const [k,p] of G){const [ag,ym]=k.split('|');await saveCells(ag,ym,p)}}
+const cellOf=(ag,s,dj)=>JSON.parse(JSON.stringify(getCell(ag,s,dj)||{l:'',a:[]}));
+async function demAccept(r,o){const T=DT[r.type],W=[],todo=[];
+  for(const [s,dj] of demHalf(r)){const c=cellOf(r.agent,s,dj);c.a=c.a||[];
+    if(T.k==='a'||T.k==='inact'){for(const x of c.a)if(x[0]&&!info(x[0])?.abs)todo.push({ag:r.agent,s,dj,code:x[0],info:x[1]||''});W.push({ag:r.agent,s,dj,cell:{l:'',a:[[T.k==='a'?T.v():INACT(),r.note||'']]}})}
+    else if(T.k==='c'){if(o.keep){if(!c.a.some(x=>x[0]===T.v()))c.a=[...c.a.filter(x=>!info(x[0])?.abs),[T.v(),r.note||'']].slice(-4);W.push({ag:r.agent,s,dj,cell:c})}
+      else{for(const x of c.a)if(x[0]&&!info(x[0])?.abs&&x[0]!==T.v())todo.push({ag:r.agent,s,dj,code:x[0],info:x[1]||''});W.push({ag:r.agent,s,dj,cell:{l:c.l||'',a:[[T.v(),r.note||'']]}})}}
+    else{c.a=c.a.filter(x=>!info(x[0])?.abs);W.push({ag:r.agent,s,dj,cell:{...c,l:'TAD'}})}}
+  if(o.swap&&(T.k==='tad'||T.k==='inact'))for(const [s,dj] of o.swap){const c=cellOf(r.agent,s,dj);
+    if(T.k==='tad')W.push({ag:r.agent,s,dj,cell:{...c,l:AG[r.agent]?.lieu&&AG[r.agent].lieu!=='TAD'?AG[r.agent].lieu:'CDM'}});else W.push({ag:r.agent,s,dj,cell:{...c,x:true}})}
+  await demWrite(W);
+  const dec={par:me.email,at:new Date().toISOString(),mode:o.swap?'echange':o.keep?'garder':'remplacer',swap:o.swap||null,todo};
+  await demUpd(r,{statut:'acceptee',decision:dec});return todo}
+async function demUpd(r,p){p.maj=new Date().toISOString();p.par=me.email;const x=await sb.from('demandes').update(p).eq('id',r.id);if(x.error)throw x.error;Object.assign(r,p);demBadge()}
+/* ---------- écran agent ---------- */
+V.demandes=()=>{const a=myAgent();if(!a)return '<div class="empty">Ton compte n\'est relié à aucun agent : demande à un administrateur de mettre ton e-mail sur ta fiche agent.</div>';
+  if(!DEMok){demLoad().then(()=>render(true));return '<div class="empty">Chargement…</div>'}
+  if(DEMerr==='nosql')return '<div class="note">Les demandes ne sont pas encore activées : un administrateur doit d\'abord installer la table « demandes » dans Supabase.</div>';
+  const M=DEM.filter(r=>r.agent===a.id).sort((x,y)=>x.d1<y.d1?1:-1),c=congOf(a.id),q=quotaOf(a),pend=M.filter(r=>r.statut==='attente'&&r.type==='conge').reduce((s,r)=>s+demHalf(r).length*.5,0);
+  const y=cfg.annee,mn=TODAY>y+'-01-01'&&TODAY.startsWith(String(y))?TODAY:y+'-01-01';
+  return `<div class="demw"><div class="sec"><h3>${svg(ICO.demandes,20)} Mes demandes d'absence</h3></div>
+  <p class="dnote"><b>Ton TAD et ton temps partiel habituels sont déjà prévus</b> par ton horaire type : ne demande que les <b>changements</b> ou les <b>jours en plus</b>. Ta demande entre dans le planning quand elle est acceptée.</p>
+  ${q?`<div class="dsold"><span>Congés ${y}</span><b>${nf(q)}</b> quota · <b>${nf(c.cp)}</b> pris · <b>${nf(c.cf)}</b> planifiés${pend?` · <b>${nf(pend)}</b> demandés`:''} · <b class="${q-c.cp-c.cf-pend<0?'neg':''}">${nf(q-c.cp-c.cf-pend)}</b> restant(s)</div>`:''}
+  <div class="dform"><label>Je demande<select id="dqT">${Object.entries(DT).map(([k,t])=>`<option value="${k}">${esc(t.t)}</option>`).join('')}</select></label>
+   <label>Du<input type="date" id="dqD1" value="${mn}" min="${y}-01-01" max="${+y+1}-12-31"></label><label>Au<input type="date" id="dqD2" value="${mn}" min="${y}-01-01" max="${+y+1}-12-31"></label>
+   <label>Moment<select id="dqJ"><option value="J">Journée entière</option><option value="M">Matin</option><option value="A">Après-midi</option></select></label>
+   <label class="dfull">Commentaire (facultatif)<input id="dqN" maxlength="160" placeholder="ex. à la place de mercredi, formation X, …"></label>
+   <button class="btn pri" id="dqGo">Envoyer la demande</button></div><div id="dqRes" aria-live="polite"></div>
+  <h4 class="pssub">Mes demandes</h4>${M.length?`<div class="wrap"><table class="t dlist"><thead><tr><th>Demande</th><th>Quand</th><th>Statut</th><th></th></tr></thead><tbody>${M.map(r=>`<tr><td>${esc(DT[r.type]?.t||r.type)}${r.note?`<br><small class="muted">${esc(r.note)}</small>`:''}</td><td>${esc(dPer(r))}</td><td><span class="dst ds-${r.statut}">${DST[r.statut]||r.statut}</span>${r.statut==='refusee'&&r.motif?`<br><small>${esc(r.motif)}</small>`:''}</td><td>${r.statut==='attente'?`<button class="btn sm" data-dqdel="${esc(r.id)}">Annuler</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Aucune demande pour l\'instant.</p>'}</div>`};
+document.addEventListener('click',async e=>{const b=e.target.closest('#dqGo,[data-dqdel]');if(!b)return;const a=myAgent();if(!a)return;
+  if(b.dataset.dqdel){if(!await askOk('Annuler la demande ?','La demande sera retirée.','Annuler la demande',true))return;const x=await sb.from('demandes').delete().eq('id',b.dataset.dqdel);if(x.error){flash('Annulation refusée : '+x.error.message,true);return}DEM=DEM.filter(r=>r.id!==b.dataset.dqdel);render(true);return}
+  const r={id:(crypto.randomUUID?crypto.randomUUID():'d'+Date.now()+Math.random().toString(36).slice(2)),agent:a.id,email:String(me.email||'').toLowerCase(),type:$('#dqT').value,d1:$('#dqD1').value,d2:$('#dqD2').value||$('#dqD1').value,dj:$('#dqJ').value,note:$('#dqN').value.trim(),statut:'attente',source:'app',cree:new Date().toISOString()};
+  const res=$('#dqRes');if(!r.d1||r.d2<r.d1){res.textContent='Choisis des dates valides (du … au …).';return}if(!demHalf(r).length){res.textContent='Aucun jour ouvré dans cette période (week-end ou jour férié).';return}
+  if(DEM.some(x=>x.agent===r.agent&&x.statut!=='refusee'&&x.type===r.type&&x.d1===r.d1&&x.d2===r.d2&&x.dj===r.dj)){res.textContent='Tu as déjà fait cette demande.';return}
+  b.disabled=true;const x=await sb.from('demandes').insert(r);b.disabled=false;if(x.error){res.textContent='Envoi refusé : '+x.error.message;return}DEM.push(r);flash('Demande envoyée.');render(true)});
+/* ---------- écran du valideur ---------- */
+function demTodoHtml(r,i,t){const ag=AG[t.ag]?.nom||'';const L=[];
+  for(const a of agents())if(a.id!==t.ag){const v=eff(a.id,t.s,t.dj);if(v.ab||v.pI||v.x.some(x=>x.code===t.code))continue;L.push([a,v.x.length])}L.sort((x,y)=>x[1]-y[1]||x[0].nom.localeCompare(y[0].nom,'fr'));
+  const S=[];for(let s=addD(t.s,1),g=0;s<=cfg.annee+'-12-31'&&S.length<3&&g<40;s=addD(s,1),g++){if(!isWork(s))continue;for(const dj of ['M','A']){const v=eff(t.ag,s,dj);if(!v.ab&&!v.pI&&!v.x.length&&S.length<3)S.push([s,dj])}}
+  const k=`${r.id}|${i}`,op=DQ.todoOpen===k;
+  return `<li class="dtodo"><div><b>${esc(t.code)}</b> <span class="muted">${esc(info(t.code)?.lib||'')}</span> · ${esc(ag)} · ${esc(fmt(t.s,{weekday:'short',day:'numeric',month:'short'}))} ${djT(t.dj)}</div>
+  <div class="dta"><select data-tdrep="${esc(k)}" aria-label="Remplaçant"><option value="">Remplaçant…</option>${L.slice(0,25).map(([a,n])=>`<option value="${esc(a.id)}">${esc(a.nom)}${n?` (${n} act.)`:' (libre)'}</option>`).join('')}</select>
+   <button class="btn sm" data-tdmv="${esc(k)}" aria-expanded="${op}">Déplacer</button><button class="btn sm danger" data-tddel="${esc(k)}">Supprimer</button></div>
+  ${op?`<div class="dmv">${S.length?'Prochaines demi-journées libres de '+esc(ag)+' : '+S.map(([s,dj])=>`<button class="btn sm" data-tdgo="${esc(k)}|${s}|${dj}">${esc(fmt(s,{weekday:'short',day:'numeric',month:'short'}))} ${djT(dj)}</button>`).join(' '):'<span class="muted">Pas de demi-journée libre dans les 40 prochains jours.</span>'}
+   <span class="dmvc">ou <input type="date" data-tdd="${esc(k)}" min="${cfg.annee}-01-01" max="${cfg.annee}-12-31"><select data-tdj="${esc(k)}"><option value="M">matin</option><option value="A">après-midi</option></select><button class="btn sm" data-tdgo2="${esc(k)}">Déplacer ici</button></span></div>`:''}</li>`}
+function demTodos(only){const L=[];for(const r of DEM)(r.decision?.todo||[]).forEach((t,i)=>{if(!only||only===r.id)L.push(demTodoHtml(r,i,t))});return L}
+async function demTodoDone(k,f){const [id,i]=k.split('|');const r=DEM.find(x=>x.id===id);if(!r)return;const t=r.decision.todo[+i];try{await f(t);const dec={...r.decision,todo:r.decision.todo.filter((_,j)=>j!==+i)};await demUpd(r,{decision:dec});DQ.todoOpen=null;render(true)}catch(e){flash('Action impossible : '+(e?.message||e),true)}}
+async function demAddAct(ag,s,dj,code,inf){const c=cellOf(ag,s,dj);c.a=(c.a||[]).filter(x=>!info(x[0])?.abs);if(c.a.length>=4)throw new Error('cette demi-journée a déjà 4 activités');c.a.push([code,inf||'']);await demWrite([{ag,s,dj,cell:c}])}
+document.addEventListener('change',e=>{const s=e.target;if(s.dataset?.tdrep&&s.value){const ag=s.value;demTodoDone(s.dataset.tdrep,t=>demAddAct(ag,t.s,t.dj,t.code,t.info).then(()=>flash(`${t.code} confié à ${AG[ag]?.nom}.`)))}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-tdmv],[data-tddel],[data-tdgo],[data-tdgo2],[data-dqok],[data-dqno],[data-dqfold],[data-dqm]');if(!b)return;
+  if(b.dataset.tdmv){DQ.todoOpen=DQ.todoOpen===b.dataset.tdmv?null:b.dataset.tdmv;render(true);return}
+  if(b.dataset.tddel){if(!await askOk('Supprimer cette activité ?','Elle n\'aura pas lieu. Tu peux la rétablir depuis l\'Historique.','Supprimer',true))return;demTodoDone(b.dataset.tddel,async()=>{});return}
+  if(b.dataset.tdgo){const p=b.dataset.tdgo.split('|');demTodoDone(p[0]+'|'+p[1],t=>demAddAct(t.ag,p[2],p[3],t.code,t.info).then(()=>flash(`${t.code} déplacé au ${fmt(p[2],{day:'numeric',month:'short'})}.`)));return}
+  if(b.dataset.tdgo2){const k=b.dataset.tdgo2,d=document.querySelector(`[data-tdd="${CSS.escape(k)}"]`)?.value,j=document.querySelector(`[data-tdj="${CSS.escape(k)}"]`)?.value;if(!d||!isWork(d)){flash('Choisis un jour ouvré.',true);return}demTodoDone(k,t=>demAddAct(t.ag,d,j,t.code,t.info));return}
+  if(b.dataset.dqm){DQ.mois=b.dataset.dqm;render(true);return}
+  const r=DEM.find(x=>x.id===(b.dataset.dqok||b.dataset.dqno));if(!r)return;const card=b.closest('.dcard');
+  if(b.dataset.dqno){const m=card.querySelector('[data-dqmot]')?.value.trim()||'';if(!m){card.querySelector('[data-dqmot]').focus();flash('Indique le motif du refus.',true);return}b.disabled=true;try{await demUpd(r,{statut:'refusee',motif:m,decision:{par:me.email,at:new Date().toISOString()}});flash('Demande refusée.');render(true)}catch(x){flash('Refus impossible : '+(x?.message||x),true);b.disabled=false}return}
+  const T=DT[r.type],o={};if(T.k==='tad'||T.k==='inact'){if(card.querySelector('[name^="dqx"]:checked')?.value==='swap'){const v=card.querySelector('[data-dqsw]')?.value;if(!v){flash('Choisis le jour habituel à échanger.',true);return}o.swap=JSON.parse(v)}}
+  else if(T.k==='c'&&card.querySelector('[name^="dqk"]:checked')?.value==='keep')o.keep=true;
+  b.disabled=true;try{const todo=await demAccept(r,o);flash(todo.length?`Demande acceptée · ${todo.length} activité(s) à replacer ci-dessous.`:'Demande acceptée et inscrite dans le planning.');DQ.open=todo.length?r.id:null;render(true)}catch(x){flash('Acceptation impossible : '+(x?.message||x),true);b.disabled=false}});
+function demCard(r){const a=AG[r.agent],T=DT[r.type]||{t:r.type,k:''},C=demConf(r),W=demWarn(r),H=T.k==='tad'||T.k==='inact'?demHab(r):[];
+  const habG=[];if(H.length){const by=new Map();H.forEach(([s,dj])=>{if(!by.has(s))by.set(s,[]);by.get(s).push([s,dj])});for(const [s,l] of by)habG.push([s,l])}
+  return `<article class="dcard"><div class="dhd"><b>${esc(a?.nom||'?')}</b> · ${esc(T.t)} <span class="muted">· ${esc(dPer(r))}</span>${r.source==='import'?' <span class="dsrc">repris du fichier Excel</span>':''}</div>
+  ${r.note?`<p class="dnt">« ${esc(r.note)} »</p>`:''}
+  ${C.length?`<div class="dwarn">⚠️ Le planning prévoit déjà : ${C.slice(0,8).map(c=>`<b>${esc(c.code)}</b> ${esc(fmt(c.s,{weekday:'short',day:'numeric'}))} ${djT(c.dj)}`).join(', ')}${C.length>8?'…':''}</div>`:''}
+  ${W.map(w=>`<div class="dwarn">⚠️ ${esc(w)}</div>`).join('')}
+  ${T.k==='tad'||T.k==='inact'?`<fieldset class="dopt"><legend>Comment l'inscrire ?</legend><label><input type="radio" name="dqx${esc(r.id)}" value="add" checked> <b>Ajout</b> : en plus du jour habituel</label><label><input type="radio" name="dqx${esc(r.id)}" value="swap" ${habG.length?'':'disabled'}> <b>Échange</b> avec le jour habituel ${habG.length?`<select data-dqsw>${habG.map(([s,l])=>`<option value='${esc(JSON.stringify(l))}'>${esc(fmt(s,{weekday:'long',day:'numeric',month:'short'}))}</option>`).join('')}</select> (redevient un jour normal)`:'<span class="muted">(pas de jour habituel cette semaine)</span>'}</label></fieldset>`:''}
+  ${T.k==='c'&&C.length?`<fieldset class="dopt"><legend>Activités déjà prévues</legend><label><input type="radio" name="dqk${esc(r.id)}" value="rep" checked> <b>Remplacer</b> : tu choisis ensuite pour chacune remplaçant, déplacement ou suppression</label><label><input type="radio" name="dqk${esc(r.id)}" value="keep"> <b>Garder les deux</b> (la ${esc(T.t.toLowerCase())} ne prend qu'une partie de la demi-journée)</label></fieldset>`:''}
+  ${(T.k==='a'||T.k==='inact')&&C.length?'<p class="muted dsm">En acceptant, ces activités sont retirées de son planning : tu choisis ensuite pour chacune un remplaçant, un autre jour ou la suppression.</p>':''}
+  <div class="dact2"><button class="btn pri" data-dqok="${esc(r.id)}">Accepter</button><input data-dqmot placeholder="Motif (obligatoire pour refuser)" maxlength="160"><button class="btn danger" data-dqno="${esc(r.id)}">Refuser</button></div></article>`}
+function demCal(){const y=cfg.annee,m=DQ.mois||(TODAY.startsWith(String(y))?TODAY.slice(0,7):y+'-01');const N=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),D=[];for(let i=1;i<=N;i++){const s=m+'-'+String(i).padStart(2,'0');if(pd(s).getDay()%6)D.push(s)}
+  const P=DEM.filter(r=>r.statut==='attente');const pv=(ag,s,dj)=>P.find(r=>r.agent===ag&&r.d1<=s&&r.d2>=s&&(r.dj==='J'||r.dj===dj));
+  const lt=(a,s,dj)=>{if(!isWork(s))return['fer',''];const p=pv(a.id,s,dj);if(p)return['pen',DT[p.type]?.l||'?'];const v=eff(a.id,s,dj);if(v.pI||isInact(v.x[0]?.code))return['in','I'];if(v.ab){const n=norm(v.x[0]?.code||'');return['ab',n.startsWith('conge')?'C':n.startsWith('recup')?'R':n.startsWith('dispense')?'D':n.startsWith('maladie')?'M':(v.x[0]?.code||'?')[0]]}
+    if(v.x.some(x=>x.code==='FORM'))return['fo','F'];if(v.x.some(x=>x.code==='RDV MED'))return['fo','M'];if(v.lieu==='TAD')return['td','T'];return['','']};
+  const prv=addD(m+'-01',-1).slice(0,7),nxt=addD(m+'-28',7).slice(0,7);
+  return `<div class="sec"><h3>Calendrier des absences · ${esc(fmt(m+'-01',{month:'long',year:'numeric'}))}</h3><span><button class="btn sm" data-dqm="${prv}" aria-label="Mois précédent">‹</button> <button class="btn sm" data-dqm="${nxt}" aria-label="Mois suivant">›</button></span></div>
+  <p class="muted dleg"><span class="dc dc-ab">C</span> congé · <span class="dc dc-ab">R</span> récup · <span class="dc dc-ab">D</span> dispense · <span class="dc dc-ab">M</span> maladie / médical · <span class="dc dc-fo">F</span> formation · <span class="dc dc-td">T</span> télétravail · <span class="dc dc-in">I</span> inactivité · <span class="dc dc-pen">C</span> demande en attente · ligne du haut = matin, du bas = après-midi</p>
+  <div class="wrap dcalw"><table class="dcal"><thead><tr><th class="ag">Agent</th>${D.map(s=>`<th class="${isWork(s)?'':'fer'}">${esc(fmt(s,{weekday:'narrow'}))}<br>${+s.slice(8)}</th>`).join('')}</tr></thead><tbody>${agents().map(a=>`<tr><th class="ag">${esc(a.nom)}</th>${D.map(s=>{const [c1,l1]=lt(a,s,'M'),[c2,l2]=lt(a,s,'A');return `<td><span class="dc dc-${c1||'no'}">${l1}</span><span class="dc dc-${c2||'no'}">${l2}</span></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
+V.validation=()=>{if(!isVal())return '<div class="empty">Cet écran est réservé au valideur des demandes.</div>';
+  if(!DEMok){demLoad().then(()=>render(true));return '<div class="empty">Chargement…</div>'}
+  if(DEMerr==='nosql')return '<div class="note">La table « demandes » n\'existe pas encore dans Supabase : exécute le script SQL fourni (Supabase → SQL Editor), puis recharge la page.</div>';
+  const PA=DEM.filter(r=>r.statut==='attente').sort((x,y)=>x.d1<y.d1?-1:1),P=DQ.ag?PA.filter(r=>r.agent===DQ.ag):PA,easy=P.filter(r=>{const k=DT[r.type]?.k;return (k==='a'||k==='c')&&!demConf(r).length&&!demWarn(r).length}),done=DEM.filter(r=>r.statut!=='attente').sort((x,y)=>(y.maj||'')<(x.maj||'')?-1:1).slice(0,60),T=demTodos();
+  return `<div class="demw">${!cfg.valideur?'<p class="note">Aucun valideur désigné : tous les administrateurs voient cet écran. Désigne-le dans Paramètres → Accès à l\'application.</p>':''}
+  <div class="sec"><h3>${svg(ICO.validation,20)} Demandes en attente <span class="dcount">${PA.length}</span></h3><span class="dtools"><select id="dqAg" aria-label="Filtrer par agent"><option value="">Tous les agents</option>${[...new Set(PA.map(r=>r.agent))].map(id=>AG[id]).filter(Boolean).sort((x,y)=>x.nom.localeCompare(y.nom,'fr')).map(a=>`<option value="${esc(a.id)}" ${DQ.ag===a.id?'selected':''}>${esc(a.nom)} (${PA.filter(r=>r.agent===a.id).length})</option>`).join('')}</select>${easy.length?`<button class="btn" id="dqAll" title="Congés, récups, dispenses, formations et RDV sans conflit ni alerte">Accepter les ${easy.length} demandes sans conflit</button>`:''}</span></div>
+  ${P.length?P.slice(0,40).map(demCard).join('')+(P.length>40?`<p class="muted">… et ${P.length-40} autre(s) : traite celles-ci d'abord, ou filtre par agent.</p>`:''):'<p class="muted">Aucune demande en attente. 🎉</p>'}
+  ${T.length?`<div class="sec"><h3>Activités à replacer <span class="dcount">${T.length}</span></h3></div><p class="muted dsm">Pour chaque activité libérée : choisis un <b>remplaçant</b> (même jour), <b>déplace</b>-la à un autre jour pour le même agent, ou <b>supprime</b>-la. Tu peux aussi le faire plus tard depuis l'écran Remplacements.</p><ul class="dtodos">${T.join('')}</ul>`:''}
+  ${demCal()}
+  <details class="ddone"><summary>Demandes traitées (${done.length})</summary><div class="wrap"><table class="t dlist"><thead><tr><th>Agent</th><th>Demande</th><th>Quand</th><th>Décision</th></tr></thead><tbody>${done.map(r=>`<tr><td>${esc(AG[r.agent]?.nom||'?')}</td><td>${esc(DT[r.type]?.t||r.type)}</td><td>${esc(dPer(r))}</td><td><span class="dst ds-${r.statut}">${DST[r.statut]}</span>${r.decision?.mode==='echange'?' (échange)':''}${r.motif?` · ${esc(r.motif)}`:''}</td></tr>`).join('')}</tbody></table></div></details></div>`};
+V.demandes.ctl=()=>'';V.validation.ctl=()=>'';
+/* ---------- import du fichier Absences (Excel) ---------- */
+const AXC={C:'conge',R:'recup',D:'dispense',M:'medical',F:'formation',T:'tad',I:'inact'};
+let aData=null;
+async function aRead(file){const r=$('#aRes');r.textContent='Lecture du fichier…';aData=null;$('#aGo').disabled=true;
+  try{await loadXLSX();if(!DEMok||DEMerr)await demLoad();if(DEMerr==='nosql'){r.textContent='Installe d\'abord la table « demandes » dans Supabase (script SQL).';return}
+    const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}),N=s=>norm(String(s||'').trim()),agBy={};agents(true).forEach(a=>{const k=N(a.nom);if(!agBy[k]||agBy[k].actif===false)agBy[k]=a});
+    const ser=v=>typeof v==='number'?new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5).toISOString().slice(0,10):'';const H=[],skip=new Set();
+    for(const sn of wb.SheetNames){const ws=wb.Sheets[sn];if(!ws['!ref'])continue;const rg=XLSX.utils.decode_range(ws['!ref']);rg.s.c=0;rg.s.r=0;const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,range:rg});
+      let hr=-1;for(let i=0;i<Math.min(rows.length,8);i++)if((rows[i]||[]).filter(v=>typeof v==='number'&&v>40000&&v<60000).length>=20){hr=i;break}if(hr<0)continue;
+      const DR=rows[hr+1]||[],dc=rows[hr].map((v,j)=>typeof v==='number'&&v>40000&&typeof DR[j]==='string'?ser(v):'');let cur=null,half=0,nc=-1;
+      for(let i=hr+2;i<rows.length&&nc<0;i++)(rows[i]||[]).forEach((v,j)=>{if(nc<0&&typeof v==='string'&&v.trim().length>2&&!dc[j])nc=j});if(nc<0)continue;
+      for(let i=hr+2;i<rows.length;i++){const R0=rows[i]||[],nm=String(R0[nc]??'').trim();if(nm){cur=agBy[N(nm)]||null;if(!cur)skip.add(nm);half=0}else if(cur)half++;else continue;if(!cur||half>1)continue;const dj=half?'A':'M';
+        dc.forEach((s,j)=>{if(!s||!isWork(s))return;const v=String(R0[j]??'').trim().toUpperCase();const t=AXC[v];if(!t)return;if(t==='tad'&&pat(cur,s,dj)==='TAD')return;if(t==='inact'&&pat(cur,s,dj)==='I')return;H.push({ag:cur.id,s,dj,t})})}}
+    /* regroupement : journées entières consécutives, sinon demi-journées */
+    const by=new Map();for(const h of H){const k=h.ag+'|'+h.t;if(!by.has(k))by.set(k,new Map());const m=by.get(k);m.set(h.s,(m.get(h.s)||'')+h.dj)}
+    const out=[];for(const [k,m] of by){const [ag,t]=k.split('|');const days=[...m.keys()].sort();let run=null;const flush=()=>{if(run){out.push(run);run=null}};
+      for(const s of days){const v=m.get(s),full=v.includes('M')&&v.includes('A');
+        if(full){if(run&&run.dj==='J'){let g=addD(run.d2,1);while(g<s&&!isWork(g))g=addD(g,1);if(g===s){run.d2=s;continue}}flush();run={agent:ag,type:t,d1:s,d2:s,dj:'J'}}
+        else{flush();out.push({agent:ag,type:t,d1:s,d2:s,dj:v})}}flush()}
+    const key=r=>[r.agent,r.type,r.d1,r.d2,r.dj].join('|'),ex=new Set(DEM.map(key));
+    const rows=out.filter(r=>!ex.has(key(r))).map(r=>({...r,id:crypto.randomUUID?crypto.randomUUID():'d'+Date.now()+Math.random().toString(36).slice(2),email:(AG[r.agent]?.email||'').toLowerCase(),note:'',source:'import',cree:new Date().toISOString(),statut:demDone(r)?'acceptee':'attente'}));
+    aData=rows;const acc=rows.filter(r=>r.statut==='acceptee').length;
+    r.innerHTML=`${rows.length} demande(s) trouvée(s) : <b>${acc}</b> déjà dans le planning (marquées acceptées), <b>${rows.length-acc}</b> à valider par le valideur.${out.length>rows.length?` ${out.length-rows.length} déjà présente(s), ignorée(s).`:''}${skip.size?`<br>Noms non reconnus (ignorés) : ${esc([...skip].join(', '))}.`:''}<br>Le TAD et l'inactivité habituels (horaire type) ne sont pas repris.`;
+    $('#aGo').disabled=!rows.length}catch(e){r.textContent='Lecture impossible : '+(e?.message||e)}}
+async function aGo(){if(!aData)return;const r=$('#aRes');$('#aGo').disabled=true;try{for(let i=0;i<aData.length;i+=200){const x=await sb.from('demandes').insert(aData.slice(i,i+200));if(x.error)throw x.error;r.textContent=`Import : ${Math.min(i+200,aData.length)} / ${aData.length}…`}
+  DEM.push(...aData);r.textContent=`Import terminé : ${aData.length} demande(s). Le valideur les retrouve dans « Demandes à valider ».`;aData=null;demBadge()}catch(e){r.textContent='Import interrompu : '+(e?.message||e);$('#aGo').disabled=false}}
+document.addEventListener('change',e=>{if(e.target.id==='dqAg'){DQ.ag=e.target.value;render(true)}});
+document.addEventListener('click',async e=>{if(e.target.id!=='dqAll')return;const P=DEM.filter(r=>r.statut==='attente'&&(!DQ.ag||r.agent===DQ.ag)).filter(r=>{const k=DT[r.type]?.k;return (k==='a'||k==='c')&&!demConf(r).length&&!demWarn(r).length});
+  if(!await askOk(`Accepter ${P.length} demande(s) ?`,'Elles sont inscrites dans le planning. Aucune activité déjà prévue n\'est touchée (seules les demandes sans conflit sont concernées).','Tout accepter'))return;
+  e.target.disabled=true;let n=0;try{for(const r of P){await demAccept(r,{});n++}flash(n+' demande(s) acceptée(s).')}catch(x){flash(`Arrêt après ${n} : `+(x?.message||x),true)}render(true)});
+document.addEventListener('change',e=>{if(e.target.id==='aFile'&&e.target.files[0])aRead(e.target.files[0])});
+document.addEventListener('click',e=>{if(e.target.id==='aGo')aGo()});
+document.addEventListener('change',e=>{if(e.target.id==='valSel'&&draft){draft.valideur=e.target.value;pDirtySoon()}});
+/* Remplacements : rappel des activités à replacer */
+function demRemBlock(){if(!isVal()||!DEM.length)return '';const T=demTodos();return T.length?`<div class="dremb"><h4>Activités libérées par des demandes acceptées (${T.length})</h4><ul class="dtodos">${T.join('')}</ul></div>`:''}
+
 /* ---------- import d'une année précédente (ancien format « Prévisions ») ---------- */
 let oData=null;
 const OLDC={'SI-Armée':'Armée','SI-INFO CREA':'SI-CREA','SI-INFO COLL CREA':'SI-CREA'};/* anciens codes → codes actuels */
@@ -2575,7 +2732,7 @@ function login(){return new Promise(async ok=>{
   sb=supabase.createClient(SB_URL,SB_KEY);
   const go=async session=>{
     me.email=(session.user.email||'').toLowerCase();
-    const r=await sb.rpc('my_role');me.role=r.data||null;acct();
+    const r=await sb.rpc('my_role');me.role=r.data||null;acct();demLoad();
     if(!me.role){v.innerHTML=`<div class="empty">Tu es connecté·e avec ${esc(me.email)}, mais ce compte n'a pas encore accès au planning. Demande à l'administrateur de t'ajouter.</div>`;$('#status').textContent='Accès en attente';return}
     ok();
   };
@@ -2688,7 +2845,8 @@ async function loadAcc(){if(DEMO){const el=$('#acc');if(el)el.innerHTML='Dans l\
   const isOwn=x=>own&&x.email.toLowerCase()===own,meOwn=own&&String(me.email).toLowerCase()===own,lock=x=>!canA||x.email===me.email||(isOwn(x)&&!meOwn);
   const opt=v=>Object.entries(ROLES).map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${t}</option>`).join('');
   el.innerHTML=`<div class="wrap" style="max-height:none"><table class="t pt"><thead><tr><th>E-mail</th><th>Rôle</th><th></th></tr></thead><tbody>${r.data.map(x=>`<tr class="accr r-${esc(x.role)}"><td>${esc(x.email)}${isOwn(x)?' <span class="accown" title="Ne peut être modifiée ou retirée par aucun autre administrateur">★ Administratrice principale</span>':''}</td><td><select class="accsel r-${esc(x.role)}" data-acc="${esc(x.email)}" ${lock(x)?'disabled':''}>${opt(x.role)}</select></td><td>${!lock(x)?`<button class="btn" data-accdel="${esc(x.email)}">Retirer</button>`:isOwn(x)&&x.email!==me.email?'<span class="muted" style="font-size:12px">protégée</span>':''}</td></tr>`).join('')}
-  ${canA?`<tr><td><input id="accMail" type="email" placeholder="prenom.nom@cdmetiers.be"></td><td><select id="accRole" class="accsel r-lecteur">${opt('lecteur')}</select></td><td><button class="btn pri" id="accAdd">Ajouter</button></td></tr>`:''}</tbody></table></div>`;
+  ${canA?`<tr><td><input id="accMail" type="email" placeholder="prenom.nom@cdmetiers.be"></td><td><select id="accRole" class="accsel r-lecteur">${opt('lecteur')}</select></td><td><button class="btn pri" id="accAdd">Ajouter</button></td></tr>`:''}</tbody></table></div>
+  <label class="dval">Valideur des demandes d'absence <select id="valSel" ${canA&&draft?'':'disabled'}><option value="">— tous les administrateurs —</option>${r.data.filter(x=>x.role==='admin').map(x=>`<option value="${esc(x.email)}" ${String((draft||cfg)?.valideur||'').toLowerCase()===x.email.toLowerCase()?'selected':''}>${esc(x.email)}</option>`).join('')}</select><small class="muted">Lui seul voit « Demandes à valider ». Enregistre les paramètres après le choix.</small></label>`;
 }
 const RT={lost:false,t:0};
 function mkShim(){
@@ -3189,7 +3347,7 @@ document.addEventListener('change',e=>{if(e.target.id==='yrSel')yrSet(+e.target.
 document.addEventListener('click',e=>{const b=e.target.closest('[data-yrb]');if(b&&+b.dataset.yrb!==+cfg?.annee)yrSet(+b.dataset.yrb)});
 function render(full){
   if(!loggedIn){return}
-  queueMicrotask(yrUi);
+  queueMicrotask(yrUi);queueMicrotask(demBadge);
   let r=(location.hash.slice(1)||homeRoute());if(r==='semaine'||r==='mois'){ui.eq=r==='mois'?'m':'w';r='equipe';history.replaceState(null,'','#equipe')}
   const vis=visR;prefLoad();
   const rt=V[r]&&ROUTES.some(x=>x[0]===r)&&vis(r)?r:homeRoute();if(r!==rt&&location.hash)history.replaceState(null,'','#'+rt);
