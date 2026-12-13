@@ -2525,11 +2525,14 @@ const ch=(code,txt)=>`<span class="chip" style="background:${bg(code)}">${esc(tx
 const lieuEx=l=>`<span class="lieu" style="background:${lieuBg(l)}">${lieuIco(l)}${esc(l)}</span>`;
 const TAGC={lecteur:'#68c8f1',encodeur:'#5fc59e',admin:'#f39008'};
 const tag=r=>`<span class="tag" style="background:${TAGC[r]}">${r==='lecteur'?'Tout le monde':r==='encodeur'?'Contributeurs et administrateurs':'Administrateurs'}</span>`;
+const GUIDES={lecteur:['tutos/guide-lecteur-9cd32a5bf48f.pdf','Guide Lecteur','6 pages'],encodeur:['tutos/guide-encodeur-678f826be465.pdf','Guide Contributeur','4 pages'],admin:['tutos/guide-admin-19fedf63e6bd.pdf','Guide Administrateur','4 pages']};
 const VIDS=[{k:'lecteur',f:'tutos/lecteur-9b3c4ae42e76.mp4',t:'Tuto Lecteur',s:'Consulter le planning',d:'5 min 53'},{k:'encodeur',f:'tutos/encodeur-1b35a35d1a3d.mp4',t:'Tuto Contributeur',s:'Encoder et remplacer',d:'4 min 19'},{k:'admin',f:'tutos/admin-6adf3a0eea61.mp4',t:'Tuto Administrateur',s:'Régler et planifier',d:'3 min 42'}];
 function vidBox(lvl){const L=VIDS.slice(0,lvl+1).reverse();
   return `<aside class="hvside" aria-labelledby="hvT"><h3 id="hvT">${svg('<rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3z"/>',20)} Tutos vidéo</h3><p class="muted">Pas à pas, commenté à voix haute (sous-titres à l'écran). Touche une vidéo pour la lancer.</p>
   ${lvl?`<p class="hvtip">${svg('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',16)}<span>Chaque tuto ne montre que ce qui est propre à son rôle. Regarde aussi ${lvl===2?'les tutos <b>Contributeur</b> et <b>Lecteur</b> : ils expliquent l\'encodage et la consultation, que le tien ne répète pas.':'le tuto <b>Lecteur</b> : il explique la consultation (vues, Ma journée, Outlook…), que le tien ne répète pas.'}</span></p>`:''}
-  ${L.map((v,i)=>`<button type="button" class="hvc" data-vid="${v.k}">${lvl?`<span class="hvtag${i?'':' mine'}">${i?'À voir aussi':'Ton tuto'}</span>`:''}<span class="hvi"><img src="${v.f.replace('.mp4','.jpg')}" alt="" loading="lazy" width="640" height="360"><span class="hvp" aria-hidden="true">${svg('<path d="M8 5v14l11-7z"/>',22)}</span><span class="hvd">${v.d}</span></span><span class="hvx"><b>${v.t}</b><small>${v.s}</small></span></button>`).join('')}</aside>`}
+  ${L.map((v,i)=>`<button type="button" class="hvc" data-vid="${v.k}">${lvl?`<span class="hvtag${i?'':' mine'}">${i?'À voir aussi':'Ton tuto'}</span>`:''}<span class="hvi"><img src="${v.f.replace('.mp4','.jpg')}" alt="" loading="lazy" width="640" height="360"><span class="hvp" aria-hidden="true">${svg('<path d="M8 5v14l11-7z"/>',22)}</span><span class="hvd">${v.d}</span></span><span class="hvx"><b>${v.t}</b><small>${v.s}</small></span></button>`).join('')}
+  <h3 class="hgt">${svg('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/>',20)} Guides à imprimer</h3><p class="muted">Un PDF clair, étape par étape, avec des captures d'écran.</p>
+  ${L.map((v,i)=>{const g=GUIDES[v.k];return `<a class="hgd" href="${g[0]}" download="${g[1].replace(/ /g,'_')}_Planning_CDM.pdf" target="_blank" rel="noopener">${svg('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',18)}<span><b>${g[1]}</b><small>PDF · ${g[2]}${lvl&&i?' · à lire aussi':''}</small></span></a>`}).join('')}</aside>`}
 function vidOpen(k){const v=VIDS.find(x=>x.k===k);if(!v)return;let d=document.getElementById('vidDlg');
   if(!d){d=document.createElement('dialog');d.id='vidDlg';d.className='viddlg';d.setAttribute('aria-labelledby','vidT');document.body.append(d);
     d.addEventListener('close',()=>{const x=d.querySelector('video');if(x){x.pause();x.removeAttribute('src');x.load()}});
@@ -2550,7 +2553,7 @@ V.aide=()=>{
    <li><b>Icônes de lieu</b> : ${lieuIco('TAD')}maison pour le TAD, ${lieuIco('CDM')}bureau pour le CDM.</li>
    <li><b>Espace DEMO</b> pour s'entraîner sans toucher au vrai planning : menu de ton compte → « Espace DEMO ». Il est signalé partout (bandeau, étiquettes, filigrane).</li>
    <li><b>Nouvelle fenêtre d'une demi-journée</b> : plus lisible, lieux en pastilles, favoris en un clic, libellé sous chaque code.</li>
-   <li><b>Tutos vidéo</b> dans la colonne de droite de l'Aide : un tuto pas à pas, commenté à voix haute, pour chaque rôle.</li>
+   <li><b>Tutos vidéo</b> et <b>guides PDF à imprimer</b> dans la colonne de droite de l'Aide : un tuto commenté et un guide pas à pas pour chaque rôle.</li>
    ${lvl>=1?`<li><b>Remplacements</b> : l'ancienne « Absence imprévue » a maintenant son propre écran dans le menu, plus lisible pour choisir les remplaçants.</li>`:''}
    ${lvl>=1?`<li><b>Favoris</b> : en tête de la palette et des listes de codes ; ajoute les tiens avec l'étoile ☆.</li>`:''}
    <li><b>Anniversaires</b> 🎂 et <b>rappels de l'équipe</b> dans le planning et dans « Ma journée ».</li>

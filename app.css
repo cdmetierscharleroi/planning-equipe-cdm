@@ -1155,3 +1155,7 @@ body.side-c #side nav a{padding:7px 0}}
 .hvc .hvtag{align-self:flex-start;margin:8px 10px 0;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}.hvc .hvtag.mine{color:var(--ink)}
 @media(max-width:1180px){.hvtip{grid-column:1/-1}}
 @media(min-width:1181px){.hvside{max-height:calc(100dvh - 90px);overflow-y:auto}}
+.hvside .hgt{margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}
+.hgd{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);text-decoration:none;min-height:48px}
+.hgd:hover{border-color:var(--mute)}.hgd svg{flex:none;color:var(--mute)}.hgd span{display:flex;flex-direction:column}.hgd small{color:var(--mute);font-size:12px}
+@media(max-width:1180px){.hvside .hgt{grid-column:1/-1}}
