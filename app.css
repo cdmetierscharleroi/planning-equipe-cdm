@@ -1195,3 +1195,5 @@ body.side-c #side nav a{padding:7px 0}}
 .cvcodes{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}.cvcodes .cv{padding:2px 8px;width:auto}
 .cvj{table-layout:auto}.cvj td,.cvj th{padding:4px 3px!important}.cvj input[type=number]{width:44px}.cvj td:first-child{min-width:210px;max-width:240px}
 .cvj tbody tr td:nth-child(2n+3){border-right:1px solid var(--line)}
+.cvj tr.cvx td{background:var(--soft)}.cvxh{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--mute)}.cvxh input{flex:1;min-height:32px;font-size:13px}
+.cvxd{display:flex;gap:6px;margin:4px 0;flex-wrap:wrap}.cvxd label{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mute)}.cvxd input{width:132px;min-height:32px;font-size:12.5px;padding:2px 4px}
