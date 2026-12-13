@@ -2185,7 +2185,7 @@ async function xRead(file){
 }
 /* ---------- import d'une année précédente (ancien format « Prévisions ») ---------- */
 let oData=null;
-const OLDC={'SI-Armée':'Armée'};/* anciens codes → codes actuels */
+const OLDC={'SI-Armée':'Armée','SI-INFO CREA':'SI-CREA','SI-INFO COLL CREA':'SI-CREA'};/* anciens codes → codes actuels */
 async function oRead(file){const r=$('#oRes');r.textContent='Lecture du fichier…';oData=null;$('#oGo').disabled=true;
   try{await loadXLSX();const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false});const ws=wb.Sheets['Prévisions'];if(!ws){r.textContent='Feuille « Prévisions » introuvable : ce n\'est pas l\'ancien format.';return}
     const rg=XLSX.utils.decode_range(ws['!ref']);rg.s.c=0;rg.s.r=0;const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,range:rg});const H=rows[3]||[];
