@@ -2040,7 +2040,8 @@ V.parametres=()=>{
    {k:'acces',t:'Accès à l\'application',c:'#14233a',i:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',d:'Qui peut se connecter, et avec quel rôle',n:'',x:`<p class="muted psh"><b>Lecteur</b> : consulte. <b>Contributeur</b> : encode aussi. <b>Administrateur</b> : encode, règle les paramètres et les accès. Le compte (e-mail + mot de passe provisoire) se crée d'abord dans Supabase → Authentication → Add user. Les changements d'accès sont enregistrés tout de suite.</p><div id="acc" class="muted">Chargement…</div>`},
    {k:'sauv',t:'Sauvegarde et import Excel',c:'#55627a',i:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',d:'Télécharger une sauvegarde, restaurer depuis Excel',n:'',x:`<div class="ps2"><div class="pscard"><b>Sauvegarde</b><p class="muted">Tout le planning ${cfg.annee} et les paramètres dans un fichier Excel, réimportable tel quel. Conseil : une sauvegarde par semaine, rangée sur le serveur de l'équipe.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="bkGo" ${canA?'':'disabled'}>Télécharger une sauvegarde (.xlsx)</button><span id="bkRes" style="font-size:14px" aria-live="polite"></span></div></div>
      <div class="pscard wpcard"><b>Effacer les encodages${DEMO?' (espace DEMO)':''}</b><p class="muted">Vide toutes les demi-journées encodées sur une période, par exemple après des essais. Les paramètres et les horaires types restent. Une sauvegarde et une confirmation sont demandées avant.</p><div class="wprow"><label>Du <input type="date" id="wpDu" value="${cfg.annee}-01-01" min="${cfg.annee}-01-01" max="${cfg.annee}-12-31" ${canA?'':'disabled'}></label><label>Au <input type="date" id="wpAu" value="${cfg.annee}-12-31" min="${cfg.annee}-01-01" max="${cfg.annee}-12-31" ${canA?'':'disabled'}></label><button class="btn danger" id="wpOpen" ${canA?'':'disabled'}>Effacer…</button></div><div id="wpRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div></div>
-     <div class="pscard"><b>Importer depuis Excel</b><p class="muted">Fichier « Planning_${cfg.annee}… .xlsx » : ses paramètres et tout le planning de l'année <b>remplacent</b> ce qui est enregistré ici.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="xFile" accept=".xlsx,.xlsm" ${canA?'':'disabled'}><button class="btn pri" id="xGo" disabled>Importer</button></div><div id="xRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div><div class="prog" id="xProg" hidden><i></i></div></div></div>`}
+     <div class="pscard"><b>Importer depuis Excel</b><p class="muted">Fichier « Planning_${cfg.annee}… .xlsx » : ses paramètres et tout le planning de l'année <b>remplacent</b> ce qui est enregistré ici.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="xFile" accept=".xlsx,.xlsm" ${canA?'':'disabled'}><button class="btn pri" id="xGo" disabled>Importer</button></div><div id="xRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div><div class="prog" id="xProg" hidden><i></i></div></div>
+     <div class="pscard"><b>Importer une année précédente (ancien Excel)</b><p class="muted">Fichier « Planning_2026… .xlsm » (feuille « Prévisions ») : son planning est ajouté à <b>son année</b> (2026…), consultable avec le sélecteur d'année. L'année en cours et les paramètres ne sont pas modifiés.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="oFile" accept=".xlsx,.xlsm" ${canA?'':'disabled'}><button class="btn pri" id="oGo" disabled>Importer</button></div><div id="oRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div><div class="prog" id="oProg" hidden><i></i></div></div></div>`}
   ];
   ui.psOpen=ui.psOpen||{};
   const chev=svg('<path d="M6 9l6 6 6-6"/>',18);
@@ -2177,6 +2178,35 @@ async function xRead(file){
     $('#xGo').disabled=false;
   }catch(e){r.textContent='Import impossible : '+(e?.message||e)}
 }
+/* ---------- import d'une année précédente (ancien format « Prévisions ») ---------- */
+let oData=null;
+async function oRead(file){const r=$('#oRes');r.textContent='Lecture du fichier…';oData=null;$('#oGo').disabled=true;
+  try{await loadXLSX();const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false});const ws=wb.Sheets['Prévisions'];if(!ws){r.textContent='Feuille « Prévisions » introuvable : ce n\'est pas l\'ancien format.';return}
+    const rg=XLSX.utils.decode_range(ws['!ref']);rg.s.c=0;rg.s.r=0;const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,range:rg});const H=rows[3]||[];
+    const N=s=>norm(String(s||'').trim());const agBy={};agents(false).forEach(a=>agBy[N(a.nom)]=a);
+    const blocks=[],skip=[];for(let c=6;c<H.length;c++){const v=H[c];if(!v||!String(v).trim())continue;const st=6+Math.floor((c-6)/4)*4;const a=agBy[N(v)];if(a)blocks.push({st,a});else skip.push(String(v).trim())}
+    const ser=v=>typeof v==='number'?new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5).toISOString().slice(0,10):'';
+    const docs=new Map(),unk=new Map(),years=new Map();let n=0;
+    const LI=new Set((cfg.lieux||[]).map(l=>l.nom));
+    for(let i=4;i<rows.length;i++){const R0=rows[i];const d=ser(R0?.[5]);if(!d)continue;
+      for(const {st,a} of blocks)for(const [k,dj] of [[0,'M'],[2,'A']]){const l=String(R0[st+k]??'').trim(),codes=String(R0[st+k+1]??'').split(/\n/).map(x=>x.trim()).filter(Boolean);
+        if(!l&&!codes.length)continue;codes.forEach(c=>{if(!info(c))unk.set(c,(unk.get(c)||0)+1)});
+        const ab=codes.length&&info(codes[0])?.abs;const cell={l:ab?'':(LI.has(l)?l:''),a:codes.slice(0,4).map(c=>[c,''])};
+        const ym=d.slice(0,7),id=docId(a.id,ym);if(!docs.has(id))docs.set(id,{agent:a.id,mois:ym,cells:{}});docs.get(id).cells[d.slice(8)+dj]=cell;n++;years.set(d.slice(0,4),(years.get(d.slice(0,4))||0)+1)}}
+    const Y=[...years.entries()].sort((x,y)=>y[1]-x[1]);const yr=Y[0]?.[0];
+    if(!yr){r.textContent='Aucune date lisible dans la feuille « Prévisions ».';return}
+    if(+yr===+yrBase()){r.textContent=`Ce fichier contient l'année ${yr}, qui est l'année en cours : utilise plutôt « Importer depuis Excel ».`;return}
+    for(const [id,d] of docs)if(!d.mois.startsWith(yr))docs.delete(id);
+    oData={yr,docs};const U=[...unk.entries()].sort((x,y)=>y[1]-x[1]);
+    r.innerHTML=`<b>${yr}</b> : ${n} demi-journées pour ${blocks.length} agent(s), ${docs.size} fiches agent-mois.${skip.length?`<br>Agents absents de la liste actuelle (ignorés) : ${esc(skip.join(', '))}.`:''}${U.length?`<br>${U.length} code(s) qui n'existent plus aujourd'hui (importés tels quels, comptés « code inconnu ») : ${esc(U.slice(0,12).map(([c,k])=>c+' ('+k+')').join(', '))}${U.length>12?'…':''}.`:''}<br>Les fiches ${yr} déjà présentes pour ces agents seront <b>remplacées</b>.`;
+    $('#oGo').disabled=false}catch(e){r.textContent='Lecture impossible : '+(e?.message||e)}}
+async function oGo(){if(!oData)return;const r=$('#oRes'),pr=$('#oProg');$('#oGo').disabled=true;pr.hidden=false;
+  try{let i=0;const all=[...oData.docs.entries()];for(const [id,doc] of all){await retry(()=>db.collection('planning').doc(id).set(doc));i++;pr.firstChild.style.width=(100*i/all.length)+'%';r.textContent=`Import ${oData.yr} : ${i} / ${all.length} fiches…`}
+    const x=cfgW();x.anneesData=[...new Set([...(x.anneesData||[]),+oData.yr])];await db.doc('config/main').set(x);
+    r.textContent=`Import terminé : ${all.length} fiches ${oData.yr}. Choisis ${oData.yr} dans le sélecteur d'année (en bas du menu) pour le consulter.`;flash(`Planning ${oData.yr} importé.`);oData=null}
+  catch(e){r.textContent='Import interrompu : '+(e?.message||e?.code||'erreur')+'. Tu peux relancer.';$('#oGo').disabled=false}pr.hidden=true}
+document.addEventListener('change',e=>{if(e.target.id==='oFile'&&e.target.files[0])oRead(e.target.files[0])});
+document.addEventListener('click',e=>{if(e.target.id==='oGo')oGo()});
 async function xGo(){
   if(!xData)return;const r=$('#xRes'),pr=$('#xProg');$('#xGo').disabled=true;pr.hidden=false;
   try{
