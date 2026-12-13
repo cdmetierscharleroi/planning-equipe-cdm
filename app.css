@@ -1225,3 +1225,6 @@ body.side-c .yrsel .lbl{display:none}body.side-c .yrsel select{padding:2px;font-
 [data-theme=dark] .yrbar{background:rgba(63,169,220,.18);color:#fff}
 .psyr2{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin:10px 0}
 .nydlg{max-width:620px}.nydlg form{padding:20px 22px;display:flex;flex-direction:column;gap:10px}.nydlg h3{margin:0}.nyl{display:flex;flex-direction:column;gap:10px;padding-left:20px;margin:4px 0}.nyw{color:#b35f00;font-weight:700}.nydlg .ft{display:flex;justify-content:flex-end;gap:8px}
+
+/* en-têtes figés des tableaux de Paramètres */
+.pswrap thead th{position:sticky;top:0;z-index:3;background:var(--soft)}

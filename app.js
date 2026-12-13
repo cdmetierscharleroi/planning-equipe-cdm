@@ -1832,7 +1832,11 @@ document.addEventListener('click',e=>{if(route!=='bilan')return;
   if(e.target.closest('[data-bcok]')){const p=e.target.closest('.mpp');ui.bi.codes=[...p.querySelectorAll('[data-bc]:checked')].map(i=>i.dataset.bc);p.hidden=true;render(true);return}
   if(e.target.closest('[data-bcnone]')){e.target.closest('.mpp').querySelectorAll('input[type=checkbox]').forEach(i=>i.checked=false);return}});
 document.addEventListener('keydown',e=>{const r=e.target.closest?.('[data-biop]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();r.click()}});
-document.addEventListener('change',e=>{const c=e.target;if(c.dataset?.suivi===undefined||!draft)return;const L=[...suivis(draft)],k=c.dataset.suivi,i=L.indexOf(k);if(c.checked&&i<0)L.push(k);if(!c.checked&&i>=0)L.splice(i,1);draft.suivis=L;pDirtySoon()});
+/* code d'une nouvelle activité renommé : « suivi » suit le code */
+document.addEventListener('change',e=>{const c=e.target;if(!draft||c.dataset?.t!=='codes'||c.dataset.k!=='code')return;const r=(draft.codes||[])[+c.dataset.i];if(!r)return;const o=r.code||'',n=c.value.trim();const L=[...suivis(draft)],j=L.indexOf(o);
+  if(o&&j>=0){if(n)L[j]=n;else L.splice(j,1);draft.suivis=L}else if(!o&&n&&r._sv){if(!L.includes(n))L.push(n);draft.suivis=L;delete r._sv}
+  const ck=c.closest('tr')?.querySelector('[data-svi]');if(ck)ck.dataset.suivi=n},true);
+document.addEventListener('change',e=>{const c=e.target;if(c.dataset?.suivi===undefined||!draft)return;const row=(draft.codes||[])[+c.dataset.svi];if(row&&!row.code){row._sv=c.checked;pDirtySoon();return}const L=[...suivis(draft)],k=row?row.code:c.dataset.suivi,i=L.indexOf(k);if(c.checked&&i<0)L.push(k);if(!c.checked&&i>=0)L.splice(i,1);draft.suivis=L;pDirtySoon()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-svall]');if(!b||!draft||!canA)return;const m=b.dataset.svall;draft.suivis=m==='all'?(draft.codes||[]).map(c=>c.code).filter(Boolean):m==='none'?[]:[...SUIVI_DEF];pDirtySoon();body()});
 document.addEventListener('change',e=>{const s=e.target;if(s.dataset?.cvc!==undefined&&draft){const L=draft.couvJ,i=+s.dataset.cvc,old=L[i].cible,v=s.value.trim(),cat=COV.find(([k,tt])=>v===tt+' (catégorie)'||norm(v)===norm(tt));const nv=cat?'cat:'+cat[0]:CODE[v]?'code:'+v:null;if(!nv){if(v)flash(`« ${v} » n'est pas une activité connue : choisis-la dans la liste.`,true);s.value=old?covLab(old)+(old.startsWith('cat:')?' (catégorie)':''):'';return}L[i].cible=nv;for(let j=i+1;L[j]&&L[j].du!==undefined&&L[j].cible===old;j++)L[j].cible=s.value;pDirtySoon();body()}});
 document.addEventListener('change',e=>{const i=e.target;if(i.matches?.('[data-bcfam]')){i.closest('.bcg').querySelectorAll('[data-bc]').forEach(x=>{if(!x.closest('.bci').hidden)x.checked=i.checked})}});
@@ -1858,7 +1862,7 @@ function field(t,i,[k,,type],v,row){
     const md=row.md||'';return `<span class="rdmd"><select data-rmd="${i}|d" ${canA?'':'disabled'} aria-label="Jour"><option value="">jour</option>${Array.from({length:31},(_,k)=>`<option ${md&&+md.slice(3)===k+1?'selected':''}>${k+1}</option>`).join('')}</select><select data-rmd="${i}|m" ${canA?'':'disabled'} aria-label="Mois"><option value="">mois</option>${MOIS.map((m,k)=>`<option value="${k+1}" ${md&&+md.slice(0,2)===k+1?'selected':''}>${m}</option>`).join('')}</select></span>`}
   if(type==='rwe')return `<select ${a}>${[['avant','rappeler le jour ouvré d\'avant'],['apres','rappeler le jour ouvré d\'après'],['jour','rappeler quand même ce jour-là']].map(([k,l])=>`<option value="${k}" ${(v||'avant')===k?'selected':''}>${l}</option>`).join('')}</select>`;
   if(type==='ravant')return `<select ${a}>${[[0,'le jour même'],[1,'1 jour ouvré avant'],[3,'3 jours ouvrés avant'],[5,'1 semaine avant']].map(([n,l])=>`<option value="${n}" ${+v===n?'selected':''}>${l}</option>`).join('')}</select>`;
-  if(type==='suivi')return `<label class="svck"><input type="checkbox" data-suivi="${esc(row.code||'')}" ${row.code&&suivis(draft).includes(row.code)?'checked':''} ${canA&&row.code?'':'disabled'}> suivi</label>`;
+  if(type==='suivi')return `<label class="svck"><input type="checkbox" data-suivi="${esc(row.code||'')}" data-svi="${i}" ${row.code&&suivis(draft).includes(row.code)||!row.code&&row._sv?'checked':''} ${canA?'':'disabled'}> suivi</label>`;
   if(type==='bool')return `<select ${a}><option value="1" ${v!==false?'selected':''}>Oui</option><option value="0" ${v===false?'selected':''}>Non</option></select>`;
   if(type==='lieu')return `<select ${a}>${(draft.lieux||[]).map(l=>`<option ${l.nom===v?'selected':''}>${esc(l.nom)}</option>`).join('')}</select>`;
   if(type==='fam')return `<select ${a}><option value=""></option>${(draft.familles||[]).filter(f=>f.grp!=='A').map(f=>`<option ${f.nom===v?'selected':''}>${esc(f.nom)}</option>`).join('')}</select>`;
@@ -2116,7 +2120,7 @@ async function pSave(){
   const nd=d.agents.find(a=>(a.hor||[]).some(h=>!h.du));if(nd){r.textContent=`Horaire type de ${nd.nom} : une période n'a pas de date de début.`;return}
   if(Array.isArray(d.couvJ)){const bx=d.couvJ.find(r=>r.du!==undefined&&(!r.du||!r.au||r.au<r.du));if(bx){r.textContent=`Couverture : l'exception${bx.nom?' « '+bx.nom+' »':''} (${covLab(bx.cible||'code:?')}) a besoin d'une date de début et de fin.`;return}
     const dup=new Set();for(const x of d.couvJ){if(!x.cible){x._x=1;continue}const key=x.cible+'|'+(x.du||'')+'|'+(x.au||'');if(dup.has(key)){x._x=1;continue}dup.add(key)}d.couvJ=d.couvJ.filter(x=>!x._x)}
-  const out=JSON.parse(JSON.stringify(d));out.codes.forEach(c=>delete c._new);if(cfg.besoins)out.besoins=cfg.besoins;out.annee=+out.annee;
+  const out=JSON.parse(JSON.stringify(d));out.codes.forEach(c=>{delete c._new;delete c._sv});out.codes.sort((a,b)=>String(a.code).localeCompare(String(b.code),'fr',{sensitivity:'base'}));if(cfg.besoins)out.besoins=cfg.besoins;out.annee=+out.annee;
   out.agents.sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));out.feries.sort((a,b)=>a.date<b.date?-1:1);
   r.textContent='Enregistrement…';
   try{await db.doc('config/main').set(out);draft=null;body();flash('Paramètres enregistrés.')}catch(e){r.textContent='Échec de l\'enregistrement : '+(e?.message||e?.code||'erreur')}
@@ -3066,7 +3070,7 @@ document.addEventListener('click',e=>{
     return render(true)}
   if(t.dataset.copy){const tb=document.getElementById(t.dataset.copy);const txt=[...tb.rows].map(r=>[...r.cells].map(c=>c.textContent.trim()).join('\t')).join('\n');
     navigator.clipboard.writeText(txt).then(()=>flash('Tableau copié : colle-le dans Excel.'),()=>flash('Copie refusée par le navigateur.',true));return}
-  if(t.dataset.add){const row=TB[t.dataset.add].add();if(t.dataset.add==='agents'){const m=(draft.modeles||[]).find(x=>x.def);if(m){const ok=new Set(m.ok);row.no=(draft.codes||[]).map(c=>c.code).filter(c=>!ok.has(c))}}(draft[t.dataset.add]=draft[t.dataset.add]||[]).push(row);return body()}
+  if(t.dataset.add){const row=TB[t.dataset.add].add();if(t.dataset.add==='agents'){const m=(draft.modeles||[]).find(x=>x.def);if(m){const ok=new Set(m.ok);row.no=(draft.codes||[]).map(c=>c.code).filter(c=>!ok.has(c))}}const L=(draft[t.dataset.add]=draft[t.dataset.add]||[]);if(t.dataset.add==='codes'){row._sv=true;L.unshift(row);body();const w=document.querySelector('[data-ptab="codes"]')?.closest('.pswrap');if(w)w.scrollTop=0;document.querySelector('[data-ptab="codes"] tbody input[data-k="code"]')?.focus();return}L.push(row);return body()}
   if(t.dataset.del){const [k,i]=t.dataset.del.split(':');draft[k].splice(+i,1);return body()}
   if(t.id==='fGo'||t.id==='fErase'){e.preventDefault();t.disabled=true;fApply(t.id==='fErase').finally(()=>t.disabled=!canW);return}
   if(t.id==='pSave')return pSave();
