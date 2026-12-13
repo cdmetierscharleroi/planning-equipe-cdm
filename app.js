@@ -2057,7 +2057,7 @@ V.parametres=()=>{
    <button class="btn pri" id="pSave" ${canA?'':'disabled'}>Enregistrer les paramètres</button><button class="btn" id="pReset" ${canA?'':'disabled'}>Annuler les changements</button><span id="pDirty" class="pdirty" hidden>● Modifications non enregistrées</span><span id="pRes" class="muted" aria-live="polite"></span></div>`,`<p class="sdlt">Aller à la section</p><nav class="psnav psv" aria-label="Sections des paramètres">${S.map(x=>`<button type="button" data-psgo="${x.k}" style="--pc:${x.c}"><span class="psdot"></span><span class="psvt">${x.t}${x.n?`<small>${esc(x.n)}</small>`:''}</span></button>`).join('')}</nav><div class="psvall"><button type="button" class="btn sm" data-psall="1">Tout déplier</button><button type="button" class="btn sm" data-psall="0">Tout replier</button></div>`,'Sections')}`;
 };
 /* aide à la navigation dans les paramètres */
-const PSK={acces:['valideur'],agents:['agents','modeles'],activites:['codes','familles','favoris','suivis'],lieux:['lieux','absences','tadW','tadM'],cal:['annee','feries','nextOpen'],rappels:['rappels'],couv:['couv','couvJ']};
+const PSK={acces:['valideur','valideurs'],agents:['agents','modeles'],activites:['codes','familles','favoris','suivis'],lieux:['lieux','absences','tadW','tadM'],cal:['annee','feries','nextOpen'],rappels:['rappels'],couv:['couv','couvJ']};
 function pDirtyUpd(){if(route!=='parametres'||!draft||!cfg)return;let any=false;
   for(const [k,keys] of Object.entries(PSK)){const d=keys.some(x=>x==='annee'?+draft.annee!==+yrBase():x==='couvJ'?JSON.stringify(covRules(draft))!==JSON.stringify(covRules(cfg)):x==='couv'?false:JSON.stringify(draft[x]??null)!==JSON.stringify(cfg[x]??null));any=any||d;document.querySelector(`details.pset[data-ps="${k}"]`)?.classList.toggle('dirty',d)}
   const el=$('#pDirty');if(el)el.hidden=!any}
@@ -2365,7 +2365,8 @@ const DT={conge:{t:'Congé',k:'a',v:()=>absN(/^conge/,'Congé'),l:'C'},recup:{t:
   formation:{t:'Formation',k:'c',v:()=>'FORM',l:'F'},medical:{t:'Rendez-vous médical',k:'c',v:()=>'RDV MED',l:'M'},
   tad:{t:'Télétravail (TAD) en plus ou changé',k:'tad',l:'T'},inact:{t:'Inactivité (temps partiel) en plus ou changée',k:'inact',l:'I'}};
 const DST={attente:'En attente',acceptee:'Acceptée',refusee:'Refusée'};
-const isVal=()=>canA&&(!cfg?.valideur||String(cfg.valideur).toLowerCase()===String(me.email||'').toLowerCase());
+const valList=c=>(Array.isArray(c?.valideurs)?c.valideurs:c?.valideur?[c.valideur]:[]).map(x=>String(x).toLowerCase()).filter(Boolean);
+const isVal=()=>{const L=valList(cfg);return canA&&(!L.length||L.includes(String(me.email||'').toLowerCase()))};
 const djT=dj=>dj==='M'?'matin':dj==='A'?'après-midi':'journée';
 const dPer=r=>r.d1===r.d2?`${fmt(r.d1,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}${r.dj!=='J'?' · '+djT(r.dj):''}`:`du ${fmt(r.d1,{day:'numeric',month:'short'})} au ${fmt(r.d2,{day:'numeric',month:'short',year:'numeric'})}${r.dj!=='J'?' · '+djT(r.dj)+'s':''}`;
 async function demLoad(){if(!sb||DEMO){DEMok=true;return}try{const r=await sb.from('demandes').select('*').order('d1');if(r.error)throw r.error;DEM=r.data||[];DEMok=true;DEMerr=''}catch(e){DEMok=true;DEMerr=/relation|does not exist|schema cache/i.test(e?.message||'')?'nosql':(e?.message||'erreur')}demBadge()}
@@ -2471,7 +2472,7 @@ V.validation=()=>{if(!isVal())return '<div class="empty">Cet écran est réserv�
   if(!DEMok){demLoad().then(()=>render(true));return '<div class="empty">Chargement…</div>'}
   if(DEMerr==='nosql')return '<div class="note">La table « demandes » n\'existe pas encore dans Supabase : exécute le script SQL fourni (Supabase → SQL Editor), puis recharge la page.</div>';
   const PA=DEM.filter(r=>r.statut==='attente').sort((x,y)=>x.d1<y.d1?-1:1),P=DQ.ag?PA.filter(r=>r.agent===DQ.ag):PA,easy=P.filter(r=>{const k=DT[r.type]?.k;return (k==='a'||k==='c')&&!demConf(r).length&&!demWarn(r).length}),done=DEM.filter(r=>r.statut!=='attente').sort((x,y)=>(y.maj||'')<(x.maj||'')?-1:1).slice(0,60),T=demTodos();
-  return `<div class="demw">${!cfg.valideur?'<p class="note">Aucun valideur désigné : tous les administrateurs voient cet écran. Désigne-le dans Paramètres → Accès à l\'application.</p>':''}
+  return `<div class="demw">${!valList(cfg).length?'<p class="note">Aucun valideur désigné : tous les administrateurs voient cet écran. Désigne-le dans Paramètres → Accès à l\'application.</p>':''}
   <div class="sec"><h3>${svg(ICO.validation,20)} Demandes en attente <span class="dcount">${PA.length}</span></h3><span class="dtools"><select id="dqAg" aria-label="Filtrer par agent"><option value="">Tous les agents</option>${[...new Set(PA.map(r=>r.agent))].map(id=>AG[id]).filter(Boolean).sort((x,y)=>x.nom.localeCompare(y.nom,'fr')).map(a=>`<option value="${esc(a.id)}" ${DQ.ag===a.id?'selected':''}>${esc(a.nom)} (${PA.filter(r=>r.agent===a.id).length})</option>`).join('')}</select>${easy.length?`<button class="btn" id="dqAll" title="Congés, récups, dispenses, formations et RDV sans conflit ni alerte">Accepter les ${easy.length} demandes sans conflit</button>`:''}</span></div>
   ${P.length?P.slice(0,40).map(demCard).join('')+(P.length>40?`<p class="muted">… et ${P.length-40} autre(s) : traite celles-ci d'abord, ou filtre par agent.</p>`:''):'<p class="muted">Aucune demande en attente. 🎉</p>'}
   ${T.length?`<div class="sec"><h3>Activités à replacer <span class="dcount">${T.length}</span></h3></div><p class="muted dsm">Pour chaque activité libérée : choisis un <b>remplaçant</b> (même jour), <b>déplace</b>-la à un autre jour pour le même agent, ou <b>supprime</b>-la. Tu peux aussi le faire plus tard depuis l'écran Remplacements.</p><ul class="dtodos">${T.join('')}</ul>`:''}
@@ -2510,7 +2511,7 @@ document.addEventListener('click',async e=>{if(e.target.id!=='dqAll')return;cons
   e.target.disabled=true;let n=0;try{for(const r of P){await demAccept(r,{});n++}flash(n+' demande(s) acceptée(s).')}catch(x){flash(`Arrêt après ${n} : `+(x?.message||x),true)}render(true)});
 document.addEventListener('change',e=>{if(e.target.id==='aFile'&&e.target.files[0])aRead(e.target.files[0])});
 document.addEventListener('click',e=>{if(e.target.id==='aGo')aGo()});
-document.addEventListener('change',e=>{if(e.target.id==='valSel'&&draft){draft.valideur=e.target.value;pDirtySoon()}});
+document.addEventListener('change',e=>{const c=e.target;if(c.dataset?.valck===undefined||!draft)return;const L=new Set(valList(draft)),m=c.dataset.valck.toLowerCase();c.checked?L.add(m):L.delete(m);draft.valideurs=[...L];delete draft.valideur;pDirtySoon()});
 /* Remplacements : rappel des activités à replacer */
 function demRemBlock(){if(!isVal()||!DEM.length)return '';const T=demTodos();return T.length?`<div class="dremb"><h4>Activités libérées par des demandes acceptées (${T.length})</h4><ul class="dtodos">${T.join('')}</ul></div>`:''}
 
@@ -2846,7 +2847,7 @@ async function loadAcc(){if(DEMO){const el=$('#acc');if(el)el.innerHTML='Dans l\
   const opt=v=>Object.entries(ROLES).map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${t}</option>`).join('');
   el.innerHTML=`<div class="wrap" style="max-height:none"><table class="t pt"><thead><tr><th>E-mail</th><th>Rôle</th><th></th></tr></thead><tbody>${r.data.map(x=>`<tr class="accr r-${esc(x.role)}"><td>${esc(x.email)}${isOwn(x)?' <span class="accown" title="Ne peut être modifiée ou retirée par aucun autre administrateur">★ Administratrice principale</span>':''}</td><td><select class="accsel r-${esc(x.role)}" data-acc="${esc(x.email)}" ${lock(x)?'disabled':''}>${opt(x.role)}</select></td><td>${!lock(x)?`<button class="btn" data-accdel="${esc(x.email)}">Retirer</button>`:isOwn(x)&&x.email!==me.email?'<span class="muted" style="font-size:12px">protégée</span>':''}</td></tr>`).join('')}
   ${canA?`<tr><td><input id="accMail" type="email" placeholder="prenom.nom@cdmetiers.be"></td><td><select id="accRole" class="accsel r-lecteur">${opt('lecteur')}</select></td><td><button class="btn pri" id="accAdd">Ajouter</button></td></tr>`:''}</tbody></table></div>
-  <label class="dval">Valideur des demandes d'absence <select id="valSel" ${canA&&draft?'':'disabled'}><option value="">— tous les administrateurs —</option>${r.data.filter(x=>x.role==='admin').map(x=>`<option value="${esc(x.email)}" ${String((draft||cfg)?.valideur||'').toLowerCase()===x.email.toLowerCase()?'selected':''}>${esc(x.email)}</option>`).join('')}</select><small class="muted">Lui seul voit « Demandes à valider ». Enregistre les paramètres après le choix.</small></label>`;
+  <fieldset class="dval"><legend>Valideurs des demandes d'absence</legend>${r.data.filter(x=>x.role==='admin').map(x=>`<label><input type="checkbox" data-valck="${esc(x.email)}" ${valList(draft||cfg).includes(x.email.toLowerCase())?'checked':''} ${canA&&draft?'':'disabled'}> ${esc(x.email)}</label>`).join('')}<small class="muted">Seuls les administrateurs cochés voient « Demandes à valider » (aucun coché = tous). Enregistre les paramètres après le choix.</small></fieldset>`;
 }
 const RT={lost:false,t:0};
 function mkShim(){

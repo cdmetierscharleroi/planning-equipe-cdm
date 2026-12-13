@@ -1287,3 +1287,4 @@ body.dark .yrbar,[data-theme=dark] .yrbar{background:#3a2610!important;color:#ff
 .ddone{margin-top:16px}.ddone summary{cursor:pointer;font-weight:700}.dval{display:flex;flex-direction:column;gap:4px;margin-top:12px;max-width:520px;font-weight:600}
 [data-theme=dark] .dnote,[data-theme=dark] .dwarn,[data-theme=dark] .dremb{background:#24324a;color:inherit}
 .dhd{font-size:15px;margin-bottom:4px}.dopt label{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;flex-wrap:wrap;min-height:34px;margin:0}.dopt input[type=radio]{min-height:auto;width:auto}.dtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dval{border:1px solid var(--line,#dde3ea);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:6px;font-weight:400}.dval legend{font-weight:700}.dval label{display:flex!important;flex-direction:row!important;gap:8px;align-items:center}.dval input{width:auto;min-height:auto}
