@@ -414,35 +414,44 @@ function dHalf(s,dj){
   const lieuB=(o)=>{const L=o.e.lieu||o.a.lieu;return `<span class="lieu${o.e.lieuV?' virt':''}" style="background:${lieuBg(L)}">${lieuIco(L)}${esc(L)}</span>`};
   const nm=o=>`<button type="button" class="dn2" data-dag="${o.a.id}" title="Voir l'agenda de ${esc(o.a.nom)}">${esc(o.a.nom)}</button>`;
   const pill=(k,t,L,cls)=>`<div class="dp ${cls}"><div class="dpn"><b>${L.length}</b> ${t}</div><div class="dpl">${L.map(o=>nm(o)+(k==='aut'?` <small>${esc(o.e.lieu)}</small>`:k==='abs'?` <small>${esc(o.e.pI?'temps partiel':o.e.x[0]?.code||'')}</small>`:'')).join('<span class="sep">·</span>')||'<span class="muted">—</span>'}</div></div>`;
-  const now=s===TODAY&&((new Date().getHours()<13)===(dj==='M'));const covN=covCount(s,dj);
+  const now=s===TODAY&&((new Date().getHours()<13)===(dj==='M'));
   return `<section class="dh${now?' now':''}"><h3>${dji(dj,22)} ${dj==='M'?'Matin':'Après-midi'}${now?' <span class="nowb">en ce moment</span>':''}</h3>
-   <div class="dps">${pill('cdm',lieuIco('CDM')+'au CDM',pres.cdm,'cdm')}${pill('tad',lieuIco('TAD')+'en TAD',pres.tad,'tad')}${pill('aut','ailleurs',pres.aut,'aut')}${pill('abs','absents',pres.abs,'abs')}</div>
+   ${covCodes(s,dj)}<div class="dps">${pill('cdm',lieuIco('CDM')+'au CDM',pres.cdm,'cdm')}${pill('tad',lieuIco('TAD')+'en TAD',pres.tad,'tad')}${pill('aut','ailleurs',pres.aut,'aut')}${pill('abs','absents',pres.abs,'abs')}</div>
    ${DCAT.map(c=>{const L=cats[c.k].sort((x,y)=>ord(x)-ord(y)||x.a.nom.localeCompare(y.a.nom,'fr'));
      const key=c.k+'|'+dj,op=L.length&&ui.dOpen[key];
      const prev=L.length?L.map(o=>`${esc(o.a.nom)}${(o.e.lieu||o.a.lieu)==='TAD'?' <i>(TAD)</i>':''}`).join(' · '):'Personne';
-     return `<details class="dc dc-${c.k}${L.length?'':' dvide'}" data-dk="${key}" ${op?'open':''}><summary class="dct" ${L.length?'':'tabindex="-1"'}>${svg(c.ico,18)}<b>${c.t}</b>${covBadge(c.k,s,dj,covN[c.k]??0)}<span class="dcn">${L.length}</span>${L.length?`<span class="chev">${svg('<path d="M6 9l6 6 6-6"/>',18)}</span>`:''}<span class="dprev">${prev}</span></summary>
+     return `<details class="dc dc-${c.k}${L.length?'':' dvide'}" data-dk="${key}" ${op?'open':''}><summary class="dct" ${L.length?'':'tabindex="-1"'}>${svg(c.ico,18)}<b>${c.t}</b>${covBadge(c.k,s,dj)}<span class="dcn">${L.length}</span>${L.length?`<span class="chev">${svg('<path d="M6 9l6 6 6-6"/>',18)}</span>`:''}<span class="dprev">${prev}</span></summary>
      ${L.length?`<div class="dcl">${c.sub?`<p class="dsub">${c.sub}</p>`:''}${L.map(o=>`<div class="dag">${nm(o)}${lieuB(o)}<span class="dcodes">${grpX(o.xs).map(g=>chipG(g)).join('')}</span>${o.xs.some(x=>x.info)?`<small class="muted">${esc(o.xs.filter(x=>x.info).map(x=>x.info).join(' · '))}</small>`:''}</div>`).join('')}</div>`:''}</details>`}).join('')}
    ${pres.ne.length?`<p class="muted" style="font-size:12px;margin:6px 0 0">Sans encodage : ${pres.ne.map(o=>esc(o.a.nom)).join(', ')}</p>`:''}</section>`;
 }
 
-/* ---------- couverture des permanences ---------- */
+/* ---------- couverture des besoins (par jour et demi-journée) ---------- */
 const COV=[['tel','Téléphone'],['miti','MITI'],['acc','Accueil sur place'],['bo','Back-office']];
-const covMin=()=>({tel:1,miti:0,acc:0,bo:0,...(cfg.couv||{})});
-function covCount(s,dj){const n={};COV.forEach(([k])=>n[k]=0);
-  for(const a of agents()){const e=eff(a.id,s,dj);if(e.ab||e.pI)continue;
-    for(const [k] of COV){const c=DCAT.find(z=>z.k===k);if(e.x.some(x=>c.m(x.code)))n[k]++}}return n}
+const COVL=Object.fromEntries(COV);
+const CJ=['1M','1A','2M','2A','3M','3A','4M','4A','5M','5A'],CJT=['Lun','Mar','Mer','Jeu','Ven'];
+function covRules(src){const c=src||cfg;if(Array.isArray(c.couvJ))return c.couvJ;
+  const m={tel:1,miti:0,acc:0,bo:0,...(c.couv||{})};return COV.filter(([k])=>m[k]>0).map(([k])=>({cible:'cat:'+k,v:Object.fromEntries(CJ.map(x=>[x,m[k]]))}))}
+const covLab=r=>r.cible.startsWith('cat:')?COVL[r.cible.slice(4)]||r.cible:r.cible.slice(5);
+const covMatch=r=>{if(r.cible.startsWith('cat:')){const c=DCAT.find(z=>z.k===r.cible.slice(4));return c?c.m:()=>false}const k=r.cible.slice(5);return c=>c===k};
+const covNeed=(r,s,dj)=>+(r.v||{})[pd(s).getDay()+dj]||0;
+function covCount(s,dj){const R=covRules(),n={};R.forEach((r,i)=>n[i]=0);const M=R.map(covMatch);
+  for(const a of agents()){const e=eff(a.id,s,dj);if(e.ab||e.pI)continue;R.forEach((r,i)=>{if(e.x.some(x=>M[i](x.code)))n[i]++})}return n}
 const covSt=(n,m)=>!m?'':n>=m?'ok':n===0?'ko':'mid';
 const COVT={ok:'assez de monde',mid:'en dessous du minimum',ko:'personne'};
-function covBadge(k,s,dj,n){const m=covMin()[k],st=covSt(n,m);return st?`<span class="cv cv-${st}" title="${esc(COV.find(c=>c[0]===k)[1])} : ${n} personne(s), minimum souhaité ${m} — ${COVT[st]}">${n}/${m}</span>`:''}
-function covIssues(days){const L=[],m=covMin();
-  for(const s of days){if(!isWork(s))continue;for(const dj of ['M','A']){const n=covCount(s,dj);
-    for(const [k,t] of COV){const st=covSt(n[k],m[k]);if(st&&st!=='ok')L.push({s,dj,k,t,n:n[k],m:m[k],st})}}}return L}
-function covStrip(days){const m=covMin(),K=COV.filter(([k])=>m[k]>0);if(!K.length)return '';
-  const wd=days.filter(isWork);if(!wd.length)return '';
-  const cell=(s,dj,k)=>{const n=covCount(s,dj)[k],st=covSt(n,m[k]);return `<button type="button" class="cvd cv-${st}" data-day="${s}" data-dsp="1" title="${esc(fmt(s,{weekday:'long',day:'numeric',month:'long'}))} · ${dj==='M'?'matin':'après-midi'} — ${n}/${m[k]} (${COVT[st]}). Ouvrir le dispatch."><span class="sr">${n}</span></button>`};
-  return `<details class="cvs" ${ui.cvOpen?'open':''}><summary><b>Couverture des permanences</b> <span class="cvleg"><span class="cvd cv-ok"></span>assez <span class="cvd cv-mid"></span>en dessous <span class="cvd cv-ko"></span>personne</span>${(()=>{const I=covIssues(wd);return I.length?`<span class="cvn">${I.filter(x=>x.st==='ko').length} trou(s) · ${I.filter(x=>x.st==='mid').length} juste(s)</span>`:'<span class="cvn ok">tout est couvert</span>'})()}</summary>
+function covBadge(k,s,dj){const R=covRules(),i=R.findIndex(r=>r.cible==='cat:'+k);if(i<0)return '';const m=covNeed(R[i],s,dj);if(!m)return '';const n=covCount(s,dj)[i],st=covSt(n,m);
+  return `<span class="cv cv-${st}" title="${esc(covLab(R[i]))} : ${n} personne(s), minimum souhaité ${m} — ${COVT[st]}">${n}/${m}</span>`}
+function covCodes(s,dj){const R=covRules(),n=covCount(s,dj);const L=R.map((r,i)=>({r,i,m:covNeed(r,s,dj)})).filter(x=>x.m&&x.r.cible.startsWith('code:'));if(!L.length)return '';
+  return `<p class="cvcodes"><span class="muted">Besoins :</span> ${L.map(x=>{const st=covSt(n[x.i],x.m);return `<span class="cv cv-${st}" title="${esc(covLab(x.r))} : ${n[x.i]} personne(s), minimum ${x.m} — ${COVT[st]}">${esc(covLab(x.r))} ${n[x.i]}/${x.m}</span>`}).join(' ')}</p>`}
+function covIssues(days){const L=[],R=covRules();
+  for(const s of days){if(!isWork(s))continue;for(const dj of ['M','A']){if(!R.some(r=>covNeed(r,s,dj)))continue;const n=covCount(s,dj);
+    R.forEach((r,i)=>{const m=covNeed(r,s,dj),st=covSt(n[i],m);if(st&&st!=='ok')L.push({s,dj,k:i,t:covLab(r),n:n[i],m,st})})}}return L}
+function covStrip(days){const R=covRules();const wd=days.filter(isWork);if(!wd.length)return '';
+  const K=R.map((r,i)=>({r,i})).filter(x=>wd.some(s=>covNeed(x.r,s,'M')||covNeed(x.r,s,'A')));if(!K.length)return '';
+  const NC={};const cnt=(s,dj)=>NC[s+dj]||(NC[s+dj]=covCount(s,dj));
+  const cell=(s,dj,x)=>{const m=covNeed(x.r,s,dj);if(!m)return '<span class="cvd cv-na" title="pas de besoin"></span>';const n=cnt(s,dj)[x.i],st=covSt(n,m);return `<button type="button" class="cvd cv-${st}" data-day="${s}" data-dsp="1" title="${esc(fmt(s,{weekday:'long',day:'numeric',month:'long'}))} · ${dj==='M'?'matin':'après-midi'} — ${esc(covLab(x.r))} ${n}/${m} (${COVT[st]}). Ouvrir le dispatch."><span class="sr">${n}</span></button>`};
+  return `<details class="cvs" ${ui.cvOpen?'open':''}><summary><b>Couverture des besoins</b> <span class="cvleg"><span class="cvd cv-ok"></span>assez <span class="cvd cv-mid"></span>en dessous <span class="cvd cv-ko"></span>personne</span>${(()=>{const I=covIssues(wd);return I.length?`<span class="cvn">${I.filter(x=>x.st==='ko').length} trou(s) · ${I.filter(x=>x.st==='mid').length} juste(s)</span>`:'<span class="cvn ok">tout est couvert</span>'})()}</summary>
   <div class="wrap"><table class="cvt"><thead><tr><th></th>${wd.map(d=>`<th colspan="2">${esc(fmt(d,days.length>7?{day:'numeric'}:{weekday:'short',day:'numeric'}))}</th>`).join('')}</tr><tr><th></th>${wd.map(()=>`<th>${dji('M',11)}</th><th>${dji('A',11)}</th>`).join('')}</tr></thead>
-  <tbody>${K.map(([k,t])=>`<tr><th>${t} <small class="muted">min. ${m[k]}</small></th>${wd.map(d=>`<td>${cell(d,'M',k)}</td><td>${cell(d,'A',k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`}
+  <tbody>${K.map(x=>`<tr><th>${esc(covLab(x.r))}</th>${wd.map(d=>`<td>${cell(d,'M',x)}</td><td>${cell(d,'A',x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`}
 document.addEventListener('toggle',e=>{if(e.target.matches?.('details.cvs'))ui.cvOpen=e.target.open},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dsp]');if(b){e.stopPropagation();ui.day=b.dataset.day;location.hash='accueil';render(true)}},true);
 /* ---------- règle de télétravail ---------- */
@@ -1798,6 +1807,7 @@ document.addEventListener('click',e=>{if(route!=='bilan')return;
   if(e.target.closest('[data-bcok]')){const p=e.target.closest('.mpp');ui.bi.codes=[...p.querySelectorAll('[data-bc]:checked')].map(i=>i.dataset.bc);p.hidden=true;render(true);return}
   if(e.target.closest('[data-bcnone]')){e.target.closest('.mpp').querySelectorAll('input[type=checkbox]').forEach(i=>i.checked=false);return}});
 document.addEventListener('keydown',e=>{const r=e.target.closest?.('[data-biop]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();r.click()}});
+document.addEventListener('change',e=>{const s=e.target;if(s.dataset?.cvc!==undefined&&draft){draft.couvJ[+s.dataset.cvc].cible=s.value;pDirtySoon()}});
 document.addEventListener('change',e=>{const i=e.target;if(i.matches?.('[data-bcfam]')){i.closest('.bcg').querySelectorAll('[data-bc]').forEach(x=>{if(!x.closest('.bci').hidden)x.checked=i.checked})}});
 document.addEventListener('input',e=>{if(e.target.id!=='biCq')return;const q=norm(e.target.value.trim());document.querySelectorAll('.bci').forEach(l=>l.hidden=!!q&&!l.dataset.q.includes(q));document.querySelectorAll('.bcg').forEach(g=>g.hidden=![...g.querySelectorAll('.bci')].some(l=>!l.hidden))});
 
@@ -1998,7 +2008,7 @@ V.parametres=()=>{
    {k:'lieux',t:'Lieux et absences',c:'#5fc59e',i:'<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',d:'Lieux de travail, motifs d\'absence et leurs couleurs',n:`${(draft.lieux||[]).length} lieux · ${(draft.absences||[]).length} absences`,x:`<div class="ps2">${sub('Lieux',tbl('lieux'))}<div>${sub('Absences',tbl('absences'))}</div></div>`+sub('Règle de télétravail (TAD)',`<div class="pstad"><label>Maximum par semaine<span><input type="number" min="0" max="5" step="0.5" data-tad="tadW" value="${draft.tadW??''}" style="width:90px" ${canA?'':'disabled'}> jours</span></label><label>Maximum par mois<span><input type="number" min="0" max="23" step="0.5" data-tad="tadM" value="${draft.tadM??''}" style="width:90px" ${canA?'':'disabled'}> jours</span></label><p class="muted">Laisse vide s'il n'y a pas de limite. Une demi-journée en TAD compte 0,5 jour ; le TAD prévu par l'horaire type est compté. Au-delà, « À vérifier » (écran Encoder) et le Bilan (Lieux) le signalent.</p></div>`)},
    {k:'cal',t:'Année et jours fériés',c:'#f39008',i:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',d:'Année du planning, jours fériés et fermetures',n:`${draft.annee} · ${(draft.feries||[]).length} jours`,x:`<div class="psyr"><label>Année du planning <input type="number" data-t="annee" value="${draft.annee}" style="width:110px" ${canA?'':'disabled'}></label><span class="muted">Nouvelle année : change l'année, puis mets à jour les fériés. Le planning de l'année précédente reste enregistré.</span></div>`+sub('Jours fériés et fermetures',tbl('feries',{nohelp:1}))},
    {k:'rappels',t:'Rappels de l\'équipe',c:'#d4508b',i:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',d:'Anniversaires et dates à ne pas oublier pour des personnes hors planning (responsable, partenaires…)',n:`${(draft.rappels||[]).length} rappel(s)`,x:tbl('rappels',{nohelp:1})+`<p class="muted psh" style="margin-top:8px">Le jour venu (ou quelques jours avant, selon le choix), un bandeau le rappelle à tous à la connexion, et le rappel apparaît dans « Ma journée ». Pour un anniversaire, seuls le jour et le mois sont gardés. Pour les agents du planning, l'anniversaire se met plutôt dans leur fiche (Agents).</p>`},
-   {k:'couv',t:'Couverture minimale',c:'#e5484d',i:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>',d:'Nombre de personnes souhaité au téléphone, en MITI, à l\'accueil…',n:COV.map(([k,t])=>`${t.split(' ')[0]} ${(draft.couv||{})[k]??covMin()[k]}`).join(' · '),x:`<p class="muted psh">Par demi-journée. En dessous du minimum, une pastille orange (rouge s'il n'y a personne) apparaît dans le dispatch, l'Agenda de l'équipe et l'écran d'encodage. 0 = pas de suivi.</p><div class="cvp">${COV.map(([k,t])=>`<label>${t}<input type="number" min="0" max="20" data-cv="${k}" value="${(draft.couv||{})[k]??covMin()[k]}" ${canA?'':'disabled'}></label>`).join('')}</div>`},
+   {k:'couv',t:'Couverture des besoins',c:'#e5484d',i:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>',d:'Minimum de personnes par activité, jour par jour (matin / après-midi)',n:`${covRules(draft).length} besoin(s)`,x:covEditor()},
    {k:'acces',t:'Accès à l\'application',c:'#14233a',i:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',d:'Qui peut se connecter, et avec quel rôle',n:'',x:`<p class="muted psh"><b>Lecteur</b> : consulte. <b>Contributeur</b> : encode aussi. <b>Administrateur</b> : encode, règle les paramètres et les accès. Le compte (e-mail + mot de passe provisoire) se crée d'abord dans Supabase → Authentication → Add user. Les changements d'accès sont enregistrés tout de suite.</p><div id="acc" class="muted">Chargement…</div>`},
    {k:'sauv',t:'Sauvegarde et import Excel',c:'#55627a',i:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',d:'Télécharger une sauvegarde, restaurer depuis Excel',n:'',x:`<div class="ps2"><div class="pscard"><b>Sauvegarde</b><p class="muted">Tout le planning ${cfg.annee} et les paramètres dans un fichier Excel, réimportable tel quel. Conseil : une sauvegarde par semaine, rangée sur le serveur de l'équipe.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="bkGo" ${canA?'':'disabled'}>Télécharger une sauvegarde (.xlsx)</button><span id="bkRes" style="font-size:14px" aria-live="polite"></span></div></div>
      <div class="pscard wpcard"><b>Effacer les encodages${DEMO?' (espace DEMO)':''}</b><p class="muted">Vide toutes les demi-journées encodées sur une période, par exemple après des essais. Les paramètres et les horaires types restent. Une sauvegarde et une confirmation sont demandées avant.</p><div class="wprow"><label>Du <input type="date" id="wpDu" value="${cfg.annee}-01-01" min="${cfg.annee}-01-01" max="${cfg.annee}-12-31" ${canA?'':'disabled'}></label><label>Au <input type="date" id="wpAu" value="${cfg.annee}-12-31" min="${cfg.annee}-01-01" max="${cfg.annee}-12-31" ${canA?'':'disabled'}></label><button class="btn danger" id="wpOpen" ${canA?'':'disabled'}>Effacer…</button></div><div id="wpRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div></div>
@@ -2012,9 +2022,9 @@ V.parametres=()=>{
    <button class="btn pri" id="pSave" ${canA?'':'disabled'}>Enregistrer les paramètres</button><button class="btn" id="pReset" ${canA?'':'disabled'}>Annuler les changements</button><span id="pDirty" class="pdirty" hidden>● Modifications non enregistrées</span><span id="pRes" class="muted" aria-live="polite"></span></div>`,`<p class="sdlt">Aller à la section</p><nav class="psnav psv" aria-label="Sections des paramètres">${S.map(x=>`<button type="button" data-psgo="${x.k}" style="--pc:${x.c}"><span class="psdot"></span><span class="psvt">${x.t}${x.n?`<small>${esc(x.n)}</small>`:''}</span></button>`).join('')}</nav><div class="psvall"><button type="button" class="btn sm" data-psall="1">Tout déplier</button><button type="button" class="btn sm" data-psall="0">Tout replier</button></div>`,'Sections')}`;
 };
 /* aide à la navigation dans les paramètres */
-const PSK={agents:['agents','modeles'],activites:['codes','familles','favoris'],lieux:['lieux','absences','tadW','tadM'],cal:['annee','feries'],rappels:['rappels'],couv:['couv']};
+const PSK={agents:['agents','modeles'],activites:['codes','familles','favoris'],lieux:['lieux','absences','tadW','tadM'],cal:['annee','feries'],rappels:['rappels'],couv:['couv','couvJ']};
 function pDirtyUpd(){if(route!=='parametres'||!draft||!cfg)return;let any=false;
-  for(const [k,keys] of Object.entries(PSK)){const d=keys.some(x=>JSON.stringify(draft[x]??null)!==JSON.stringify(cfg[x]??null));any=any||d;document.querySelector(`details.pset[data-ps="${k}"]`)?.classList.toggle('dirty',d)}
+  for(const [k,keys] of Object.entries(PSK)){const d=keys.some(x=>x==='couvJ'?JSON.stringify(covRules(draft))!==JSON.stringify(covRules(cfg)):x==='couv'?false:JSON.stringify(draft[x]??null)!==JSON.stringify(cfg[x]??null));any=any||d;document.querySelector(`details.pset[data-ps="${k}"]`)?.classList.toggle('dirty',d)}
   const el=$('#pDirty');if(el)el.hidden=!any}
 let pdT=0;const pDirtySoon=()=>{clearTimeout(pdT);pdT=setTimeout(pDirtyUpd,60)};
 ['input','change','click'].forEach(ev=>document.addEventListener(ev,()=>{if(route==='parametres')pDirtySoon()},true));
@@ -2027,6 +2037,22 @@ function pfApply(t){const f=document.querySelector(`[data-pf="${t}"]`),a=documen
 document.addEventListener('change',e=>{const a=e.target.closest?.('[data-pfa]');if(a)pfApply(a.dataset.pfa)});
 document.addEventListener('input',e=>{const f=e.target.closest?.('[data-pf]');if(f)pfApply(f.dataset.pf)});
 V.parametres.ctl=()=>`<h2>Paramètres</h2>`;
+function covEditor(){if(!Array.isArray(draft.couvJ))draft.couvJ=JSON.parse(JSON.stringify(covRules(draft)));const L=draft.couvJ,dis=canA?'':'disabled';
+  const opts=cur=>`<option value="">Choisir…</option><optgroup label="Catégories (plusieurs codes)">${COV.map(([k,tt])=>`<option value="cat:${k}" ${cur==='cat:'+k?'selected':''}>${tt}</option>`).join('')}</optgroup>${(cfg.familles||[]).filter(f=>f.grp!=='A').map(f=>{const C=(cfg.codes||[]).filter(c=>c.fam===f.nom&&c.actif!==false);return C.length?`<optgroup label="${esc(f.nom)}">${C.map(c=>`<option value="code:${esc(c.code)}" ${cur==='code:'+c.code?'selected':''}>${esc(c.code)}${c.lib?' – '+esc(c.lib):''}</option>`).join('')}</optgroup>`:''}).join('')}`;
+  return `<p class="muted psh">Pour chaque activité (un code précis ou une catégorie), indique le <b>minimum de personnes</b> souhaité chaque demi-journée. Case vide = pas de besoin ce jour-là. En dessous du minimum, une pastille orange (rouge s'il n'y a personne) apparaît dans le dispatch, l'Agenda de l'équipe et l'écran Encoder.</p>
+  <div class="wrap"><table class="t cvj"><thead><tr><th rowspan="2">Activité</th>${CJT.map(d=>`<th colspan="2">${d}</th>`).join('')}<th rowspan="2"></th></tr><tr>${CJT.map(()=>`<th>${dji('M',12)}</th><th>${dji('A',12)}</th>`).join('')}</tr></thead><tbody>
+  ${L.map((r,i)=>`<tr><td><select data-cvc="${i}" aria-label="Activité" ${dis}>${opts(r.cible)}</select><div class="cvq">${canA?`<button type="button" class="lnk" data-cvf="${i}" title="Mettre partout le chiffre du lundi matin">= partout</button><button type="button" class="lnk" data-cvl="${i}" title="Copier le lundi sur les autres jours">Lundi → semaine</button><button type="button" class="lnk" data-cvm="${i}" title="Après-midi = matin, chaque jour">AM = matin</button>`:''}</div></td>
+   ${CJ.map(k=>`<td><input type="number" min="0" max="30" inputmode="numeric" data-cvr="${i}" data-cvk="${k}" value="${r.v?.[k]||''}" aria-label="${covLab(r)} ${CJT[+k[0]-1]} ${k[1]==='M'?'matin':'après-midi'}" ${dis}></td>`).join('')}
+   <td>${canA?`<button type="button" class="btn sm" data-cvd="${i}" aria-label="Supprimer ce besoin">✕</button>`:''}</td></tr>`).join('')}
+  </tbody></table></div>${canA?'<button type="button" class="btn" data-cvadd>+ Ajouter un besoin</button>':''}`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cvadd],[data-cvd],[data-cvf],[data-cvl],[data-cvm]');if(!b||!draft||!canA)return;const L=draft.couvJ;
+  if(b.dataset.cvadd!==undefined)L.push({cible:'',v:{}});
+  else if(b.dataset.cvd!==undefined)L.splice(+b.dataset.cvd,1);
+  else{const r=L[+(b.dataset.cvf??b.dataset.cvl??b.dataset.cvm)];r.v=r.v||{};
+    if(b.dataset.cvf!==undefined){const x=r.v['1M']||0;CJ.forEach(k=>r.v[k]=x)}
+    if(b.dataset.cvl!==undefined)CJ.forEach(k=>r.v[k]=r.v['1'+k[1]]||0);
+    if(b.dataset.cvm!==undefined)['1','2','3','4','5'].forEach(d=>r.v[d+'A']=r.v[d+'M']||0)}
+  pDirtySoon();body()});
 async function pSave(){
   const r=$('#pRes'),d=draft;
   const dup=(l,k)=>{const s=new Set();for(const x of l){const v=(x[k]||'').trim();if(!v)return 'vide';if(s.has(v))return v;s.add(v)}return null};
@@ -2034,6 +2060,7 @@ async function pSave(){
   if(d.feries.some(f=>!f.date)){r.textContent='Un jour férié n\'a pas de date.';return}
   const rb=(d.rappels||[]).find(x=>!String(x.qui||'').trim()||(x.type==='event'?!x.date:!x.md));if(rb){r.textContent=`Rappel${rb.qui?' « '+rb.qui+' »':''} : indique ${!String(rb.qui||'').trim()?'pour qui ou quoi':'la date'}.`;return}
   const nd=d.agents.find(a=>(a.hor||[]).some(h=>!h.du));if(nd){r.textContent=`Horaire type de ${nd.nom} : une période n'a pas de date de début.`;return}
+  if(Array.isArray(d.couvJ)){const dup=new Set();for(const r of d.couvJ){if(!r.cible){r._x=1;continue}if(dup.has(r.cible)){r._x=1;continue}dup.add(r.cible)}d.couvJ=d.couvJ.filter(r=>!r._x)}
   const out=JSON.parse(JSON.stringify(d));out.codes.forEach(c=>delete c._new);if(cfg.besoins)out.besoins=cfg.besoins;out.annee=+out.annee;
   out.agents.sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));out.feries.sort((a,b)=>a.date<b.date?-1:1);
   r.textContent='Enregistrement…';
@@ -2959,7 +2986,7 @@ document.addEventListener('input',e=>{
   if(t.dataset.f){fDone=false;F[t.dataset.f]=t.value;if(t.dataset.f==='code'){const sm=t.parentElement.querySelector('small');if(sm)sm.textContent=F.code?(info(F.code)?.lib||'Code inconnu')+(info(F.code)?.abs?' · absence':''):''}fPreview();return}
   if(t.dataset.t==='annee'){draft.annee=+t.value;return}
   if(t.dataset.tad){draft[t.dataset.tad]=t.value===''?null:Math.max(0,+t.value);return}
-  if(t.dataset.cv){draft.couv={...covMin(),...(draft.couv||{}),[t.dataset.cv]:Math.max(0,+t.value||0)};return}
+  if(t.dataset.cvr!==undefined){const r=draft.couvJ[+t.dataset.cvr];r.v=r.v||{};const v=Math.max(0,Math.round(+t.value||0));if(v)r.v[t.dataset.cvk]=v;else delete r.v[t.dataset.cvk];return}
   if(t.dataset.t){const row=draft[t.dataset.t][+t.dataset.i],k=t.dataset.k;row[k]=k==='actif'?t.value==='1':['quota','obj','coul','avant'].includes(k)?(t.value===''?null:+t.value):t.value;if(k==='coul')t.previousElementSibling.style.background=PAL[t.value]}
 });
 document.addEventListener('change',e=>{

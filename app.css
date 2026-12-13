@@ -1187,3 +1187,11 @@ body.side-c #side nav a{padding:7px 0}}
 .pstad{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end}.pstad label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.pstad label span{display:flex;align-items:center;gap:6px;color:var(--ink)}.pstad p{flex-basis:100%;margin:0;font-size:12.5px}
 #tBi tr.tadx th{font-weight:600;background:#fdf0e0}#tBi tr.tadx th.over{color:#c62828;font-weight:800}
 [data-theme=dark] #tBi tr.tadx th{background:rgba(243,144,8,.15)}
+/* besoins par jour */
+.cvj{width:auto}.cvj td,.cvj th{text-align:center;padding:6px 4px}.cvj td:first-child{text-align:left;min-width:240px}
+.cvj select{width:100%;min-height:38px}.cvj input[type=number]{width:52px;min-height:36px;text-align:center;padding:4px}
+.cvj thead th{font-size:12px}.cvq{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}.cvq .lnk{font-size:12px;background:none;border:0;padding:0;color:var(--acc);cursor:pointer;text-decoration:underline}
+.cvd.cv-na{opacity:.25;background:transparent;border:1px dashed var(--line)}
+.cvcodes{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}.cvcodes .cv{padding:2px 8px;width:auto}
+.cvj{table-layout:auto}.cvj td,.cvj th{padding:4px 3px!important}.cvj input[type=number]{width:44px}.cvj td:first-child{min-width:210px;max-width:240px}
+.cvj tbody tr td:nth-child(2n+3){border-right:1px solid var(--line)}
