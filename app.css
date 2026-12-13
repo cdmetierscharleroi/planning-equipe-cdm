@@ -1210,3 +1210,4 @@ body.side-c #side nav a{padding:7px 0}}
 select.accsel{background-color:var(--c-s);color:var(--c-t);border:1px solid var(--c);border-left:6px solid var(--c);font-weight:700}
 tr.accr td:first-child{box-shadow:inset 4px 0 0 var(--c)}
 [data-theme=dark] select.accsel{background-color:color-mix(in srgb,var(--c) 22%,#14233a);color:#fff}
+.accown{display:inline-block;margin-left:8px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#fff1dc;color:#6b3d00;border:1px solid #f39008;white-space:nowrap}

@@ -2435,8 +2435,10 @@ async function loadAcc(){if(DEMO){const el=$('#acc');if(el)el.innerHTML='Dans l\
   const el=$('#acc');if(!el||!sb)return;
   const r=await sb.from('roles').select('email,role').order('email');
   if(r.error){el.textContent='Liste des accès illisible.';return}
+  let own='';try{const o=await sb.rpc('app_owner');own=String(o?.data||'').toLowerCase()}catch{}
+  const isOwn=x=>own&&x.email.toLowerCase()===own,meOwn=own&&String(me.email).toLowerCase()===own,lock=x=>!canA||x.email===me.email||(isOwn(x)&&!meOwn);
   const opt=v=>Object.entries(ROLES).map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${t}</option>`).join('');
-  el.innerHTML=`<div class="wrap" style="max-height:none"><table class="t pt"><thead><tr><th>E-mail</th><th>Rôle</th><th></th></tr></thead><tbody>${r.data.map(x=>`<tr class="accr r-${esc(x.role)}"><td>${esc(x.email)}</td><td><select class="accsel r-${esc(x.role)}" data-acc="${esc(x.email)}" ${canA&&x.email!==me.email?'':'disabled'}>${opt(x.role)}</select></td><td>${canA&&x.email!==me.email?`<button class="btn" data-accdel="${esc(x.email)}">Retirer</button>`:''}</td></tr>`).join('')}
+  el.innerHTML=`<div class="wrap" style="max-height:none"><table class="t pt"><thead><tr><th>E-mail</th><th>Rôle</th><th></th></tr></thead><tbody>${r.data.map(x=>`<tr class="accr r-${esc(x.role)}"><td>${esc(x.email)}${isOwn(x)?' <span class="accown" title="Ne peut être modifiée ou retirée par aucun autre administrateur">★ Administratrice principale</span>':''}</td><td><select class="accsel r-${esc(x.role)}" data-acc="${esc(x.email)}" ${lock(x)?'disabled':''}>${opt(x.role)}</select></td><td>${!lock(x)?`<button class="btn" data-accdel="${esc(x.email)}">Retirer</button>`:isOwn(x)&&x.email!==me.email?'<span class="muted" style="font-size:12px">protégée</span>':''}</td></tr>`).join('')}
   ${canA?`<tr><td><input id="accMail" type="email" placeholder="prenom.nom@cdmetiers.be"></td><td><select id="accRole" class="accsel r-lecteur">${opt('lecteur')}</select></td><td><button class="btn pri" id="accAdd">Ajouter</button></td></tr>`:''}</tbody></table></div>`;
 }
 const RT={lost:false,t:0};
