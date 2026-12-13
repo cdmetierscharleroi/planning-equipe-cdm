@@ -1826,7 +1826,7 @@ V.bilan.ctl=()=>{const cg=ui.bi.what==='__cong';return `<h2>${canA?'Bilan à la 
   <label>Quoi<select id="biWhat"><option value="__suivi" ${ui.bi.what==='__suivi'?'selected':''}>Codes suivis</option><option value="" ${ui.bi.what===''?'selected':''}>Toutes les activités</option>${biFams().map(f=>`<option ${ui.bi.what===f.nom?'selected':''}>${esc(f.nom)}</option>`).join('')}<option ${ui.bi.what==='Absences'?'selected':''}>Absences</option><option ${ui.bi.what==='Lieux'?'selected':''}>Lieux</option><option value="__cong" ${ui.bi.what==='__cong'?'selected':''}>Congés (solde)</option></select></label>
   ${ui.bi.what==='__cong'?'':biCodePick()}
   ${canA?agPick('bi','Agents',160)+(cg?'':`<label>Affichage<select id="biLay"><option value="ca" ${ui.bi.lay==='ca'?'selected':''}>Codes × agents</option><option value="ac" ${ui.bi.lay==='ac'?'selected':''}>Agents × codes</option></select></label>`):''}
-  ${cg?'':`<label style="display:flex;gap:6px;align-items:center;flex-direction:row;min-height:40px"><input type="checkbox" id="biZero" ${ui.bi.zero?'checked':''} style="min-height:auto"> Masquer les lignes à zéro</label>`}<button class="btn" data-copy="tBi">Copier pour Excel</button>`};
+  ${cg?'':`<label style="display:flex;gap:6px;align-items:center;flex-direction:row;min-height:40px"><input type="checkbox" id="biZero" ${ui.bi.zero?'checked':''} style="min-height:auto"> Masquer les lignes à zéro</label>`}<button class="btn" data-copy="tBi">Copier pour Excel</button>${canA?'<button class="btn pri" id="biXl" title="Fichier Excel avec Bilan, Mensuel, tableau croisé dynamique et graphiques, pour la période choisie">Rapport Excel (TCD)</button>':''}`};
 document.addEventListener('click',e=>{if(route!=='bilan')return;
   const r=e.target.closest('[data-biop]');if(r){const id=r.dataset.biop,S=new Set(ui.bi.open);S.has(id)?S.delete(id):S.add(id);ui.bi.open=[...S];body();return}
   if(e.target.closest('[data-bcok]')){const p=e.target.closest('.mpp');ui.bi.codes=[...p.querySelectorAll('[data-bc]:checked')].map(i=>i.dataset.bc);p.hidden=true;render(true);return}
@@ -2183,6 +2183,170 @@ async function xRead(file){
     $('#xGo').disabled=false;
   }catch(e){r.textContent='Import impossible : '+(e?.message||e)}
 }
+/* ---------- rapport Excel (TCD + graphiques), écrit à la main en Office Open XML ---------- */
+function xbBuild(M,CFB){
+  /* M = {titre, periode, edite, agents:[noms], recs:[{d,ag,dj,t,k,lib,fam,v,info}], bilan:{...}, cong:[...] } */
+  const X=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
+  const col=n=>{let s='';n++;while(n){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-m-1)/26}return s};
+  const MC=['Janv.','Févr.','Mars','Avril','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'];const MOIS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  const JOURS=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+  const TYP={c:'Activité',a:'Absence',l:'Lieu'},UNI={c:'nombre',a:'jours',l:'jours'};
+  /* styles : 0 normal,1 gras,2 en-tête,3 titre,4 cellule,5 total,6 date,7 section,8 note,9 nombre,10 total nombre,11 sous-titre */
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="#,##0.##;-#,##0.##;&quot;&quot;"/></numFmts>
+<fonts count="6"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="16"/><color rgb="FF14233A"/><name val="Calibri"/><family val="2"/></font><font><i/><sz val="10"/><color rgb="FF555555"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="12"/><color rgb="FF14233A"/><name val="Calibri"/><family val="2"/></font></fonts>
+<fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF14233A"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8F4FB"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFDEBD3"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFC8D3DE"/></left><right style="thin"><color rgb="FFC8D3DE"/></right><top style="thin"><color rgb="FFC8D3DE"/></top><bottom style="thin"><color rgb="FFC8D3DE"/></bottom><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="13"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/><xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="165" fontId="1" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  /* écriture d'une feuille à partir d'une grille [[valeur|{v,s}]] */
+  function sheet(rows,o={}){let x='';rows.forEach((r,ri)=>{if(!r)return;let cs='';r.forEach((c,ci)=>{if(c==null||c==='')return;const o2=typeof c==='object'&&!(c instanceof Date)?c:{v:c};const ref=col(ci)+(ri+1),s=o2.s?` s="${o2.s}"`:'';const v=o2.v;
+      if(v==null||v===''){if(o2.s)cs+=`<c r="${ref}"${s}/>`;return}
+      if(typeof v==='number')cs+=`<c r="${ref}"${s}><v>${v}</v></c>`;else if(o2.date)cs+=`<c r="${ref}"${s}><v>${v}</v></c>`;else cs+=`<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`});
+    x+=`<row r="${ri+1}"${o.hh&&o.hh[ri]?` ht="${o.hh[ri]}" customHeight="1"`:''}>${cs}</row>`});
+    const pane=o.fr?`<pane${o.fr[0]?` xSplit="${o.fr[0]}"`:''}${o.fr[1]?` ySplit="${o.fr[1]}"`:''} topLeftCell="${col(o.fr[0])}${o.fr[1]+1}" activePane="${o.fr[0]&&o.fr[1]?'bottomRight':o.fr[1]?'bottomLeft':'topRight'}" state="frozen"/>`:'';
+    const cols=o.w?`<cols>${o.w.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols>`:'';
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"${o.tab?' tabSelected="1"':''} zoomScale="100">${pane}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>${cols}<sheetData>${x}</sheetData>${o.af?`<autoFilter ref="${o.af}"/>`:''}${o.mg||''}<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToHeight="0"/>${o.drawing?'<drawing r:id="rId1"/>':''}${o.table?'<tableParts count="1"><tablePart r:id="rId1"/></tableParts>':''}</worksheet>`}
+  const ags=M.agents,AN=ags.length,recs=M.recs;
+  const mLab=d=>{const m=+d.slice(5,7);return String(m).padStart(2,'0')+' - '+MOIS[m-1]};
+  const xdate=d=>Math.round((Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))-Date.UTC(1899,11,30))/864e5);
+  const wk=d=>{const t=new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)));const n=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-n+3);const f=new Date(Date.UTC(t.getUTCFullYear(),0,4));return 1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7)};
+  /* ----- 1. Lisez-moi ----- */
+  const lis=[[{v:M.titre,s:3}],[{v:'Période : '+M.periode,s:11}],[{v:'Édité le '+M.edite+' depuis l\'app Planning d\'équipe',s:8}],[],
+    [{v:'Comment les chiffres sont calculés',s:7},{v:'',s:7}],
+    [{v:'Activités',s:1},'En nombre : chaque activité encodée compte 1 (deux activités dans la même demi-journée comptent 2).'],
+    [{v:'Absences',s:1},'En jours : une demi-journée d\'absence = 0,5 jour ; une journée entière = 1 jour.'],
+    [{v:'Lieux',s:1},'En jours : chaque demi-journée travaillée compte 0,5 jour dans son lieu (lieu encodé, sinon horaire type, sinon lieu habituel de l\'agent, CDM par défaut). Jours fériés, week-ends et absences non comptés.'],
+    [{v:'Congés',s:1},'Quota de l\'année, congés pris (jusqu\'à aujourd\'hui), congés planifiés (après aujourd\'hui) et solde restant, en jours.'],[],
+    [{v:'Les feuilles',s:7},{v:'',s:7}],
+    [{v:'Bilan',s:1},'L\'année (ou la période) en un tableau : codes en lignes, agents en colonnes, total à droite. Trois blocs : activités, absences, lieux ; congés en bas.'],
+    [{v:'Mensuel',s:1},'Le même détail mois par mois (filtres en tête de colonnes).'],
+    [{v:'STATS (TCD)',s:1},'Tableau croisé dynamique : code puis mois en lignes, agents en colonnes. Filtres en haut : Type (Activité, Absence, Lieu) et Famille. Il se met à jour à l\'ouverture ; sinon clic droit → Actualiser. Ne mélange pas les types : les activités sont en nombre, absences et lieux en jours.'],
+    [{v:'Graphiques',s:1},'Activités par famille et par mois, et répartition des lieux par mois, avec leurs graphiques.'],
+    [{v:'Données',s:1},'Une ligne par activité, absence ou demi-journée de lieu : la source du TCD. Tu peux y construire tes propres TCD (Insertion → Tableau croisé dynamique, source « tDonnees »).']];
+  lis.forEach(r=>{if(r&&typeof r[1]==='string')r[1]={v:r[1],s:12}});const sLis=sheet(lis,{w:[20,110],tab:true});
+  /* ----- agrégats ----- */
+  const key=(t,k)=>t+'|'+k,agi=new Map(ags.map((n,i)=>[n,i]));
+  const items=new Map();/* clé → {t,k,lib,fam,v:[par agent],m:[12][AN]} */
+  for(const r of recs){const K=key(r.t,r.k);let it=items.get(K);if(!it)items.set(K,it={t:r.t,k:r.k,lib:r.lib,fam:r.fam,v:Array(AN).fill(0),m:Array.from({length:12},()=>Array(AN).fill(0))});const i=agi.get(r.ag);if(i==null)continue;it.v[i]+=r.v;it.m[+r.d.slice(5,7)-1][i]+=r.v}
+  const ord=t=>[...items.values()].filter(x=>x.t===t).sort((a,b)=>t==='c'?String(a.fam).localeCompare(b.fam,'fr')||String(a.k).localeCompare(b.k,'fr'):String(a.k).localeCompare(b.k,'fr'));
+  const sum=a=>Math.round(a.reduce((s,x)=>s+x,0)*100)/100,R2=x=>Math.round(x*100)/100;
+  /* ----- 2. Bilan ----- */
+  const B=[[{v:'Bilan · '+M.periode,s:3}],[{v:'Activités en nombre ; absences, lieux et congés en jours (1 demi-journée = 0,5).',s:8}],[]];
+  const hdr=[{v:'Code',s:2},{v:'Libellé',s:2},{v:'Famille',s:2},...ags.map(n=>({v:n,s:2})),{v:'Total',s:2}];
+  const blk=(t,titre)=>{const L=ord(t);if(!L.length)return;B.push([{v:titre,s:7},...Array(AN+3).fill({v:'',s:7})]);B.push(hdr);
+    for(const it of L)B.push([{v:it.k,s:4},{v:it.lib,s:4},{v:it.fam,s:4},...it.v.map(x=>({v:R2(x),s:9})),{v:sum(it.v),s:10}]);
+    const T=ags.map((_,i)=>R2(L.reduce((s,it)=>s+it.v[i],0)));B.push([{v:'Total '+titre.toLowerCase(),s:5},{v:'',s:5},{v:'',s:5},...T.map(x=>({v:x,s:10})),{v:sum(T),s:10}]);B.push([])};
+  blk('c','Activités (nombre)');blk('a','Absences (jours)');blk('l','Lieux (jours)');
+  if(M.cong){B.push([{v:'Congés (jours)',s:7},...Array(AN+3).fill({v:'',s:7})]);B.push(hdr);
+    const row=(lab,f)=>{const v=M.cong.map(f);B.push([{v:lab,s:4},{v:'',s:4},{v:'',s:4},...v.map(x=>({v:R2(x),s:9})),{v:sum(v),s:10}])};
+    row('Quota congés',c=>c.q);row('Congés pris',c=>c.cp);row('Congés planifiés',c=>c.cf);row('Congés restants',c=>c.q-c.cp-c.cf)}
+  const sBil=sheet(B,{w:[18,38,24,...ags.map(()=>11),10],fr:[3,4]});
+  /* ----- 3. Mensuel ----- */
+  const Mn=[[{v:'Mensuel · '+M.periode,s:3}],[{v:'Activités en nombre ; absences et lieux en jours. Utilise les filtres de la ligne 4.',s:8}],[],[{v:'Mois',s:2},{v:'Type',s:2},{v:'Code',s:2},{v:'Libellé',s:2},{v:'Famille',s:2},...ags.map(n=>({v:n,s:2})),{v:'Total',s:2}]];
+  for(const t of ['c','a','l'])for(const it of ord(t))for(let m=0;m<12;m++){const v=it.m[m];if(!v.some(x=>x))continue;Mn.push([{v:String(m+1).padStart(2,'0')+' - '+MOIS[m],s:4},{v:TYP[t],s:4},{v:it.k,s:4},{v:it.lib,s:4},{v:it.fam,s:4},...v.map(x=>({v:R2(x),s:9})),{v:sum(v),s:10}])}
+  const sMen=sheet(Mn,{w:[15,10,18,36,24,...ags.map(()=>11),10],fr:[5,4],af:`A4:${col(5+AN)}${Math.max(Mn.length,5)}`});
+  /* ----- 4. Données (table) ----- */
+  const DH=['Date','Mois','Semaine','Jour','Moment','Agent','Type','Famille','Code','Libellé','Valeur','Unité','Info'];
+  const D=[DH.map(h=>({v:h,s:0}))];
+  for(const r of recs)D.push([{v:xdate(r.d),s:6,date:1},mLab(r.d),wk(r.d),JOURS[new Date(r.d+'T12:00:00').getDay()],r.dj==='M'?'Matin':'Après-midi',r.ag,TYP[r.t],r.fam||'',r.k,r.lib||'',R2(r.v),UNI[r.t],r.info||'']);
+  const DN=Math.max(D.length,2);if(D.length<2)D.push([]);
+  const dRef=`A1:${col(DH.length-1)}${DN}`;
+  const sDon=sheet(D,{w:[11,15,9,10,11,16,10,24,18,36,8,8,24],fr:[0,1],table:1});
+  const table=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="1" name="tDonnees" displayName="tDonnees" ref="${dRef}" totalsRowShown="0"><autoFilter ref="${dRef}"/><tableColumns count="${DH.length}">${DH.map((h,i)=>`<tableColumn id="${i+1}" name="${X(h)}"/>`).join('')}</tableColumns><tableStyleInfo name="TableStyleMedium2" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>`;
+  /* ----- 5. Cache + TCD ----- */
+  const uniq=f=>[...new Set(recs.map(f))].sort((a,b)=>String(a).localeCompare(String(b),'fr'));
+  const U={1:uniq(r=>mLab(r.d)),5:uniq(r=>r.ag),6:uniq(r=>TYP[r.t]),7:uniq(r=>r.fam||''),8:uniq(r=>r.k)};
+  const dmin=recs.length?recs.reduce((a,r)=>r.d<a?r.d:a,recs[0].d):'2026-01-01',dmax=recs.length?recs.reduce((a,r)=>r.d>a?r.d:a,recs[0].d):'2026-01-01';
+  const vmax=recs.reduce((a,r)=>Math.max(a,r.v),0)||1;
+  const cf=DH.map((h,i)=>{if(U[i])return `<cacheField name="${X(h)}" numFmtId="0"><sharedItems count="${U[i].length}">${U[i].map(s=>`<s v="${X(s)}"/>`).join('')}</sharedItems></cacheField>`;
+    if(i===0)return `<cacheField name="Date" numFmtId="164"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="${dmin}T00:00:00" maxDate="${dmax}T00:00:00"/></cacheField>`;
+    if(i===2)return `<cacheField name="Semaine" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="1" maxValue="53"/></cacheField>`;
+    if(i===10)return `<cacheField name="Valeur" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" minValue="0" maxValue="${vmax}"/></cacheField>`;
+    return `<cacheField name="${X(h)}" numFmtId="0"><sharedItems containsBlank="1"/></cacheField>`}).join('');
+  const cacheDef=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" saveData="0" refreshOnLoad="1" createdVersion="6" refreshedVersion="6" minRefreshableVersion="3" recordCount="0"><cacheSource type="worksheet"><worksheetSource name="tDonnees"/></cacheSource><cacheFields count="${DH.length}">${cf}</cacheFields></pivotCacheDefinition>`;
+  const typAct=U[6].indexOf('Activité');
+  const pf=DH.map((h,i)=>{const it=U[i]?`<items count="${U[i].length+1}">${U[i].map((_,j)=>`<item x="${j}"/>`).join('')}<item t="default"/></items>`:'';
+    if(i===8||i===1)return `<pivotField axis="axisRow" showAll="0">${it}</pivotField>`;
+    if(i===5)return `<pivotField axis="axisCol" showAll="0">${it}</pivotField>`;
+    if(i===6||i===7)return `<pivotField axis="axisPage" showAll="0" multipleItemSelectionAllowed="0">${it}</pivotField>`;
+    if(i===10)return `<pivotField dataField="1" showAll="0"/>`;
+    return `<pivotField showAll="0"/>`}).join('');
+  const pt=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" name="TCD_Stats" cacheId="1" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Valeurs" updatedVersion="6" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" outline="1" outlineData="1" multipleFieldFilters="0" rowHeaderCaption="Code / mois" colHeaderCaption="Agent"><location ref="A6:B7" firstHeaderRow="1" firstDataRow="2" firstDataCol="1" rowPageCount="2" colPageCount="1"/><pivotFields count="${DH.length}">${pf}</pivotFields><rowFields count="2"><field x="8"/><field x="1"/></rowFields><colFields count="1"><field x="5"/></colFields><pageFields count="2"><pageField fld="6"${typAct>=0?` item="${typAct}"`:''} hier="-1"/><pageField fld="7" hier="-1"/></pageFields><dataFields count="1"><dataField name="Total" fld="10" baseField="0" baseItem="0" numFmtId="165"/></dataFields><pivotTableStyleInfo name="PivotStyleMedium2" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/></pivotTableDefinition>`;
+  const sSta=sheet([[{v:'STATS · tableau croisé dynamique',s:3}],[{v:'Filtre « Type » : Activité (en nombre), Absence ou Lieu (en jours). Clic droit → Actualiser si le tableau est vide.',s:8}]],{w:[30,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12]});
+  /* ----- 6. Graphiques ----- */
+  const fams=[...new Set(ord('c').map(x=>x.fam||'(sans famille)'))],lie=ord('l');
+  const fm=fams.map(f=>Array.from({length:12},(_,m)=>R2([...items.values()].filter(x=>x.t==='c'&&(x.fam||'(sans famille)')===f).reduce((s,x)=>s+sum(x.m[m]),0))));
+  const lm=lie.map(it=>Array.from({length:12},(_,m)=>sum(it.m[m])));
+  const G=[[{v:'Graphiques · '+M.periode,s:3}],[],[{v:'Activités par famille et par mois (nombre)',s:11}],[{v:'Famille',s:2},...MC.map(m=>({v:m,s:2})),{v:'Total',s:2}]];
+  const g1=G.length+1;fams.forEach((f,i)=>G.push([{v:f,s:4},...fm[i].map(x=>({v:x,s:9})),{v:sum(fm[i]),s:10}]));const g1e=G.length;
+  for(let i=0;i<21;i++)G.push([]);
+  G.push([{v:'Lieux par mois (jours)',s:11}]);G.push([{v:'Lieu',s:2},...MC.map(m=>({v:m,s:2})),{v:'Total',s:2}]);
+  const g2=G.length+1;lie.forEach((it,i)=>G.push([{v:it.k,s:4},...lm[i].map(x=>({v:x,s:9})),{v:sum(lm[i]),s:10}]));const g2e=G.length;
+  const sGra=sheet(G,{w:[30,...MOIS.map(()=>8),9],drawing:1});
+  const PAL=['14233A','68C8F1','5FC59E','F39008','A58CC4','E5474B','F4C542','3B7EA1','8BC34A','D17BA7','6D6E71','00A3A1'];
+  const ser=(nm,r,i,c0)=>`<c:ser><c:idx val="${i}"/><c:order val="${i}"/><c:tx><c:strRef><c:f>Graphiques!$A$${r}</c:f></c:strRef></c:tx><c:spPr><a:solidFill><a:srgbClr val="${PAL[i%PAL.length]}"/></a:solidFill></c:spPr><c:invertIfNegative val="0"/><c:cat><c:strRef><c:f>Graphiques!$B$${c0}:$M$${c0}</c:f></c:strRef></c:cat><c:val><c:numRef><c:f>Graphiques!$B$${r}:$M$${r}</c:f></c:numRef></c:val></c:ser>`;
+  const chart=(title,r1,r2,hr,stack)=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><c:roundedCorners val="0"/><c:chart><c:title><c:tx><c:rich><a:bodyPr/><a:p><a:pPr><a:defRPr sz="1300" b="1"/></a:pPr><a:r><a:rPr lang="fr-BE" sz="1300" b="1"/><a:t>${X(title)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/><c:barChart><c:barDir val="col"/><c:grouping val="${stack?'stacked':'clustered'}"/><c:varyColors val="0"/>${Array.from({length:r2-r1+1},(_,i)=>ser('',r1+i,i,hr)).join('')}<c:gapWidth val="60"/>${stack?'<c:overlap val="100"/>':''}<c:axId val="111"/><c:axId val="222"/></c:barChart><c:catAx><c:axId val="111"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:numFmt formatCode="General" sourceLinked="0"/><c:tickLblPos val="nextTo"/><c:crossAx val="222"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/></c:catAx><c:valAx><c:axId val="222"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:majorGridlines><c:spPr><a:ln><a:solidFill><a:srgbClr val="E3E8EE"/></a:solidFill></a:ln></c:spPr></c:majorGridlines><c:numFmt formatCode="General" sourceLinked="0"/><c:tickLblPos val="nextTo"/><c:crossAx val="111"/><c:crosses val="autoZero"/><c:crossBetween val="between"/></c:valAx></c:plotArea><c:legend><c:legendPos val="r"/><c:overlay val="0"/></c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart></c:chartSpace>`;
+  const anchor=(id,r0,r1)=>`<xdr:twoCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${r0}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>14</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${r1}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="${id+1}" name="Graphique ${id}"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" r:id="rId${id}"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor>`;
+  const charts=[];if(fams.length)charts.push([chart('Activités par famille et par mois',g1,g1e,4,true),g1e,g1e+18]);if(lie.length)charts.push([chart('Lieux par mois (jours)',g2,g2e,g2-1,true),g2e,g2e+18]);
+  const drawing=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${charts.map((c,i)=>anchor(i+1,c[1]+1,c[2]+1)).join('')}</xdr:wsDr>`;
+  /* ----- assemblage ----- */
+  const SH=[['Lisez-moi',sLis],['Bilan',sBil],['Mensuel',sMen],['STATS',sSta],['Graphiques',sGra],['Données',sDon]];
+  const F={};const R='http://schemas.openxmlformats.org/officeDocument/2006/relationships';const rel=(L)=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${L.map(([id,t,tg])=>`<Relationship Id="${id}" Type="${R}/${t}" Target="${tg}"/>`).join('')}</Relationships>`;
+  F['[Content_Types].xml']=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${SH.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/tables/table1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml"/><Override PartName="/xl/pivotCache/pivotCacheDefinition1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheDefinition+xml"/><Override PartName="/xl/pivotTables/pivotTable1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.pivotTable+xml"/><Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>${charts.map((_,i)=>`<Override PartName="/xl/charts/chart${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>`).join('')}<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>`;
+  F['_rels/.rels']=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="${R}/extended-properties" Target="docProps/app.xml"/></Relationships>`;
+  F['docProps/core.xml']=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${X(M.titre)}</dc:title><dc:creator>Cité des Métiers de Charleroi</dc:creator></cp:coreProperties>`;
+  F['docProps/app.xml']=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Microsoft Excel</Application></Properties>`;
+  F['xl/workbook.xml']=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${R}"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${SH.map(([n],i)=>`<sheet name="${X(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="2" hidden="1">Mensuel!$A$4:$${col(5+AN)}$${Math.max(Mn.length,5)}</definedName></definedNames><calcPr calcId="191029"/><pivotCaches><pivotCache cacheId="1" r:id="rId${SH.length+2}"/></pivotCaches></workbook>`;
+  F['xl/_rels/workbook.xml.rels']=rel([...SH.map((_,i)=>['rId'+(i+1),'worksheet',`worksheets/sheet${i+1}.xml`]),['rId'+(SH.length+1),'styles','styles.xml'],['rId'+(SH.length+2),'pivotCacheDefinition','pivotCache/pivotCacheDefinition1.xml']]);
+  F['xl/styles.xml']=styles;
+  SH.forEach(([,x],i)=>F[`xl/worksheets/sheet${i+1}.xml`]=x);
+  F['xl/worksheets/_rels/sheet4.xml.rels']=rel([['rId1','pivotTable','../pivotTables/pivotTable1.xml']]);
+  F['xl/worksheets/_rels/sheet5.xml.rels']=rel([['rId1','drawing','../drawings/drawing1.xml']]);
+  F['xl/worksheets/_rels/sheet6.xml.rels']=rel([['rId1','table','../tables/table1.xml']]);
+  F['xl/tables/table1.xml']=table;
+  F['xl/pivotCache/pivotCacheDefinition1.xml']=cacheDef;
+  F['xl/pivotTables/pivotTable1.xml']=pt;
+  F['xl/pivotTables/_rels/pivotTable1.xml.rels']=rel([['rId1','pivotCacheDefinition','../pivotCache/pivotCacheDefinition1.xml']]);
+  F['xl/drawings/drawing1.xml']=drawing;
+  F['xl/drawings/_rels/drawing1.xml.rels']=rel(charts.map((_,i)=>['rId'+(i+1),'chart',`../charts/chart${i+1}.xml`]));
+  charts.forEach((c,i)=>F[`xl/charts/chart${i+1}.xml`]=c[0]);
+  const z=CFB.utils.cfb_new(),enc=new TextEncoder();
+  for(const p in F)CFB.utils.cfb_add(z,p,enc.encode(F[p]));
+  try{CFB.utils.cfb_del(z,'/Sh33tJ5')}catch(e){}
+  return CFB.write(z,{type:'array',fileType:'zip',compression:true});
+}
+
+/* rapport Excel : une ligne par activité, absence (0,5 j) ou demi-journée de lieu (0,5 j) */
+function repRecs(d1,d2,cols){const R=[],ids=new Set(cols.map(a=>a.id));
+  for(const e of ENT){if(e.d<d1||e.d>d2||!ids.has(e.ag))continue;const nm=AG[e.ag]?.nom||'';
+    if(e.abs){if(e.r===1)R.push({d:e.d,ag:nm,dj:e.dj,t:'a',k:e.code,lib:'Absence',fam:'Absences',v:.5,info:e.info||''})}
+    else{const i=info(e.code);R.push({d:e.d,ag:nm,dj:e.dj,t:'c',k:e.code,lib:i?.lib||'',fam:i?i.fam:'(code inconnu)',v:1,info:e.info||''})}}
+  for(let s=d1;s<=d2;s=addD(s,1)){if(!isWork(s))continue;for(const a of cols)for(const dj of ['M','A']){const v=eff(a.id,s,dj);if(!v.ab&&!v.pI&&v.lieu)R.push({d:s,ag:a.nom,dj,t:'l',k:v.lieu,lib:'Lieu',fam:'Lieux',v:.5,info:''})}}
+  return R.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:x.ag.localeCompare(y.ag,'fr')||(x.dj<y.dj?1:-1))}
+async function repXl(){const b=$('#biXl');if(!b)return;b.disabled=true;const old=b.textContent;b.textContent='Préparation…';
+  try{await loadXLSX();const [d1,d2]=biRange();const cols=(ui.bi.ags.length?ui.bi.ags.map(id=>AG[id]).filter(Boolean):agents(false)).slice().sort((x,y)=>x.nom.localeCompare(y.nom,'fr'));
+    const pl=BIQ.find(x=>x[0]===ui.bi.pq)?.[1]||'';const per=ui.bi.pq==='r'?`du ${fmt(d1,{day:'numeric',month:'long'})} au ${fmt(d2,{day:'numeric',month:'long',year:'numeric'})}`:`${pl} ${cfg.annee}`;
+    const full=d1.slice(5)==='01-01'&&d2.slice(5)==='12-31';
+    const cong=cols.map(a=>{const c=congOf(a.id);return {q:+quotaOf(a)||0,cp:c.cp,cf:c.cf}});
+    const out=xbBuild({titre:`Reporting planning ${cfg.annee} · Cité des Métiers de Charleroi`,periode:per+(ui.bi.ags.length?` · ${cols.length} agent(s)`:''),edite:fmt(TODAY,{day:'numeric',month:'long',year:'numeric'}),agents:cols.map(a=>a.nom),recs:repRecs(d1,d2,cols),cong:full?cong:null},XLSX.CFB);
+    const blob=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),u=URL.createObjectURL(blob),l=document.createElement('a');
+    l.href=u;l.download=`Reporting_planning_${cfg.annee}_${d1.slice(5).replace('-','')}-${d2.slice(5).replace('-','')}.xlsx`;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);flash('Rapport Excel téléchargé.')}
+  catch(e){flash('Rapport impossible : '+(e?.message||e),true)}b.disabled=false;b.textContent=old}
+document.addEventListener('click',e=>{if(e.target.closest('#biXl'))repXl()});
 /* ---------- import d'une année précédente (ancien format « Prévisions ») ---------- */
 let oData=null;
 const OLDC={'SI-Armée':'Armée','SI-INFO CREA':'SI-CREA','SI-INFO COLL CREA':'SI-CREA'};/* anciens codes → codes actuels */
