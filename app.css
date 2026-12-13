@@ -1282,8 +1282,8 @@ body.dark .yrbar,[data-theme=dark] .yrbar{background:#3a2610!important;color:#ff
 .dremb{border:2px solid #f39008;border-radius:12px;padding:10px 14px;margin:0 0 16px;background:#fff8ef}.dremb h4{margin:0 0 8px}
 .dcalw{max-height:70vh}.dcal{border-collapse:collapse;font-size:11px}.dcal th,.dcal td{border:1px solid var(--line,#dde3ea);padding:1px;text-align:center;min-width:24px}.dcal th.ag{text-align:left;padding:2px 6px;white-space:nowrap;position:sticky;left:0;background:var(--soft,#f3f6f9);z-index:1}
 .dcal thead th{position:sticky;top:0;background:var(--soft,#f3f6f9);z-index:2}.dcal th.fer{color:#999}
-.dc{display:block;height:13px;line-height:13px;font-size:10px;font-weight:800;border-radius:3px;margin:1px}.dleg .dc{display:inline-block;width:16px;margin:0 2px}
-.dc-ab{background:#f6c2c4;color:#7a1d20}.dc-in{background:#dad3e8;color:#3d2f5c}.dc-td{background:#cde9f8;color:#124d6b}.dc-fo{background:#fbe3b8;color:#6b4300}.dc-pen{background:repeating-linear-gradient(45deg,#fff1e0,#fff1e0 3px,#f7c98c 3px,#f7c98c 6px);color:#6b3a00;outline:1px dashed #f39008}.dc-fer{background:#eee}
+.qc{display:block;height:13px;line-height:13px;font-size:10px;font-weight:800;border-radius:3px;margin:1px}.dleg .qc{display:inline-block;width:16px;margin:0 2px}
+.qc-ab{background:#f6c2c4;color:#7a1d20}.qc-in{background:#dad3e8;color:#3d2f5c}.qc-td{background:#cde9f8;color:#124d6b}.qc-fo{background:#fbe3b8;color:#6b4300}.qc-pen{background:repeating-linear-gradient(45deg,#fff1e0,#fff1e0 3px,#f7c98c 3px,#f7c98c 6px);color:#6b3a00;outline:1px dashed #f39008}.qc-fer{background:#eee}
 .ddone{margin-top:16px}.ddone summary{cursor:pointer;font-weight:700}.dval{display:flex;flex-direction:column;gap:4px;margin-top:12px;max-width:520px;font-weight:600}
 [data-theme=dark] .dnote,[data-theme=dark] .dwarn,[data-theme=dark] .dremb{background:#24324a;color:inherit}
 .dhd{font-size:15px;margin-bottom:4px}.dopt label{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;flex-wrap:wrap;min-height:34px;margin:0}.dopt input[type=radio]{min-height:auto;width:auto}.dtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
