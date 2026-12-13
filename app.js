@@ -1766,7 +1766,7 @@ V.bilan=()=>{
   // lieux : comme dans l'agenda (lieu encodé, sinon horaire type, sinon lieu habituel), hors absences et jours fériés
   if(items.some(x=>x.t==='l')){const L=new Set(items.filter(x=>x.t==='l').map(x=>x.k));
     for(let s=d1;s<=d2;s=addD(s,1)){if(!isWork(s))continue;const m=+s.slice(5,7);
-      for(const a of ALL)for(const dj of ['M','A']){const v=eff(a.id,s,dj);if(!v.ab&&v.lieu&&(v.x.length||v.c?.l||v.pL)&&L.has(v.lieu))add('l|'+v.lieu+'|'+a.id+'|'+m,.5)}}}
+      for(const a of ALL)for(const dj of ['M','A']){const v=eff(a.id,s,dj);if(!v.ab&&!v.pI&&v.lieu&&L.has(v.lieu))add('l|'+v.lieu+'|'+a.id+'|'+m,.5)}}}
   const val=(it,ag,m)=>{let s=0;for(const mm of (m?[m]:months))s+=cnt.get(it.t+'|'+it.k+'|'+ag+'|'+mm)||0;return s};
   const team=(it,m)=>ALL.reduce((s,a)=>s+val(it,a.id,m),0),sel=(it,m)=>cols.reduce((s,a)=>s+val(it,a.id,m),0);
   const picked=ui.bi.codes.length>0;const rowsD=items.map(it=>({it,v:cols.map(a=>val(it,a.id)),t:canA?sel(it):team(it)})).filter(r=>picked||!ui.bi.zero||r.t||r.v.some(x=>x));
@@ -1794,7 +1794,7 @@ V.bilan=()=>{
     html=`<table class="t g" id="tBi" style="width:auto"><thead><tr><th class="ag">Code</th><th class="n bt">${tH}</th>${cols.map(a=>`<th class="n">${canA?esc(a.nom):'Moi ('+esc(a.nom)+')'}</th>`).join('')}</tr></thead><tbody>${body}</tbody><tfoot>${ft}</tfoot></table>`;
   }
   const what=(ui.bi.what===''?'toutes les activités et absences':ui.bi.what==='__suivi'?'codes suivis':ui.bi.what)+(picked?` · ${items.map(x=>x.k).join(', ')}`:'');
-  return `<p class="binfo">${svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',16)}<span><b>${per}</b> · ${esc(what)}${canA&&ui.bi.ags.length?` · ${cols.length} agent(s)`:''}. Activités comptées <b>en nombre</b> ; absences et lieux <b>en jours</b> (1 demi-journée = 0,5).${items.some(x=>x.t==='l')?' Lieux : demi-journées planifiées (encodées ou prévues par l\'horaire type), hors absences et jours fériés.':''}${months.length>1&&ui.bi.lay!=='ac'?' Touche une ligne pour voir le détail mois par mois.':''}</span></p>
+  return `<p class="binfo">${svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',16)}<span><b>${per}</b> · ${esc(what)}${canA&&ui.bi.ags.length?` · ${cols.length} agent(s)`:''}. Activités comptées <b>en nombre</b> ; absences et lieux <b>en jours</b> (1 demi-journée = 0,5).${items.some(x=>x.t==='l')?' Lieux : chaque demi-journée de travail compte au lieu affiché dans l\'agenda (lieu encodé, sinon horaire type, sinon lieu habituel — CDM par défaut), hors absences, temps partiel et jours fériés.':''}${months.length>1&&ui.bi.lay!=='ac'?' Touche une ligne pour voir le détail mois par mois.':''}</span></p>
   ${rowsD.length?`<div class="wrap">${html}</div>`:'<div class="empty">Rien à afficher pour ces filtres.</div>'}`;
 };
 function biCodePick(){const S=new Set(ui.bi.codes),w=ui.bi.what;
