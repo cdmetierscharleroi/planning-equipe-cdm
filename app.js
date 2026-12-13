@@ -2048,7 +2048,7 @@ function covEditor(){if(!Array.isArray(draft.couvJ))draft.couvJ=JSON.parse(JSON.
   return `<p class="muted psh">Pour chaque activité (un code précis ou une catégorie), indique le <b>minimum de personnes</b> souhaité chaque demi-journée. Case vide = pas de besoin ce jour-là. En dessous du minimum, une pastille orange (rouge s'il n'y a personne) apparaît dans le dispatch, l'Agenda de l'équipe et l'écran Encoder.</p>
   <div class="wrap"><table class="t cvj"><thead><tr><th rowspan="2">Activité</th>${CJT.map(d=>`<th colspan="2">${d}</th>`).join('')}<th rowspan="2"></th></tr><tr>${CJT.map(()=>`<th>${dji('M',12)}</th><th>${dji('A',12)}</th>`).join('')}</tr></thead><tbody>
   ${L.map((r,i)=>`<tr class="${r.du!==undefined?'cvx':''}"><td>${r.du!==undefined?`<div class="cvxh">↳ Exception <input data-cvn="${i}" value="${esc(r.nom||'')}" placeholder="ex. Vacances d'été" aria-label="Nom de la période" ${dis}></div><div class="cvxd"><label>du <input type="date" data-cvdu="${i}" value="${r.du||''}" ${dis}></label><label>au <input type="date" data-cvau="${i}" value="${r.au||''}" ${dis}></label></div><small class="muted">${esc(covLab(r.cible||'code:?'))} : remplace le besoin habituel pendant cette période</small>`:`<input class="cb cvin" role="combobox" aria-autocomplete="list" data-cov="1" data-cvc="${i}" value="${esc(r.cible?covLab(r.cible)+(r.cible.startsWith('cat:')?' (catégorie)':''):'')}" placeholder="Tape une activité…" aria-label="Activité" autocomplete="off" ${dis}>`}<div class="cvq">${canA?`<button type="button" class="lnk" data-cvf="${i}" title="Mettre partout le chiffre du lundi matin">= partout</button><button type="button" class="lnk" data-cvl="${i}" title="Copier le lundi sur les autres jours">Lundi → semaine</button><button type="button" class="lnk" data-cvm="${i}" title="Après-midi = matin, chaque jour">AM = matin</button>${r.du===undefined&&r.cible?`<button type="button" class="lnk" data-cvx="${i}" title="Des besoins différents pendant une période (vacances, été…)">+ Exception (période)</button>`:''}`:''}</div></td>
-   ${CJ.map(k=>`<td><input type="number" min="0" max="30" inputmode="numeric" data-cvr="${i}" data-cvk="${k}" value="${r.v?.[k]||''}" aria-label="${covLab(r)} ${CJT[+k[0]-1]} ${k[1]==='M'?'matin':'après-midi'}" ${dis}></td>`).join('')}
+   ${CJ.map(k=>`<td><input type="number" min="0" max="30" inputmode="numeric" data-cvr="${i}" data-cvk="${k}" value="${r.v?.[k]??''}" aria-label="${covLab(r)} ${CJT[+k[0]-1]} ${k[1]==='M'?'matin':'après-midi'}" ${dis}></td>`).join('')}
    <td>${canA?`<button type="button" class="btn sm" data-cvd="${i}" aria-label="Supprimer ce besoin">✕</button>`:''}</td></tr>`).join('')}
   </tbody></table></div>${canA?'<button type="button" class="btn" data-cvadd>+ Ajouter un besoin</button>':''}`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cvadd],[data-cvd],[data-cvf],[data-cvl],[data-cvm],[data-cvx]');if(!b||!draft||!canA)return;const L=draft.couvJ;
@@ -2056,9 +2056,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cvadd],[da
   else if(b.dataset.cvx!==undefined){const r=L[+b.dataset.cvx];let j=+b.dataset.cvx+1;while(L[j]&&L[j].cible===r.cible&&L[j].du!==undefined)j++;L.splice(j,0,{cible:r.cible,du:'',au:'',nom:'',v:{...(r.v||{})}})}
   else if(b.dataset.cvd!==undefined){const i=+b.dataset.cvd;let n=1;if(L[i].du===undefined)while(L[i+n]&&L[i+n].du!==undefined&&L[i+n].cible===L[i].cible)n++;L.splice(i,n)}
   else{const r=L[+(b.dataset.cvf??b.dataset.cvl??b.dataset.cvm)];r.v=r.v||{};
-    if(b.dataset.cvf!==undefined){const x=r.v['1M']||0;CJ.forEach(k=>r.v[k]=x)}
-    if(b.dataset.cvl!==undefined)CJ.forEach(k=>r.v[k]=r.v['1'+k[1]]||0);
-    if(b.dataset.cvm!==undefined)['1','2','3','4','5'].forEach(d=>r.v[d+'A']=r.v[d+'M']||0)}
+    const set=(k,x)=>{if(x===undefined||x===null)delete r.v[k];else r.v[k]=x};
+    if(b.dataset.cvf!==undefined){const x=r.v['1M'];CJ.forEach(k=>set(k,x))}
+    if(b.dataset.cvl!==undefined)CJ.forEach(k=>set(k,r.v['1'+k[1]]));
+    if(b.dataset.cvm!==undefined)['1','2','3','4','5'].forEach(d=>set(d+'A',r.v[d+'M']))}
   pDirtySoon();body()});
 async function pSave(){
   const r=$('#pRes'),d=draft;
@@ -2998,7 +2999,7 @@ document.addEventListener('input',e=>{
   if(t.dataset.cvn!==undefined){draft.couvJ[+t.dataset.cvn].nom=t.value;return}
   if(t.dataset.cvdu!==undefined){draft.couvJ[+t.dataset.cvdu].du=t.value;return}
   if(t.dataset.cvau!==undefined){draft.couvJ[+t.dataset.cvau].au=t.value;return}
-  if(t.dataset.cvr!==undefined){const r=draft.couvJ[+t.dataset.cvr];r.v=r.v||{};const v=Math.max(0,Math.round(+t.value||0));if(v)r.v[t.dataset.cvk]=v;else delete r.v[t.dataset.cvk];return}
+  if(t.dataset.cvr!==undefined){const r=draft.couvJ[+t.dataset.cvr];r.v=r.v||{};if(t.value==='')delete r.v[t.dataset.cvk];else r.v[t.dataset.cvk]=Math.max(0,Math.round(+t.value||0));return}
   if(t.dataset.t){const row=draft[t.dataset.t][+t.dataset.i],k=t.dataset.k;row[k]=k==='actif'?t.value==='1':['quota','obj','coul','avant'].includes(k)?(t.value===''?null:+t.value):t.value;if(k==='coul')t.previousElementSibling.style.background=PAL[t.value]}
 });
 document.addEventListener('change',e=>{
