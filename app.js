@@ -48,7 +48,8 @@ const isOff=c=>CODE[c]?.actif===false;
 const ACT=()=>(cfg.codes||[]).filter(c=>c.actif!==false);
 const canDo=(ag,c)=>{const i=info(c);if(!i||i.abs)return true;return !isOff(c)&&!(AG[ag]?.no||[]).includes(c)};
 const isWork=s=>{const w=pd(s).getDay();return w>0&&w<6&&!FER[s]};
-const agents=(all)=>(cfg?.agents||[]).filter(a=>all||a.actif!==false);
+let YAG=null;/* année passée : agents ayant du planning cette année-là (actifs ou non) */
+const agents=(all)=>(cfg?.agents||[]).filter(a=>all||(YAG&&cfg&&+cfg.annee!==+(cfg.anneeBase||cfg.annee)?YAG.has(a.id):a.actif!==false));
 const shown=()=>agents().filter(a=>!ui.q.length||ui.q.includes(a.id));
 const docId=(ag,ym)=>ym+'~'+ag;
 const getCell=(ag,s,dj)=>plan.get(docId(ag,s.slice(0,7)))?.cells?.[s.slice(8)+dj]||null;
@@ -66,7 +67,7 @@ function eff(agId,s,dj){
   return {a,c,x,p,ign,pI,pL,lieu:ab?'':(c?.l||pL||a?.lieu||''),lieuV:!ab&&!c?.l&&!!pL,ab};
 }
 function build(){
-  ENT=[];
+  ENT=[];YAG=new Set();for(const doc of plan.values())if(String(doc.mois).startsWith(String(cfg.annee))&&doc.cells&&Object.keys(doc.cells).length)YAG.add(doc.agent);
   for(const doc of plan.values()){
     const ag=AG[doc.agent];if(!ag||!String(doc.mois).startsWith(String(cfg.annee)))continue;
     for(const k in doc.cells||{}){
@@ -2183,7 +2184,7 @@ let oData=null;
 async function oRead(file){const r=$('#oRes');r.textContent='Lecture du fichier…';oData=null;$('#oGo').disabled=true;
   try{await loadXLSX();const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false});const ws=wb.Sheets['Prévisions'];if(!ws){r.textContent='Feuille « Prévisions » introuvable : ce n\'est pas l\'ancien format.';return}
     const rg=XLSX.utils.decode_range(ws['!ref']);rg.s.c=0;rg.s.r=0;const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,range:rg});const H=rows[3]||[];
-    const N=s=>norm(String(s||'').trim());const agBy={};agents(false).forEach(a=>agBy[N(a.nom)]=a);
+    const N=s=>norm(String(s||'').trim());const agBy={};agents(true).forEach(a=>{const k=N(a.nom);if(!agBy[k]||agBy[k].actif===false)agBy[k]=a});
     const blocks=[],skip=[];for(let c=6;c<H.length;c++){const v=H[c];if(!v||!String(v).trim())continue;const st=6+Math.floor((c-6)/4)*4;const a=agBy[N(v)];if(a)blocks.push({st,a});else skip.push(String(v).trim())}
     const ser=v=>typeof v==='number'?new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5).toISOString().slice(0,10):'';
     const docs=new Map(),unk=new Map(),years=new Map();let n=0;
