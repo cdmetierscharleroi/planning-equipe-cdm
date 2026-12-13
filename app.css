@@ -1183,3 +1183,7 @@ body.side-c #side nav a{padding:7px 0}}
 #tBi .cgt{font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;background:#fdecea;color:#c62828;margin-left:4px}#tBi .cgr.late .cgt{background:#fdf0e0;color:#b35f00}
 .bar.cgb{min-width:110px;height:8px}
 .mjcg{margin-top:14px}.mjcg h4{display:flex;align-items:center;gap:6px}.mjcg p{margin:4px 0 8px}
+
+.pstad{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end}.pstad label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.pstad label span{display:flex;align-items:center;gap:6px;color:var(--ink)}.pstad p{flex-basis:100%;margin:0;font-size:12.5px}
+#tBi tr.tadx th{font-weight:600;background:#fdf0e0}#tBi tr.tadx th.over{color:#c62828;font-weight:800}
+[data-theme=dark] #tBi tr.tadx th{background:rgba(243,144,8,.15)}

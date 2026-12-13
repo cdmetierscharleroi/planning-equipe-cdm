@@ -445,6 +445,11 @@ function covStrip(days){const m=covMin(),K=COV.filter(([k])=>m[k]>0);if(!K.lengt
   <tbody>${K.map(([k,t])=>`<tr><th>${t} <small class="muted">min. ${m[k]}</small></th>${wd.map(d=>`<td>${cell(d,'M',k)}</td><td>${cell(d,'A',k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`}
 document.addEventListener('toggle',e=>{if(e.target.matches?.('details.cvs'))ui.cvOpen=e.target.open},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dsp]');if(b){e.stopPropagation();ui.day=b.dataset.day;location.hash='accueil';render(true)}},true);
+/* ---------- règle de télétravail ---------- */
+const tadRule=()=>({w:+cfg.tadW||0,m:+cfg.tadM||0});
+function tadHalf(a,s,dj){const v=eff(a.id,s,dj);return !v.ab&&v.lieu==='TAD'&&(v.x.length||v.c?.l||v.pL)?.5:0}
+function tadWeek(a,mon){let n=0;for(let i=0;i<5;i++){const s=addD(mon,i);if(isWork(s))n+=tadHalf(a,s,'M')+tadHalf(a,s,'A')}return n}
+function tadMonth(a,y,m){let n=0;const p=String(m).padStart(2,'0'),N=new Date(y,m,0).getDate();for(let d=1;d<=N;d++){const s=`${y}-${p}-${String(d).padStart(2,'0')}`;if(isWork(s))n+=tadHalf(a,s,'M')+tadHalf(a,s,'A')}return n}
 /* ---------- alertes de cohérence (encodage) ---------- */
 const isOnSite=c=>{const f=info(c)?.fam;return f==='Accueil & permanences'&&!isTel(c)};
 function pzAlerts(){
@@ -455,6 +460,9 @@ function pzAlerts(){
     if(e.lieu==='TAD'){const x=e.x.filter(z=>isOnSite(z.code));if(x.length)L.push({t:'tad',s,dj,a,msg:`en TAD mais ${x.map(z=>z.code).join(', ')} est une permanence sur place`})}
     if(e.x.length>4)L.push({t:'max',s,dj,a,msg:`plus de 4 activités`});
     const nx=e.x.filter(z=>!canDo(a.id,z.code));if(nx.length)L.push({t:'na',s,dj,a,msg:`${[...new Set(nx.map(z=>z.code))].join(', ')} ne lui est pas attribué`})}
+  const R=tadRule();
+  if(R.w&&days.length){const W=[...new Set(days.map(monday))];for(const a of ags)for(const w of W){const n=tadWeek(a,w);if(n>R.w)L.push({t:'tadw',s:w,a,msg:`${nf(n)} j en TAD la semaine du ${fmt(w,{day:'numeric',month:'short'})} (maximum ${nf(R.w)})`})}}
+  if(R.m&&days.length){const M=[...new Set(days.map(s=>s.slice(0,7)))];for(const a of ags)for(const ym of M){const n=tadMonth(a,+ym.slice(0,4),+ym.slice(5));if(n>R.m)L.push({t:'tadm',s:ym+'-01',a,msg:`${nf(n)} j en TAD en ${MOIS[+ym.slice(5)-1].toLowerCase()} (maximum ${nf(R.m)})`})}}
   const C=covIssues(days);
   return {L,C};
 }
@@ -463,7 +471,7 @@ function pzAlertsHtml(){const {L,C}=pzAlerts(),n=L.length+C.length;
   const d=(s,dj)=>`${esc(fmt(s,{weekday:'short',day:'numeric',month:'short'}))} ${dji(dj,12)}`;
   return `<details class="pzal" ${PZ.alOpen===true?'open':''}><summary>${svg('<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',16)} <b>À vérifier</b> <span class="dcn">${n}</span></summary><ul>
   ${C.slice(0,30).map(x=>`<li><span class="cv cv-${x.st}">${x.n}/${x.m}</span> ${d(x.s,x.dj)} · <b>${esc(x.t)}</b> : ${x.n?'en dessous du minimum':'personne n\'est prévu'}</li>`).join('')}
-  ${L.slice(0,30).map(x=>`<li><span class="cv cv-mid">!</span> ${d(x.s,x.dj)} · <b>${esc(x.a.nom)}</b> : ${esc(x.msg)}</li>`).join('')}
+  ${L.slice(0,30).map(x=>`<li><span class="cv cv-mid">!</span> ${x.t==='tadw'||x.t==='tadm'?'🏠':d(x.s,x.dj)+' ·'} <b>${esc(x.a.nom)}</b> : ${esc(x.msg)}</li>`).join('')}
   ${n>60?`<li class="muted">… et d'autres. Réduis la période ou les agents affichés.</li>`:''}</ul></details>`}
 document.addEventListener('toggle',e=>{if(e.target.matches?.('details.pzal'))PZ.alOpen=e.target.open},true);
 ui.dOpen={};
@@ -1759,7 +1767,11 @@ V.bilan=()=>{
       const main=`<tr class="bir${op?' op':''}" ${months.length>1?`data-biop="${esc(id)}" tabindex="0" aria-expanded="${op}" title="Voir le détail par mois"`:''}><td class="ag">${months.length>1?`<span class="bich" aria-hidden="true">${svg('<path d="M9 6l6 6-6 6"/>',14)}</span>`:''}<span class="sw" style="background:${r.it.t==='l'?lieuBg(r.it.k):bg(r.it.k)}"></span> ${esc(r.it.k)}${r.it.t!=='c'?' <small class="muted">(jours)</small>':''}<small class="bilib">${esc(r.it.lib)}</small></td><td class="n bt"><b>${nf(r.t)}</b></td>${r.v.map(x=>`<td class="n">${f(x)}</td>`).join('')}</tr>`;
       const sub=op?months.map(m=>{const vv=cols.map(a=>val(r.it,a.id,m)),tt=canA?sel(r.it,m):team(r.it,m);return `<tr class="bis"><td class="ag">${MOIS[m-1]}</td><td class="n bt">${tt?nf(tt):''}</td>${vv.map(x=>`<td class="n">${f(x)}</td>`).join('')}</tr>`}).join(''):'';
       return main+sub}).join('');
-    const ft=['c','a','l'].map(t=>{const T=tot(t);return T?`<tr><th class="ag">${TL[t]}</th><th class="n bt">${nf(T.t)}</th>${T.v.map(x=>`<th class="n">${x?nf(x):''}</th>`).join('')}</tr>`:''}).join('');
+    let ft=['c','a','l'].map(t=>{const T=tot(t);return T?`<tr><th class="ag">${TL[t]}</th><th class="n bt">${nf(T.t)}</th>${T.v.map(x=>`<th class="n">${x?nf(x):''}</th>`).join('')}</tr>`:''}).join('');
+    const TR=tadRule();if(items.some(x=>x.t==='l'&&x.k==='TAD')&&(TR.w||TR.m)){
+      const W=[];for(let s=monday(d1);s<=d2;s=addD(s,7))W.push(s);
+      if(TR.w){const v=cols.map(a=>W.filter(w=>tadWeek(a,w)>TR.w).length);ft+=`<tr class="tadx"><th class="ag">🏠 Semaines au-dessus de ${nf(TR.w)} j de TAD</th><th class="n bt">${v.reduce((s,x)=>s+x,0)}</th>${v.map(x=>`<th class="n${x?' over':''}">${x||''}</th>`).join('')}</tr>`}
+      if(TR.m){const v=cols.map(a=>months.filter(m=>tadMonth(a,cfg.annee,m)>TR.m).length);ft+=`<tr class="tadx"><th class="ag">🏠 Mois au-dessus de ${nf(TR.m)} j de TAD</th><th class="n bt">${v.reduce((s,x)=>s+x,0)}</th>${v.map(x=>`<th class="n${x?' over':''}">${x||''}</th>`).join('')}</tr>`}}
     html=`<table class="t g" id="tBi" style="width:auto"><thead><tr><th class="ag">Code</th><th class="n bt">${tH}</th>${cols.map(a=>`<th class="n">${canA?esc(a.nom):'Moi ('+esc(a.nom)+')'}</th>`).join('')}</tr></thead><tbody>${body}</tbody><tfoot>${ft}</tfoot></table>`;
   }
   const what=(ui.bi.what===''?'toutes les activités et absences':ui.bi.what)+(picked?` · ${items.map(x=>x.k).join(', ')}`:'');
@@ -1983,7 +1995,7 @@ V.parametres=()=>{
   const S=[
    {k:'agents',t:'Agents',c:'#3fa9dc',i:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c3 0 5 2 5 5"/>',d:'Prénom, compte, lieu habituel, horaire type, activités attribuées, congés',n:`${nA} actif(s)`,x:agEditor()},
    {k:'activites',t:'Activités et familles',c:'#a58cc4',i:'<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/>',d:'Codes, libellés, familles, objectifs annuels, favoris de l\'équipe',n:`${(draft.codes||[]).filter(c=>c.actif!==false).length} actives${(draft.codes||[]).some(c=>c.actif===false)?` · ${(draft.codes||[]).filter(c=>c.actif===false).length} inactive(s)`:''}`,x:sub('Activités',tbl('codes',{filter:'Filtrer : code, libellé, famille'}))+sub('Familles et objectifs',tbl('familles'))+`<div id="fvSec">${sub('Favoris de l\'équipe',favEditor())}</div>`},
-   {k:'lieux',t:'Lieux et absences',c:'#5fc59e',i:'<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',d:'Lieux de travail, motifs d\'absence et leurs couleurs',n:`${(draft.lieux||[]).length} lieux · ${(draft.absences||[]).length} absences`,x:`<div class="ps2">${sub('Lieux',tbl('lieux'))}<div>${sub('Absences',tbl('absences'))}</div></div>`},
+   {k:'lieux',t:'Lieux et absences',c:'#5fc59e',i:'<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',d:'Lieux de travail, motifs d\'absence et leurs couleurs',n:`${(draft.lieux||[]).length} lieux · ${(draft.absences||[]).length} absences`,x:`<div class="ps2">${sub('Lieux',tbl('lieux'))}<div>${sub('Absences',tbl('absences'))}</div></div>`+sub('Règle de télétravail (TAD)',`<div class="pstad"><label>Maximum par semaine<span><input type="number" min="0" max="5" step="0.5" data-tad="tadW" value="${draft.tadW??''}" style="width:90px" ${canA?'':'disabled'}> jours</span></label><label>Maximum par mois<span><input type="number" min="0" max="23" step="0.5" data-tad="tadM" value="${draft.tadM??''}" style="width:90px" ${canA?'':'disabled'}> jours</span></label><p class="muted">Laisse vide s'il n'y a pas de limite. Une demi-journée en TAD compte 0,5 jour ; le TAD prévu par l'horaire type est compté. Au-delà, « À vérifier » (écran Encoder) et le Bilan (Lieux) le signalent.</p></div>`)},
    {k:'cal',t:'Année et jours fériés',c:'#f39008',i:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',d:'Année du planning, jours fériés et fermetures',n:`${draft.annee} · ${(draft.feries||[]).length} jours`,x:`<div class="psyr"><label>Année du planning <input type="number" data-t="annee" value="${draft.annee}" style="width:110px" ${canA?'':'disabled'}></label><span class="muted">Nouvelle année : change l'année, puis mets à jour les fériés. Le planning de l'année précédente reste enregistré.</span></div>`+sub('Jours fériés et fermetures',tbl('feries',{nohelp:1}))},
    {k:'rappels',t:'Rappels de l\'équipe',c:'#d4508b',i:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',d:'Anniversaires et dates à ne pas oublier pour des personnes hors planning (responsable, partenaires…)',n:`${(draft.rappels||[]).length} rappel(s)`,x:tbl('rappels',{nohelp:1})+`<p class="muted psh" style="margin-top:8px">Le jour venu (ou quelques jours avant, selon le choix), un bandeau le rappelle à tous à la connexion, et le rappel apparaît dans « Ma journée ». Pour un anniversaire, seuls le jour et le mois sont gardés. Pour les agents du planning, l'anniversaire se met plutôt dans leur fiche (Agents).</p>`},
    {k:'couv',t:'Couverture minimale',c:'#e5484d',i:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>',d:'Nombre de personnes souhaité au téléphone, en MITI, à l\'accueil…',n:COV.map(([k,t])=>`${t.split(' ')[0]} ${(draft.couv||{})[k]??covMin()[k]}`).join(' · '),x:`<p class="muted psh">Par demi-journée. En dessous du minimum, une pastille orange (rouge s'il n'y a personne) apparaît dans le dispatch, l'Agenda de l'équipe et l'écran d'encodage. 0 = pas de suivi.</p><div class="cvp">${COV.map(([k,t])=>`<label>${t}<input type="number" min="0" max="20" data-cv="${k}" value="${(draft.couv||{})[k]??covMin()[k]}" ${canA?'':'disabled'}></label>`).join('')}</div>`},
@@ -2000,7 +2012,7 @@ V.parametres=()=>{
    <button class="btn pri" id="pSave" ${canA?'':'disabled'}>Enregistrer les paramètres</button><button class="btn" id="pReset" ${canA?'':'disabled'}>Annuler les changements</button><span id="pDirty" class="pdirty" hidden>● Modifications non enregistrées</span><span id="pRes" class="muted" aria-live="polite"></span></div>`,`<p class="sdlt">Aller à la section</p><nav class="psnav psv" aria-label="Sections des paramètres">${S.map(x=>`<button type="button" data-psgo="${x.k}" style="--pc:${x.c}"><span class="psdot"></span><span class="psvt">${x.t}${x.n?`<small>${esc(x.n)}</small>`:''}</span></button>`).join('')}</nav><div class="psvall"><button type="button" class="btn sm" data-psall="1">Tout déplier</button><button type="button" class="btn sm" data-psall="0">Tout replier</button></div>`,'Sections')}`;
 };
 /* aide à la navigation dans les paramètres */
-const PSK={agents:['agents','modeles'],activites:['codes','familles','favoris'],lieux:['lieux','absences'],cal:['annee','feries'],rappels:['rappels'],couv:['couv']};
+const PSK={agents:['agents','modeles'],activites:['codes','familles','favoris'],lieux:['lieux','absences','tadW','tadM'],cal:['annee','feries'],rappels:['rappels'],couv:['couv']};
 function pDirtyUpd(){if(route!=='parametres'||!draft||!cfg)return;let any=false;
   for(const [k,keys] of Object.entries(PSK)){const d=keys.some(x=>JSON.stringify(draft[x]??null)!==JSON.stringify(cfg[x]??null));any=any||d;document.querySelector(`details.pset[data-ps="${k}"]`)?.classList.toggle('dirty',d)}
   const el=$('#pDirty');if(el)el.hidden=!any}
@@ -2946,6 +2958,7 @@ document.addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset.f){fDone=false;F[t.dataset.f]=t.value;if(t.dataset.f==='code'){const sm=t.parentElement.querySelector('small');if(sm)sm.textContent=F.code?(info(F.code)?.lib||'Code inconnu')+(info(F.code)?.abs?' · absence':''):''}fPreview();return}
   if(t.dataset.t==='annee'){draft.annee=+t.value;return}
+  if(t.dataset.tad){draft[t.dataset.tad]=t.value===''?null:Math.max(0,+t.value);return}
   if(t.dataset.cv){draft.couv={...covMin(),...(draft.couv||{}),[t.dataset.cv]:Math.max(0,+t.value||0)};return}
   if(t.dataset.t){const row=draft[t.dataset.t][+t.dataset.i],k=t.dataset.k;row[k]=k==='actif'?t.value==='1':['quota','obj','coul','avant'].includes(k)?(t.value===''?null:+t.value):t.value;if(k==='coul')t.previousElementSibling.style.background=PAL[t.value]}
 });
