@@ -1706,11 +1706,11 @@ function biRange(){const y=cfg.annee,q=ui.bi.pq,p=n=>String(n).padStart(2,'0'),e
   if(q==='r'){const a=ui.bi.d1||`${y}-01-01`,b=ui.bi.d2||`${y}-12-31`;return a<=b?[a,b]:[b,a]}
   let m1=1,m2=12;if(q[0]==='t'){m1=(+q[1]-1)*3+1;m2=m1+2}else if(q[0]==='s'){m1=q[1]==='1'?1:7;m2=m1+5}else if(q[0]==='m'){m1=m2=+q.slice(1)}
   return [`${y}-${p(m1)}-01`,end(m2)]}
-function biItems(){const w=ui.bi.what;
+const biFams=()=>(cfg.familles||[]).filter(f=>f.grp!=='A');
+function biBase(){const w=ui.bi.what;
   const C=(cfg.codes||[]).map(c=>({k:c.code,t:'c',lib:c.lib||'',fam:c.fam})),A=(cfg.absences||[]).map(a=>({k:a.nom,t:'a',lib:'Absence',fam:'Absences'})),L=(cfg.lieux||[]).map(l=>({k:l.nom,t:'l',lib:'Lieu',fam:'Lieux'}));
-  if(w==='')return [...C,...A];if(w==='Absences')return A;if(w==='Lieux')return L;
-  if(w==='sel'){const S=new Set(ui.bi.codes);return [...C,...A,...L].filter(x=>S.has(x.t+'|'+x.k))}
-  return C.filter(c=>c.fam===w)}
+  if(w==='')return [...C,...A];if(w==='Absences')return A;if(w==='Lieux')return L;return C.filter(c=>c.fam===w)}
+function biItems(){const B=biBase();if(!ui.bi.codes.length)return B;const S=new Set(ui.bi.codes);return B.filter(x=>S.has(x.t+'|'+x.k))}
 V.bilan=()=>{
   const [d1,d2]=biRange(),mi=myAgent(),ALL=agents(false);
   const cols=canA?(ui.bi.ags.length?ui.bi.ags.map(id=>AG[id]).filter(Boolean):ALL):mi?[mi]:[];
@@ -1723,7 +1723,7 @@ V.bilan=()=>{
     else{add('c|'+e.code+'|'+e.ag+'|'+e.m,1);if(e.r===1&&e.lieu)add('l|'+e.lieu+'|'+e.ag+'|'+e.m,.5)}}
   const val=(it,ag,m)=>{let s=0;for(const mm of (m?[m]:months))s+=cnt.get(it.t+'|'+it.k+'|'+ag+'|'+mm)||0;return s};
   const team=(it,m)=>ALL.reduce((s,a)=>s+val(it,a.id,m),0),sel=(it,m)=>cols.reduce((s,a)=>s+val(it,a.id,m),0);
-  const rowsD=items.map(it=>({it,v:cols.map(a=>val(it,a.id)),t:canA?sel(it):team(it)})).filter(r=>!ui.bi.zero||r.t||r.v.some(x=>x));
+  const picked=ui.bi.codes.length>0;const rowsD=items.map(it=>({it,v:cols.map(a=>val(it,a.id)),t:canA?sel(it):team(it)})).filter(r=>picked||!ui.bi.zero||r.t||r.v.some(x=>x));
   const u=it=>it.t==='c'?'':' j';const f=(x,it)=>x?nf(x):'';
   const OPEN=new Set(ui.bi.open);const unit=it=>it.t==='c'?'nombre':'jours';
   const tot=t=>{const R=rowsD.filter(r=>r.it.t===t);return R.length?{n:R.length,v:cols.map((_,i)=>R.reduce((s,r)=>s+r.v[i],0)),t:R.reduce((s,r)=>s+r.t,0)}:null};
@@ -1743,20 +1743,23 @@ V.bilan=()=>{
     const ft=['c','a','l'].map(t=>{const T=tot(t);return T?`<tr><th class="ag">${TL[t]}</th><th class="n bt">${nf(T.t)}</th>${T.v.map(x=>`<th class="n">${x?nf(x):''}</th>`).join('')}</tr>`:''}).join('');
     html=`<table class="t g" id="tBi" style="width:auto"><thead><tr><th class="ag">Code</th><th class="n bt">${tH}</th>${cols.map(a=>`<th class="n">${canA?esc(a.nom):'Moi ('+esc(a.nom)+')'}</th>`).join('')}</tr></thead><tbody>${body}</tbody><tfoot>${ft}</tfoot></table>`;
   }
-  const what=ui.bi.what===''?'toutes les activités et absences':ui.bi.what==='sel'?`${items.length} élément(s) choisi(s)`:ui.bi.what;
+  const what=(ui.bi.what===''?'toutes les activités et absences':ui.bi.what)+(picked?` · ${items.map(x=>x.k).join(', ')}`:'');
   return `<p class="binfo">${svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',16)}<span><b>${per}</b> · ${esc(what)}${canA&&ui.bi.ags.length?` · ${cols.length} agent(s)`:''}. Activités comptées <b>en nombre</b> ; absences et lieux <b>en jours</b> (1 demi-journée = 0,5).${months.length>1&&ui.bi.lay!=='ac'?' Touche une ligne pour voir le détail mois par mois.':''}</span></p>
   ${rowsD.length?`<div class="wrap">${html}</div>`:'<div class="empty">Rien à afficher pour ces filtres.</div>'}`;
 };
-function biCodePick(){const S=new Set(ui.bi.codes);const G=[...(cfg.familles||[]).map(f=>[f.nom,(cfg.codes||[]).filter(c=>c.fam===f.nom).map(c=>['c|'+c.code,c.code,c.lib])]),['Absences',(cfg.absences||[]).map(a=>['a|'+a.nom,a.nom,''])],['Lieux',(cfg.lieux||[]).map(l=>['l|'+l.nom,l.nom,''])]].filter(g=>g[1].length);
-  return `<div class="mp bcp"><span class="mpc">Codes</span><button type="button" class="mpb" aria-haspopup="true" aria-expanded="false" style="min-width:200px"><span class="mpl">${S.size?S.size+' choisi(s)':'Choisir…'}</span>${svg('<path d="M6 9l6 6 6-6"/>',16)}</button>
-  <div class="mpp bcpp" hidden role="group" aria-label="Codes"><input type="search" id="biCq" placeholder="Chercher un code…" aria-label="Chercher un code" autocomplete="off">
-  <div class="bcl">${G.map(([fam,L])=>`<div class="bcg"><label class="bcf"><input type="checkbox" data-bcfam ${L.every(x=>S.has(x[0]))?'checked':''}> <b>${esc(fam)}</b></label>${L.map(x=>`<label class="bci" data-q="${esc(norm(x[1]+' '+x[2]))}"><input type="checkbox" data-bc="${esc(x[0])}" ${S.has(x[0])?'checked':''}> ${esc(x[1])} <small class="muted">${esc(x[2])}</small></label>`).join('')}</div>`).join('')}</div>
+function biCodePick(){const S=new Set(ui.bi.codes),w=ui.bi.what;
+  const fg=f=>[f.nom,(cfg.codes||[]).filter(c=>c.fam===f.nom).map(c=>['c|'+c.code,c.code,c.lib||''])],AB=['Absences',(cfg.absences||[]).map(a=>['a|'+a.nom,a.nom,''])],LI=['Lieux',(cfg.lieux||[]).map(l=>['l|'+l.nom,l.nom,''])];
+  const G=(w===''?[...biFams().map(fg),AB]:w==='Absences'?[AB]:w==='Lieux'?[LI]:biFams().filter(f=>f.nom===w).map(fg)).filter(g=>g[1].length);
+  const sel=ui.bi.codes.map(x=>x.split('|').slice(1).join('|')),lab=!sel.length?'Tous':sel.length<=2?sel.join(', '):`${sel.slice(0,2).join(', ')} +${sel.length-2}`;
+  return `<div class="mp bcp"><span class="mpc">Codes${sel.length?` (${sel.length})`:''}</span><button type="button" class="mpb" aria-haspopup="true" aria-expanded="false" style="min-width:200px" title="${esc(sel.join(', ')||'Tous les codes')}"><span class="mpl">${esc(lab)}</span>${svg('<path d="M6 9l6 6 6-6"/>',16)}</button>
+  <div class="mpp bcpp" hidden role="group" aria-label="Codes"><p class="muted bcn">Laisse tout décoché pour garder tous les codes${w&&w!=='Absences'&&w!=='Lieux'?' de la famille':''}.</p><input type="search" id="biCq" placeholder="Chercher un code…" aria-label="Chercher un code" autocomplete="off">
+  <div class="bcl">${G.map(([fam,L])=>`<div class="bcg">${G.length>1?`<label class="bcf"><input type="checkbox" data-bcfam ${L.every(x=>S.has(x[0]))?'checked':''}> <b>${esc(fam)}</b></label>`:''}${L.map(x=>`<label class="bci" data-q="${esc(norm(x[1]+' '+x[2]))}"><input type="checkbox" data-bc="${esc(x[0])}" ${S.has(x[0])?'checked':''}> ${esc(x[1])} <small class="muted">${esc(x[2])}</small></label>`).join('')}</div>`).join('')}</div>
   <div class="bcft"><button type="button" class="btn" data-bcnone>Tout décocher</button><button type="button" class="btn pri" data-bcok>Valider</button></div></div></div>`}
 V.bilan.ctl=()=>`<h2>${canA?'Bilan à la carte':'Bilan · équipe et moi'}</h2>
   <label>Période<select id="biPq">${BIQ.map(([k,t])=>`<option value="${k}" ${ui.bi.pq===k?'selected':''}>${t}</option>`).join('')}</select></label>
   ${ui.bi.pq==='r'?`<label>Du<input type="date" id="biD1" value="${ui.bi.d1||cfg.annee+'-01-01'}" min="${cfg.annee}-01-01" max="${cfg.annee}-12-31"></label><label>Au<input type="date" id="biD2" value="${ui.bi.d2||cfg.annee+'-12-31'}" min="${cfg.annee}-01-01" max="${cfg.annee}-12-31"></label>`:''}
-  <label>Quoi<select id="biWhat"><option value="">Toutes les activités</option>${(cfg.familles||[]).map(f=>`<option ${ui.bi.what===f.nom?'selected':''}>${esc(f.nom)}</option>`).join('')}<option ${ui.bi.what==='Absences'?'selected':''}>Absences</option><option ${ui.bi.what==='Lieux'?'selected':''}>Lieux</option><option value="sel" ${ui.bi.what==='sel'?'selected':''}>Codes choisis…</option></select></label>
-  ${ui.bi.what==='sel'?biCodePick():''}
+  <label>Quoi<select id="biWhat"><option value="">Toutes les activités</option>${biFams().map(f=>`<option ${ui.bi.what===f.nom?'selected':''}>${esc(f.nom)}</option>`).join('')}<option ${ui.bi.what==='Absences'?'selected':''}>Absences</option><option ${ui.bi.what==='Lieux'?'selected':''}>Lieux</option></select></label>
+  ${biCodePick()}
   ${canA?agPick('bi','Agents',160)+`<label>Affichage<select id="biLay"><option value="ca" ${ui.bi.lay==='ca'?'selected':''}>Codes × agents</option><option value="ac" ${ui.bi.lay==='ac'?'selected':''}>Agents × codes</option></select></label>`:''}
   <label style="display:flex;gap:6px;align-items:center;flex-direction:row;min-height:40px"><input type="checkbox" id="biZero" ${ui.bi.zero?'checked':''} style="min-height:auto"> Masquer les lignes à zéro</label><button class="btn" data-copy="tBi">Copier pour Excel</button>`;
 document.addEventListener('click',e=>{if(route!=='bilan')return;
@@ -2931,7 +2934,7 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.f){fDone=false;F[t.dataset.f]=t.value;if(t.dataset.f==='line'){render(true)}else fPreview();return}
   if(t.dataset.t==='familles'||t.dataset.t==='lieux'&&t.dataset.k==='nom')return body();
-  const map={dDay:()=>ui.day=t.value||defDay(),mSel:()=>ui.month=+t.value,tbPer:()=>ui.tb.per=+t.value,tbFam:()=>ui.tb.fam=t.value,biPq:()=>{ui.bi.pq=t.value;ui.bi.open=[]},biD1:()=>ui.bi.d1=t.value,biD2:()=>ui.bi.d2=t.value,biWhat:()=>{ui.bi.what=t.value;ui.bi.open=[]},biLay:()=>ui.bi.lay=t.value,biZero:()=>ui.bi.zero=t.checked};
+  const map={dDay:()=>ui.day=t.value||defDay(),mSel:()=>ui.month=+t.value,tbPer:()=>ui.tb.per=+t.value,tbFam:()=>ui.tb.fam=t.value,biPq:()=>{ui.bi.pq=t.value;ui.bi.open=[]},biD1:()=>ui.bi.d1=t.value,biD2:()=>ui.bi.d2=t.value,biWhat:()=>{ui.bi.what=t.value;ui.bi.open=[];ui.bi.codes=[]},biLay:()=>ui.bi.lay=t.value,biZero:()=>ui.bi.zero=t.checked};
   if(map[t.id]){map[t.id]();if(t.id==='dDay'||t.id==='mSel'||t.id==='biPq'||t.id==='biWhat'||t.id==='biLay')render(true);else body();return}
   if(t.id==='xFile'&&t.files[0])xRead(t.files[0]);
 });

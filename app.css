@@ -1175,3 +1175,5 @@ body.side-c #side nav a{padding:7px 0}}
 .bcpp label input[type=checkbox]{width:18px;height:18px;min-height:0!important;flex:none;margin:0}
 .bcpp .bci small{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bcpp label.bci[hidden],.bcpp .bcg[hidden]{display:none!important}
+.bcpp .bcn{margin:0;font-size:12.5px}
+.bcpp .bci{white-space:nowrap;overflow:hidden}
