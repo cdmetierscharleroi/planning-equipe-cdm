@@ -1316,3 +1316,4 @@ body.dark .yrbar,[data-theme=dark] .yrbar{background:#3a2610!important;color:#ff
 /* type de demande bien visible */
 .dcard .dty{font-weight:800;font-size:14.5px;padding:3px 12px;border-radius:999px;color:#fff;background:#5b6b80;letter-spacing:.2px;text-transform:uppercase}
 .dk-conge .dty,.dk-recup .dty,.dk-dispense .dty{background:#c62828}.dk-formation .dty,.dk-medical .dty{background:#d97a00}.dk-tad .dty{background:#1f7fb3}.dk-inact .dty{background:#7a5fa3}
+.ddl{margin:-6px 0 6px;padding:8px 14px 8px 30px;background:#e8f4fb;border-radius:0 0 8px 8px;font-size:14px}.ddlb{margin:0 0 12px}.dtyl{font-weight:800}.dtyl.dk-conge,.dtyl.dk-recup,.dtyl.dk-dispense{color:#c62828}.dtyl.dk-formation,.dtyl.dk-medical{color:#b36200}.dtyl.dk-tad{color:#1f7fb3}.dtyl.dk-inact{color:#7a5fa3}[data-theme=dark] .ddl{background:#24324a}
