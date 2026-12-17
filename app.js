@@ -2439,14 +2439,14 @@ V.atraiter=()=>{if(!canA)return '<div class="empty">Réservé aux administrateur
   const tad=[];if(R.w)for(const a of L){const seen=new Set();for(const s of days){const m=monday(s);if(seen.has(m))continue;seen.add(m);const n=tadWeek(a,m);if(n>R.w)tad.push({a,m,n})}}
   const blk=(ico,ti,n,body,link,lk)=>`<section class="atb${n?' has':''}"><div class="ath"><span class="ati">${ico}</span><b>${ti}</b><span class="atn">${n}</span>${link?`<a class="btn sm" href="${link}">${lk}</a>`:''}</div>${n?body:'<p class="muted">Rien à signaler. ✓</p>'}</section>`;
   const dd=(s,dj)=>`${esc(fmt(s,{weekday:'short',day:'numeric',month:'short'}))} ${djT(dj)}`;
-  return `<div class="atw"><h3 class="atsec">À surveiller</h3><p class="muted">Tout ce qui demande ton attention, sur les 15 prochains jours ouvrés (à partir du ${esc(fmt(days[0]||TODAY,{day:'numeric',month:'long'}))}).</p><div class="atg">
+  return `<div class="atw"><div class="atmain"><h3 class="atsec">À surveiller</h3><p class="muted">Tout ce qui demande ton attention, sur les 15 prochains jours ouvrés (à partir du ${esc(fmt(days[0]||TODAY,{day:'numeric',month:'long'}))}).</p><div class="atg">
   ${isVal()?blk('⏳','Demandes en attente',P.length,`<ul>${P.slice(0,6).map(r=>`<li><b>${esc(AG[r.agent]?.nom||'?')}</b> · ${esc(DT[r.type]?.t.replace(/ \(.*$/,'').replace(/ en plus ou changée?$/,'')||r.type)} · ${esc(dPer(r))}</li>`).join('')}${P.length>6?`<li class="muted">… et ${P.length-6} autre(s)</li>`:''}</ul>`,'#validation','Traiter'):''}
   ${blk('🔁','Activités à replacer',TD,'<p>Des activités libérées par des demandes acceptées attendent un remplaçant, un autre jour ou une suppression.</p>','#remplacements','Ouvrir')}
   ${blk('🚨','Besoins non couverts',CI.length,`<ul>${CI.slice(0,8).map(i=>`<li><b>${esc(i.t)}</b> · ${dd(i.s,i.dj)} : ${i.n}/${i.m}</li>`).join('')}${CI.length>8?`<li class="muted">… et ${CI.length-8} autre(s)</li>`:''}</ul>`,'#accueil','Voir le dispatch')}
   ${blk('📝','Sans activité (5 jours)',sans.length,`<ul>${[...new Set(sans.map(x=>x.a.nom))].slice(0,10).map(n=>`<li><b>${esc(n)}</b> : ${sans.filter(x=>x.a.nom===n).slice(0,4).map(x=>dd(x.s,x.dj)).join(', ')}${sans.filter(x=>x.a.nom===n).length>4?'…':''}</li>`).join('')}</ul>`,'#encoder','Encoder')}
   ${blk('🏖️','Congés à surveiller',cong.length,`<ul>${cong.map(x=>`<li><b>${esc(x.a.nom)}</b> : ${x.st==='dépassé'?`<span class="pace p-late">dépassé (${nf(x.rest)} j)</span>`:`<span class="pace p-low">${nf(x.rest)} j à planifier</span>`}</li>`).join('')}</ul>`,'#bilan','Bilan')}
   ${R.w?blk('🏠','TAD au-delà du maximum',tad.length,`<ul>${tad.map(x=>`<li><b>${esc(x.a.nom)}</b> · semaine du ${esc(fmt(x.m,{day:'numeric',month:'short'}))} : ${nf(x.n)} j (max ${R.w})</li>`).join('')}</ul>`,'',''):''}
-  </div><h3 class="atsec">Outils <small class="muted">(touche un titre pour l'ouvrir)</small></h3>${pubBox()}${eqBox()}${cpBox()}</div>`};
+  </div></div><aside class="atside"><h3 class="atsec">Outils <small class="muted">(touche un titre pour l'ouvrir)</small></h3>${pubBox()}${eqBox()}${cpBox()}</aside></div>`};
 V.atraiter.ctl=()=>'';
 /* --- planning publié jusqu'au… --- */
 const ATO=new Set();document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.atk){d.open?ATO.add(d.dataset.atk):ATO.delete(d.dataset.atk)}},true);
