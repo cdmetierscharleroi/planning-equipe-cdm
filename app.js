@@ -2046,6 +2046,7 @@ V.parametres=()=>{
    {k:'cal',t:'Année et jours fériés',c:'#f39008',i:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',d:'Année du planning, jours fériés et fermetures',n:`${draft.annee} · ${(draft.feries||[]).length} jours`,x:`<div class="psyr"><label>Année du planning <input type="number" data-t="annee" value="${draft.annee}" style="width:110px" ${canA?'':'disabled'}></label><span class="muted">Année en cours pour toute l'équipe. Les années précédentes restent consultables (sélecteur d'année dans le menu).</span></div>
   <div class="psyr2"><label class="svck"><input type="checkbox" data-nxo ${draft.nextOpen?'checked':''} ${canA?'':'disabled'}> Ouvrir <b>${+draft.annee+1}</b> à l'avance (consultation et encodage), sans changer l'année en cours</label>${canA?`<button type="button" class="btn" data-nya>Passer à ${+draft.annee+1}…</button>`:''}</div>`+sub('Jours fériés et fermetures',tbl('feries',{nohelp:1}))},
    {k:'rappels',t:'Rappels de l\'équipe',c:'#d4508b',i:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',d:'Anniversaires et dates à ne pas oublier pour des personnes hors planning (responsable, partenaires…)',n:`${(draft.rappels||[]).length} rappel(s)`,x:tbl('rappels',{nohelp:1})+`<p class="muted psh" style="margin-top:8px">Le jour venu (ou quelques jours avant, selon le choix), un bandeau le rappelle à tous à la connexion, et le rappel apparaît dans « Ma journée ». Pour un anniversaire, seuls le jour et le mois sont gardés. Pour les agents du planning, l'anniversaire se met plutôt dans leur fiche (Agents).</p>`},
+   {k:'regles',t:'Règles des demandes',c:'#f39008',i:'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>',d:'Maximum d\'absents, délai de prévenance et périodes bloquées pour les demandes d\'absence',n:(()=>{const g=draft.regles||{},n=[g.maxAbs&&'max '+g.maxAbs+' absent(s)',g.delai&&g.delai+' j de prévenance',(g.blocs||[]).length&&(g.blocs||[]).length+' période(s) bloquée(s)'].filter(Boolean);return n.join(' · ')||'aucune règle'})(),x:regEditor()},
    {k:'couv',t:'Couverture des besoins',c:'#e5484d',i:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>',d:'Minimum de personnes par activité, jour par jour (matin / après-midi)',n:`${covRules(draft).length} besoin(s)`,x:covEditor()},
    {k:'acces',t:'Accès à l\'application',c:'#14233a',i:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',d:'Qui peut se connecter, et avec quel rôle',n:'',x:`<p class="muted psh"><b>Lecteur</b> : consulte. <b>Contributeur</b> : encode aussi. <b>Administrateur</b> : encode, règle les paramètres et les accès. Le compte (e-mail + mot de passe provisoire) se crée d'abord dans Supabase → Authentication → Add user. Les changements d'accès sont enregistrés tout de suite.</p><div id="acc" class="muted">Chargement…</div>`},
    {k:'sauv',t:'Sauvegarde et import Excel',c:'#55627a',i:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',d:'Télécharger une sauvegarde, restaurer depuis Excel',n:'',x:`<div class="ps2"><div class="pscard"><b>Sauvegarde</b><p class="muted">Tout le planning ${cfg.annee} et les paramètres dans un fichier Excel, réimportable tel quel. Conseil : une sauvegarde par semaine, rangée sur le serveur de l'équipe.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="bkGo" ${canA?'':'disabled'}>Télécharger une sauvegarde (.xlsx)</button><span id="bkRes" style="font-size:14px" aria-live="polite"></span></div></div>
@@ -2062,7 +2063,7 @@ V.parametres=()=>{
    <button class="btn pri" id="pSave" ${canA?'':'disabled'}>Enregistrer les paramètres</button><button class="btn" id="pReset" ${canA?'':'disabled'}>Annuler les changements</button><span id="pDirty" class="pdirty" hidden>● Modifications non enregistrées</span><span id="pRes" class="muted" aria-live="polite"></span></div>`,`<p class="sdlt">Aller à la section</p><nav class="psnav psv" aria-label="Sections des paramètres">${S.map(x=>`<button type="button" data-psgo="${x.k}" style="--pc:${x.c}"><span class="psdot"></span><span class="psvt">${x.t}${x.n?`<small>${esc(x.n)}</small>`:''}</span></button>`).join('')}</nav><div class="psvall"><button type="button" class="btn sm" data-psall="1">Tout déplier</button><button type="button" class="btn sm" data-psall="0">Tout replier</button></div>`,'Sections')}`;
 };
 /* aide à la navigation dans les paramètres */
-const PSK={acces:['valideur','valideurs'],agents:['agents','modeles'],activites:['codes','familles','favoris','suivis'],lieux:['lieux','absences','tadW','tadM'],cal:['annee','feries','nextOpen'],rappels:['rappels'],couv:['couv','couvJ']};
+const PSK={regles:['regles'],acces:['valideur','valideurs'],agents:['agents','modeles'],activites:['codes','familles','favoris','suivis'],lieux:['lieux','absences','tadW','tadM'],cal:['annee','feries','nextOpen'],rappels:['rappels'],couv:['couv','couvJ']};
 function pDirtyUpd(){if(route!=='parametres'||!draft||!cfg)return;let any=false;
   for(const [k,keys] of Object.entries(PSK)){const d=keys.some(x=>x==='annee'?+draft.annee!==+yrBase():x==='couvJ'?JSON.stringify(covRules(draft))!==JSON.stringify(covRules(cfg)):x==='couv'?false:JSON.stringify(draft[x]??null)!==JSON.stringify(cfg[x]??null));any=any||d;document.querySelector(`details.pset[data-ps="${k}"]`)?.classList.toggle('dirty',d)}
   const el=$('#pDirty');if(el)el.hidden=!any}
@@ -2391,6 +2392,29 @@ async function repXl(){const b=$('#biXl');if(!b)return;b.disabled=true;const old
   catch(e){flash('Rapport impossible : '+(e?.message||e),true)}b.disabled=false;b.textContent=old}
 document.addEventListener('click',e=>{if(e.target.closest('#biXl'))repXl()});
 
+
+/* ---------- règles des demandes d'absence ---------- */
+const REG=()=>cfg?.regles||{};
+function regEditor(){const g=draft.regles=draft.regles||{},B=g.blocs=g.blocs||[],dis=canA?'':'disabled';
+  return `<div class="regw"><label>Maximum d'absents <b>en même temps</b> (par demi-journée) <input type="number" min="0" max="50" data-rg="maxAbs" value="${g.maxAbs||''}" placeholder="aucun" ${dis}><small class="muted">Congés, récups, dispenses, maladies… (le temps partiel habituel n'est pas compté). Vide = pas de limite.</small></label>
+  <label>Délai de prévenance : demander au moins <input type="number" min="0" max="90" data-rg="delai" value="${g.delai||''}" placeholder="0" ${dis}> jour(s) à l'avance <small class="muted">Pour les congés, récups et dispenses. Vide = pas de délai.</small></label>
+  <div><b>Périodes bloquées</b> <small class="muted">(pas de congés, récups ou dispenses, sauf accord exceptionnel du valideur)</small>
+  ${B.map((b,i)=>`<div class="regb"><input data-rgb="${i}" data-k="nom" value="${esc(b.nom||'')}" placeholder="Motif (ex. Salon SIEP)" ${dis}><label>du <input type="date" data-rgb="${i}" data-k="du" value="${b.du||''}" ${dis}></label><label>au <input type="date" data-rgb="${i}" data-k="au" value="${b.au||''}" ${dis}></label><button class="btn sm" data-rgdel="${i}" ${dis} aria-label="Supprimer">✕</button></div>`).join('')||'<p class="muted">Aucune période bloquée.</p>'}
+  <button class="btn sm" data-rgadd ${dis}>+ Ajouter une période bloquée</button></div>
+  <p class="muted psh">L'agent est prévenu dès sa demande (elle reste possible), et le valideur voit l'alerte sur la carte de la demande.</p></div>`}
+document.addEventListener('change',e=>{const x=e.target;if(!draft)return;const g=draft.regles=draft.regles||{};
+  if(x.dataset.rg){const v=+x.value;if(v>0)g[x.dataset.rg]=v;else delete g[x.dataset.rg];pDirtySoon()}
+  if(x.dataset.rgb!==undefined){(g.blocs=g.blocs||[])[+x.dataset.rgb][x.dataset.k]=x.value;pDirtySoon()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rgadd],[data-rgdel]');if(!b||!draft)return;const g=draft.regles=draft.regles||{};g.blocs=g.blocs||[];
+  if(b.dataset.rgdel!==undefined)g.blocs.splice(+b.dataset.rgdel,1);else g.blocs.push({nom:'',du:'',au:''});pDirtySoon();body()});
+/* alertes d'une demande selon les règles */
+function regWarn(r,forAgent){const g=REG(),W=[],T=DT[r.type];if(!T||T.k!=='a'&&T.k!=='inact')return W;const H=demHalf(r);
+  if(T.k==='a'&&g.delai){const cr=(r.cree||new Date().toISOString()).slice(0,10);const lim2=addD(cr,g.delai);if(r.d1<lim2)W.push(`demandée moins de ${g.delai} jour(s) à l'avance (délai de prévenance)`)}
+  if(T.k==='a')for(const b of (g.blocs||[]))if(b.du&&b.au&&r.d1<=b.au&&r.d2>=b.du)W.push(`tombe dans une période bloquée${b.nom?` : ${b.nom}`:''} (${fmt(b.du,{day:'numeric',month:'short'})} → ${fmt(b.au,{day:'numeric',month:'short'})})`);
+  if(g.maxAbs){const over=[];for(const [s,dj] of H){let n=0;for(const a of agents(false)){if(a.id===r.agent)continue;const v=eff(a.id,s,dj);if(v.ab&&!v.pI&&!isInact(v.x[0]?.code))n++}
+      if(n+1>g.maxAbs)over.push([s,dj,n])}
+    if(over.length)W.push(`${over.length} demi-journée(s) au-delà du maximum de ${g.maxAbs} absent(s) en même temps (ex. ${fmt(over[0][0],{weekday:'short',day:'numeric',month:'short'})} ${djT(over[0][1])} : déjà ${over[0][2]} absent(s))`)}
+  return W}
 /* ================= QUOI DE NEUF POUR TOI ================= */
 const NW={list:null,loading:false,for:''};const seenK=()=>'cdm-vu-'+String(me.email||'').toLowerCase();
 const seenGet=()=>{try{return localStorage.getItem(seenK())||''}catch{return ''}};
@@ -2448,7 +2472,7 @@ function demConf(r){const T=DT[r.type];if(!T||T.k==='tad')return [];const own=T.
 /* jour habituel (TAD / inactivité) de la même semaine, pour un échange */
 function demHab(r){const a=AG[r.agent];if(!a)return [];const want=DT[r.type].k==='tad'?'TAD':'I',S=new Set(demHalf(r).map(x=>x[0])),L=[];
   for(const s0 of new Set(demHalf(r).map(x=>monday(x[0])))){for(let i=0;i<5;i++){const s=addD(s0,i);if(!isWork(s)||S.has(s))continue;for(const dj of ['M','A'])if(pat(a,s,dj)===want&&(r.dj==='J'||r.dj===dj))L.push([s,dj])}}return L}
-function demWarn(r){const W=[],a=AG[r.agent],T=DT[r.type];if(!a||!T)return W;
+function demWarn(r){const W=[...regWarn(r)],a=AG[r.agent],T=DT[r.type];if(!a||!T)return W;
   if(T.k==='tad'){const R=tadRule(),H=demHalf(r);const wk=new Set(H.map(x=>monday(x[0])));for(const m of wk){const add=H.filter(x=>monday(x[0])===m).length*.5;if(R.w&&tadWeek(a,m)+add>R.w)W.push(`dépasse le maximum de ${R.w} j de TAD la semaine du ${fmt(m,{day:'numeric',month:'short'})} (en cas d'ajout)`)}
     const ms=new Set(H.map(x=>x[0].slice(0,7)));for(const ym of ms){const add=H.filter(x=>x[0].startsWith(ym)).length*.5;if(R.m&&tadMonth(a,+ym.slice(0,4),+ym.slice(5))+add>R.m)W.push(`dépasse le maximum de ${R.m} j de TAD en ${fmt(ym+'-01',{month:'long'})} (en cas d'ajout)`)}}
   if(T.k!=='tad'){try{const K=covKeys();for(const [s,dj] of demHalf(r)){const v=eff(r.agent,s,dj);if(!K.some(k=>covNeed(k,s,dj)))continue;const n=covCount(s,dj);
@@ -2498,6 +2522,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#dqGo,[dat
   const r={id:(crypto.randomUUID?crypto.randomUUID():'d'+Date.now()+Math.random().toString(36).slice(2)),agent:a.id,email:String(me.email||'').toLowerCase(),type:$('#dqT').value,d1:$('#dqD1').value,d2:$('#dqD2').value||$('#dqD1').value,dj:$('#dqJ').value,note:$('#dqN').value.trim(),statut:'attente',source:'app',cree:new Date().toISOString()};
   const res=$('#dqRes');if(!r.d1||r.d2<r.d1){res.textContent='Choisis des dates valides (du … au …).';return}if(!demHalf(r).length){res.textContent='Aucun jour ouvré dans cette période (week-end ou jour férié).';return}
   if(DEM.some(x=>x.agent===r.agent&&x.statut!=='refusee'&&x.type===r.type&&x.d1===r.d1&&x.d2===r.d2&&x.dj===r.dj)){res.textContent='Tu as déjà fait cette demande.';return}
+  const RW=regWarn(r,true);if(RW.length&&!await askOk('Ta demande ne respecte pas une règle de l\'équipe',RW.map(w=>'• '+esc(w.charAt(0).toUpperCase()+w.slice(1))).join('<br>')+'<br><br>Tu peux l\'envoyer quand même : le valideur décidera.','Envoyer quand même'))return;
   b.disabled=true;const x=await sb.from('demandes').insert(r);b.disabled=false;if(x.error){res.textContent='Envoi refusé : '+x.error.message;return}DEM.push(r);flash('Demande envoyée.');render(true)});
 /* ---------- écran du valideur ---------- */
 function demTodoHtml(r,i,t){const ag=AG[t.ag]?.nom||'';const L=[];
