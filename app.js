@@ -2454,7 +2454,7 @@ let DEM=[],DEMok=false,DEMerr='';const DQ={open:null,todoOpen:null,mois:null,vie
 const absN=(re,d)=>(cfg.absences||[]).find(a=>re.test(norm(String(a.nom))))?.nom||d;
 const DT={conge:{t:'Congé',k:'a',v:()=>absN(/^conge/,'Congé'),l:'C'},recup:{t:'Récup',k:'a',v:()=>RECUP(),l:'R'},dispense:{t:'Dispense',k:'a',v:()=>absN(/dispense/,'Dispense'),l:'D'},
   formation:{t:'Formation',k:'c',v:()=>'FORM',l:'F'},medical:{t:'Rendez-vous médical',k:'c',v:()=>'RDV MED',l:'M'},
-  tad:{t:'Télétravail (TAD) en plus ou changé',k:'tad',l:'T'},inact:{t:'Inactivité (temps partiel) en plus ou changée',k:'inact',l:'I'}};
+  tad:{t:'Télétravail (TAD) en plus ou changé',k:'tad',l:'T'},echange:{t:'Échange d\'activité avec un collègue',k:'ech',l:'E'},inact:{t:'Inactivité (temps partiel) en plus ou changée',k:'inact',l:'I'}};
 const DST={attente:'En attente',acceptee:'Acceptée',refusee:'Refusée'};
 const valList=c=>(Array.isArray(c?.valideurs)?c.valideurs:c?.valideur?[c.valideur]:[]).map(x=>String(x).toLowerCase()).filter(Boolean);
 const isVal=()=>{const L=valList(cfg);return canA&&(!L.length||L.includes(String(me.email||'').toLowerCase()))};
@@ -2463,16 +2463,16 @@ const dPer=r=>r.d1===r.d2?`${fmt(r.d1,{weekday:'short',day:'numeric',month:'shor
 async function demLoad(){if(!sb||DEMO){DEMok=true;return}try{const r=await sb.from('demandes').select('*').order('d1');if(r.error)throw r.error;DEM=r.data||[];DEMok=true;DEMerr=''}catch(e){DEMok=true;DEMerr=/relation|does not exist|schema cache/i.test(e?.message||'')?'nosql':(e?.message||'erreur')}demBadge()}
 function demBadge(){try{atBadge()}catch{}const a=document.querySelector('#nav a[href="#validation"]');if(!a)return;a.querySelector('.dbadge')?.remove();const n=DEM.filter(r=>r.statut==='attente').length+DEM.reduce((s,r)=>s+((r.decision?.todo||[]).length),0);if(n){const b=document.createElement('span');b.className='dbadge';b.textContent=n;b.title=n+' à traiter';a.append(b)}}
 /* demi-journées ouvrées d'une demande */
-function demHalf(r){const L=[];for(let s=r.d1;s<=r.d2;s=addD(s,1)){if(!isWork(s))continue;for(const dj of ['M','A'])if(r.dj==='J'||r.dj===dj)L.push([s,dj])}return L}
+function demHalf(r){if(r.type==='echange')return [[r.d1,r.dj]];const L=[];for(let s=r.d1;s<=r.d2;s=addD(s,1)){if(!isWork(s))continue;for(const dj of ['M','A'])if(r.dj==='J'||r.dj===dj)L.push([s,dj])}return L}
 /* déjà dans le planning ? */
-function demDone(r){const T=DT[r.type];if(!T)return false;const H=demHalf(r);if(!H.length)return false;
+function demDone(r){const T=DT[r.type];if(!T||T.k==='ech')return false;const H=demHalf(r);if(!H.length)return false;
   return H.every(([s,dj])=>{const v=eff(r.agent,s,dj);if(T.k==='a')return v.x[0]?.code===T.v();if(T.k==='c')return v.x.some(x=>x.code===T.v());if(T.k==='tad')return !v.ab&&v.lieu==='TAD';return v.pI||isInact(v.x[0]?.code)})}
 /* ce qui est déjà prévu et serait remplacé */
-function demConf(r){const T=DT[r.type];if(!T||T.k==='tad')return [];const own=T.k==='inact'?INACT():T.v(),L=[];for(const [s,dj] of demHalf(r)){const v=eff(r.agent,s,dj);for(const x of v.x)if(!info(x.code)?.abs&&x.code!==own)L.push({s,dj,code:x.code,info:x.info||''})}return L}
+function demConf(r){const T=DT[r.type];if(!T||T.k==='tad'||T.k==='ech')return [];const own=T.k==='inact'?INACT():T.v(),L=[];for(const [s,dj] of demHalf(r)){const v=eff(r.agent,s,dj);for(const x of v.x)if(!info(x.code)?.abs&&x.code!==own)L.push({s,dj,code:x.code,info:x.info||''})}return L}
 /* jour habituel (TAD / inactivité) de la même semaine, pour un échange */
 function demHab(r){const a=AG[r.agent];if(!a)return [];const want=DT[r.type].k==='tad'?'TAD':'I',S=new Set(demHalf(r).map(x=>x[0])),L=[];
   for(const s0 of new Set(demHalf(r).map(x=>monday(x[0])))){for(let i=0;i<5;i++){const s=addD(s0,i);if(!isWork(s)||S.has(s))continue;for(const dj of ['M','A'])if(pat(a,s,dj)===want&&(r.dj==='J'||r.dj===dj))L.push([s,dj])}}return L}
-function demWarn(r){const W=[...regWarn(r)],a=AG[r.agent],T=DT[r.type];if(!a||!T)return W;
+function demWarn(r){const W=[...regWarn(r)],a=AG[r.agent],T=DT[r.type];if(!a||!T)return W;if(T.k==='ech')return echWarn(r);
   if(T.k==='tad'){const R=tadRule(),H=demHalf(r);const wk=new Set(H.map(x=>monday(x[0])));for(const m of wk){const add=H.filter(x=>monday(x[0])===m).length*.5;if(R.w&&tadWeek(a,m)+add>R.w)W.push(`dépasse le maximum de ${R.w} j de TAD la semaine du ${fmt(m,{day:'numeric',month:'short'})} (en cas d'ajout)`)}
     const ms=new Set(H.map(x=>x[0].slice(0,7)));for(const ym of ms){const add=H.filter(x=>x[0].startsWith(ym)).length*.5;if(R.m&&tadMonth(a,+ym.slice(0,4),+ym.slice(5))+add>R.m)W.push(`dépasse le maximum de ${R.m} j de TAD en ${fmt(ym+'-01',{month:'long'})} (en cas d'ajout)`)}}
   if(T.k!=='tad'){try{const K=covKeys();for(const [s,dj] of demHalf(r)){const v=eff(r.agent,s,dj);if(!K.some(k=>covNeed(k,s,dj)))continue;const n=covCount(s,dj);
@@ -2483,7 +2483,7 @@ function demWarn(r){const W=[...regWarn(r)],a=AG[r.agent],T=DT[r.type];if(!a||!T
 async function demWrite(L){const G=new Map();for(const x of L){const k=x.ag+'|'+x.s.slice(0,7);if(!G.has(k))G.set(k,{});G.get(k)[x.s.slice(8)+x.dj]=x.cell}
   for(const [k,p] of G){const [ag,ym]=k.split('|');await saveCells(ag,ym,p)}}
 const cellOf=(ag,s,dj)=>JSON.parse(JSON.stringify(getCell(ag,s,dj)||{l:'',a:[]}));
-async function demAccept(r,o){const T=DT[r.type],W=[],todo=[];
+async function demAccept(r,o){const T=DT[r.type],W=[],todo=[];if(T.k==='ech'){await echApply(r);await demUpd(r,{statut:'acceptee',decision:{...(r.decision||{}),par:me.email,at:new Date().toISOString(),mode:'echange-coll',todo:[]}});return []}
   for(const [s,dj] of demHalf(r)){const c=cellOf(r.agent,s,dj);c.a=c.a||[];
     if(T.k==='a'||T.k==='inact'){for(const x of c.a)if(x[0]&&!info(x[0])?.abs)todo.push({ag:r.agent,s,dj,code:x[0],info:x[1]||''});W.push({ag:r.agent,s,dj,cell:{l:'',a:[[T.k==='a'?T.v():INACT(),r.note||'']]}})}
     else if(T.k==='c'){if(o.keep){if(!c.a.some(x=>x[0]===T.v()))c.a=[...c.a.filter(x=>!info(x[0])?.abs),[T.v(),r.note||'']].slice(-4);W.push({ag:r.agent,s,dj,cell:c})}
@@ -2514,16 +2514,41 @@ V.demandes=()=>{const a=myAgent();if(!a)return '<div class="empty">Ton compte n\
   <div class="dform"><label>Je demande<select id="dqT">${Object.entries(DT).map(([k,t])=>`<option value="${k}">${esc(t.t)}</option>`).join('')}</select></label>
    <label>Du<input type="date" id="dqD1" value="${mn}" min="${y}-01-01" max="${+y+1}-12-31"></label><label>Au<input type="date" id="dqD2" value="${mn}" min="${y}-01-01" max="${+y+1}-12-31"></label>
    <label>Moment<select id="dqJ"><option value="J">Journée entière</option><option value="M">Matin</option><option value="A">Après-midi</option></select></label>
+   <div id="dqEch" class="dfull dech2" hidden></div>
    <label class="dfull">Commentaire (facultatif)<input id="dqN" maxlength="160" placeholder="ex. à la place de mercredi, formation X, …"></label>
    <button class="btn pri" id="dqGo">Envoyer la demande</button></div><div id="dqRes" aria-live="polite"></div>
   <h4 class="pssub">Mes demandes</h4>${M.length?`<div class="wrap"><table class="t dlist"><thead><tr><th>Demande</th><th>Quand</th><th>Statut</th><th></th></tr></thead><tbody>${M.map(r=>`<tr><td>${esc(DT[r.type]?.t||r.type)}${r.note?`<br><small class="muted">${esc(r.note)}</small>`:''}</td><td>${esc(dPer(r))}</td><td><span class="dst ds-${r.statut}">${DST[r.statut]||r.statut}</span>${r.statut==='refusee'&&r.motif?`<br><small>${esc(r.motif)}</small>`:''}</td><td>${r.statut==='attente'?`<button class="btn sm" data-dqdel="${esc(r.id)}">Annuler</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Aucune demande pour l\'instant.</p>'}</div>`};
 document.addEventListener('click',async e=>{const b=e.target.closest('#dqGo,[data-dqdel]');if(!b)return;const a=myAgent();if(!a)return;
   if(b.dataset.dqdel){if(!await askOk('Annuler la demande ?','La demande sera retirée.','Annuler la demande',true))return;const x=await sb.from('demandes').delete().eq('id',b.dataset.dqdel);if(x.error){flash('Annulation refusée : '+x.error.message,true);return}DEM=DEM.filter(r=>r.id!==b.dataset.dqdel);render(true);return}
   const r={id:(crypto.randomUUID?crypto.randomUUID():'d'+Date.now()+Math.random().toString(36).slice(2)),agent:a.id,email:String(me.email||'').toLowerCase(),type:$('#dqT').value,d1:$('#dqD1').value,d2:$('#dqD2').value||$('#dqD1').value,dj:$('#dqJ').value,note:$('#dqN').value.trim(),statut:'attente',source:'app',cree:new Date().toISOString()};
+  if(r.type==='echange'){r.d2=r.d1;if(r.dj==='J')r.dj='M';const c1=$('#eqC1')?.value,ag2=$('#eqAg')?.value;if(!c1||!ag2){$('#dqRes').textContent='Choisis l\'activité que tu donnes et le collègue.';return}
+    r.decision={ech:{ag2,c1,c2:$('#eqC2')?.value||'',s2:$('#eqD2')?.value||r.d1,dj2:$('#eqJ2')?.value||'M',ok:!!$('#eqOk')?.checked}};if(!r.decision.ech.ok&&!await askOk('Accord du collègue','Tu n\'as pas coché « J\'ai l\'accord de ce collègue ». Parle-lui-en d\'abord : c\'est plus simple pour tout le monde.','Envoyer quand même'))return}
   const res=$('#dqRes');if(!r.d1||r.d2<r.d1){res.textContent='Choisis des dates valides (du … au …).';return}if(!demHalf(r).length){res.textContent='Aucun jour ouvré dans cette période (week-end ou jour férié).';return}
   if(DEM.some(x=>x.agent===r.agent&&x.statut!=='refusee'&&x.type===r.type&&x.d1===r.d1&&x.d2===r.d2&&x.dj===r.dj)){res.textContent='Tu as déjà fait cette demande.';return}
   const RW=regWarn(r,true);if(RW.length&&!await askOk('Ta demande ne respecte pas une règle de l\'équipe',RW.map(w=>'• '+esc(w.charAt(0).toUpperCase()+w.slice(1))).join('<br>')+'<br><br>Tu peux l\'envoyer quand même : le valideur décidera.','Envoyer quand même'))return;
   b.disabled=true;const x=await sb.from('demandes').insert(r);b.disabled=false;if(x.error){res.textContent='Envoi refusé : '+x.error.message;return}DEM.push(r);flash('Demande envoyée.');render(true)});
+
+/* ---------- échange d'activité entre collègues ---------- */
+const echOf=r=>r.decision?.ech||{};
+function echTxt(r){const e=echOf(r),A=AG[r.agent]?.nom||'?',B=AG[e.ag2]?.nom||'?',d=(s,dj)=>`${esc(fmt(s,{weekday:'short',day:'numeric',month:'short'}))} ${djT(dj)}`;
+  return `🔄 <b>${esc(A)}</b> donne <b>${esc(e.c1||'?')}</b> (${d(r.d1,r.dj)}) à <b>${esc(B)}</b>${e.c2?` ⇄ et reprend <b>${esc(e.c2)}</b> (${d(e.s2,e.dj2)}) de ${esc(B)}`:' (sans contrepartie)'}${e.ok?' · <span class="muted">accord du collègue indiqué</span>':''}`}
+function echWarn(r){const e=echOf(r),W=[];const va=eff(r.agent,r.d1,r.dj),vb=eff(e.ag2,r.d1,r.dj);
+  if(!va.x.some(x=>x.code===e.c1))W.push(`${e.c1} n'est plus au planning de ${AG[r.agent]?.nom} ce jour-là`);
+  if(vb.ab||vb.pI)W.push(`${AG[e.ag2]?.nom} est absent(e) ou en inactivité le ${fmt(r.d1,{day:'numeric',month:'short'})} ${djT(r.dj)}`);else if(vb.x.length)W.push(`${AG[e.ag2]?.nom} a déjà ${vb.x.map(x=>x.code).join(' + ')} ce ${djT(r.dj)}-là (l'activité s'y ajoutera)`);
+  if(e.c2){const vb2=eff(e.ag2,e.s2,e.dj2),va2=eff(r.agent,e.s2,e.dj2);if(!vb2.x.some(x=>x.code===e.c2))W.push(`${e.c2} n'est plus au planning de ${AG[e.ag2]?.nom} le ${fmt(e.s2,{day:'numeric',month:'short'})}`);
+    if(va2.ab||va2.pI)W.push(`${AG[r.agent]?.nom} est absent(e) ou en inactivité le ${fmt(e.s2,{day:'numeric',month:'short'})} ${djT(e.dj2)}`);else if(va2.x.length)W.push(`${AG[r.agent]?.nom} a déjà ${va2.x.map(x=>x.code).join(' + ')} le ${fmt(e.s2,{day:'numeric',month:'short'})} ${djT(e.dj2)}`)}
+  if(!e.ok)W.push('l\'accord du collègue n\'a pas été indiqué');return W}
+async function echApply(r){const e=echOf(r),W=[];const mv=(from,to,s,dj,code)=>{const cf=cellOf(from,s,dj),ct=cellOf(to,s,dj);const i=(cf.a||[]).findIndex(x=>x[0]===code);if(i<0)throw new Error(code+' introuvable au planning');const it=cf.a.splice(i,1)[0];ct.a=(ct.a||[]).filter(x=>!info(x[0])?.abs);if(ct.a.length>=4)throw new Error('trop d\'activités sur cette demi-journée');ct.a.push(it);W.push({ag:from,s,dj,cell:cf},{ag:to,s,dj,cell:ct})};
+  mv(r.agent,e.ag2,r.d1,r.dj,e.c1);if(e.c2)mv(e.ag2,r.agent,e.s2,e.dj2,e.c2);await demWrite(W)}
+function echForm(){const a=myAgent();if(!a)return '';const s=$('#dqD1')?.value||TODAY,dj=$('#dqJ')?.value==='A'?'A':'M',mine=eff(a.id,s,dj).x.filter(x=>!info(x.code)?.abs);
+  const ag2=$('#eqAg')?.value||'',s2=$('#eqD2')?.value||s,dj2=$('#eqJ2')?.value||'M',theirs=ag2?eff(ag2,s2,dj2).x.filter(x=>!info(x.code)?.abs):[];
+  return `<label>Ce que je donne <select id="eqC1">${mine.length?mine.map(x=>`<option>${esc(x.code)}</option>`).join(''):'<option value="">(rien au planning ce jour-là)</option>'}</select></label>
+   <label>À qui <select id="eqAg"><option value="">Choisir…</option>${agents(false).filter(x=>x.id!==a.id).map(x=>`<option value="${esc(x.id)}" ${x.id===ag2?'selected':''}>${esc(x.nom)}</option>`).join('')}</select></label>
+   <label>En échange, je reprends son… <span class="eqrow"><input type="date" id="eqD2" value="${s2}"><select id="eqJ2"><option value="M" ${dj2==='M'?'selected':''}>matin</option><option value="A" ${dj2==='A'?'selected':''}>après-midi</option></select></span></label>
+   <label>Activité reprise <select id="eqC2"><option value="">rien (je donne seulement)</option>${theirs.map(x=>`<option>${esc(x.code)}</option>`).join('')}</select></label>
+   <label class="eqok"><input type="checkbox" id="eqOk"> J'ai l'accord de ce collègue</label>`}
+function echRefresh(){const b=$('#dqEch');if(!b)return;const on=$('#dqT')?.value==='echange';b.hidden=!on;const d2=$('#dqD2')?.closest('label'),jJ=$('#dqJ option[value="J"]');if(d2)d2.hidden=on;if(jJ){jJ.hidden=on;if(on&&$('#dqJ').value==='J')$('#dqJ').value='M'}if(on){const keep={c1:$('#eqC1')?.value,c2:$('#eqC2')?.value,ok:$('#eqOk')?.checked};b.innerHTML=echForm();if(keep.c1&&[...$('#eqC1').options].some(o=>o.value===keep.c1))$('#eqC1').value=keep.c1;if(keep.c2&&[...$('#eqC2').options].some(o=>o.value===keep.c2))$('#eqC2').value=keep.c2;if(keep.ok)$('#eqOk').checked=true}}
+document.addEventListener('change',e=>{if(['dqT','dqD1','dqJ','eqAg','eqD2','eqJ2'].includes(e.target.id))echRefresh()});
 /* ---------- écran du valideur ---------- */
 function demTodoHtml(r,i,t){const ag=AG[t.ag]?.nom||'';const L=[];
   for(const a of agents())if(a.id!==t.ag){const v=eff(a.id,t.s,t.dj);if(v.ab||v.pI||v.x.some(x=>x.code===t.code))continue;L.push([a,v.x.length])}L.sort((x,y)=>x[1]-y[1]||x[0].nom.localeCompare(y[0].nom,'fr'));
@@ -2557,8 +2582,8 @@ function demCard(r){const a=AG[r.agent],T=DT[r.type]||{t:r.type,k:''},C=demConf(
   const opt=T.k==='tad'||T.k==='inact'?`<label class="dsel">Inscrire comme <select data-dqx><option value="add">ajout (en plus du jour habituel)</option>${habG.map(([s,l])=>`<option value='${esc(JSON.stringify(l))}'>échange avec ${esc(fmt(s,{weekday:'long',day:'numeric'}))}</option>`).join('')}</select></label>`
     :T.k==='c'&&C.length?`<label class="dsel">Activités prévues <select data-dqk><option value="rep">les remplacer</option><option value="keep">garder les deux</option></select></label>`:'';
   return `<article class="dcard dk-${esc(r.type)}"><div class="dmain">
-   <div class="dhd"><span class="dwho">${esc(a?.nom||'?')}</span><span class="dty">${esc(T.t.replace(/ \(.*$/,'').replace(' en plus ou changée','').replace(' en plus ou changé',''))}</span><b class="ddt">${esc(per)}</b><span class="dmo">${r.dj==='J'?(r.d1===r.d2?'journée entière':'journées entières'):r.dj==='M'?'matin seulement':'après-midi seulement'}</span>${r.source==='import'?'<span class="dsrc">Excel</span>':''}<span class="dwhen">demandé le ${esc(r.cree?new Date(r.cree).toLocaleDateString('fr-BE',{day:'numeric',month:'short',year:'numeric'}):'?')}${r.source==='import'?' (import)':''}</span></div>
-   ${r.note?`<div class="dnt">« ${esc(r.note)} »</div>`:''}
+   <div class="dhd"><span class="dwho">${esc(a?.nom||'?')}</span><span class="dty">${esc(T.k==='ech'?'Échange':T.t.replace(/ \(.*$/,'').replace(' en plus ou changée','').replace(' en plus ou changé',''))}</span><b class="ddt">${esc(per)}</b><span class="dmo">${r.dj==='J'?(r.d1===r.d2?'journée entière':'journées entières'):r.dj==='M'?'matin seulement':'après-midi seulement'}</span>${r.source==='import'?'<span class="dsrc">Excel</span>':''}<span class="dwhen">demandé le ${esc(r.cree?new Date(r.cree).toLocaleDateString('fr-BE',{day:'numeric',month:'short',year:'numeric'}):'?')}${r.source==='import'?' (import)':''}</span></div>
+   ${T.k==='ech'?`<div class="dech">${echTxt(r)}</div>`:''}${r.note?`<div class="dnt">« ${esc(r.note)} »</div>`:''}
    ${C.length?(()=>{const G=new Map();for(const c of C){const k=c.s+c.dj;if(!G.has(k))G.set(k,{s:c.s,dj:c.dj,L:[]});G.get(k).L.push(c.code)}return `<div class="dwarn">📋 <b>Au planning ce jour-là :</b> ${[...G.values()].slice(0,6).map(g=>`${r.d1!==r.d2?esc(fmt(g.s,{weekday:'short',day:'numeric'}))+' ':''}${djT(g.dj)} → <b>${g.L.map(esc).join(' + ')}</b>`).join(' · ')}${G.size>6?'…':''}${T.k!=='c'?'<br><span class="muted">Si tu acceptes, ces activités sont retirées et tu choisis ensuite pour chacune : remplaçant, autre jour ou suppression.</span>':''}</div>`})():''}
    ${W.map(w=>`<div class="dwarn">⚠️ ${esc(w)}</div>`).join('')}${opt}
    ${(()=>{const D=[...new Set(demHalf(r).map(x=>x[0]))];return D.length>1?`<details class="djours"><summary>Accepter seulement certains jours…</summary><div>${D.map(s=>`<label><input type="checkbox" data-dqj="${s}" checked> ${esc(fmt(s,{weekday:'short',day:'numeric',month:'short'}))}</label>`).join('')}</div><small class="muted">Décoche les jours à ne pas accepter maintenant : ils restent en attente comme une demande à part, que tu pourras refuser ensuite.</small></details>`:''})()}</div>
