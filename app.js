@@ -2432,6 +2432,13 @@ async function demAccept(r,o){const T=DT[r.type],W=[],todo=[];
   await demWrite(W);
   const dec={par:me.email,at:new Date().toISOString(),mode:o.swap?'echange':o.keep?'garder':'remplacer',swap:o.swap||null,todo};
   await demUpd(r,{statut:'acceptee',decision:dec});return todo}
+const demRuns=D=>{const L=[];for(const s of D.slice().sort()){const l=L[L.length-1];if(l){let g=addD(l[1],1);while(g<s&&!isWork(g))g=addD(g,1);if(g===s){l[1]=s;continue}}L.push([s,s])}return L};
+const newId=()=>crypto.randomUUID?crypto.randomUUID():'d'+Date.now()+Math.random().toString(36).slice(2);
+async function demSplit(r,S){const D=[...new Set(demHalf(r).map(x=>x[0]))],U=D.filter(s=>!S.includes(s)),RU=demRuns(U),RS=demRuns(S);
+  const base={agent:r.agent,email:r.email,type:r.type,dj:r.dj,note:r.note||'',source:r.source||'app',cree:r.cree};
+  const ins=[...RU.slice(1).map(([a,b])=>({...base,id:newId(),d1:a,d2:b,statut:'attente'})),...RS.map(([a,b])=>({...base,id:newId(),d1:a,d2:b,statut:'attente'}))];
+  if(ins.length){const x=await sb.from('demandes').insert(ins);if(x.error)throw x.error;DEM.push(...ins)}
+  await demUpd(r,{d1:RU[0][0],d2:RU[0][1]});return ins.slice(RU.length-1)}
 async function demUpd(r,p){p.maj=new Date().toISOString();p.par=me.email;const x=await sb.from('demandes').update(p).eq('id',r.id);if(x.error)throw x.error;Object.assign(r,p);demBadge()}
 /* ---------- écran agent ---------- */
 V.demandes=()=>{const a=myAgent();if(!a)return '<div class="empty">Ton compte n\'est relié à aucun agent : demande à un administrateur de mettre ton e-mail sur ta fiche agent.</div>';
@@ -2478,6 +2485,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-tdmv
   if(b.dataset.dqno){const rf=card.querySelector('.dref');if(rf.hidden){rf.hidden=false;rf.querySelector('input').focus();return}const m=rf.querySelector('[data-dqmot]').value.trim();if(!m){rf.querySelector('input').focus();flash('Indique le motif du refus.',true);return}b.disabled=true;try{await demUpd(r,{statut:'refusee',motif:m,decision:{par:me.email,at:new Date().toISOString()}});flash('Demande refusée.');render(true)}catch(x){flash('Refus impossible : '+(x?.message||x),true);b.disabled=false}return}
   const T=DT[r.type],o={};if(T.k==='tad'||T.k==='inact'){const v=card.querySelector('[data-dqx]')?.value;if(v&&v!=='add')o.swap=JSON.parse(v)}
   else if(T.k==='c'&&card.querySelector('[data-dqk]')?.value==='keep')o.keep=true;
+  const J=[...card.querySelectorAll('[data-dqj]')];if(J.length&&J.some(x=>!x.checked)){const S=J.filter(x=>x.checked).map(x=>x.dataset.dqj);if(!S.length){flash('Coche au moins un jour à accepter.',true);return}
+    b.disabled=true;try{const parts=await demSplit(r,S);let todo=[];for(const q of parts)todo=todo.concat(await demAccept(q,o));flash(`${S.length} jour(s) accepté(s) ; le reste est toujours en attente.${todo.length?' Activités à replacer ci-dessous.':''}`);render(true)}catch(x){flash('Acceptation impossible : '+(x?.message||x),true);b.disabled=false}return}
   b.disabled=true;try{const todo=await demAccept(r,o);flash(todo.length?`Demande acceptée · ${todo.length} activité(s) à replacer ci-dessous.`:'Demande acceptée et inscrite dans le planning.');DQ.open=todo.length?r.id:null;render(true)}catch(x){flash('Acceptation impossible : '+(x?.message||x),true);b.disabled=false}});
 function demCard(r){const a=AG[r.agent],T=DT[r.type]||{t:r.type,k:''},C=demConf(r),W=demWarn(r),H=T.k==='tad'||T.k==='inact'?demHab(r):[];
   const habG=[];if(H.length){const by=new Map();H.forEach(([s,dj])=>{if(!by.has(s))by.set(s,[]);by.get(s).push([s,dj])});for(const [s,l] of by)habG.push([s,l])}
@@ -2488,7 +2497,8 @@ function demCard(r){const a=AG[r.agent],T=DT[r.type]||{t:r.type,k:''},C=demConf(
    <div class="dhd"><span class="dwho">${esc(a?.nom||'?')}</span><span class="dty">${esc(T.t.replace(/ \(.*$/,'').replace(' en plus ou changée','').replace(' en plus ou changé',''))}</span><b class="ddt">${esc(per)}</b><span class="dmo">${r.dj==='J'?(r.d1===r.d2?'journée entière':'journées entières'):r.dj==='M'?'matin seulement':'après-midi seulement'}</span>${r.source==='import'?'<span class="dsrc">Excel</span>':''}<span class="dwhen">demandé le ${esc(r.cree?new Date(r.cree).toLocaleDateString('fr-BE',{day:'numeric',month:'short',year:'numeric'}):'?')}${r.source==='import'?' (import)':''}</span></div>
    ${r.note?`<div class="dnt">« ${esc(r.note)} »</div>`:''}
    ${C.length?(()=>{const G=new Map();for(const c of C){const k=c.s+c.dj;if(!G.has(k))G.set(k,{s:c.s,dj:c.dj,L:[]});G.get(k).L.push(c.code)}return `<div class="dwarn">📋 <b>Au planning ce jour-là :</b> ${[...G.values()].slice(0,6).map(g=>`${r.d1!==r.d2?esc(fmt(g.s,{weekday:'short',day:'numeric'}))+' ':''}${djT(g.dj)} → <b>${g.L.map(esc).join(' + ')}</b>`).join(' · ')}${G.size>6?'…':''}${T.k!=='c'?'<br><span class="muted">Si tu acceptes, ces activités sont retirées et tu choisis ensuite pour chacune : remplaçant, autre jour ou suppression.</span>':''}</div>`})():''}
-   ${W.map(w=>`<div class="dwarn">⚠️ ${esc(w)}</div>`).join('')}${opt}</div>
+   ${W.map(w=>`<div class="dwarn">⚠️ ${esc(w)}</div>`).join('')}${opt}
+   ${(()=>{const D=[...new Set(demHalf(r).map(x=>x[0]))];return D.length>1?`<details class="djours"><summary>Accepter seulement certains jours…</summary><div>${D.map(s=>`<label><input type="checkbox" data-dqj="${s}" checked> ${esc(fmt(s,{weekday:'short',day:'numeric',month:'short'}))}</label>`).join('')}</div><small class="muted">Décoche les jours à ne pas accepter maintenant : ils restent en attente comme une demande à part, que tu pourras refuser ensuite.</small></details>`:''})()}</div>
    <div class="dbtn"><button class="btn dok" data-dqok="${esc(r.id)}">✓ Accepter</button><button class="btn dno" data-dqno="${esc(r.id)}">✕ Refuser</button></div>
    <div class="dref" hidden><input data-dqmot placeholder="Motif du refus (obligatoire)" maxlength="160"><button class="btn danger" data-dqno="${esc(r.id)}">Confirmer le refus</button></div></article>`}
 function demCal(){const y=cfg.annee,m=DQ.mois||(TODAY.startsWith(String(y))?TODAY.slice(0,7):y+'-01');const N=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),D=[];for(let i=1;i<=N;i++){const s=m+'-'+String(i).padStart(2,'0');if(pd(s).getDay()%6)D.push(s)}

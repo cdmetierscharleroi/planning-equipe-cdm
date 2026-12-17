@@ -1333,3 +1333,4 @@ body.dark .yrbar,[data-theme=dark] .yrbar{background:#3a2610!important;color:#ff
  #prRep{page:rep}
 }
 @page rep{size:A4 portrait;margin:12mm}
+.djours{font-size:13.5px}.djours summary{cursor:pointer;font-weight:700;color:#1f5f8b}.djours>div{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0}.djours label{display:flex!important;flex-direction:row!important;gap:6px;align-items:center}.djours input{width:auto;min-height:auto}
