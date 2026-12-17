@@ -1339,3 +1339,12 @@ body.dark .yrbar,[data-theme=dark] .yrbar{background:#3a2610!important;color:#ff
 @page repl{size:A4 landscape;margin:10mm}
 @page rep{size:A4 portrait;margin:12mm}
 .djours{font-size:13.5px}.djours summary{cursor:pointer;font-weight:700;color:#1f5f8b}.djours>div{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0}.djours label{display:flex!important;flex-direction:row!important;gap:6px;align-items:center}.djours input{width:auto;min-height:auto}
+
+/* quoi de neuf */
+.nwbox{border:2px solid #68c8f1;background:#eef8fd;border-radius:14px;padding:10px 14px;margin:0 0 14px}.nwh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.nwh .btn{margin-left:auto}
+.nwbox ul{margin:6px 0 0;padding-left:4px;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:14px}.nwdot{background:#1f7fb3}
+/* à traiter */
+.atg{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}.atb{border:1px solid var(--line,#dde3ea);border-radius:14px;padding:12px 14px;background:var(--card,#fff)}
+.atb.has{border-left:6px solid #f39008}.ath{display:flex;align-items:center;gap:8px}.ath .btn{margin-left:auto}.ati{font-size:20px}.atn{background:#14233a;color:#fff;border-radius:999px;padding:0 9px;font-size:12.5px;font-weight:800}
+.atb:not(.has) .atn{background:#cfd8e3;color:#14233a}.atb ul{margin:8px 0 0;padding-left:18px;font-size:14px;display:flex;flex-direction:column;gap:3px}
+[data-theme=dark] .nwbox{background:#16314a}
