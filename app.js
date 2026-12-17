@@ -52,7 +52,8 @@ let YAG=null;/* année passée : agents ayant du planning cette année-là (acti
 const agents=(all)=>(cfg?.agents||[]).filter(a=>all||(YAG&&cfg&&+cfg.annee!==+(cfg.anneeBase||cfg.annee)?YAG.has(a.id):a.actif!==false));
 const shown=()=>agents().filter(a=>!ui.q.length||ui.q.includes(a.id));
 const docId=(ag,ym)=>ym+'~'+ag;
-const getCell=(ag,s,dj)=>plan.get(docId(ag,s.slice(0,7)))?.cells?.[s.slice(8)+dj]||null;
+let PUBH=null;/* lecteurs : planning visible jusqu'à cette date */
+const getCell=(ag,s,dj)=>PUBH&&s>PUBH?null:plan.get(docId(ag,s.slice(0,7)))?.cells?.[s.slice(8)+dj]||null;
 const acts=c=>(c?.a||[]).map((x,i)=>({code:x?.[0]||'',info:x?.[1]||'',r:i+1})).filter(x=>x.code);
 
 /* horaire type : agent.hor = [{du:'AAAA-MM-JJ', h:{'1M':'TAD','3A':'I',…}}] (jour 1=lundi … 5=vendredi ; 'I' = inactivité) */
@@ -69,12 +70,12 @@ function eff(agId,s,dj){
   return {a,c,x,p,ign,pI,pL,lieu:ab?'':(c?.l||pL||a?.lieu||''),lieuV:!ab&&!c?.l&&!!pL,ab};
 }
 function build(){
-  ENT=[];YAG=new Set();for(const doc of plan.values())if(String(doc.mois).startsWith(String(cfg.annee))&&doc.cells&&Object.keys(doc.cells).length)YAG.add(doc.agent);
+  PUBH=!canW&&cfg.publie?cfg.publie:null;ENT=[];YAG=new Set();for(const doc of plan.values())if(String(doc.mois).startsWith(String(cfg.annee))&&doc.cells&&Object.keys(doc.cells).length)YAG.add(doc.agent);
   for(const doc of plan.values()){
     const ag=AG[doc.agent];if(!ag||!String(doc.mois).startsWith(String(cfg.annee)))continue;
     for(const k in doc.cells||{}){
       const c=doc.cells[k];if(!c)continue;
-      const d=doc.mois+'-'+k.slice(0,2),dj=k[2];
+      const d=doc.mois+'-'+k.slice(0,2),dj=k[2];if(PUBH&&d>PUBH)continue;
       const p=isWork(d)&&!c.x?pat(ag,d,dj):'',pl=p&&p!=='I'?p:'';
       for(const x of acts(c)){
         const i=info(x.code);
@@ -2445,8 +2446,41 @@ V.atraiter=()=>{if(!canA)return '<div class="empty">Réservé aux administrateur
   ${blk('📝','Demi-journées sans activité (5 prochains jours)',sans.length,`<ul>${[...new Set(sans.map(x=>x.a.nom))].slice(0,10).map(n=>`<li><b>${esc(n)}</b> : ${sans.filter(x=>x.a.nom===n).slice(0,4).map(x=>dd(x.s,x.dj)).join(', ')}${sans.filter(x=>x.a.nom===n).length>4?'…':''}</li>`).join('')}</ul>`,'#encoder','Encoder')}
   ${blk('🏖️','Congés à surveiller',cong.length,`<ul>${cong.map(x=>`<li><b>${esc(x.a.nom)}</b> : ${x.st==='dépassé'?`<span class="pace p-late">dépassé (${nf(x.rest)} j)</span>`:`<span class="pace p-low">${nf(x.rest)} j à planifier</span>`}</li>`).join('')}</ul>`,'#bilan','Bilan')}
   ${R.w?blk('🏠','TAD au-delà du maximum',tad.length,`<ul>${tad.map(x=>`<li><b>${esc(x.a.nom)}</b> · semaine du ${esc(fmt(x.m,{day:'numeric',month:'short'}))} : ${nf(x.n)} j (max ${R.w})</li>`).join('')}</ul>`,'',''):''}
-  </div></div>`};
+  </div>${pubBox()}${eqBox()}${cpBox()}</div>`};
 V.atraiter.ctl=()=>'';
+/* --- planning publié jusqu'au… --- */
+function pubBox(){const p=cfg.publie,eom=x=>{const d=new Date(+x.slice(0,4),+x.slice(5,7),0);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`},nx=eom(addD(eom(TODAY),1));
+  return `<section class="atfull"><h3>📢 Publication du planning</h3><p class="muted">Les <b>lecteurs</b> ne voient le planning que jusqu'à la date publiée : tu peux préparer la suite tranquillement. Les contributeurs et administrateurs voient tout. Vide = tout est visible.</p>
+  <div class="atrow"><label>Publié jusqu'au <input type="date" id="pubD" value="${p||''}"></label><button class="btn pri" id="pubGo">Enregistrer</button><button class="btn" data-pubq="${nx}">Publier jusqu'au ${esc(fmt(nx,{day:'numeric',month:'long'}))}</button>${p?'<button class="btn" data-pubq="">Tout rendre visible</button>':''}</div>
+  ${p?`<p class="pubst">Actuellement : les lecteurs voient le planning jusqu'au <b>${esc(fmt(p,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</b>.</p>`:'<p class="pubst">Actuellement : <b>tout le planning est visible</b> par tous.</p>'}</section>`}
+async function pubSet(v){try{const x=cfgW();if(v)x.publie=v;else delete x.publie;await db.doc('config/main').set(x);flash(v?`Planning publié jusqu'au ${fmt(v,{day:'numeric',month:'long'})}.`:'Tout le planning est visible.')}catch(e){flash('Enregistrement impossible : '+(e?.message||e),true)}}
+document.addEventListener('click',e=>{const b=e.target.closest('#pubGo,[data-pubq]');if(!b)return;pubSet(b.id==='pubGo'?$('#pubD').value:b.dataset.pubq)});
+/* --- équité de répartition --- */
+const EQ={per:'t',codes:null};
+function eqBox(){const y=+cfg.annee,q=Math.floor(((TODAY.startsWith(String(y))?+TODAY.slice(5,7):1)-1)/3);const R0=EQ.per==='t'?[`${y}-${String(q*3+1).padStart(2,'0')}-01`,addD(`${y}-${String(q*3+4).padStart(2,'0')}-01`.replace(`${y}-13`,`${y+1}-01`),-1)]:[y+'-01-01',y+'-12-31'];
+  let K=EQ.codes;if(!K){K=[...new Set(covRules().map(r=>r.cible).filter(c=>c.startsWith('code:')).map(c=>c.slice(5)))];if(!K.length)K=['TEL','PERM','ACC'].filter(c=>info(c));EQ.codes=K}
+  const L=agents(false),E=ENT.filter(e=>e.d>=R0[0]&&e.d<=R0[1]&&K.includes(e.code)),M=L.map(a=>({a,v:K.map(k=>E.filter(e=>e.ag===a.id&&e.code===k).length)})).map(x=>({...x,t:x.v.reduce((s,z)=>s+z,0)}));
+  const act=M.filter(x=>x.t>0),avg=act.length?act.reduce((s,x)=>s+x.t,0)/act.length:0;
+  return `<section class="atfull"><h3>⚖️ Répartition des tâches</h3><p class="muted">Qui fait combien de chaque tâche, pour répartir équitablement les plus contraignantes. Moyenne : <b>${nf(Math.round(avg*10)/10)}</b> par agent concerné. <span class="eqhi">Orange</span> = 30 % de plus que la moyenne, <span class="eqlo">bleu</span> = 30 % de moins.</p>
+  <div class="atrow"><select id="eqPer"><option value="t" ${EQ.per==='t'?'selected':''}>Trimestre en cours</option><option value="y" ${EQ.per==='y'?'selected':''}>Année ${y}</option></select><label>Tâches suivies <input id="eqK" value="${esc(K.join(', '))}" placeholder="TEL, PERM, ACC"></label><span class="muted">(${esc(fmt(R0[0],{day:'numeric',month:'short'}))} → ${esc(fmt(R0[1],{day:'numeric',month:'short'}))})</span></div>
+  <div class="wrap"><table class="t eqt"><thead><tr><th>Agent</th>${K.map(k=>`<th class="n">${esc(k)}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${M.sort((x,y)=>y.t-x.t).map(x=>`<tr><td>${esc(x.a.nom)}</td>${x.v.map(v=>`<td class="n">${v||'<span class="muted">0</span>'}</td>`).join('')}<td class="n ${avg&&x.t>avg*1.3?'eqhi':avg&&x.t>0&&x.t<avg*.7?'eqlo':''}"><b>${x.t}</b></td></tr>`).join('')}</tbody></table></div></section>`}
+document.addEventListener('change',e=>{if(e.target.id==='eqPer'){EQ.per=e.target.value;render(true)}if(e.target.id==='eqK'){EQ.codes=e.target.value.split(/[,;]/).map(x=>x.trim()).filter(Boolean);render(true)}});
+/* --- copier une semaine --- */
+function cpBox(){const m0=monday(TODAY<cfg.annee+'-01-01'?cfg.annee+'-01-04':TODAY);
+  return `<section class="atfull"><h3>📋 Copier une semaine</h3><p class="muted">Recopie les activités d'une semaine modèle sur les semaines suivantes. Les absences ne sont pas recopiées, et rien n'est mis sur un jour férié, une absence ou une demi-journée d'inactivité.</p>
+  <div class="atrow"><label>Semaine modèle (un jour de la semaine) <input type="date" id="cpSrc" value="${addD(m0,-7)}"></label><label>Recopier à partir de la semaine du <input type="date" id="cpDst" value="${m0}"></label><label>Nombre de semaines <input type="number" id="cpN" value="1" min="1" max="26" style="width:80px"></label>
+  <label>Agents <select id="cpAg"><option value="">Toute l'équipe</option>${agents(false).map(a=>`<option value="${esc(a.id)}">${esc(a.nom)}</option>`).join('')}</select></label>
+  <label>Si la demi-journée est déjà remplie <select id="cpMode"><option value="vide">ne rien changer (remplir seulement les vides)</option><option value="rempl">remplacer par la semaine modèle</option></select></label></div>
+  <div class="atrow"><button class="btn" id="cpPrev">Aperçu</button><button class="btn pri" id="cpGo" disabled>Copier</button><span id="cpRes" class="muted" aria-live="polite"></span></div></section>`}
+let CP=null;
+function cpPlan(){const src=monday($('#cpSrc').value||TODAY),dst=monday($('#cpDst').value||TODAY),n=Math.max(1,Math.min(26,+$('#cpN').value||1)),ag=$('#cpAg').value,mode=$('#cpMode').value,L=ag?[AG[ag]]:agents(false),W=[];let skip=0,same=0;
+  for(let w=0;w<n;w++)for(let i=0;i<5;i++){const s=addD(src,i),d=addD(dst,7*w+i);if(!isWork(d))continue;for(const a of L)for(const dj of ['M','A']){const c=getCell(a.id,s,dj);const A=(c?.a||[]).filter(x=>x[0]&&!info(x[0])?.abs);if(!A.length&&!c?.l)continue;
+    const v=eff(a.id,d,dj);if(v.ab||v.pI){skip++;continue}const cur=getCell(a.id,d,dj);const full=(cur?.a||[]).length||cur?.l;if(full&&mode==='vide'){skip++;continue}
+    const cell={l:c?.l||'',a:A.map(x=>[x[0],x[1]||''])};if(JSON.stringify(cur||{})===JSON.stringify(cell)){same++;continue}W.push({ag:a.id,s:d,dj,cell})}}
+  return {W,skip,same,src,dst,n}}
+document.addEventListener('click',async e=>{const b=e.target.closest('#cpPrev,#cpGo');if(!b)return;
+  if(b.id==='cpPrev'){if(monday($('#cpSrc').value)===monday($('#cpDst').value)){$('#cpRes').textContent='Choisis une semaine de destination différente.';return}CP=cpPlan();$('#cpRes').innerHTML=`<b>${CP.W.length}</b> demi-journée(s) à recopier sur ${CP.n} semaine(s) · ${CP.skip} laissée(s) telle(s) quelle(s) (déjà remplie, absence, inactivité) · ${CP.same} déjà identique(s).`;$('#cpGo').disabled=!CP.W.length;return}
+  if(!CP||!CP.W.length)return;if(!await askOk('Copier la semaine ?',`${CP.W.length} demi-journée(s) vont être écrites. Tu pourras revenir en arrière depuis l'Historique.`,'Copier'))return;b.disabled=true;try{await demWrite(CP.W);flash(CP.W.length+' demi-journée(s) recopiée(s).');CP=null;$('#cpRes').textContent='Copie terminée.'}catch(x){flash('Copie interrompue : '+(x?.message||x),true);b.disabled=false}});
 function atBadge(){const a=document.querySelector('#nav a[href="#atraiter"]');if(!a||!cfg||!canA)return;a.querySelector('.dbadge')?.remove();let n=DEM.filter(r=>r.statut==='attente').length*(isVal()?1:0)+DEM.reduce((s,r)=>s+(r.decision?.todo||[]).length,0);
   try{const d=[];for(let s=TODAY,g=0;d.length<15&&g<40;s=addD(s,1),g++)if(isWork(s))d.push(s);n+=covIssues(d).length}catch{}if(n){const b=document.createElement('span');b.className='dbadge';b.textContent=n>99?'99+':n;a.append(b)}}
 /* ================= DEMANDES D'ABSENCE ET DE CHANGEMENT ================= */
