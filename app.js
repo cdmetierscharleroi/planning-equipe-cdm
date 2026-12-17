@@ -1737,7 +1737,7 @@ function tbFocus(E,ag,per,LIST,team){
   return head+`<div class="wrap" style="max-height:420px"><table class="t" id="tF"><thead><tr><th>Agent</th>${cols.map(c=>`<th class="n">${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="rk" data-tag="${r.a.id}" tabindex="0" title="Filtrer sur cet agent"><td>${esc(r.a.nom)}</td>${cell(r)}</tr>`).join('')}</tbody></table></div>${ag==='*'?'<p class="muted hint">Touche un agent pour filtrer tout le tableau de bord sur lui.</p>':''}`;
 }
 const perSel=(id,v)=>`<label>Période<select id="${id}"><option value="0">Année ${cfg.annee}</option>${MOIS.map((m,i)=>`<option value="${i+1}" ${v===i+1?'selected':''}>${m}</option>`).join('')}</select></label>`;
-V.tableau.ctl=()=>{const mi=myAgent();if(canA)return `<h2>Tableau de bord ${cfg.annee}</h2>${agPick('tb','Agents')}${perSel('tbPer',ui.tb.per)}`;
+V.tableau.ctl=()=>{const mi=myAgent();if(canA)return `<h2>Tableau de bord ${cfg.annee}</h2>${agPick('tb','Agents')}${perSel('tbPer',ui.tb.per)}<button class="btn pri" id="tbPdf" title="Synthèse de l'année pour l'équipe : objectifs, rythme, congés, TAD">Rapport PDF</button>`;
   const me1=mi&&ui.tb.ags[0]===mi.id;
   return `<h2>Tableau de bord ${cfg.annee}</h2><div class="grp" role="group" aria-label="Chiffres de"><button type="button" class="btn${me1?'':' pri'}" data-tbme="0">Équipe</button>${mi?`<button type="button" class="btn${me1?' pri':''}" data-tbme="1">Mes chiffres</button>`:''}</div>${perSel('tbPer',ui.tb.per)}`};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tbv],[data-tbm]');if(!b||route!=='tableau')return;if(b.dataset.tbv){ui.tb.v=b.dataset.tbv;ui.tb.f='';body()}else{const m=+b.dataset.tbm;ui.tb.per=ui.tb.per===m?0:m;render(true)}});
@@ -2337,6 +2337,30 @@ function xbBuild(M,CFB){
 }
 
 
+
+/* ---------- Tableau de bord : rapport PDF de synthèse (équipe, année) ---------- */
+function tbReport(){const y=cfg.annee,L=agents(false).slice().sort((a,b)=>a.nom.localeCompare(b.nom,'fr')),E=filt([],0),act=E.filter(e=>!e.abs);
+  let WD=0,WE=0;for(let s=y+'-01-01';s<=y+'-12-31';s=addD(s,1))if(isWork(s)){WD++;if(s<=TODAY)WE++}const frac=WD?WE/WD:0;
+  const PT={up:'en avance',ok:'dans les temps',low:'un peu en retard',late:'en retard',wait:'pas commencé'};
+  const pace=(done,ob)=>{if(!ob)return null;if(!frac)return {st:'wait'};const att=ob*frac,r=att?done/att:0;return {st:r>=1.05?'up':r>=.95?'ok':r>=.8?'low':'late',att:Math.round(att),proj:Math.round(done/frac)}};
+  const fams=(cfg.familles||[]).filter(f=>f.grp!=='A');
+  const FR=fams.map(f=>{const p=act.filter(e=>e.fam===f.nom),done=p.filter(e=>e.d<=TODAY).length,ob=objOf(f)||null,k=pace(done,ob);return `<tr><td>${esc(f.nom)}</td><td class="n">${done}</td><td class="n">${p.length-done}</td><td class="n">${ob??'—'}</td><td class="n">${k&&k.att!=null?k.att:'—'}</td><td>${k?`<span class="pace p-${k.st}">${PT[k.st]}</span>`:'—'}</td><td class="n">${k&&k.proj!=null?k.proj:'—'}</td><td class="n">${ob&&k?.proj!=null?Math.round(100*k.proj/ob)+' %':'—'}</td></tr>`}).join('');
+  const CR=L.map(a=>{const c=congOf(a.id),q=quotaOf(a)||0,rest=q-c.cp-c.cf;return `<tr><td>${esc(a.nom)}</td><td class="n">${nf(q)}</td><td class="n">${nf(c.cp)}</td><td class="n">${nf(c.cf)}</td><td class="n"><b>${nf(rest)}</b></td><td>${rest<0?'<span class="pace p-late">dépassé</span>':q&&rest>10&&TODAY>y+'-10-01'?'<span class="pace p-low">à planifier</span>':''}</td></tr>`}).join('');
+  const R=tadRule(),mons=[];for(let s=monday(y+'-01-04');s<=y+'-12-31';s=addD(s,7))mons.push(s);
+  const TR=L.map(a=>{let tot=0,past=0;for(let s=y+'-01-01';s<=y+'-12-31';s=addD(s,1))if(isWork(s))for(const dj of ['M','A']){const v=tadHalf(a,s,dj);tot+=v;if(s<=TODAY)past+=v}
+    const over=R.w?mons.filter(m=>tadWeek(a,m)>R.w).length:0,overM=R.m?[...Array(12)].filter((_,i)=>tadMonth(a,+y,i+1)>R.m).length:0;
+    return `<tr><td>${esc(a.nom)}</td><td class="n">${nf(past)}</td><td class="n">${nf(tot-past)}</td><td class="n">${nf(tot)}</td>${R.w?`<td class="n">${over||''}</td>`:''}${R.m?`<td class="n">${overM||''}</td>`:''}</tr>`}).join('');
+  const logo=document.querySelector('.sbrand img')?.src||'';
+  let el=document.getElementById('prRep');if(!el){el=document.createElement('div');el.id='prRep';document.body.append(el)}
+  el.innerHTML=`<header class="rph">${logo?`<img src="${logo}" alt="">`:''}<div><div class="rpt1">Planning d'équipe · synthèse ${y}</div><p>Cité des Métiers de Charleroi · édité le ${fmt(TODAY,{day:'numeric',month:'long',year:'numeric'})} · ${L.length} agents</p></div></header>
+  <h2>Objectifs par famille</h2><p class="rpn">Activités en nombre. « Attendu à ce jour » = objectif × part des jours ouvrés déjà écoulés (${Math.round(frac*100)} %). Projection = rythme actuel prolongé jusqu'au 31 décembre.${fams.some(f=>objOf(f))?'':' Aucun objectif encodé.'}</p>
+  <table class="rpt"><thead><tr><th>Famille</th><th>Réalisé</th><th>Encore prévu</th><th>Objectif</th><th>Attendu à ce jour</th><th>Rythme</th><th>Projection</th><th>% objectif</th></tr></thead><tbody>${FR}</tbody></table>
+  <h2>Congés</h2><p class="rpn">En jours (1 demi-journée = 0,5). Pris = jusqu'à aujourd'hui ; planifiés = après aujourd'hui.</p>
+  <table class="rpt"><thead><tr><th>Agent</th><th>Quota</th><th>Pris</th><th>Planifiés</th><th>Restant</th><th></th></tr></thead><tbody>${CR}</tbody></table>
+  <h2>Télétravail (TAD)</h2><p class="rpn">En jours, d'après le planning et les horaires types.${R.w||R.m?` Règle : ${R.w?`max ${R.w} j par semaine`:''}${R.w&&R.m?', ':''}${R.m?`max ${R.m} j par mois`:''} ; les colonnes « dépassements » comptent les semaines ou mois au-delà.`:''}</p>
+  <table class="rpt"><thead><tr><th>Agent</th><th>Déjà faits</th><th>Encore prévus</th><th>Total année</th>${R.w?'<th>Semaines en dépassement</th>':''}${R.m?'<th>Mois en dépassement</th>':''}</tr></thead><tbody>${TR}</tbody></table>`;
+  document.body.classList.add('pr-rep');const done=()=>{document.body.classList.remove('pr-rep');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>window.print(),80)}
+document.addEventListener('click',e=>{if(e.target.closest('#tbPdf'))tbReport()});
 /* Bilan : impression / PDF du tableau affiché */
 function biPrint(){const tb=document.getElementById('tBi');if(!tb){flash('Rien à imprimer pour ce choix.',true);return}
   const [d1,d2]=biRange(),pl=BIQ.find(x=>x[0]===ui.bi.pq)?.[1]||'';const per=ui.bi.pq==='r'?`du ${fmt(d1,{day:'numeric',month:'long'})} au ${fmt(d2,{day:'numeric',month:'long',year:'numeric'})}`:`${pl} ${cfg.annee}`;
