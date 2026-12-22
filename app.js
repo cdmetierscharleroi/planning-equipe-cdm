@@ -2050,9 +2050,9 @@ V.parametres=()=>{
    {k:'regles',t:'Règles des demandes',c:'#f39008',i:'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>',d:'Maximum d\'absents, délai de prévenance et périodes bloquées pour les demandes d\'absence',n:(()=>{const g=draft.regles||{},n=[g.maxAbs&&'max '+g.maxAbs+' absent(s)',g.delai&&g.delai+' j de prévenance',(g.blocs||[]).length&&(g.blocs||[]).length+' période(s) bloquée(s)'].filter(Boolean);return n.join(' · ')||'aucune règle'})(),x:regEditor()},
    {k:'couv',t:'Couverture des besoins',c:'#e5484d',i:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>',d:'Minimum de personnes par activité, jour par jour (matin / après-midi)',n:`${covRules(draft).length} besoin(s)`,x:covEditor()},
    {k:'acces',t:'Accès à l\'application',c:'#14233a',i:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',d:'Qui peut se connecter, et avec quel rôle',n:'',x:`<p class="muted psh"><b>Lecteur</b> : consulte. <b>Contributeur</b> : encode aussi. <b>Administrateur</b> : encode, règle les paramètres et les accès. Le compte (e-mail + mot de passe provisoire) se crée d'abord dans Supabase → Authentication → Add user. Les changements d'accès sont enregistrés tout de suite.</p><div id="acc" class="muted">Chargement…</div>`},
-   {k:'sauv',t:'Sauvegarde et import Excel',c:'#55627a',i:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',d:'Télécharger une sauvegarde, restaurer depuis Excel',n:'',x:`<div class="ps2"><div class="pscard"><b>Sauvegarde</b><p class="muted">Tout le planning ${cfg.annee} et les paramètres dans un fichier Excel, réimportable tel quel. Conseil : une sauvegarde par semaine, rangée sur le serveur de l'équipe.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="bkGo" ${canA?'':'disabled'}>Télécharger une sauvegarde (.xlsx)</button><span id="bkRes" style="font-size:14px" aria-live="polite"></span></div></div>
+   {k:'sauv',t:'Sauvegarde et import Excel',c:'#55627a',i:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',d:'Télécharger une sauvegarde, restaurer depuis Excel',n:'',x:`<div class="ps2"><div class="pscard"><b>Sauvegarde</b><p class="muted">Tout le planning ${cfg.annee}, tous les paramètres et les demandes d'absence dans un fichier Excel, réimportable tel quel. Les accès et l'Historique n'y sont pas. Conseil : une sauvegarde par semaine, rangée sur le serveur de l'équipe, à un endroit réservé aux administrateurs (le fichier contient des données personnelles).</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="bkGo" ${canA?'':'disabled'}>Télécharger une sauvegarde (.xlsx)</button><span id="bkRes" style="font-size:14px" aria-live="polite"></span></div></div>
      <div class="pscard wpcard"><b>Effacer les encodages${DEMO?' (espace DEMO)':''}</b><p class="muted">Vide toutes les demi-journées encodées sur une période, par exemple après des essais. Les paramètres et les horaires types restent. Une sauvegarde et une confirmation sont demandées avant.</p><div class="wprow"><label>Du <input type="date" id="wpDu" value="${cfg.annee}-01-01" min="${cfg.annee}-01-01" max="${cfg.annee}-12-31" ${canA?'':'disabled'}></label><label>Au <input type="date" id="wpAu" value="${cfg.annee}-12-31" min="${cfg.annee}-01-01" max="${cfg.annee}-12-31" ${canA?'':'disabled'}></label><button class="btn danger" id="wpOpen" ${canA?'':'disabled'}>Effacer…</button></div><div id="wpRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div></div>
-     <div class="pscard"><b>Importer depuis Excel</b><p class="muted">Fichier « Planning_${cfg.annee}… .xlsx » : ses paramètres et tout le planning de l'année <b>remplacent</b> ce qui est enregistré ici.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="xFile" accept=".xlsx,.xlsm" ${canA?'':'disabled'}><button class="btn pri" id="xGo" disabled>Importer</button></div><div id="xRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div><div class="prog" id="xProg" hidden><i></i></div></div>
+     <div class="pscard"><b>Importer depuis Excel</b><p class="muted">Fichier « Sauvegarde_planning_… » ou « Planning_${cfg.annee}… .xlsx » : ses paramètres et tout le planning de son année <b>remplacent</b> ce qui est enregistré ici. Ce que le fichier ne contient pas est conservé.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="xFile" accept=".xlsx,.xlsm" ${canA?'':'disabled'}><button class="btn pri" id="xGo" disabled>Importer</button></div><div id="xRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div><div class="prog" id="xProg" hidden><i></i></div></div>
      <div class="pscard"><b>Importer un ancien planning Excel (feuille « Prévisions »)</b><p class="muted">Fichier « Planning_2026… » ou « Planning 2027… .xlsm » de l'ancien format. Année passée : son planning est ajouté à son année. Année de travail : il <b>complète</b> le planning de l'app sans écraser ce qui y est déjà (sauf si tu le demandes). Les paramètres ne sont pas modifiés.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="oFile" accept=".xlsx,.xlsm" ${canA?'':'disabled'}><button class="btn pri" id="oGo" disabled>Importer</button></div><div id="oRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div><div class="prog" id="oProg" hidden><i></i></div></div>
      <div class="pscard"><b>Importer les demandes d'absence (fichier « Absences_… .xlsx »)</b><p class="muted">Le tableau mensuel des absences (C, R, D, M, F, T, I). Ce qui est déjà dans le planning est marqué accepté ; le reste arrive chez le valideur comme demandes à valider. Le TAD et l'inactivité habituels (horaire type) ne sont pas repris.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="aFile" accept=".xlsx,.xlsm" ${canA?'':'disabled'}><button class="btn pri" id="aGo" disabled>Importer</button></div><div id="aRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div></div></div>`}
   ];
@@ -2113,7 +2113,7 @@ async function nyOpen(){if(!canA)return;const b=+yrBase(),n=b+1,fn=(cfg.feries||
   <p id="nyErr" class="err"></p><div class="ft"><button class="btn" value="x">Annuler</button><button type="button" class="btn pri" id="nyGo" disabled>Passer à ${n}</button></div></form>`;
   d.showModal()}
 document.addEventListener('click',async e=>{if(e.target.closest('[data-nya]'))return nyOpen();
-  if(e.target.id==='nyBk'){await backup();const s=document.getElementById('nyBkOk');if(s)s.textContent='✓ téléchargée';return}
+  if(e.target.id==='nyBk'){const ok=await backup(),s=document.getElementById('nyBkOk');if(s)s.textContent=ok?'✓ téléchargée':'La sauvegarde a échoué.';return}
   if(e.target.id!=='nyGo')return;const b=+yrBase(),n=b+1,x=cfgW();
   (x.agents||[]).forEach(a=>{a.quotas={...(a.quotas||{}),[b]:+a.quota||0}});(x.familles||[]).forEach(f=>{if(f.obj!=null)f.objs={...(f.objs||{}),[b]:f.obj}});(x.codes||[]).forEach(c=>{if(c.obj!=null)c.objs={...(c.objs||{}),[b]:c.obj}});
   x.annee=n;x.nextOpen=false;x.anneesData=[...new Set([...(x.anneesData||[]),b])];
@@ -2138,6 +2138,16 @@ async function pSave(){
 let xData=null;
 function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='vendor/xlsx-0.18.5.full.min.js';s.integrity='sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw';s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>ko(new Error('Lecture Excel indisponible'));document.head.appendChild(s)})}
 const ser=v=>{if(typeof v!=='number')return null;const d=new Date(Math.round((v-25569)*864e5));return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())};
+/* copie exacte de la sauvegarde (onglet « Copie exacte ») : configuration, planning et demandes, en JSON encodé base64,
+   découpée car une cellule Excel est limitée à 32 767 caractères */
+const XB='Copie exacte',XBN='Ne modifie pas cet onglet : l\'app s\'en sert pour tout restaurer. Il contient aussi des données personnelles (e-mails, anniversaires, demandes d\'absence) : ne diffuse pas ce fichier.';
+function xPack(o){const u=new TextEncoder().encode(JSON.stringify(o));let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(b).match(/.{1,30000}/g)}
+function xUnpack(L){const b=atob(L.join('')),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return JSON.parse(new TextDecoder().decode(u))}
+/* lieu écrit dans l'onglet « Données » pour la 1re activité d'une demi-journée */
+function xLieu(a,s,dj,c){const x=acts(c).find(r=>r.r===1);if(!x||info(x.code)?.abs)return '';const p=isWork(s)&&!c.x?pat(a,s,dj):'';return c.l||(p&&p!=='I'?p:'')||a?.lieu||''}
+const xDocs=(L,y)=>{const o={};for(const [id,d] of L){if(!String(d.mois).startsWith(String(y)))continue;const cells={};for(const k in d.cells||{})if(d.cells[k])cells[k]=d.cells[k];if(Object.keys(cells).length)o[id]={agent:d.agent,mois:d.mois,cells}}return o};
+const xLx=docs=>{const o={};for(const id in docs){const d=docs[id];for(const k in d.cells){const l=xLieu(AG[d.agent],d.mois+'-'+k.slice(0,2),k[2],d.cells[k]);if(l)(o[id]=o[id]||{})[k]=l}}return o};
+async function xDem(){let L=[];for(let i=0;;i+=1000){const r=await sb.from('demandes').select('*').order('id').range(i,i+999);if(r.error)throw r.error;L=L.concat(r.data||[]);if((r.data||[]).length<1000)return L}}
 async function xRead(file){
   const r=$('#xRes');r.textContent='Lecture du fichier…';$('#xGo').disabled=true;xData=null;
   try{
@@ -2145,49 +2155,71 @@ async function xRead(file){
     const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
     const P=XLSX.utils.sheet_to_json(wb.Sheets['Paramètres'],{header:1,raw:true,defval:null});
     const D=XLSX.utils.sheet_to_json(wb.Sheets['Données'],{header:1,raw:true,defval:null});
+    let full=null;if(wb.Sheets[XB]){try{full=xUnpack(XLSX.utils.sheet_to_json(wb.Sheets[XB],{header:1,raw:true,defval:null}).slice(1).map(x=>x[0]).filter(Boolean))}catch{}if(!full?.cfg||!full.docs)throw new Error('l\'onglet « '+XB+' » de cette sauvegarde est abîmé. Utilise le fichier d\'origine, tel qu\'il a été téléchargé')}
     if(!P.length||!D.length)throw new Error('onglets « Paramètres » ou « Données » introuvables');
     let annee=cfg.annee;P.slice(0,4).forEach(row=>{const i=(row||[]).indexOf('Année');if(i>=0){const v=row.slice(i+1).find(x=>x!=null);if(typeof v==='number')annee=v}});
     const hi=P.findIndex(row=>row&&row.includes('Code')&&row.includes('Nom'));if(hi<0)throw new Error('tableaux de l\'onglet Paramètres introuvables');
     const H=P[hi],body=P.slice(hi+1);
     const col=(c,n)=>body.filter(row=>row[c]!=null&&row[c]!=='').map(row=>[...Array(n)].map((_,k)=>row[c+k]));
     const c0=H.indexOf('Libellés'),cl=H.indexOf('Lieu'),ca=H.indexOf('Absence'),cn=H.indexOf('Nom'),cf=H.indexOf('Objectif annuel équipe')-2,cd=H.indexOf('Date');
-    const out={annee,
-      codes:col(c0,4).filter(x=>x[1]).map(x=>({code:String(x[1]),lib:String(x[0]),fam:x[2]||'',obj:typeof x[3]==='number'?x[3]:null})),
-      lieux:col(cl,2).map(x=>({nom:String(x[0]),coul:+x[1]||1})),
-      absences:col(ca,2).map(x=>({nom:String(x[0]),coul:+x[1]||1})),
-      agents:col(cn,4).map(x=>({nom:String(x[0]),lieu:x[1]||'CDM',quota:+x[2]||0,actif:x[3]!=='Non'})),
-      familles:cf>=0?col(cf,3).map(x=>({nom:String(x[0]),grp:x[1]||'I',obj:typeof x[2]==='number'?x[2]:null})):cfg.familles,
-      feries:cd>=0?col(cd,2).map(x=>({date:ser(x[0]),lib:String(x[1]||'')})).filter(f=>f.date):[]};
-    const old={};(cfg.agents||[]).forEach(a=>old[a.nom]=a.id);
-    out.agents.forEach((a,i)=>a.id=old[a.nom]||('a'+pad(i+1)+Date.now().toString(36).slice(-3)));
-    const oldH={};(cfg.agents||[]).forEach(a=>{if((a.hor||[]).length)oldH[a.nom]=a.hor});
+    /* on part des réglages de la copie exacte (à défaut, de ceux de l'app) et on n'y change que ce qui diffère dans les tableaux du fichier */
+    const base=JSON.parse(JSON.stringify(full?full.cfg:cfgW()));
+    const mrg=(list,key,rows,flds)=>{const m=new Map();(list||[]).forEach(o=>{const k=String(o[key]);m.has(k)?m.get(k).push(o):m.set(k,[o])});
+      return rows.map(v=>{const o=m.get(String(v[key]))?.shift();if(!o)return v;const r={...o};
+        for(const f in flds)if(flds[f](o[f])!==v[f]){r[f]=v[f];const yk=f==='quota'?'quotas':f==='obj'?'objs':'';if(yk&&o[yk]?.[annee]!=null){r[yk]={...o[yk]};if(v[f]==null)delete r[yk][annee];else r[yk][annee]=v[f]}}
+        return r})};
+    const str=v=>v==null?'':String(v),nob=v=>typeof v==='number'?v:null,coul=v=>+v||1;
+    const cRows=body.filter(row=>[0,1].some(k=>row[c0+k]!=null&&row[c0+k]!=='')).map(row=>[0,1,2,3].map(k=>row[c0+k]));
+    const out={...base,annee,
+      codes:mrg(base.codes,'code',cRows.filter(x=>x[1]).map(x=>({code:String(x[1]),lib:str(x[0]),fam:x[2]||'',obj:nob(x[3])})),{lib:str,fam:v=>v||'',obj:nob}),
+      lieux:mrg(base.lieux,'nom',col(cl,2).map(x=>({nom:String(x[0]),coul:coul(x[1])})),{coul}),
+      absences:mrg(base.absences,'nom',col(ca,2).map(x=>({nom:String(x[0]),coul:coul(x[1])})),{coul}),
+      agents:mrg(base.agents,'nom',col(cn,4).map(x=>({nom:String(x[0]),lieu:x[1]||'CDM',quota:+x[2]||0,actif:x[3]!=='Non'})),{lieu:v=>v||'CDM',quota:v=>+v||0,actif:v=>v!==false}),
+      familles:cf>=0?mrg(base.familles,'nom',col(cf,3).map(x=>({nom:String(x[0]),grp:x[1]||'I',obj:nob(x[2])})),{grp:v=>v||'I',obj:nob}):base.familles,
+      feries:cd>=0?mrg(base.feries,'date',col(cd,2).map(x=>({date:ser(x[0]),lib:str(x[1])})).filter(f=>f.date),{lib:str}):base.feries||[]};
+    /* un fichier d'une seule année ne supprime pas les jours fériés des autres années */
+    if(!full){const ys=new Set(out.feries.map(f=>f.date.slice(0,4)));(base.feries||[]).forEach(f=>{if(!ys.has(String(f.date).slice(0,4)))out.feries.push(f)});out.feries.sort((a,b)=>a.date<b.date?-1:1)}
+    /* année de travail : celle de la copie exacte ; une année passée ne redevient jamais l'année de travail à cause d'un ancien fichier */
+    const yNow=+yrBase();out.annee=full?+full.cfg.annee:Math.max(annee,yNow);
+    {const Y=new Set((out.anneesData||[]).map(Number));[...(cfg.anneesData||[]).map(Number),yNow,annee].forEach(y=>{if(y&&y!==out.annee&&y!==out.annee-1)Y.add(y)});if(Y.size)out.anneesData=[...Y].sort()}
+    out.agents.forEach((a,i)=>{if(!a.id)a.id='a'+pad(i+1)+Date.now().toString(36).slice(-3)});
     const HS=wb.Sheets['Horaires'];
     if(HS){const rows=XLSX.utils.sheet_to_json(HS,{header:1,raw:true,defval:null}).slice(1);const m={};
       for(const [nom,du,jour,mom,val] of rows){const d=ser(du),j=JL.indexOf(jour);if(!nom||!d||j<1||!val)continue;
         const k=nom+'|'+d;(m[k]=m[k]||{nom,du:d,h:{}}).h[j+(mom==='Matin'?'M':'A')]=norm(val)==='inactivite'?'I':String(val)}
-      out.agents.forEach(a=>{a.hor=Object.values(m).filter(x=>x.nom===a.nom).map(x=>({du:x.du,h:x.h,...(oldH[a.nom]||[]).filter(o=>o.du===x.du&&o.alt).map(o=>({alt:true,h2:o.h2}))[0]}))});
-    }else out.agents.forEach(a=>{if(oldH[a.nom])a.hor=oldH[a.nom]});
-    const NS=wb.Sheets['Non attribuées'],oldN={};(cfg.agents||[]).forEach(a=>{if((a.no||[]).length)oldN[a.nom]=a.no});
-    if(NS){const rows=XLSX.utils.sheet_to_json(NS,{header:1,raw:true,defval:null}).slice(1);out.agents.forEach(a=>{a.no=rows.filter(r=>r[0]===a.nom&&r[1]).map(r=>String(r[1]))})}
-    else out.agents.forEach(a=>{if(oldN[a.nom])a.no=oldN[a.nom]});
-    if(cfg.couv&&!out.couv)out.couv=cfg.couv;
-    if(cfg.modeles&&!out.modeles)out.modeles=cfg.modeles;
-    if(cfg.besoins&&!out.besoins)out.besoins=cfg.besoins;
-    for(const k of ['rappels','favoris'])if(cfg[k]&&!out[k])out[k]=cfg[k];
-    const byName={};out.agents.forEach(a=>byName[a.nom]=a);
+      /* les périodes sans aucun jour particulier (retour à l'horaire normal) ne figurent pas dans l'onglet : on les garde */
+      out.agents.forEach(a=>{const old=a.hor||[],L=Object.values(m).filter(x=>x.nom===a.nom).map(x=>({...(old.find(o=>o.du===x.du)||{}),du:x.du,h:x.h}));
+        old.forEach(o=>{if(!Object.values(o.h||{}).some(Boolean)&&!L.some(x=>x.du===o.du))L.push(o)});L.sort((x,y)=>x.du<y.du?-1:1);if(L.length||a.hor)a.hor=L})}
+    const NS=wb.Sheets['Non attribuées'];
+    if(NS){const rows=XLSX.utils.sheet_to_json(NS,{header:1,raw:true,defval:null}).slice(1);out.agents.forEach(a=>{const L=rows.filter(r=>r[0]===a.nom&&r[1]).map(r=>String(r[1]));if(L.length||a.no)a.no=L})}
+    const byName={},byId={};out.agents.forEach(a=>{byName[a.nom]=a;byId[a.id]=a});
     const h=D[0].map(x=>String(x||''));const ix=n=>h.indexOf(n);
-    const [iD,iA,iJ,iL,iC,iR,iI]=['Date','Agent','Demi-journée','Lieu','Code','Rang','Info'].map(ix);
-    const docs=new Map();let n=0;
+    const [iD,iA,iJ,iL,iC,iR,iI,iF]=['Date','Agent','Demi-journée','Lieu','Code','Rang','Info','Réf. agent'].map(ix);
+    const docs=new Map(),L1={};let n=0;
     for(const row of D.slice(1)){
-      const ds=ser(row[iD]),a=byName[row[iA]],code=row[iC];if(!ds||!a||!code)continue;
+      const ds=ser(row[iD]),ra=iF>=0?byId[row[iF]]:null,a=ra&&ra.nom===row[iA]?ra:byName[row[iA]],code=row[iC];if(!ds||!a||!code)continue;
       const ym=ds.slice(0,7),id=docId(a.id,ym),k=ds.slice(8)+(row[iJ]==='Matin'?'M':'A');
       if(!docs.has(id))docs.set(id,{agent:a.id,mois:ym,cells:{}});
       const c=docs.get(id).cells[k]||(docs.get(id).cells[k]={l:'',a:[]});
       const rk=(+row[iR]||1)-1;while(c.a.length<=rk)c.a.push(['','']);c.a[rk]=[String(code),row[iI]==null?'':String(row[iI])];
-      if(rk===0&&row[iL]&&row[iL]!==a.lieu)c.l=String(row[iL]);n++;
+      if(rk===0&&row[iL])(L1[id]=L1[id]||{})[k]=String(row[iL]);n++;
     }
-    xData={cfg:out,docs};
-    r.textContent=`Année ${annee} · ${out.agents.length} agents · ${out.codes.length} activités · ${n} activités et absences encodées. Clique sur « Importer » pour remplacer les données.`;
+    /* ce que l'onglet « Données » ne montre pas (demi-journée avec un lieu seul, « ignorer l'horaire type ») vient de la copie exacte, à défaut du planning actuel */
+    let ref=full?.docs,lx=full?.lx||{};
+    if(!full){const cur=await db.collection('planning').where('mois','>=',annee+'-01').where('mois','<=',annee+'-12').get();ref=xDocs(cur.docs.map(d=>[d.id,d.data()]),annee);lx=xLx(ref)}
+    const fer=new Set(out.feries.map(f=>f.date)),known=new Set((base.agents||[]).map(a=>a.id)),sig=c=>JSON.stringify(acts(c));let kept=0;
+    for(const [id,d] of docs){const a=byId[d.agent];for(const k in d.cells){const c=d.cells[k],o=ref[id]?.cells[k],l1=L1[id]?.[k]||'';
+      if(o&&sig(o)===sig(c)&&l1===(lx[id]?.[k]||'')){d.cells[k]=o;continue}
+      const s=d.mois+'-'+k.slice(0,2),w=pd(s).getDay(),p=w>0&&w<6&&!fer.has(s)?horOf(a,s)?.[w+k[2]]||'':'';
+      if(l1&&(l1!==a.lieu||p&&p!=='I'&&p!==l1&&!o?.x))c.l=l1;if(o?.x)c.x=true}}
+    for(const id in ref){const o=ref[id];if(known.has(o.agent)&&!byId[o.agent])continue;
+      for(const k in o.cells){if(acts(o.cells[k]).length&&known.has(o.agent))continue;if(!docs.has(id))docs.set(id,{agent:o.agent,mois:o.mois,cells:{}});const c=docs.get(id).cells;if(!c[k]){c[k]=o.cells[k];kept++}}}
+    let dem=[];if(full&&!DEMO&&!full.demo&&(full.demandes||[]).length){const have=new Set((await xDem()).map(x=>x.id));dem=full.demandes.filter(x=>!have.has(x.id))}
+    xData={cfg:out,docs,annee,dem};
+    r.innerHTML=`${full?.demo&&!DEMO?'<b style="color:#b4232a">Attention : ce fichier vient de l\'espace DEMO.</b> L\'importer remplacerait le vrai planning par des exemples.<br>':''}<b>${full?'Sauvegarde complète':'Fichier sans copie exacte'}</b>${full?.fait?' du '+esc(new Date(full.fait).toLocaleString('fr-BE',{dateStyle:'long',timeStyle:'short'})):''} · planning ${annee} · ${out.agents.length} agents · ${out.codes.length} activités · ${n} activités et absences encodées${kept?` · ${kept} demi-journée(s) sans activité (lieu seul ou exception)`:''}.
+      <br>${full?'Tous les réglages reviennent à leur état au moment de la sauvegarde.':'Les réglages que ce fichier ne contient pas (e-mails, anniversaires, règles, couverture, valideurs…) et les demi-journées sans activité restent comme ils sont dans l\'app.'}${out.annee!==yNow?`<br><b>L'année de travail passera de ${yNow} à ${out.annee}.</b>`:''}
+      ${dem.length?`<br><label class="svck"><input type="checkbox" id="xDemCk"> Remettre aussi ${dem.length} demande(s) d'absence présente(s) dans la sauvegarde mais plus dans l'app</label> <span class="muted">(coche si elles ont été perdues ; laisse vide si elles ont été annulées)</span>`:''}
+      <br>Clique sur « Importer » pour remplacer les données.`;
     $('#xGo').disabled=false;
   }catch(e){r.textContent='Import impossible : '+(e?.message||e)}
 }
@@ -2736,7 +2768,7 @@ async function xGo(){
   if(!xData)return;const r=$('#xRes'),pr=$('#xProg');$('#xGo').disabled=true;pr.hidden=false;
   try{
     await db.doc('config/main').set(xData.cfg);
-    const y=String(xData.cfg.annee);
+    const y=String(xData.annee),dem=$('#xDemCk')?.checked?xData.dem:[];
     const prev=await db.collection('planning').where('mois','>=',y+'-01').where('mois','<=',y+'-12').get();
     const all=[...xData.docs.entries()];prev.docs.forEach(d=>{if(!xData.docs.has(d.id))all.push([d.id,null])});
     let i=0;
@@ -2744,7 +2776,9 @@ async function xGo(){
       await retry(()=>doc?db.collection('planning').doc(id).set(doc):db.collection('planning').doc(id).delete());
       i++;pr.firstChild.style.width=(100*i/all.length)+'%';r.textContent=`Import : ${i} / ${all.length} fiches agent-mois…`;
     }
-    const nb=all.length;draft=null;xData=null;render(true);flash('Import terminé : '+nb+' fiches agent-mois enregistrées.');$('#xRes').textContent='Import terminé : '+nb+' fiches agent-mois enregistrées.';return;
+    for(let j=0;j<dem.length;j+=200){const x=await sb.from('demandes').insert(dem.slice(j,j+200));if(x.error)throw x.error}
+    if(dem.length)await demLoad();
+    const msg='Import terminé : '+all.length+' fiches agent-mois enregistrées'+(dem.length?' et '+dem.length+' demande(s) remise(s)':'')+'.';draft=null;xData=null;render(true);flash(msg);const xr=$('#xRes');if(xr)xr.textContent=msg;return;
   }catch(e){r.textContent='Import interrompu : '+(e?.message||e?.code||'erreur')+'. Tu peux relancer.';$('#xGo').disabled=false}
   pr.hidden=true;
 }
@@ -2759,22 +2793,25 @@ async function backup(){
       (cfg.agents||[]).map(a=>[a.nom,a.lieu,a.quota,a.actif===false?'Non':'Oui']),(cfg.familles||[]).map(f=>[f.nom,f.grp,f.obj??null]),(cfg.feries||[]).map(f=>[serial(f.date),f.lib])];
     const start=[0,5,8,11,16,20],n=Math.max(...cols.map(c=>c.length));
     for(let i=0;i<n;i++){const row=Array(22).fill(null);cols.forEach((c,k)=>(c[i]||[]).forEach((v,j)=>row[start[k]+j]=v));P.push(row)}
-    const D=[['Date','Mois','Semaine','Agent','Demi-journée','Lieu','Code','Libellé','Famille','Type','Rang','Unités','Jours','Info']];
+    const D=[['Date','Mois','Semaine','Agent','Demi-journée','Lieu','Code','Libellé','Famille','Type','Rang','Unités','Jours','Info','Réf. agent']];
     const wk=s=>{const d=new Date(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10)));const day=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-day);const y0=new Date(Date.UTC(d.getUTCFullYear(),0,1));return Math.ceil(((d-y0)/864e5+1)/7)};
     ENT.filter(e=>!e.virt).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(AG[a.ag]?.nom||'').localeCompare(AG[b.ag]?.nom||'','fr')||a.dj.localeCompare(b.dj)*-1||a.r-b.r)
-      .forEach(e=>D.push([serial(e.d),e.m,wk(e.d),AG[e.ag]?.nom||e.ag,e.dj==='M'?'Matin':'Après-midi',e.abs?null:e.lieu,e.code,info(e.code)?.lib||'',e.fam,e.abs?'Absence':'Activité',e.r,1,e.r===1?0.5:0,e.info||null]));
+      .forEach(e=>D.push([serial(e.d),e.m,wk(e.d),AG[e.ag]?.nom||e.ag,e.dj==='M'?'Matin':'Après-midi',e.abs?null:e.lieu,e.code,info(e.code)?.lib||'',e.fam,e.abs?'Absence':'Activité',e.r,1,e.r===1?0.5:0,e.info||null,e.ag]));
     const wb=XLSX.utils.book_new();
-    const wd=XLSX.utils.aoa_to_sheet(D);for(let i=2;i<=D.length;i++){const c=wd['A'+i];if(c)c.z='dd/mm/yyyy'}wd['!cols']=[{wch:11},{wch:5},{wch:7},{wch:14},{wch:11},{wch:12},{wch:18},{wch:40},{wch:26},{wch:9},{wch:5},{wch:6},{wch:6},{wch:24}];
+    const wd=XLSX.utils.aoa_to_sheet(D);for(let i=2;i<=D.length;i++){const c=wd['A'+i];if(c)c.z='dd/mm/yyyy'}wd['!cols']=[{wch:11},{wch:5},{wch:7},{wch:14},{wch:11},{wch:12},{wch:18},{wch:40},{wch:26},{wch:9},{wch:5},{wch:6},{wch:6},{wch:24},{wch:9}];
     const wp=XLSX.utils.aoa_to_sheet(P);for(let i=6;i<=P.length;i++){const c=wp['U'+i];if(c&&typeof c.v==='number')c.z='dd/mm/yyyy'}
     const H=[['Agent','Valable du','Jour','Moment','Valeur']];
     for(const a of cfg.agents||[])for(const h of a.hor||[])for(const k of Object.keys(h.h||{}).sort())H.push([a.nom,serial(h.du),JL[+k[0]],k[1]==='M'?'Matin':'Après-midi',h.h[k]==='I'?'Inactivité':h.h[k]]);
     const wh=XLSX.utils.aoa_to_sheet(H);for(let i=2;i<=H.length;i++){const c=wh['B'+i];if(c)c.z='dd/mm/yyyy'}
     XLSX.utils.book_append_sheet(wb,wd,'Données');XLSX.utils.book_append_sheet(wb,wp,'Paramètres');XLSX.utils.book_append_sheet(wb,wh,'Horaires');
     const NA=[['Agent','Activité non attribuée']];for(const a of cfg.agents||[])for(const c of a.no||[])NA.push([a.nom,c]);XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(NA),'Non attribuées');
+    let dem=[],dErr=false;if(!DEMO)try{dem=await xDem()}catch{dErr=true}
+    const docs=xDocs(plan,y);
+    const wx=XLSX.utils.aoa_to_sheet([[XBN],...xPack({v:1,fait:new Date().toISOString(),annee:+y,demo:DEMO,cfg:cfgW(),docs,lx:xLx(docs),demandes:dem}).map(x=>[x])]);wx['!cols']=[{wch:60}];XLSX.utils.book_append_sheet(wb,wx,XB);
     const t=new Date(),stamp=t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());
-    XLSX.writeFile(wb,`${DEMO?'DEMO_':''}Sauvegarde_planning_${y}_${stamp}.xlsx`);
-    r.textContent=`Fichier téléchargé : ${D.length-1} lignes de planning.`;
-  }catch(e){r.textContent='Sauvegarde impossible : '+(e?.message||e)}
+    XLSX.writeFile(wb,`${DEMO?'DEMO_':''}Sauvegarde_planning_${y}_${stamp}.xlsx`,{compression:true});
+    r.textContent=`Fichier téléchargé : ${D.length-1} lignes de planning, tous les réglages${DEMO?'':dErr?'. Attention : les demandes d\'absence n\'ont pas pu être lues et ne sont pas dans ce fichier':` et ${dem.length} demande(s) d'absence`}.`;return true;
+  }catch(e){r.textContent='Sauvegarde impossible : '+(e?.message||e);return false}
 }
 async function retry(fn){for(let k=0;;k++){try{return await fn()}catch(e){if(k>3||!['resource_exhausted','unavailable'].includes(e?.code))throw e;await new Promise(r=>setTimeout(r,1500*(k+1)+Math.random()*500))}}}
 
@@ -2807,7 +2844,7 @@ function wipeOpen(){const du=$('#wpDu').value,au=$('#wpAu').value,r=$('#wpRes');
   const chk=()=>{$('#wpGo').disabled=$('#wpWord').value.trim().toUpperCase()!==word||(!DEMO&&!$('#wpOk').checked)};
   d.oninput=chk;d.onchange=chk;d.onclick=async e=>{
     if(e.target.closest('#wpNo'))return d.close();
-    if(e.target.closest('#wpBk')){$('#wpBkR').textContent='Préparation…';try{await backup();$('#wpBkR').textContent='✓ Sauvegarde téléchargée.';$('#wpOk').checked=true;chk()}catch{$('#wpBkR').textContent='La sauvegarde a échoué.'}return}
+    if(e.target.closest('#wpBk')){$('#wpBkR').textContent='Préparation…';try{if(!await backup())throw 0;$('#wpBkR').textContent='✓ Sauvegarde téléchargée.';$('#wpOk').checked=true;chk()}catch{$('#wpBkR').textContent='La sauvegarde a échoué.'}return}
     if(e.target.closest('#wpGo')){const b=$('#wpGo');b.disabled=true;$('#wpNo').disabled=true;const pg=$('#wpProg');pg.hidden=false;let i=0,bad=0;
       for(const x of L){const patch={};x.ks.forEach(k=>patch[k]=null);try{await saveCells(x.ag,x.ym,patch)}catch{bad++}i++;pg.firstChild.style.width=Math.round(i/L.length*100)+'%';$('#wpMsg').textContent=`${i} / ${L.length} mois d'agent traités…`}
       $('#wpNo').disabled=false;$('#wpNo').textContent='Fermer';
