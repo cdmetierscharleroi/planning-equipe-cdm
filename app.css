@@ -1830,6 +1830,9 @@ body[data-rt=agenda] .sum{margin:0 0 12px;padding:0;border:0;background:none;dis
 .bdcake{color:#d3222c}.fa-agcard h5 svg{vertical-align:-3px;color:light-dark(#d3222c,#ff9ba0)}
 @media(min-width:821px){.demobar{position:static}}
 @media(min-width:821px) and (max-width:1439px){table.g.eqg{min-width:740px}.eqg th.ag{width:106px;padding:4px 6px!important;font-size:12.5px}.agn{gap:5px}.eqg td.cell,.eqg td.pc{padding:2px}.eqg td .chip{font-size:10.5px;padding-left:4px;padding-right:4px}body:is([data-rt=majournee],[data-rt=equipe],[data-rt=encoder]) .pgsub{display:none}.topbar .tbtn kbd{display:none}body.notabs[data-rt=majournee] #phead .pgh{flex-basis:170px}#phead .ctl{gap:8px 7px}.eqbar{gap:6px}.eqbar .mpb{min-width:122px!important;padding:0 10px}.eqbar .btn{font-size:12px;padding-left:9px;padding-right:9px}}
+#cite .haut{background:none;border:0;color:inherit}
+.jdo .btn{margin:0!important}
+@media(max-width:820px){.jdo .btn{padding:6px 5px;font-size:12px;gap:5px;letter-spacing:-.1px}.jdo .btn .pill{padding:2px 7px;min-width:0;flex:none}}
 .pswrap{min-height:0!important}
 table[data-ptab=codes] td{padding:3px 4px}table[data-ptab=codes] th{padding-left:4px;padding-right:4px;letter-spacing:0}table[data-ptab=codes] [data-k=lib]{min-width:158px}table[data-ptab=codes] [data-k=fam]{min-width:112px}table[data-ptab=codes] [data-k=cr]{min-width:104px}table[data-ptab=codes] [data-k=actif]{min-width:58px}table[data-ptab=codes] [data-k=obj]{min-width:54px}table[data-ptab=codes] .svck{font-size:0;gap:0;justify-content:center}
 table[data-ptab=creneaux] [data-k=nom]{min-width:192px}.regw .psh{flex:none}table[data-ptab=creneaux] .plgh input{width:86px}
