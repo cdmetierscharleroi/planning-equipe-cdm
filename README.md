@@ -9,6 +9,7 @@ Application web de planning d'équipe (GitHub Pages + Supabase).
 | `index.html` | Structure de la page : en-tête, menu, conteneurs des vues, fenêtres (dialogues). |
 | `app.css` | Toute la mise en forme (thèmes clair/sombre, mises en page, impression). |
 | `app.js` | Toute la logique : connexion Supabase, vues, encodage, paramètres, historique… |
+| `cite.js` | Dessin au trait de Charleroi pour la page de bienvenue et la connexion (données seules). |
 | `guard.js` | Garde-fou : refuse l'affichage dans un cadre d'un site inconnu (sauf Teams / SharePoint). |
 | `vendor/` | Bibliothèques hébergées localement (Supabase, XLSX), vérifiées par `integrity`, avec leurs licences. |
 | `apple-touch-icon.png`, `icon-*.png` | Icônes (onglet, écran d'accueil, application installée). |
@@ -17,7 +18,7 @@ Application web de planning d'équipe (GitHub Pages + Supabase).
 
 ## Mise à jour
 
-- `index.html` charge `app.css?v=…` et `app.js?v=…` : le suffixe `v` est une empreinte du fichier.
+- `index.html` charge `app.css?v=…`, `app.js?v=…` et `cite.js?v=…` : le suffixe `v` est une empreinte du fichier.
   Le changer à chaque modification force les navigateurs à recharger la nouvelle version.
 - La page déclare une Content-Security-Policy : seuls les scripts du site lui-même sont exécutés.
   Tout nouveau script doit donc être un fichier du dépôt (pas de `<script>` en ligne, pas de `onclick="…"`).
