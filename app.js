@@ -266,11 +266,13 @@ const agPick=(k,cap='Agents',w=200)=>`<div class="mp" data-mp="${k}"><span class
  <div class="mpp" hidden role="group" aria-label="${cap}"><label class="mpall"><input type="checkbox" data-mpall ${(()=>{const v=MP[k].get();return !v.length||v.length===agents().length?'checked':''})()}> Tous</label>
  <div class="mpl2">${agents().map(a=>`<label><input type="checkbox" value="${esc(a.id)}" ${!MP[k].get().length||MP[k].get().includes(a.id)?'checked':''}> ${esc(a.nom)}</label>`).join('')}</div><button type="button" class="btn pri mpok" data-mpok>Valider</button></div></div>`;
 const search=()=>agPick('q','Agents');
+/* garde le menu ouvert dans l'écran (téléphone) */
+function mpCale(p){p.style.translate='';const r=p.getBoundingClientRect(),L=document.documentElement.clientWidth-12,d=r.left<12?12-r.left:r.right>L?L-r.right:0;if(d)p.style.translate=Math.round(d)+'px 0'}
 function mpAll(box){const n=box.querySelectorAll('.mpl2 input').length,c=box.querySelectorAll('.mpl2 input:checked').length,t=box.querySelector('[data-mpall]');if(t){t.checked=c===n&&n>0;t.indeterminate=c>0&&c<n}}
 function mpSync(box){mpAll(box);const k=box.dataset.mp,v=[...box.querySelectorAll('.mpl2 input:checked')].map(i=>i.value);MP[k].set(v.length===box.querySelectorAll('.mpl2 input').length&&k!=='fa'?[]:v);box.querySelector('.mpl').textContent=mpLabel(k)}
 document.addEventListener('click',e=>{
   const b=e.target.closest('.mpb');
-  if(b){const box=b.closest('.mp'),p=box.querySelector('.mpp'),open=p.hidden;document.querySelectorAll('.mpp').forEach(x=>{x.hidden=true;x.previousElementSibling?.setAttribute('aria-expanded','false')});p.hidden=!open;if(open)mpAll(box);b.setAttribute('aria-expanded',String(open));return}
+  if(b){const box=b.closest('.mp'),p=box.querySelector('.mpp'),open=p.hidden;document.querySelectorAll('.mpp').forEach(x=>{x.hidden=true;x.previousElementSibling?.setAttribute('aria-expanded','false')});p.hidden=!open;if(open){mpAll(box);mpCale(p)}b.setAttribute('aria-expanded',String(open));return}
   const ok=e.target.closest('[data-mpok]');
   if(ok){const p=ok.closest('.mpp');p.hidden=true;p.previousElementSibling?.setAttribute('aria-expanded','false');p.previousElementSibling?.focus();return}
   if(!e.target.closest('.mpp'))document.querySelectorAll('.mpp').forEach(x=>{if(!x.hidden){x.hidden=true;x.previousElementSibling?.setAttribute('aria-expanded','false')}});

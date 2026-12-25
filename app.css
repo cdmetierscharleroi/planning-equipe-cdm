@@ -1771,7 +1771,7 @@ body.tvon{overflow:hidden}body.tvon>*:not(#tv):not(dialog):not(.toast):not(#toas
    ===================================================================== */
 .crd{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px;min-width:0}.crd>h3{margin:0 0 12px;font-size:16px;font-weight:800}
 body[data-rt=aujourdhui] .mpc,body[data-rt=tableau] .mpc{display:none}
-body[data-rt=agenda] .ctl label,body[data-rt=tableau] .ctl label{font-size:0;gap:0}
+body[data-rt=agenda] .ctl label:not(.mpp label),body[data-rt=tableau] .ctl label:not(.mpp label){font-size:0;gap:0}
 .ctl:has(>label:not(:has(input[type=checkbox]))){align-items:flex-end}body[data-rt=agenda] .ctl,body[data-rt=tableau] .ctl{align-items:center}.ctl label:has(input[type=checkbox]){align-self:flex-end;min-height:40px}
 .ctl label{font-size:12px;font-weight:700;color:var(--mute)}.ctl select,.ctl .mpb{min-height:40px;font-weight:700;color:var(--ink);border-radius:12px}.mpc{font-size:12px;font-weight:700}
 /* chiffres du côté */
