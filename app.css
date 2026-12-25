@@ -1968,7 +1968,8 @@ table[data-ptab=rappels] [data-k=type]{min-width:122px}table[data-ptab=rappels] 
 #cite .nappe i{width:4px;height:4px;border-radius:50%;background:currentColor}
 #cite .nappe .j{color:var(--f-j)}#cite .nappe .o{color:var(--f-o)}
 #cite .n0{opacity:.55}#cite .n1{opacity:.6}#cite .n2{opacity:.8}
-@media (max-width:760px){#cite .l.f.fin{stroke-width:4}#cite .l.fan{stroke-width:3.500}#cite .ff{stroke-width:6}#cite .ff.fin{stroke-width:4}}
+#cite .sur,#cite .voeu,#cite .moment{text-wrap:balance}
+@media (max-width:760px){#cite .accroche .sur{letter-spacing:.13em}#cite .l.f.fin{stroke-width:4}#cite .l.fan{stroke-width:3.500}#cite .ff{stroke-width:6}#cite .ff.fin{stroke-width:4}}
 @keyframes f-tombe{from{transform:translateY(-50%)}to{transform:none}}
 @keyframes f-feu{0%{transform:scale(.15);opacity:0}12%{opacity:1}38%{transform:scale(1);opacity:1}62%,100%{transform:scale(1.06);opacity:0}}
 @keyframes f-scint{0%,100%{opacity:.25}50%{opacity:1}}
