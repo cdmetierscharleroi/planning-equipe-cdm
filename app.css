@@ -2086,3 +2086,13 @@ table.tc.ta tbody tr:hover td,table.tc.ta tbody tr:focus-visible td{box-shadow:i
 table.tc.ta tbody tr:not(.tcz):hover td.th{background:color-mix(in srgb,light-dark(#4f9fd8,#5aa9e6) var(--h),var(--panel))}
 @container (max-width:1040px){table.tc.ta tbody td{height:36px}table.tc.ta thead tr:first-child th{font-size:11.5px}}
 @container (max-width:640px){table.tc.ta .tcc{width:auto;min-width:92px;max-width:118px;overflow:hidden;text-overflow:ellipsis}table.tc.ta .tcr .tcc small{display:none}}
+/* Tableau de bord · tableaux ouverts depuis les chiffres : nombre près du prénom, barre dans la place restante */
+table.tc.tf .tcb{width:100%;min-width:140px;padding-left:14px;padding-right:18px}
+table.tc.tf th.n,table.tc.tf td.n{min-width:92px;white-space:nowrap}table.tc.tf thead tr:first-child th.n{white-space:normal}
+table.tc.tf td .pace{font-size:11px;line-height:15px;padding:0 7px;margin-right:4px}.tcw:has(>.tf){min-height:0}table.tc.ta thead tr:first-child th.nw{white-space:nowrap}
+.bar.bq{position:relative;overflow:visible}.bar.bq i{border-radius:4px}.bar.bq b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
+.tcw:has(>.tfl),.tcw:has(>.tfd){width:fit-content;max-width:100%}
+table.tc.tfl{width:auto;min-width:min(620px,100cqw - 2px)}table.tc.tfd{width:auto;min-width:min(720px,100cqw - 2px)}
+table.tc.tfd td,table.tc.tfd th{white-space:nowrap}table.tc.tfd td{font-weight:500}table.tc.tfd td.tcc{font-weight:700}table.tc.tfd .dji{vertical-align:-2px}
+@container (max-width:640px){table.tc.tf th.n,table.tc.tf td.n{min-width:64px}table.tc.tf .tcb{min-width:46px;padding-left:4px;padding-right:8px}table.tc.tf .tcb .bar{min-width:0}table.tc.tfd th:not(.tcc),table.tc.tfd td:not(.tcc){padding-left:5px;padding-right:6px}table.tc.tfd th{white-space:normal}table.tc.tfd .dji{display:none}table.tc.tfd .tcc{max-width:none;white-space:normal;padding-right:6px}table.tc.tfd td{font-size:12.5px}table.tc.tfd td.tcc{overflow:visible;overflow-wrap:normal;word-break:normal;font-size:12px}table.tc.tfd .tcr th{font-size:12.5px}table.tc.tfd th.tct,table.tc.tfd td.tct{min-width:50px;padding-right:10px}}
+@media(max-width:640px){table.tc.tfc .tcb,.bqn{display:none}}
