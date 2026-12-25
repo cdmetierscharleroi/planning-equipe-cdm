@@ -1902,6 +1902,7 @@ table[data-ptab=rappels] [data-k=type]{min-width:122px}table[data-ptab=rappels] 
 @media (max-width:480px){
 #cite .marque>span{display:none}
 #cite .marque{gap:0}
+#cite #ctOut{width:44px;padding:0;justify-content:center}#cite #ctOut span{display:none}
 }
 @media (max-height:700px) and (min-width:761px){
 #cite .haut{padding-top:12px}
@@ -1929,7 +1930,7 @@ table[data-ptab=rappels] [data-k=type]{min-width:122px}table[data-ptab=rappels] 
 #cite .ff{fill:none;stroke:var(--encre);stroke-width:3;stroke-linecap:round}#cite .ff.fin{stroke-width:2}#cite .ff.j{stroke:var(--f-j)}#cite .ff.r{stroke:var(--f-r)}
 #cite .brille{filter:drop-shadow(0 0 7px rgba(255,210,63,.75))}
 #cite .tombe{position:absolute;top:0;left:0;right:0;height:var(--sol,72%);z-index:-1;overflow:hidden;pointer-events:none;color:var(--encre);-webkit-mask-image:radial-gradient(ellipse 380px 150px at 50% 180px,rgba(0,0,0,.18) 55%,#000),linear-gradient(#000 calc(100% - 46px),transparent);-webkit-mask-composite:source-in;mask-image:radial-gradient(ellipse 380px 150px at 50% 180px,rgba(0,0,0,.18) 55%,#000),linear-gradient(#000 calc(100% - 46px),transparent);mask-composite:intersect}
-#cite .tombe~.haut #ctMv{background:var(--fond)}
+#cite .tombe~.haut #ctMv,#cite .tombe~.haut #ctOut{background:var(--fond)}
 #cite.ciel-matin:not(.nuit) .tombe,#cite.ciel-midi:not(.nuit) .tombe{color:#8fa3c4}
 #cite .nappe{position:absolute;left:0;right:0;top:0;height:200%}
 #cite .nappe svg,#cite .nappe i{position:absolute;overflow:visible}
