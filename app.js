@@ -3764,10 +3764,9 @@ const ctMoment=()=>{const d=new Date(),h=d.getHours()+d.getMinutes()/60;return h
 const ctCalme=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* sur place : une activité encodée, à la Cité des Métiers, sans absence */
 const surPlace=(a,s,dj)=>{const e=eff(a.id,s,dj);return !e.ab&&!e.pI&&e.x.length>0&&String(e.lieu||'').trim().toUpperCase()==='CDM'};
-/* une fenêtre par collègue : cinq travées, étage et rez, divisées quand l'équipe est plus grande */
-function ctVitres(n){const X=[103,144,185,228,273,320],k=Math.max(1,Math.ceil(n/10)),o=[],P=(x,y)=>(1080+x/2).toFixed(1)+' '+(100+y/2).toFixed(1),haut=x=>512-(x-103)*.0783,mil=x=>(haut(x)+578)/2;
-  for(let i=0;i<10;i++){const g=X[i%5]+4,l=(X[i%5+1]-4-g-(k-1)*4)/k;for(let j=0;j<k;j++){const a=g+j*(l+4),b=a+l,y=i<5?[haut(a)+4,haut(b)+4,mil(b)-2,mil(a)-2]:[mil(a)+2,mil(b)+2,577,577];
-    o.push(`<path class="w" d="M${P(a,y[0])}L${P(b,y[1])}L${P(b,y[2])}L${P(a,y[3])}Z"/>`)}}
+/* une fenêtre par collègue : trois étages de cinq travées, divisées quand l'équipe est plus grande */
+function ctVitres(n){const {x:X,y:Y}=window.CITE_DESSIN.baies,C=X.length-1,k=Math.max(1,Math.ceil(n/(C*Y.length))),o=[],f=v=>v.toFixed(1);
+  for(const [h,b] of Y)for(let i=0;i<C;i++){const g=X[i]+2.6,l=(X[i+1]-2.6-g-(k-1)*3)/k;for(let j=0;j<k;j++){const a=g+j*(l+3);o.push(`<path class="w" d="M${f(a)} ${h+2.6}H${f(a+l)}V${b-2.6}H${f(a)}Z"/>`)}}
   return o.join('')}
 function ctFetes(){const s=TODAY,L=[],nx=nextWork(s,1),q=d=>d===addD(s,1)?'Demain':capF(fmt(d,{weekday:'long'}));if(!cfg)return L;
   const f=d=>agents().filter(o=>bdOn(o,d)).map(o=>String(o.nom).split(/\s+/)[0]).join(' et ');
@@ -3825,10 +3824,10 @@ function citeMaj(){if(!CT.ouverte)return;const C=$('#cite'),m=ctMoment(),ouvre=i
   const su=ready&&cfg,ici=su&&!soir?agents().filter(o=>surPlace(o,s,dj)):[],n=ici.length,nb=n+(n>1?' personnes':' personne')+' à la CDM '+quand;
   $('#ctF').innerHTML=(su&&!soir?`<a class="fait" href="#aujourdhui">${svg(IC.equipe,16)}<span>${esc(nb)}</span></a>`:'')+(su?ctFetes():[]).map(t=>`<span class="fait">${svg(IC.cake,16)}<span>${esc(t)}</span></span>`).join('');
   const V0=C.querySelector('.vitres'),N=su?agents().length:10,sig=N+'';if(V0.dataset.n!==sig){V0.dataset.n=sig;V0.innerHTML=ctVitres(N)}
-  const W=[...V0.children],k=W.length/10,ordre=i=>((i/k|0)%5)*2+((i/k|0)/5|0)+(i%k)/k;
-  /* les fenêtres s'allument une à une, de gauche à droite, quand le trait a fini le bâtiment */
-  const lit=W.map((w,i)=>i).sort((x,y)=>(x%k)-(y%k)||(x/k|0)-(y/k|0)).slice(0,n);
-  W.forEach((w,i)=>{const on=lit.includes(i);if(w.classList.contains('on')!==on)w.classList.toggle('on',on);w.style.animationDelay=(CT.intro?(+window.CITE_DESSIN.allume+.14*ordre(i)).toFixed(2):0)+'s'});
+  const W=[...V0.children],C0=window.CITE_DESSIN.baies.x.length-1,R0=window.CITE_DESSIN.baies.y.length,k=W.length/(C0*R0),ordre=i=>((i/k|0)%C0)*R0+((i/k|0)/C0|0)+(i%k)/k;
+  /* les fenêtres s'allument une à une, de gauche à droite, quand le trait a fini le bâtiment ; elles sont réparties sur les étages, comme dans la réalité */
+  const lit=W.map((w,i)=>i).sort((x,y)=>(x%k)-(y%k)||(x/k|0)*7%15-(y/k|0)*7%15).slice(0,n);
+  W.forEach((w,i)=>{const on=lit.includes(i);if(w.classList.contains('on')!==on)w.classList.toggle('on',on);w.style.animationDelay=(CT.intro?(+window.CITE_DESSIN.allume+.11*ordre(i)).toFixed(2):0)+'s'});
   let act='rien de prévu';if(a&&su){const e=eff(a.id,s,dj);act=e.pI?'jour non presté':e.x.length?(info(e.x[0].code)?.lib||e.x[0].code):e.lieu?'à '+(e.lieu==='CDM'?'la CDM':e.lieu):act}
   const nt=nPend(),P={journee:a||!cfg?['Ma journée','majournee',su&&a?`${quand} : ${act}`:'ta journée']:['Aujourd’hui','aujourdhui','qui est là'],demandes:!cfg||a?['Mes demandes','demandes','congé, télétravail']:null,
     traiter:nt?['À traiter',visR('atraiter')?'atraiter':'validation',nt+' en attente']:null,chiffres:['Chiffres','tableau','tableau de bord, bilan'],
