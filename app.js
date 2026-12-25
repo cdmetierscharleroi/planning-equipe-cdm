@@ -1233,7 +1233,7 @@ function dpDraw(){
     d.querySelectorAll('[data-dpi]').forEach(i=>{if(i!==document.activeElement)i.value=o[i.dataset.dpi]||''});
     d.querySelector('.dpok').disabled=!o.a;return}
   const mm=`${o.min?`min="${o.min}"`:''} ${o.max?`max="${o.max}"`:''}`;
-  const fld=o.mode==='r'?`<div class="dpf"><label>Du<input type="date" data-nodp data-dpi="a" value="${o.a}" ${mm}></label><label>Au<input type="date" data-nodp data-dpi="b" value="${o.b}" ${mm}></label></div>`
+  const fld=o.mode==='r'?`<div class="dpf"><label>Du<input type="date" data-nodp data-dpi="a" value="${o.a}" ${mm}></label><label>Au<input type="date" data-nodp data-dpi="b" value="${o.b}" ${mm}></label>${o.vide?'<button type="button" class="btn sm" data-dpx="v">Effacer les dates</button>':''}</div>`
     :o.mode==='d'?`<div class="dpf one${o.vide?' vd':''}"><label>Date<input type="date" data-nodp data-dpi="a" value="${o.a}" ${mm}></label>${o.vide?'<button type="button" class="btn sm" data-dpx="v">Effacer la date</button>':''}</div>`
     :`<div class="dpsum">${esc(dpSum())}</div>`;
   const T={d:'Choisir une date',r:'Choisir une période',w:'Choisir une semaine',m:'Choisir un mois'}[o.mode];
@@ -1296,7 +1296,7 @@ function dpInput(i){
   if(i.disabled||i.readOnly)return;
   let s=null,e=null;if(i.dataset.rng==='s'){s=i;e=dpMate(i,'e')}else if(i.dataset.rng==='e'){e=i;s=dpMate(i,'s')}
   if(s&&e){const ss=dpSelOf(s),se=dpSelOf(e);
-    dpOpen({mode:'r',a:s.value,b:e.value,min:s.min||e.min||'',max:e.max||s.max||'',anchor:i,title:i.dataset.dpt,apply:(a,b)=>{dpPut(s,ss,a);dpPut(e,se,b)}});
+    dpOpen({mode:'r',a:s.value,b:e.value,min:s.min||e.min||'',max:e.max||s.max||'',anchor:i,title:i.dataset.dpt,vide:s.dataset.opt!==undefined&&!!(s.value||e.value),apply:(a,b)=>{dpPut(s,ss,a);dpPut(e,se,b||'')}});
     if(i===e&&s.value&&!e.value){/* rien */}return}
   const sel=dpSelOf(i);
   dpOpen({mode:i.dataset.dpm==='w'?'w':'d',a:i.value,min:i.min||'',max:i.max||'',anchor:i,title:i.dataset.dpt,vide:i.dataset.opt!==undefined&&!!i.value,apply:a=>dpPut(i,sel,a)});
@@ -1541,12 +1541,14 @@ function hrConfirm(r,patch,conf){return new Promise(ok=>{
 })}
 
 /* ---------- absence imprévue : réattribution des activités ---------- */
-const REM={ag:null,d1:null,m1:'M',d2:null,m2:'A',mot:'',rows:[],sel:{},done:null,undo:null,txt:''};
+/* d2 vide = un seul jour ; p = 1 : le premier jour vient d'être touché dans le calendrier, le suivant touché sera le dernier ; man = les choix faits à la main ; m = mois du calendrier */
+const REM={ag:'',d1:'',m1:'M',d2:'',m2:'A',mot:'',keep:true,rows:[],sel:{},man:{},done:null,undo:null,txt:'',m:'',att:0,get p(){return this.att&&this.d1&&!this.d2?1:0}};
+const remFin=()=>REM.d2||REM.d1;
 const isBO=c=>info(c)?.fam==='Back-office & divers';
 const noRepl=c=>['Back-office & divers','Réunions','Formation & observation'].includes(info(c)?.fam);
-function remHalves(){const L=[];if(!REM.d1||!REM.d2)return L;
-  for(let s=REM.d1;s<=REM.d2;s=addD(s,1)){if(!isWork(s))continue;for(const dj of ['M','A']){
-    if(s===REM.d1&&REM.m1==='A'&&dj==='M')continue;if(s===REM.d2&&REM.m2==='M'&&dj==='A')continue;if(REM.ag&&eff(REM.ag,s,dj).cg)continue;L.push({s,dj})}}return L}
+function remHalves(){const L=[],z=remFin();if(!REM.d1||z>addD(REM.d1,370))return L;
+  for(let s=REM.d1;s<=z;s=addD(s,1)){if(!isWork(s))continue;for(const dj of ['M','A']){
+    if(s===REM.d1&&REM.m1==='A'&&dj==='M')continue;if(s===z&&REM.m2==='M'&&dj==='A')continue;if(REM.ag&&eff(REM.ag,s,dj).cg)continue;L.push({s,dj})}}return L}
 let HAB=null;/* combien de fois il l'a faite l'année de cette date */
 function habit(code,ag,s){const y=yOf(s||TODAY);if(!HAB)HAB={};if(!HAB[y]){const H=HAB[y]={};for(const e of entY(y)){if(e.abs)continue;(H[e.code]=H[e.code]||{})[e.ag]=(H[e.code][e.ag]||0)+1}}return HAB[y][code]?.[ag]||0}
 function remCands(s,dj,code,load,cnt={}){const L=[];
@@ -1556,92 +1558,145 @@ function remCands(s,dj,code,load,cnt={}){const L=[];
     L.push({a,e,st,h:habit(code,a.id,s),k:cnt[a.id]||0,tadW:!fits(code,e.lieu)})}
   const rk={libre:0,bo:1,pris:2,occ:3};
   return L.sort((x,y)=>rk[x.st]-rk[y.st]||x.tadW-y.tadW||(y.h>0)-(x.h>0)||x.k-y.k||y.h-x.h||x.a.nom.localeCompare(y.a.nom,'fr'))}
-function remBuild(){HAB=null;REM.rows=[];REM.sel={};const load={},cnt={};
-  if(!REM.ag||!REM.d1||!REM.d2||REM.d2<REM.d1)return;
+function remBuild(){HAB=null;REM.rows=[];REM.sel={};const load={},cnt={};if(!REM.ag||!REM.d1)return;
   for(const {s,dj} of remHalves()){const e=eff(REM.ag,s,dj);if(e.ab)continue;
-    e.x.forEach((x,i)=>{const id=`${s}|${dj}|${i}`,c=remCands(s,dj,x.code,load,cnt),best=c.find(z=>(z.st==='libre'||z.st==='bo')&&!z.tadW);
-      REM.rows.push({id,s,dj,x,lieu:e.lieu,cands:c});
-      if(best&&!noRepl(x.code)){REM.sel[id]=best.a.id;load[best.a.id+s+dj]=1;cnt[best.a.id]=(cnt[best.a.id]||0)+1}else REM.sel[id]=''})}}
-function remLabel(z){const t={libre:'libre',bo:'back-office (sera remplacé)',pris:'déjà un remplacement proposé',occ:'occupé·e : '+grpX(z.e.x).map(g=>g.code).join(', ')}[z.st];
-  return `${z.a.nom} — ${t} · ${z.e.lieu||z.a.lieu}${z.tadW?' ⚠ en TAD':''}${z.h?` · ★ ${z.h}× cette année`:''}`}
-function remRender(){const B=$('#remBody');
-  if(!REM.ag||!REM.d1||!REM.d2){B.innerHTML='<p class="muted rem2n">Choisis la personne et la période : ses activités prévues s’affichent ici, avec les collègues qui peuvent les reprendre.</p>';return remSum()}
-  if(REM.d2<REM.d1){B.innerHTML='<p class="muted">La date de fin est avant la date de début.</p>';return remSum()}
-  const H=remHalves();
-  if(!H.length){B.innerHTML='<p class="muted">Aucune demi-journée ouvrée sur cette période.</p>';return remSum()}
-  if(!REM.rows.length){B.innerHTML=`<div class="pzal ok">${svg('<path d="M20 6L9 17l-5-5"/>',16)} Aucune activité prévue pendant cette absence : il suffit d'enregistrer l'absence (${H.length} demi-journée${H.length>1?'s':''}).</div>`;return remSum()}
-  let h='<p class="muted rem2n">D’abord les personnes libres, puis celles en back-office, là où l’activité peut se faire. L’étoile (★) dit combien de fois la personne l’a faite cette année. Change librement chaque choix.</p>',k='';
-  for(const r of REM.rows){const kk=r.s+r.dj;if(kk!==k){if(k)h+='</div>';k=kk;h+=`<div class="remg"><h4>${esc(capF(fmt(r.s,{weekday:'long',day:'numeric',month:'long'})))} · ${r.dj==='M'?'matin':'après-midi'} <span class="muted">${esc(lieuN(r.lieu))}</span></h4>`}
-    const i=info(r.x.code);
-    h+=`<div class="remr"><span class="remc"><span class="chip" style="${bgs(r.x.code)}">${esc(r.x.code)}</span><span><b>${esc(i?.lib&&i.lib!==r.x.code?i.lib:r.x.code)}</b>${r.x.info?`<br><small class="muted">${esc(r.x.info)}</small>`:''}${noRepl(r.x.code)?'<br><small class="muted">réunion, formation ou back-office : pas proposé par défaut</small>':''}</span></span>
-     <label class="remsel"><span class="sr">Confier à</span><select data-remsel="${r.id}"><option value="">${noRepl(r.x.code)?'— Pas de remplacement':'— Ne pas réattribuer (à reprogrammer)'}</option>${r.cands.map(z=>`<option value="${esc(z.a.id)}" ${REM.sel[r.id]===z.a.id?'selected':''}>${esc(remLabel(z))}</option>`).join('')}</select></label></div>`}
-  B.innerHTML=h+'</div>';remSum()}
-function remSum(){const H=remHalves(),n=REM.rows.filter(r=>REM.sel[r.id]||!noRepl(r.x.code)).length,a=REM.rows.filter(r=>REM.sel[r.id]).length,ok=H.length&&REM.ag&&REM.d2>=REM.d1;
-  $('#remSum').innerHTML=REM.done?REM.done:ok?`<b>${H.length}</b> demi-journée(s) d'absence · <b>${a}</b> activité(s) confiée(s)${n-a?` · <b>${n-a}</b> à reprogrammer`:''}`:'';
-  $('#remGo').disabled=!!REM.done||!(ok&&REM.mot);$('#remGo').textContent=REM.done?'Appliqué':'Appliquer'}
+    e.x.forEach((x,i)=>{const id=`${s}|${dj}|${i}`,c=remCands(s,dj,x.code,load,cnt),ok=c.filter(z=>(z.st==='libre'||z.st==='bo')&&!z.tadW),m=REM.man[id+'|'+x.code],
+        v=m!==undefined&&(!m||c.some(z=>z.a.id===m))?m:noRepl(x.code)?'':ok[0]?.a.id||'';
+      REM.rows.push({id,s,dj,x,lieu:e.lieu,cands:c,top:noRepl(x.code)?[]:ok.slice(0,3).map(z=>z.a.id)});
+      REM.sel[id]=v;if(v){load[v+s+dj]=1;cnt[v]=(cnt[v]||0)+1}})}}
+/* où en est ce collègue à ce moment-là : [en clair, utilisable tel quel] */
+function remOu(r,z){const d=REM.rows.filter(o=>o!==r&&o.s===r.s&&o.dj===r.dj&&REM.sel[o.id]===z.a.id).map(o=>o.x.code),C=[...new Set(z.e.x.map(x=>x.code))];
+  return [d.length?'reprend déjà '+d.join(' + '):!C.length?'libre':C.every(isBO)?'laisse le back-office':'a déjà '+C.join(' + '),String(z.e.lieu).toUpperCase()==='TAD'?'en télétravail':z.tadW?'à la CDM':''].filter(Boolean).join(' · ')}
+/* la période en toutes lettres, avec le moment du premier et du dernier jour */
+function remQuand(){const z=remFin();if(z===REM.d1)return dqQuand({d1:z,d2:z,dj:REM.m1===REM.m2?REM.m1:'J'});
+  const o={weekday:'long',day:'numeric'},l={...o,month:'long',year:'numeric'},c=REM.d1.slice(0,7)===z.slice(0,7)?o:yOf(REM.d1)===yOf(z)?{...o,month:'long'}:l;
+  return `Du ${jUn(fmt(REM.d1,c))}${REM.m1==='A'?' après-midi':''} au ${jUn(fmt(z,l))}${REM.m2==='M'?', à midi':''}`}
+/* raccourcis : aujourd'hui, le prochain jour ouvré, le reste de la semaine (ou la semaine prochaine) */
+function remRac(){const L=[],on=isWork(TODAY),n=workFrom(addD(TODAY,1),1)[0],d=on?TODAY:n;if(on)L.push(['Aujourd’hui',TODAY,'']);
+  if(n)L.push([n===addD(TODAY,1)?'Demain':capF(fmt(n,{weekday:'long',day:'numeric'})),n,'']);
+  if(d){const v=[4,3,2,1,0].map(i=>addD(monday(d),i)).find(isWork);if(v>d)L.push([monday(d)===monday(TODAY)?'Jusqu’à '+fmt(v,{weekday:'long'}):'La semaine prochaine',d,v])}return L}
+/* redessine un bloc sans perdre l'endroit où l'on est au clavier */
+function remPut(sel,h){const b=$(sel);if(!b||b._h===h)return;const f=b.contains(document.activeElement)?document.activeElement:null,q=f&&['rx','dqc','dqnav'].find(k=>f.dataset[k]!==undefined),v=q&&f.dataset[q];b.innerHTML=h;b._h=h;
+  if(q)(b.querySelector(`[data-${q}="${CSS.escape(v)}"]:not(:disabled)`)||$('#remCal [tabindex="0"]'))?.focus({preventScroll:true})}
+const remB=(k,on,h,c='')=>`<button type="button" class="${c}" data-rx="${esc(k)}" aria-pressed="${!!on}">${h}</button>`;
+function remDraw(){if(!$('#remBody'))return;const a=AG[REM.ag],z=remFin(),d1=REM.d1,bad=!d1||z<d1,un=z===d1,H=bad?[]:remHalves();
+  /* 1. les collègues : ceux de l'équipe à ces dates, avec ce qui est déjà noté */
+  const L=bad?agVenir():agents(false,d1,z);if(a&&!L.includes(a))L.push(a);
+  remPut('#remAgs',L.map(o=>{const V=H.map(({s,dj})=>eff(o.id,s,dj)),e=V.length&&V.every(v=>v.ab||v.pI)?V[0]:null,t=e?e.pI?pIl(e):e.x[0]?.code:'';return remB('ag:'+o.id,o.id===REM.ag,`${av(o.id,'s')}<span><b>${esc(o.nom)}</b>${t?`<small>${esc(t)}</small>`:''}</span>`)}).join(''));
+  /* 2. les dates */
+  remPut('#remQk',remRac().map(([t,x,y])=>remB(`q:${x}:${y}`,x===d1&&(y||x)===z&&REM.m1==='M'&&REM.m2==='A',esc(t),'btn sm')).join(''));document.querySelector('.rxe').hidden=!d1;
+  $('#remD1').value=d1;$('#remD2').value=REM.d2;document.querySelectorAll('.rem2 .dtex').forEach(b=>b.hidden=!(b.dataset.rx==='x:2'?REM.d2:d1));
+  $('#remP').textContent=!d1?'touche le jour dans le calendrier':REM.p?'touche le dernier jour, ou garde ce seul jour':'';
+  if(!REM.m)REM.m=(d1||TODAY).slice(0,7);
+  remPut('#remCal',dqCal(a,{d1,d2:z,dj:'J',type:'conge'},bad,{F:REM,tout:REM.tout,trou:d=>!a||d<TODAY?[]:['M','A'].flatMap(dj=>{const v=eff(a.id,d,dj);return v.ab||v.pI?[]:v.x.filter(x=>!noRepl(x.code)).map(x=>`${djT(dj)} : ${x.code}`)})}));
+  const jr=s=>jUn(fmt(s,{weekday:'long',day:'numeric'}));
+  remPut('#remMo',un||bad?`<div class="dqm"><span>Moment</span><div class="aseg" role="group" aria-label="Moment">${[['J','Journée entière'],['M','Matin'],['A','Après-midi']].map(([k,t])=>remB('j:'+k,k===(REM.m1===REM.m2?REM.m1:'J'),t)).join('')}</div></div>`
+    :`<div class="dqm"><span>Premier jour, ${esc(jr(d1))}</span><div class="aseg" role="group" aria-label="Premier jour">${remB('1:M',REM.m1==='M','Dès le matin')}${remB('1:A',REM.m1==='A','Dès l’après-midi')}</div></div>
+     <div class="dqm"><span>Dernier jour, ${esc(jr(z))}</span><div class="aseg" role="group" aria-label="Dernier jour">${remB('2:M',REM.m2==='M','Jusqu’à midi')}${remB('2:A',REM.m2==='A','Toute la journée')}</div></div>`);
+  /* 3. le motif */
+  remPut('#remMots',remAbs().map(x=>remB('o:'+x.nom,x.nom===REM.mot,`<i style="${bgs(x.nom)}"></i>${esc(x.nom)}`,'btn')).join(''));
+  remRender()}
+const remAbs=()=>(cfg.absences||[]).filter(a=>!isInact(a.nom));
+function remVide(t,s){return `<div class="rxv">${svg(IC.swap,26)}<p><b>${t}</b><span>${s}</span></p></div>`}
+/* 4. ce que la personne devait faire, et qui peut le reprendre */
+function remRender(){if(REM.done)return remPut('#remBody',REM.done);const a=AG[REM.ag],z=remFin(),d1=REM.d1;
+  if(!a||!d1)return remPut('#remBody',remVide(a?'Choisis maintenant les jours':d1?'Choisis maintenant la personne':'Choisis la personne et les jours','Ses activités prévues s’affichent ici, avec les collègues qui peuvent les reprendre.'));
+  if(z<d1)return remPut('#remBody',remVide('Dates à corriger','La date de fin est avant la date de début.'));
+  const H=remHalves();if(!H.length)return remPut('#remBody',remVide('Rien à encoder',[d1,z].some(s=>cgAg(a,s,'M')||cgAg(a,s,'A'))?'Son opérateur lui donne déjà congé à ce moment-là.':'Aucun jour ouvré dans cette période (week-end ou jour férié).'));
+  const R=REM.rows,n=R.filter(r=>REM.sel[r.id]).length,rp=R.filter(r=>!REM.sel[r.id]&&!noRepl(r.x.code)).length,W=[];
+  /* ce qui est déjà noté et que l'absence va remplacer */
+  const dj=new Map();for(const h of H){const e=eff(a.id,h.s,h.dj),k=e.hp?'hors de l’équipe':e.ab||e.pI?e.x[0]?.code||pIl(e):'';if(k&&k!==REM.mot){if(!dj.has(k))dj.set(k,[]);dj.get(k).push(h)}}
+  for(const [k,L] of dj){const J=[...new Set(L.map(h=>h.s))],q=J.slice(0,3).map(s=>{const M=L.filter(h=>h.s===s);return fmt(s,{weekday:'short',day:'numeric',month:'short'})+(M.length>1?'':' '+djT(M[0].dj))});W.push(`Déjà noté : ${k} (${q.join(', ')}${J.length>3?` et ${plur(J.length-3,'autre jour','autres jours')}`:''}). « ${REM.mot} » prendra la place.`)}
+  const so=REM.mot===DT.conge.v()?[...new Set(H.map(h=>yOf(h.s)))].map(y=>{const x=cgSolde(a,y),v=H.filter(h=>yOf(h.s)===y&&eff(a.id,h.s,h.dj).x[0]?.code!==REM.mot).length/2;return x.q?`<p class="dqsd"><span>Congés ${y} : </span><b>${nf(x.rest)} → <span class="${x.rest-v<0?'neg':''}">${nf(x.rest-v)}</span> j</b></p>`:''}).join(''):'';
+  let h=`<div class="rxh">${av(a.id)}<p><b>${esc(a.nom)} · ${esc(REM.mot)}</b><span>${esc(remQuand())}</span></p><strong>${H.length===1?'½':nf(H.length/2)}<small>${H.length<4?'jour':'jours'}</small></strong></div>${so}${W.length?`<div class="dqr"><b>À savoir</b>${W.map(x=>`<span>• ${esc(x)}</span>`).join('')}</div>`:''}`,k='';
+  if(!R.length)h+=`<p class="rxo">${svg(IC.check,16)} Aucune activité prévue à ce moment-là : il suffit d’enregistrer l’absence.</p>`;
+  for(const r of R){const kk=r.s+r.dj;if(kk!==k){k=kk;h+=`<h4 class="rxj">${esc(capF(jUn(fmt(r.s,{weekday:'long',day:'numeric',month:'long'}))))}, ${djT(r.dj)}<span>${lieuIco(r.lieu)}${esc(lieuN(r.lieu))}</span></h4>`}
+    const i=info(r.x.code),no=noRepl(r.x.code),v=REM.sel[r.id],C=new Map(r.cands.map(z=>[z.a.id,z])),T=v&&!r.top.includes(v)?[...r.top.slice(0,2),v]:r.top,t=hOf(r.x,r.dj),
+      bt=id=>{const z=C.get(id);return remB(`p:${r.id}:${id}`,v===id,`${av(id,'s')}<span><b>${esc(z.a.nom)}</b><small>${esc(remOu(r,z))}${z.h?` · ${z.h}\u00a0×\u00a0en\u00a0${yOf(r.s)}`:''}</small></span>`)},
+      G=[['Disponibles',z=>(z.st==='libre'||z.st==='bo')&&!z.tadW],['Pas au bon endroit',z=>(z.st==='libre'||z.st==='bo')&&z.tadW],['Déjà occupés',z=>z.st==='pris'||z.st==='occ']].map(([g,f])=>[g,r.cands.filter(z=>f(z)&&!T.includes(z.a.id))]).filter(x=>x[1].length);
+    h+=`<div class="rxr"><div class="rxa"><span class="chip" style="${bgs(r.x.code)}">${esc(r.x.code)}</span><b>${esc(i?.lib||r.x.code)}</b><small>${esc([t?hTxt(t):'',r.x.info].filter(Boolean).join(' · '))}</small></div>
+     <div class="rxp" role="group" aria-label="${esc('Qui reprend '+r.x.code+' ?')}">${T.map(bt).join('')}${remB(`p:${r.id}:`,!v,no?'<span><b>Pas de remplacement</b><small>pas nécessaire ici</small></span>':`<span><b>Personne</b><small>${T.length?'à reprogrammer':'personne de libre : à reprogrammer'}</small></span>`,'no')}
+     ${G.length?`<select data-remsel="${esc(r.id)}" aria-label="${esc('Un autre collègue pour '+r.x.code)}"><option value="">${T.length?'Autre collègue…':'Confier à…'}</option>${G.map(([g,Z])=>`<optgroup label="${g}">${Z.map(z=>`<option value="${esc(z.a.id)}">${esc(z.a.nom)} (${esc(remOu(r,z))}${z.h?`, ${z.h}\u00a0×\u00a0en\u00a0${yOf(r.s)}`:''})</option>`).join('')}</optgroup>`).join('')}</select>`:''}</div></div>`}
+  h+=`${R.length?`<label class="rxk"><input type="checkbox" id="remKeep" ${REM.keep?'checked':''}> Noter les activités prévues dans l’info de l’absence</label>`:''}<div class="rxf"><button type="button" class="btn pri" id="remGo">${svg(IC.check,17)} Enregistrer l’absence${n?` et ${plur(n,'remplacement','remplacements')}`:''}</button>${rp?`<span class="rxs">${plur(rp,'activité','activités')} à reprogrammer</span>`:''}</div>`;
+  remPut('#remBody',h)}
 function remOpen(ag){if(!canW)return;
   const d=route==='aujourdhui'||route==='accueil'?ui.day:route==='majournee'?(ui.mj||defDay()):defDay();
   REM.pend={ag:ag&&AG[ag]?ag:(route!=='remplacements'&&ui.q.length===1?ui.q[0]:''),d};
   if(route==='remplacements')remInit();else location.hash='remplacements'}
-function remInit(fresh){if(!$('#remAg'))return;
+const remNeuf=(ag='',d='',dj)=>Object.assign(REM,{ag,d1:d,d2:'',m1:dj||'M',m2:dj||'A',mot:'',man:{},done:null,undo:null,tout:false,att:0,m:d.slice(0,7),init:true});
+function remInit(fresh){if(!$('#remBody'))return;
   const P=REM.pend;REM.pend=null;
-  if(P||!REM.init||fresh&&REM.done){const d=P?.d||defDay();REM.done=null;REM.undo=null;REM.ag=P?.ag||'';REM.d1=REM.d2=d;REM.m1=P?.dj||'M';REM.m2=P?.dj||'A';REM.mot='';REM.init=true}
-  const abs=(cfg.absences||[]).filter(a=>!isInact(a.nom));if(!abs.some(a=>a.nom===REM.mot))REM.mot=abs.find(a=>/maladie/i.test(a.nom))?.nom||abs[0]?.nom||'';
-  $('#remAg').innerHTML='<option value="">Choisir…</option>'+agSur(yOf(REM.d1),yNow(),yNow()+1).map(a=>`<option value="${esc(a.id)}">${esc(a.nom)}</option>`).join('');$('#remAg').value=REM.ag;
-  $('#remMot').innerHTML=abs.map(a=>`<option>${esc(a.nom)}</option>`).join('');$('#remMot').value=REM.mot;
-  ['remD1','remD2'].forEach(i=>{$('#'+i).min=calMin();$('#'+i).max=calMax()});
-  $('#remD1').value=REM.d1;$('#remD2').value=REM.d2;$('#remM1').value=REM.m1;$('#remM2').value=REM.m2;
-  const keep=REM.done;remBuild();remRender();if(keep){REM.done=keep;remSum()}}
+  if(P||!REM.init||fresh&&REM.done)remNeuf(P?.ag,P?.d,P?.dj);
+  const abs=remAbs();if(!abs.some(a=>a.nom===REM.mot))REM.mot=abs.find(a=>/maladie/i.test(a.nom))?.nom||abs[0]?.nom||'';if(REM.ag&&!AG[REM.ag])REM.ag='';
+  remBuild();remDraw()}
 V.remplacements=()=>`${demRemBlock()}<div class="rem2">
-<section class="crd"><h3 id="remT">1. Qui est indisponible ?</h3>
- <label>Agent<select id="remAg"></select></label>
- <div class="rem2d"><label>Du<input type="date" id="remD1" data-rng="s"></label><label>Moment<select id="remM1"><option value="M">matin</option><option value="A">après-midi</option></select></label>
- <label>Au<input type="date" id="remD2" data-rng="e"></label><label>Moment<select id="remM2"><option value="M">matin</option><option value="A" selected>après-midi</option></select></label></div>
- <label>Motif<select id="remMot"></select></label>
- <label class="icc"><input type="checkbox" id="remKeep" checked> Noter les activités prévues dans l’info de l’absence</label></section>
-<section class="crd"><h3>2. Qui reprend ?</h3>
-<div id="remBody"></div>
-<div class="rem2f"><button type="button" class="btn pri" id="remGo">Appliquer</button><div id="remSum" class="icprev"></div></div></section></div>`;
+ <section class="crd rx1"><div class="dqst"><i>1</i><h3 id="remT">Qui est absent ?</h3></div><div id="remAgs" class="rxg" role="group" aria-labelledby="remT"></div></section>
+ <section class="crd rx2"><div class="dqst"><i>2</i><h3>Quand ?</h3><button type="button" class="lnk rxe" data-rx="x:1" hidden>${svg(IC.x,14)} Effacer les dates</button><span id="remP"></span></div>
+  <div id="remQk" class="rxq"></div>
+  <div class="rxd"><div class="dtef"><label>Du<input type="date" id="remD1" data-rng="s" data-opt min="${calMin()}" max="${calMax()}"></label><button type="button" class="dtex" data-rx="x:1" aria-label="Effacer les dates">Effacer</button></div>
+   <div class="dtef"><label>Au<input type="date" id="remD2" data-rng="e" data-opt min="${calMin()}" max="${calMax()}"></label><button type="button" class="dtex" data-rx="x:2" aria-label="Effacer la date « Au »">Effacer</button></div></div>
+  <div id="remCal"></div><div id="remMo" class="rxm"></div>
+  <div class="dqst"><i>3</i><h3 id="remM">Motif</h3></div><div id="remMots" class="rxq" role="group" aria-labelledby="remM"></div></section>
+ <section class="crd rx3"><div class="dqst"><i>4</i><h3>Qui reprend ses activités ?</h3></div><div id="remBody"></div></section></div>`;
 V.remplacements.ctl=()=>'';
+/* un nouveau choix : les remplaçants proposés suivent, ceux choisis à la main restent */
+function remMaj(x){REM.done=null;REM.undo=null;Object.assign(REM,{att:0},x);if(REM.d2&&REM.d2===REM.d1)REM.d2='';if(!REM.d1){REM.d2='';REM.m1='M';REM.m2='A'}
+  if(remFin()===REM.d1&&REM.m1==='A'&&REM.m2==='M'){REM.m1='M';REM.m2='A'}
+  if(REM.d1&&x.d1)REM.m=REM.d1.slice(0,7);remBuild();remDraw()}
+/* un jour touché dans le calendrier : premier jour, puis dernier jour ; le même jour une seconde fois l'efface */
+function remPrend(s){if(REM.p&&s>REM.d1)return remMaj({d2:s,m2:'A'});if(!REM.d2&&s===REM.d1)return remMaj({d1:''});remMaj({d1:s,d2:'',att:1,...(REM.d2||!REM.d1?{m1:'M',m2:'A'}:{})})}
 async function remApply(){const H=remHalves();if(!H.length||!REM.ag)return;
   const W=new Map(),undo=[];
   const get=(ag,s,dj)=>{const k=ag+'|'+s+'|'+dj;if(!W.has(k)){const c=getCell(ag,s,dj);W.set(k,{ag,s,dj,bo:false,prev:c?{l:c.l||'',a:c.a||[],x:c.x?1:0}:null,c:c?{l:c.l||'',a:(c.a||[]).filter(x=>x?.[0]).map(cpA),x:c.x?1:0}:{l:'',a:[],x:0}})}return W.get(k)};
-  const nom=AG[REM.ag].nom,rec=[];
+  const nom=AG[REM.ag].nom,rec=[],DON={};
   for(const r of REM.rows){const to=REM.sel[r.id];const when=`${fmt(r.s,{weekday:'short',day:'numeric',month:'short'})} ${r.dj==='M'?'matin':'après-midi'}`;
     if(!to){rec.push(`- ${when} : ${r.x.code}${r.x.info?' ('+r.x.info+')':''} → ${noRepl(r.x.code)?'pas de remplacement':'à reprogrammer'}`);continue}
-    const w=get(to,r.s,r.dj),e=eff(to,r.s,r.dj);
+    const w=get(to,r.s,r.dj),e=eff(to,r.s,r.dj);(DON[to]=DON[to]||[]).push(r);
     if(!w.bo&&e.x.length&&e.x.every(x=>isBO(x.code))){w.c.a=w.c.a.filter(x=>!isBO(x[0]));w.bo=true}
     w.c.a.push(mkA(r.x.code,(r.x.info?r.x.info+' · ':'')+'remplace '+nom,r.x.h));
     rec.push(`- ${when} : ${r.x.code}${r.x.info?' ('+r.x.info+')':''} → ${AG[to].nom}`)}
   for(const {s,dj} of H){const e=eff(REM.ag,s,dj),w=get(REM.ag,s,dj);
     const planned=e.ab?'':grpX(e.x).map(g=>g.code+(g.n>1?' ×'+g.n:'')).join(', ');
-    w.c.a=[[REM.mot,$('#remKeep').checked&&planned?'Prévu : '+planned:'']];w.c.l=''}
+    w.c.a=[[REM.mot,REM.keep&&planned?'Prévu : '+planned:'']];w.c.l=''}
   const groups=new Map();
   for(const w of W.values()){const ym=w.s.slice(0,7),id=docId(w.ag,ym),k=w.s.slice(8)+w.dj;if(!groups.has(id))groups.set(id,{ag:w.ag,ym,p:{}});groups.get(id).p[k]=w.c;undo.push({ag:w.ag,ym,k,prev:w.prev})}
   const b=$('#remGo');b.disabled=true;b.textContent='Enregistrement…';
   try{for(const g of groups.values())await saveCells(g.ag,g.ym,g.p);
     PZ.undo.push(undo);$('#pzUndo')&&($('#pzUndo').disabled=false);REM.undo=undo;
-    const per=REM.d1===REM.d2?`le ${fmt(REM.d1,{weekday:'long',day:'numeric',month:'long'})}${REM.m1===REM.m2?(REM.m1==='M'?' (matin)':' (après-midi)'):''}`:`du ${fmt(REM.d1,{weekday:'long',day:'numeric',month:'long'})}${REM.m1==='A'?' après-midi':''} au ${fmt(REM.d2,{weekday:'long',day:'numeric',month:'long'})}${REM.m2==='M'?' matin':''}`;
-    REM.txt=`Absence de ${nom} (${REM.mot}) ${per}.`+(rec.length?`\nActivités prévues :\n${rec.join('\n')}`:'\nAucune activité n\'était prévue.');
-    REM.done=`<b style="color:var(--ink)">Enregistré.</b> <button type="button" class="btn sm" id="remCopy">Copier le récapitulatif</button> <button type="button" class="btn sm" id="remUndo">Annuler</button>`;
-    $('#remBody').innerHTML=`<pre class="remtxt">${esc(REM.txt)}</pre><p class="muted" style="font-size:13px">Colle ce récapitulatif dans un e-mail ou Teams pour prévenir les collègues concernés. Les activités confiées portent la mention « remplace ${esc(nom)} » dans leur info.</p>`;
-  }catch{REM.done=null;flash('Une partie n\'a pas pu être enregistrée. Réessaie.',true)}
-  remSum()}
+    const per=remQuand();REM.txt=`Absence de ${nom} (${REM.mot}) : ${per.charAt(0).toLowerCase()+per.slice(1)}.`+(rec.length?`\nActivités prévues :\n${rec.join('\n')}`:'\nAucune activité n’était prévue.');
+    /* un message par collègue qui reprend quelque chose */
+    REM.msg=Object.fromEntries(Object.entries(DON).map(([id,L])=>{const q=r=>`${jUn(fmt(r.s,{weekday:'long',day:'numeric',month:'long'}))}, ${djT(r.dj)}`,n=r=>covWord('code:'+r.x.code)+(r.x.info?` (${r.x.info})`:'');
+      return [id,{fait:`${AG[id].nom} reprend ${L.map(r=>r.x.code).join(', ')}.`,corps:L.length<2?`${n(L[0])} le ${q(L[0])}, c’est pour toi (à la place de ${pren(AG[REM.ag])}). Merci !`:`tu reprends ces activités à la place de ${pren(AG[REM.ag])} :\n${L.map(r=>`• ${capF(q(r))} : ${n(r)}`).join('\n')}\n\nMerci !`,ou:L.map(r=>`${r.x.code} ${fmt(r.s,{weekday:'short',day:'numeric',month:'short'})} ${djT(r.dj)}`).join(', ')}]}));
+    REM.done=`<div class="rxh ok" role="status">${svg(IC.check,22)}<p><b>C’est enregistré</b><span>${esc(nom)} · ${esc(REM.mot)} · ${esc(per)}</span></p></div>
+     ${Object.keys(DON).length?`<h4 class="rxj">Prévenir les collègues qui reprennent une activité</h4><ul class="rxl">${Object.entries(REM.msg).map(([id,m])=>`<li>${av(id,'s')}<span><b>${esc(AG[id].nom)}</b><small>${esc(m.ou)}</small></span><button type="button" class="btn sm" data-rx="m:${esc(id)}">Prévenir</button></li>`).join('')}</ul>`:''}
+     <h4 class="rxj">Récapitulatif</h4><pre class="remtxt">${esc(REM.txt)}</pre>
+     <div class="rxf"><button type="button" class="btn pri" id="remNew">Encoder une autre absence</button><button type="button" class="btn" id="remCopy">${svg(IC.copy,16)} Copier le récapitulatif</button><button type="button" class="btn" id="remUndo">${svg(IC.undo,16)} Tout annuler</button></div>`;
+  }catch{REM.done=null;flash('Une partie n’a pas pu être enregistrée. Réessaie.',true);b.disabled=false}
+  $('#remBody')._h='';remBuild();remDraw();if(REM.done)$('#remBody').scrollIntoView({block:'nearest'})}
 document.addEventListener('click',async e=>{
   const o=e.target.closest('[data-rem]');if(o){e.preventDefault();remOpen(o.dataset.rem);return}
   if(!e.target.closest('.rem2'))return;
-  if(e.target.id==='remGo')return remApply();
-  if(e.target.id==='remCopy'){navigator.clipboard.writeText(REM.txt).then(()=>flash('Récapitulatif copié.'),()=>flash('Copie refusée par le navigateur.',true));return}
-  if(e.target.id==='remUndo'&&REM.undo){const u=REM.undo,groups=new Map();for(const {ag,ym,k,prev} of u){const id=docId(ag,ym);if(!groups.has(id))groups.set(id,{ag,ym,p:{}});groups.get(id).p[k]=prev}
-    try{for(const g of groups.values())await saveCells(g.ag,g.ym,g.p);REM.undo=null;PZ.undo=PZ.undo.filter(x=>x!==u);REM.done='<b style="color:var(--ink)">Annulé : le planning est revenu comme avant.</b>';remSum()}catch{}}
-});
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='remGo')return remApply();
+  if(t.id==='remNew'){remNeuf();return remInit()}
+  if(t.id==='remCopy'){navigator.clipboard.writeText(REM.txt).then(()=>flash('Récapitulatif copié.'),()=>flash('Copie refusée par le navigateur.',true));return}
+  if(t.id==='remUndo'&&REM.undo){const u=REM.undo,groups=new Map();t.disabled=true;for(const {ag,ym,k,prev} of u){const id=docId(ag,ym);if(!groups.has(id))groups.set(id,{ag,ym,p:{}});groups.get(id).p[k]=prev}
+    try{for(const g of groups.values())await saveCells(g.ag,g.ym,g.p);PZ.undo=PZ.undo.filter(x=>x!==u);remMaj({});flash('Annulé : le planning est revenu comme avant.')}catch{t.disabled=false}return}
+  if(t.dataset.rx===undefined)return;const [k,...v]=t.dataset.rx.split(':'),x=v.join(':');
+  if(k==='tout'){REM.tout=true;return remDraw()}
+  if(k==='m'){const m=REM.msg?.[x];return m&&msgOpen(x,m.fait,m.corps,m.corps.startsWith('tu ')?'':'petit changement : ')}
+  if(k==='p'){const r=REM.rows.find(r=>r.id===v[0]);if(r){REM.man[r.id+'|'+r.x.code]=REM.sel[r.id]=v.slice(1).join(':');remRender()}return}
+  if(k==='ag')return remMaj({ag:x===REM.ag?'':x,man:{}});
+  if(k==='q')return remMaj({d1:v[0],d2:v[1],m1:'M',m2:'A'});
+  if(k==='x')return remMaj(x==='2'?{d2:'',m2:'A'}:{d1:''});
+  if(k==='j')return remMaj({m1:x==='J'?'M':x,m2:x==='J'?'A':x});
+  if(k==='1'||k==='2')return remMaj({['m'+k]:x});
+  if(k==='o')return remMaj({mot:x})});
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest?.('.rem2'))return;
-  if(t.dataset.remsel!==undefined){REM.sel[t.dataset.remsel]=t.value;return remSum()}
-  if(t.id==='remKeep')return;
-  REM.done=null;REM.undo=null;
-  REM.ag=$('#remAg').value;REM.d1=$('#remD1').value;REM.d2=$('#remD2').value;REM.m1=$('#remM1').value;REM.m2=$('#remM2').value;REM.mot=$('#remMot').value;
-  if(t.id==='remD1'&&REM.d2<REM.d1){REM.d2=REM.d1;$('#remD2').value=REM.d1}
-  remBuild();remRender()});
+  if(t.dataset.remsel!==undefined){const r=REM.rows.find(r=>r.id===t.dataset.remsel);if(r&&t.value){REM.man[r.id+'|'+r.x.code]=REM.sel[r.id]=t.value;remRender();document.querySelector(`[data-rx="${CSS.escape(`p:${r.id}:${REM.sel[r.id]}`)}"]`)?.focus({preventScroll:true})}return}
+  if(t.id==='remKeep'){REM.keep=t.checked;return}
+  if(t.id==='remD1')return remMaj({d1:t.value,...(REM.d2&&REM.d2<t.value?{d2:''}:{})});
+  if(t.id==='remD2')return remMaj(REM.d1?{d2:t.value,...(REM.d2?{}:{m2:'A'})}:{d1:t.value})});
 
 /* ---------- planification assistée ---------- */
 const PL={bs:null,dirty:false,props:null,undo:null,msg:''};
@@ -3384,20 +3439,22 @@ function dqTrou(a,T,s,dj){if(T.k==='ech')return [];const v=eff(a.id,s,dj);if(T.k
   if(v.ab||!v.x.length)return [];const K=covKeys().filter(k=>covNeed(k,s,dj)&&v.x.some(x=>{try{return covMatchK(k)(x.code)}catch{return false}}));if(!K.length)return [];
   const n=covCount(s,dj);return K.filter(k=>n[k]-1<covNeed(k,s,dj)).map(k=>`${covLab(k)} : ${n[k]-1}\u00a0sur\u00a0${covNeed(k,s,dj)}`)}
 const dqVis=()=>innerWidth>820?2:1;
-function dqCal(a,r,bad){const F=dqF(),T=DT[r.type],n=dqVis(),P=DEM.filter(x=>x.agent===a.id&&x.statut==='attente'&&x.type!=='echange'),V0=new Set();let trou=false,demi=false,foc='';
+/* O = pour un autre écran (Remplacements) : { F : mois affiché, trou(d) : ce qu'il faut signaler ce jour-là } */
+function dqCal(a,r,bad,O){const F=O?O.F:dqF(),T=DT[r.type],n=O?1:dqVis(),P=O?[]:DEM.filter(x=>x.agent===a.id&&x.statut==='attente'&&x.type!=='echange'),V0=new Set();let plus=false,trou=false,demi=false,foc='';
   const vis=Array.from({length:n},(_,i)=>dqYm(F.m,i)),dans=s=>vis.includes(s.slice(0,7)),t0=r.d1&&dans(r.d1)?r.d1:'';
   const jour=d=>{const f=FER[d];if(f){V0.add('fer');return `<span class="dqd fer${!bad&&r.d1<=d&&d<=r.d2?' in':''}" title="${esc(f)}"><b>${+d.slice(8)}</b><small>Férié</small></span>`}
-    const E=['M','A'].map(dj=>dqEt(a,d,dj,P)),[m,p]=E,un=m[0]===p[0]&&m[1]===p[1],x=un?m:['',''];if(!un)demi=true;E.forEach(e=>{e[0]&&V0.add(e[0]);if(e[0]==='abs'&&e[1]==='Formation')V0.add('form')});
-    const k=d>=TODAY?[...new Set(['M','A'].filter(dj=>r.dj==='J'||r.dj===dj).flatMap(dj=>dqTrou(a,T,d,dj)))]:[];if(k.length)trou=true;
+    const E=['M','A'].map(dj=>a?dqEt(a,d,dj,P):['','']),[m,p]=E,un=m[0]===p[0]&&m[1]===p[1],x=un?m:['',''];if(!un)demi=true;E.forEach(e=>{e[0]&&V0.add(e[0]);if(e[0]==='abs'&&e[1]==='Formation')V0.add('form')});
+    const k=O?O.trou(d):d>=TODAY?[...new Set(['M','A'].filter(dj=>r.dj==='J'||r.dj===dj).flatMap(dj=>dqTrou(a,T,d,dj)))]:[];if(k.length)trou=true;
     const on=!bad&&r.d1<=d&&d<=r.d2,et=un?dqDit(m[1]):E.map((e,i)=>e[1]?`${dqDit(e[1])} ${i?'l’après-midi':'le matin'}`:'').filter(Boolean).join(', '),tit=[et,k.join(' · ')].filter(Boolean).join(' · ');
     if(!foc&&(t0?d===t0:d>=TODAY))foc=d;
     return `<button type="button" class="dqd${x[0]?' e-'+x[0]:''}${!un&&m[0]&&p[0]?' dqdd':''}${on?' on':''}${on&&d===r.d1?' d1':''}${on&&d===r.d2?' d2':''}${d<TODAY?' pa':''}${d===TODAY?' auj':''}" data-dqc="${d}" aria-pressed="${on}" tabindex="${foc===d?0:-1}" aria-label="${esc(jUn(fmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+(tit?' : '+tit:''))}"${tit?` title="${esc(capF(tit))}"`:''}><b>${+d.slice(8)}${k.length?'<i class="tr"></i>':''}</b>${un?`<small>${dqLb(x[1])}</small>`:`<span class="dqhf">${E.map((e,i)=>`<small class="${e[0]?'e-'+e[0]:''}${e[0]&&E[1-i][0]?' deux':''}">${dqLb(e[1])}</small>`).join('')}</span>`}</button>`};
-  const mois=vis.map(m=>{let h='',s0=monday(m+'-01');if(n===1&&m===TODAY.slice(0,7)&&!(r.d1&&r.d1<monday(TODAY)))s0=monday(TODAY);/* téléphone : pas les semaines déjà passées */
+  const mois=vis.map(m=>{let h='',s0=monday(m+'-01');/* téléphone : pas les semaines déjà passées ; Remplacements : la semaine passée reste visible, les autres sur demande */
+    if(n===1&&m===TODAY.slice(0,7)&&!O?.tout){const w=addD(monday(TODAY),O?-7:0);if(w>s0&&!(r.d1&&r.d1<w)){s0=w;plus=!!O}}
     for(let s=s0;s.slice(0,7)<=m;s=addD(s,7)){const W=[0,1,2,3,4].map(i=>addD(s,i));if(W.some(d=>d.startsWith(m)))h+=W.map(d=>d.startsWith(m)?jour(d):'<span></span>').join('')}
     return `<div class="dqmo"><h4>${esc(capF(fmt(m+'-01',{month:'long',year:'numeric'})))}</h4><div class="dqgr"><span>lun.</span><span>mar.</span><span>mer.</span><span>jeu.</span><span>ven.</span>${h}</div></div>`}).join('');
   const nav=(v,l,i,off)=>`<button type="button" class="btn dqnv ${v<0?'p':'s'}" data-dqnav="${v}" aria-label="${l}" ${off?'disabled':''}>${svg(i,18)}</button>`,lg=(k,c,x)=>V0.has(k)?`<span><i class="${c}"></i>${x}</span>`:'';
-  return `<div class="dqcal">${nav(-1,'Mois précédent',IC.left,F.m<=calMin().slice(0,7))}${nav(1,'Mois suivant',IC.right,vis[n-1]>=calMax().slice(0,7))}${mois}</div>
-   <div class="dqlg">${lg('tad','e-tad','Télétravail')}${lg('ina','e-ina','Inactivité')}${lg('abs','e-abs',V0.has('form')?'Absence ou formation':'Absence')}${lg('att','e-att','Demande en attente')}${demi?'<span><i class="dqmi"></i>À gauche le matin, à droite l’après-midi</span>':''}${trou?`<span><i class="tr"></i>${T.k==='tad'?'Activité à faire à la CDM ce jour-là':'Sans toi, un besoin n’est plus couvert'}</span>`:''}</div>`}
+  return `<div class="dqcal">${nav(-1,'Mois précédent',IC.left,F.m<=calMin().slice(0,7))}${nav(1,'Mois suivant',IC.right,vis[n-1]>=calMax().slice(0,7))}${mois}</div>${plus?'<button type="button" class="lnk rxt" data-rx="tout">Voir tout le mois</button>':''}
+   <div class="dqlg">${lg('tad','e-tad','Télétravail')}${lg('ina','e-ina','Inactivité')}${lg('abs','e-abs',V0.has('form')?'Absence ou formation':'Absence')}${lg('att','e-att','Demande en attente')}${demi?'<span><i class="dqmi"></i>À gauche le matin, à droite l’après-midi</span>':''}${trou?`<span><i class="tr"></i>${O?'Activité à confier à un collègue':T.k==='tad'?'Activité à faire à la CDM ce jour-là':'Sans toi, un besoin n’est plus couvert'}</span>`:''}</div>`}
 /* résumé de la demande, redessiné à chaque choix */
 function dqSync(){const t=$('#dqT');if(!t)return;const F=dqF(),ech=t.value==='echange',a=myAgent(),D1=$('#dqD1'),D2=$('#dqD2'),J=$('#dqJ');if(!a)return;if(ech&&J.value==='J')J.value='M';/* le moment choisi avant l'échange revient quand on quitte l'échange */if(ech&&F.t!=='echange')F.dj0=F.dj;if(!ech&&F.t==='echange'&&F.dj0)J.value=F.dj0;if(D1.value&&!D2.value)D2.value=D1.value;
   document.querySelectorAll('[data-dqt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dqt===t.value));
@@ -3430,12 +3487,13 @@ function dqSync(){const t=$('#dqT');if(!t)return;const F=dqF(),ech=t.value==='ec
   W.innerHTML=w.length?`<div class="dqr"><b>À savoir avant d’envoyer</b>${w.map(x=>`<span>• ${esc(capF(x))}</span>`).join('')}</div>`:'';$('#dqRes').textContent='';
   $('#dqGo').disabled=!H.length||(ech&&(!Q.c1||!Q.ag2))}
 function dqPrend(s){const F=dqF(),D1=$('#dqD1'),D2=$('#dqD2'),ech=$('#dqT').value==='echange';if(!ech&&F.p&&s>=D1.value){D2.value=s;F.p=0}else{D1.value=D2.value=s;F.p=ech?0:1}echRefresh();dqSync()}
-document.addEventListener('click',e=>{const c=e.target.closest('[data-dqc]'),n=e.target.closest('[data-dqnav]');if(c)return dqPrend(c.dataset.dqc);if(!n)return;const F=dqF(),v=n.dataset.dqnav;F.m=dqYm(F.m,+v);dqSync();document.querySelector(`[data-dqnav="${v}"]:not(:disabled)`)?.focus({preventScroll:true})});
+const dqK=()=>route==='remplacements'?{F:REM,n:1,prend:remPrend,maj:remDraw}:{F:dqF(),n:dqVis(),prend:dqPrend,maj:dqSync};
+document.addEventListener('click',e=>{const c=e.target.closest('[data-dqc]'),n=e.target.closest('[data-dqnav]');if(!c&&!n)return;const K=dqK();if(c)return route==='remplacements'&&e.detail>1?undefined:K.prend(c.dataset.dqc);if(!n)return;const F=K.F,v=n.dataset.dqnav;F.m=dqYm(F.m,+v);K.maj();document.querySelector(`[data-dqnav="${v}"]:not(:disabled)`)?.focus({preventScroll:true})});
 /* au clavier : les flèches passent d'un jour à l'autre, même d'un mois à l'autre */
 document.addEventListener('keydown',e=>{const c=e.target.closest?.('[data-dqc]');if(!c)return;const v={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(!v)return;e.preventDefault();let s=c.dataset.dqc,g=0;do s=addD(s,v);while(!isWork(s)&&g++<9);if(s<calMin()||s>calMax())return;
-  const F=dqF(),m=s.slice(0,7);if(m<F.m||m>dqYm(F.m,dqVis()-1)){F.m=m<F.m?m:dqYm(m,1-dqVis());dqSync()}const b=document.querySelector(`[data-dqc="${s}"]`);if(b){document.querySelectorAll('[data-dqc][tabindex="0"]').forEach(x=>x.tabIndex=-1);b.tabIndex=0;b.focus()}});
+  const {F,n,maj}=dqK(),m=s.slice(0,7);if(m<F.m||m>dqYm(F.m,n-1)){F.m=m<F.m?m:dqYm(m,1-n);maj()}const b=document.querySelector(`[data-dqc="${s}"]`);if(b){document.querySelectorAll('[data-dqc][tabindex="0"]').forEach(x=>x.tabIndex=-1);b.tabIndex=0;b.focus()}});
 /* le dernier jour reste à choisir : la période se dessine sous la souris */
-document.addEventListener('mouseover',e=>{const F=DQ.f;if(!F?.p||route!=='demandes')return;const c=e.target.closest?.('[data-dqc]')?.dataset.dqc||'';document.querySelectorAll('[data-dqc]').forEach(b=>b.classList.toggle('pv',!!c&&b.dataset.dqc>F.d1&&b.dataset.dqc<=c))});
+document.addEventListener('mouseover',e=>{const F=route==='demandes'?DQ.f:route==='remplacements'?REM:null;if(!F?.p)return;const c=e.target.closest?.('[data-dqc]')?.dataset.dqc||'';document.querySelectorAll('[data-dqc]').forEach(b=>b.classList.toggle('pv',!!c&&b.dataset.dqc>F.d1&&b.dataset.dqc<=c))});
 document.addEventListener('input',e=>{if(e.target.id==='dqN')dqF().n=e.target.value});
 let dqLg=0;addEventListener('resize',()=>{if(route!=='demandes'||dqLg===dqVis())return;dqLg=dqVis();dqSync()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dqt],[data-dqj]');if(!b)return;const s=b.dataset.dqt?$('#dqT'):$('#dqJ');s.value=b.dataset.dqt||b.dataset.dqj;s.dispatchEvent(new Event('change',{bubbles:true}))});
@@ -4394,7 +4452,7 @@ const HART=[
  ["encodeur","Encodage répétitif","Agenda de l’équipe → « Modifier » → « Encodage répétitif », par exemple pour chaque mardi : agents, dates, moment, ligne. Le nombre de demi-journées concernées s’affiche avant d’encoder ; week-ends et fériés sont sautés.","equipe"],
  ["encodeur","Copier une semaine","Agenda de l’équipe → « Modifier » → « Copier une semaine » : semaine modèle, période visée, agents. Par défaut, seules les demi-journées vides sont complétées, et les absences ne sont ni copiées ni écrasées.","equipe"],
  ["encodeur","Combler un trou","Depuis Ma journée, Aujourd’hui, Accueil · dispatch, Agenda de l’équipe ou À traiter : jusqu’à trois personnes disponibles là où l’activité peut se faire, les libres avant le back-office, puis qui l’a le moins fait. Si personne n’est libre, l’app propose d’ajouter la permanence à quelqu’un déjà en permanence. Après ton choix, un message est prêt à copier et « Annuler » revient en arrière.","equipe"],
- ["encodeur","Remplacements","Planifier → « Remplacements » : choisis la personne indisponible, la période et le motif. Pour chaque activité, l’app propose les personnes libres puis celles en back-office, là où l’activité peut se faire. « Appliquer » encode l’absence et prépare un récapitulatif à coller dans un e-mail ou Teams.","remplacements"],
+ ["encodeur","Remplacements","Planifier → « Remplacements » : touche la personne absente, le premier et le dernier jour dans le calendrier (ou « Aujourd’hui », « Demain »…), puis le motif. Un jour choisi par erreur ? « Effacer les dates », ou touche-le une seconde fois. Pour chaque activité, l’app propose jusqu’à trois collègues libres ou en back-office, là où l’activité peut se faire : garde la proposition ou choisis quelqu’un d’autre. « Enregistrer l’absence » écrit tout dans le planning, prépare un message pour chaque collègue qui reprend une activité et un récapitulatif à copier. « Tout annuler » remet le planning comme avant.","remplacements"],
  ["encodeur","Activités à replacer","Quand une demande acceptée libère des activités, elles attendent dans « Activités à replacer », sur Remplacements (ou Demandes à valider) : « Confier » à quelqu’un, « Déplacer » à un autre moment ou « Supprimer ». Le bouton qui confie toutes les activités proposées prépare aussi le message pour l’équipe.","remplacements"],
  ["encodeur","Alertes « À vérifier »","Dans l’agenda de l’équipe, en mode « Modifier », « À vérifier » se déplie : permanences sous le minimum (avec « Choisir quelqu’un »), activité sur une demi-journée non prestée, au mauvais endroit (CDM ou télétravail), à la mauvaise heure ou non attribuée à la personne, et télétravail au-delà du maximum.","equipe"],
  ["encodeur","Historique","Chaque modification, d’où qu’elle vienne : qui, quand, avant → après. « Prévenir » copie un message pour la personne. « Rétablir » remet les demi-journées comme avant ; une confirmation signale celles modifiées depuis et permet d’en décocher.","historique"],
@@ -4467,7 +4525,7 @@ const HOWTO={
  encoder:['Choisis une activité : à droite de la grille, ou au-dessus sur téléphone.','Touche une case, ou glisse pour en remplir plusieurs. Une erreur ? « Annuler ».','Fini ? « Terminé ». Tout est enregistré immédiatement.'],
  agenda:['Choisis la personne en haut de la page.','Passe de la semaine au mois avec les deux boutons.','« Outlook » met ce planning dans ton agenda.'],
  demandes:['Choisis ce que tu demandes.','Touche le premier et le dernier jour dans le calendrier.','Vérifie le résumé « Ta demande », puis « Envoyer la demande ». La réponse s’affiche dans « Mes demandes envoyées ».'],
- remplacements:['Indique qui est absent et de quand à quand.','Vérifie les remplaçants proposés et change-les si besoin.','« Appliquer », puis copie le récapitulatif.'],
+ remplacements:['Touche la personne absente, puis le ou les jours dans le calendrier.','Vérifie les remplaçants proposés : un clic suffit pour en changer.','« Enregistrer l’absence », puis préviens les collègues concernés.'],
  planif:['Ajoute ce qu’il faut planifier.','« Proposer un planning » : rien n’est encore écrit.','Garde ce qui te convient, puis inscris-le.'],
  historique:['Chaque changement : qui, quand, avant et après.',['« Rétablir » annule un changement, « Prévenir » prépare un message.','Filtre par agent, par personne ou par période.'],['Coche plusieurs lignes pour les annuler d’un coup.','Le plus récent est en haut.']],
  atraiter:['Commence par les blocs rouges et orange.','Touche un besoin non couvert pour choisir quelqu’un.','« Préparer la semaine prochaine » enchaîne les étapes.'],
