@@ -1965,8 +1965,6 @@ V.tableau=()=>{
     return `<button type="button" class="obr" data-fam="${esc(f.nom)}" title="Voir le détail par code"><span class="obt"><b>${esc(f.nom)}</b>${k?`<span class="pace ${k.cl}" title="${k.det}">${k.t}</span>`:''}${pc!=null?`<span class="obo">planifié / objectif : ${Math.round(pc*100)} %</span>`:''}</span>
      <span class="obb" aria-hidden="true"><i class="r" style="width:${w(done)}"></i><i class="p" style="width:${w(n-done)}"></i>${ob?`<u style="left:${w(ob)}"></u>`:''}</span>
      <span class="obs"><span>Planifié ${n}</span><span>dont réalisé ${done}</span>${ob!=null?`<span>Objectif équipe ${ob}</span>`:''}</span></button>`}).join('');
-  const agRows=LIST.map(a=>{const e=E.filter(x=>x.ag===a.id);const ea=e.filter(x=>x.abs&&x.r===1&&!isInact(x.code));
-    return `<tr class="rk${sel.includes(a.id)?' sel':''}" data-tag="${a.id}" tabindex="0"><td>${esc(a.nom)}</td><td class="n">${nf(ea.length/2)}</td><td class="n">${nf(ea.filter(x=>x.code==='Congé').length/2)}</td><td class="n">${e.filter(x=>!x.abs&&x.r===1).length}</td>${fams.map(f=>`<td class="n">${e.filter(x=>x.fam===f.nom).length}</td>`).join('')}</tr>`}).join('');
   const fam=ui.tb.fam||fams[0]?.nom;
   const EY=filt(sel,0);
   const K=(k,v,t)=>`<button type="button" class="kpi kb${ui.tb.f===k?' on':''}" data-tf="${k}" aria-pressed="${ui.tb.f===k}"><b>${odo(v)}</b><span>${t}</span></button>`;
@@ -1995,8 +1993,7 @@ V.tableau=()=>{
   else if(v==='mois')panel=`<div class="sec"><h3>Mois par mois · ${cfg.annee}</h3><span class="muted" style="font-size:12.5px">Touche un mois pour filtrer tout le tableau de bord sur ce mois${per?' · touche-le à nouveau pour revenir à l\'année':''}.</span></div>
   <div class="tbm">${MOIS.map((m,i)=>`<button type="button" class="tbmc${per===i+1?' on':''}" data-tbm="${i+1}" title="${m} : ${MU[i]} activité(s), ${nf(MA[i])} j d'absence"><span class="tbmb"><i class="u" style="height:${Math.round(100*MU[i]/mxU)}%"><em>${MU[i]||''}</em></i><i class="a" style="height:${Math.round(100*MA[i]/mxA)}%"><em>${MA[i]?nf(MA[i]):''}</em></i></span><span class="tbml">${MC[i]}</span></button>`).join('')}</div>
   <p class="tbleg"><span><i class="u"></i> activités encodées (unités)</span><span><i class="a"></i> jours d'absence</span></p>`;
-  else if(v==='ag')panel=`<div class="sec"><h3>Comparer les agents · ${pl}</h3><span class="muted" style="font-size:12.5px">Touche un agent pour filtrer le tableau de bord sur lui.</span><button class="btn" data-copy="tAg">Copier pour Excel</button></div>
-  <div class="wrap"><table class="t" id="tAg"><thead><tr><th>Agent</th><th class="n">Jours d'absence</th><th class="n">dont congés</th><th class="n">Demi-j. activité</th>${fams.map(f=>`<th class="n">${esc(f.nom)}</th>`).join('')}</tr></thead><tbody>${agRows}</tbody></table></div>`;
+  else if(v==='ag')panel=tbAgents(fams,E,LIST,pl,team);
   else panel=tbCodes(fams,fam,EY,per,team);
   queueMicrotask(tcFit);
   const ok=[cfg.annee,per,sel.join()].join('|'),go=ODO!==ok;ODO=ok;
@@ -2006,6 +2003,21 @@ V.tableau=()=>{
 let ODO='';addEventListener('hashchange',()=>{if(location.hash!=='#tableau')ODO=''});
 function odo(v){let n=0;const s=String(v),S=[];s.replace(/<[^>]*>|[^<]+/g,x=>{if(x[0]==='<')S.push(x);else S.push('<o-d class="odo">'+[...x].map(c=>/\d/.test(c)?`<o-d class="odo-w"><o-d class="odo-c" style="animation-duration:${(.8+.14*n++).toFixed(2)}s">${Array.from({length:20},(_,i)=>(+c-i+20)%10).join('\n')}</o-d></o-d>`:`<o-d class="odo-f">${c}</o-d>`).join('')+'</o-d>')});
   return `<o-d class="vh">${s.replace(/<[^>]*>/g,'')}</o-d><o-d aria-hidden="true">${S.join('')}</o-d>`}
+/* Tableau de bord : comparer les agents. Prénoms à gauche, total de l'équipe en haut et total des activités à droite restent figés */
+function tbAgents(fams,E,LIST,pl,team){
+  const par=new Map(LIST.map(a=>[a.id,[]]));for(const e of E)par.get(e.ag)?.push(e);const nomF=new Set(fams.map(f=>f.nom)),sansCat=E.some(e=>!e.abs&&!nomF.has(e.fam));
+  const C=[{k:'abs',t:'Jours d’absence',v:e=>e.filter(x=>x.abs&&x.r===1&&!isInact(x.code)).length/2},{k:'cong',t:'dont congés',v:e=>e.filter(x=>x.abs&&x.r===1&&x.code==='Congé').length/2},{k:'dj',t:'Demi-j. d’activité',v:e=>e.filter(x=>!x.abs&&x.r===1).length,tq:1},
+    ...fams.map((f,i)=>({k:'f:'+f.nom,t:f.nom,h:1,tq:!i,v:e=>e.filter(x=>x.fam===f.nom).length})),...(sansCat?[{k:'sans',t:'Sans catégorie',h:1,v:e=>e.filter(x=>!x.abs&&!nomF.has(x.fam)).length}]:[]),{k:'tot',t:'Total activités',tot:1,v:e=>e.filter(x=>!x.abs).length}];
+  const L=LIST.map(a=>({a,v:C.map(c=>c.v(par.get(a.id)))})),T=C.map((_,i)=>L.reduce((s,r)=>s+r.v[i],0)),mx=C.map((_,i)=>Math.max(0,...L.map(r=>r.v[i])));
+  const [sk,sens]=ui.tb.as||['nom',1],si=C.findIndex(c=>c.k===sk);if(si>=0)L.sort((x,y)=>sens*(y.v[si]-x.v[si]));
+  const cl=c=>`n${c.tq?' tq':''}${c.tot?' tct':''}`,cp=v=>String(v).replace('.',','),val=v=>v?nf(v):'<span aria-label="0">·</span>',lib=s=>esc(s).replace(/ (&amp;|:) /g,'\u00a0$1 ');
+  const tri=(k,l)=>{const on=k===(si>=0?sk:'nom');return `<button type="button" data-tas="${esc(k)}" title="${k==='nom'?'Remettre l’ordre habituel':'Trier par cette colonne'}">${l}<span aria-hidden="true">${on?(sens<0?' ▴':' ▾'):''}</span></button>`},ar=k=>k==='nom'?(si<0?'other':'none'):k===sk?(sens<0?'ascending':'descending'):'none';
+  return `<div class="sec"><h3>Comparer les agents · ${pl}</h3>${team?'':'<button type="button" class="btn" data-tag="*">Toute l’équipe</button>'}<button class="btn" data-copy="tAg">Copier pour Excel</button></div>
+  <p class="muted tcm">Touche un titre de colonne pour trier, un prénom pour voir seulement ses chiffres.${L.length>1?' Plus la case est foncée, plus le nombre est élevé dans sa colonne.':''}</p>
+  <div class="tcbox"><div class="wrap tcw" tabindex="0" role="region" aria-label="Comparer les agents"><table class="t tc ta" id="tAg"><thead><tr><th class="tcc" data-cp="Agent" aria-sort="${ar('nom')}">${tri('nom','Agent')}</th>${C.map(c=>`<th class="${cl(c)}" data-cp="${esc(c.t)}" aria-sort="${ar(c.k)}">${tri(c.k,lib(c.t))}</th>`).join('')}</tr>
+  ${L.length>1?`<tr class="tcr"><th class="tcc" scope="row" data-cp="Total">Total<small>${plur(L.length,'agent','agents')}</small></th>${T.map((v,i)=>`<th class="${cl(C[i])}${v?'':' z'}" data-cp="${cp(v)}">${val(v)}</th>`).join('')}</tr>`:''}</thead>
+  <tbody>${L.map(r=>`<tr class="rk" data-tag="${r.a.id}" tabindex="0" title="Voir seulement les chiffres de ${esc(r.a.nom)}"><td class="tcc">${esc(r.a.nom)}</td>${r.v.map((v,i)=>`<td class="${cl(C[i])}${v?'':' z'}${C[i].h&&v&&L.length>1?' th':''}" data-cp="${cp(v)}"${C[i].h&&v&&L.length>1?` style="--h:${Math.round(6+34*v/mx[i])}%"`:''}>${val(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+}
 /* Tableau de bord : détail par code. Codes à gauche, total du mois en haut et total de l'année à droite restent figés */
 function tbCodes(fams,fam,EY,per,team){
   const F=fams.find(f=>f.nom===fam),y=+cfg.annee,cur=per||(+TODAY.slice(0,4)===y?+TODAY.slice(5,7):0),som=L=>L.reduce((a,b)=>a+b,0);
@@ -2028,9 +2040,9 @@ function tbCodes(fams,fam,EY,per,team){
   <tbody>${V1.map(ligne).join('')}${plie?`<tr class="tcz"><td colspan="${avOb?17:15}"><button type="button" class="lnk" data-tcz aria-expanded="${!!ui.tb.cz}">${ui.tb.cz?`Masquer ${z.length<2?'le code':'les '+z.length+' codes'} sans activité`:`Afficher ${z.length<2?'le code':'les '+z.length+' codes'} sans activité en ${y}`}</button></td></tr>`:''}${V2.map(ligne).join('')}</tbody></table></div></div>`:'<div class="empty">Aucun code suivi dans cette catégorie.</div>'}`;
 }
 /* le tableau occupe la hauteur libre : une seule barre de défilement, totaux toujours visibles */
-function tcFit(){const w=document.querySelector('.tcw');if(!w)return;const nav=document.querySelector('.bnav'),b=nav&&getComputedStyle(nav).position==='fixed'&&getComputedStyle(nav).display!=='none'?nav.offsetHeight:0,H=innerHeight-b,h=H-(w.getBoundingClientRect().top+scrollY)-16;w.style.setProperty('--tch',Math.round(h>=340?h:Math.max(300,H-150))+'px')}
+function tcFit(){const w=document.querySelector('.tcw');if(!w)return;const t0=w.querySelector('table.ta');if(t0)t0.style.setProperty('--thh',t0.tHead.rows[0].getBoundingClientRect().height+'px');const nav=document.querySelector('.bnav'),b=nav&&getComputedStyle(nav).position==='fixed'&&getComputedStyle(nav).display!=='none'?nav.offsetHeight:0,H=innerHeight-b,h=H-(w.getBoundingClientRect().top+scrollY)-16;w.style.setProperty('--tch',Math.round(h>=340?h:Math.max(300,H-150))+'px')}
 addEventListener('resize',()=>{if(route==='tableau')tcFit()});
-document.addEventListener('click',e=>{const s=e.target.closest('[data-tcs]'),z=e.target.closest('[data-tcz]');if(!s&&!z)return;if(s)ui.tb.cs=s.dataset.tcs;else ui.tb.cz=!ui.tb.cz;const w=document.querySelector('.tcw'),x=w?.scrollLeft||0,h=w?.scrollTop||0;body();const n=document.querySelector('.tcw');if(n){n.scrollLeft=x;if(z)n.scrollTop=h}document.querySelector(s?`[data-tcs="${s.dataset.tcs}"]`:'[data-tcz]')?.focus({preventScroll:true})});
+document.addEventListener('click',e=>{const s=e.target.closest('[data-tcs]'),z=e.target.closest('[data-tcz]'),a=e.target.closest('[data-tas]');if(!s&&!z&&!a)return;if(s)ui.tb.cs=s.dataset.tcs;else if(z)ui.tb.cz=!ui.tb.cz;else{const k=a.dataset.tas,o=ui.tb.as;ui.tb.as=k==='nom'?null:[k,o?.[0]===k?-o[1]:1]}const w=document.querySelector('.tcw'),x=w?.scrollLeft||0,h=w?.scrollTop||0;body();const n=document.querySelector('.tcw');if(n){n.scrollLeft=x;if(z)n.scrollTop=h}document.querySelector(s?`[data-tcs="${s.dataset.tcs}"]`:a?`[data-tas="${CSS.escape(a.dataset.tas)}"]`:'[data-tcz]')?.focus({preventScroll:true})});
 function tbFocus(E,ag,per,LIST,team){
   const agg=!canA&&team;const ags=agg?[{id:'*',nom:'Équipe (total)',quota:LIST.reduce((s,a)=>s+quotaOf(a),0)}]:LIST;const pl=per?MOIS[per-1]:'année '+cfg.annee;
   const T={act:"Demi-journées d'activité",units:'Activités encodées',abs:"Jours d'absence",cong:'Congés',inact:'Inactivité (temps partiel)',tx:'Taux de présence'}[ui.tb.f];
