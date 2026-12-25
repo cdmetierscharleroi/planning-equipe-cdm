@@ -742,7 +742,7 @@ dialog{border-top:5px solid var(--blue)}
 .dpft .dpno{border:0;background:none;color:var(--ink)}
 .dpft .dpok{background:var(--red);border-color:var(--red);color:#fff;font-weight:800;padding:0 18px}
 .dpft .dpok:disabled{opacity:.45}
-.mpp label.mpall{display:flex!important;flex-direction:row!important;gap:10px;align-items:center;padding:8px 6px;margin-bottom:4px;border-bottom:1px solid var(--line);font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;border-radius:6px 6px 0 0}
+.mpp label.mpall{display:flex!important;flex-direction:row!important;gap:10px;align-items:center;padding:9px 10px;margin-bottom:8px;border:1px solid light-dark(#a8cbec,#3a6799);font-size:14px;font-weight:800;color:light-dark(#1c5798,#b5d8f8);background:light-dark(#e3f0fb,#1c3a5c);cursor:pointer;border-radius:9px}.mpp label.mpall:hover{border-color:currentColor}.mpp label.mpall span{flex:1}.mpn{font-size:12.5px;font-weight:700}.mpp .mpl2 label{font-weight:500;padding-left:11px}
 .mpall:hover{background:var(--soft)}.mpall input{width:18px;height:18px;min-height:auto;margin:0}
 .mpok{width:100%;margin-top:8px;min-height:38px}
 .tbts{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin:0 0 14px}
