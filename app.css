@@ -1989,3 +1989,14 @@ table[data-ptab=rappels] [data-k=type]{min-width:122px}table[data-ptab=rappels] 
 /* enseigne de la Cité des Métiers : elle s'allume quand le trait a fini le bâtiment */
 .cite .ens{animation:trait-allume .9s ease 3.35s both}
 .cite .ens text{fill:var(--encre,#ffffff);font-family:Montserrat,sans-serif;font-size:18px;font-weight:600;letter-spacing:-.03em}
+/* jours fériés légaux : état dans les Paramètres et fenêtre pour compléter */
+.flb{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px;margin:0 0 12px;border-radius:10px;background:var(--soft)}
+.flb p{margin:0;flex:1 1 320px;line-height:1.5}.flb.todo{box-shadow:inset 4px 0 0 #f39008}
+.fldlg{max-width:680px;max-height:calc(100dvh - 32px);overflow:auto}.fldlg h4{margin:16px 0 6px}.fldlg p{line-height:1.5}
+.psyr2 .svck{white-space:normal}
+.flj{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:0 18px}
+.flj li{display:flex;gap:8px;align-items:center;min-height:34px;line-height:1.35}.flj li>span[aria-hidden]{flex:none;width:18px;text-align:center}
+.flj label{display:flex!important;gap:8px;align-items:center;cursor:pointer}.flj input{flex:none;width:18px;height:18px;min-height:0!important;margin:0}
+.flj small{opacity:.85;font-size:13px;white-space:nowrap}.flj em{font-style:normal;font-size:11.5px;font-weight:700;padding:1px 6px;border-radius:20px;background:#fdecc8;color:#6b4300;white-space:nowrap}.flj .no{font-weight:600}.flj .we{opacity:.75}
+.fldlg .wpck{display:flex!important;align-items:flex-start;gap:8px;margin:10px 0;line-height:1.45;cursor:pointer}.fldlg .wpck input{flex:none;width:18px;height:18px;min-height:0!important;margin:2px 0 0}.fldlg .wpck small{opacity:.85}
+.fldlg .dact{position:sticky;bottom:-20px;margin:12px -22px -20px;padding:12px 22px 16px;background:var(--panel);border-top:1px solid var(--line)}
