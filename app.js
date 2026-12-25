@@ -3814,7 +3814,10 @@ function citeClose(){if(!CT.ouverte)return;CT.ouverte=false;clearTimeout(CT.t);c
 function citeBtn(){const b=$('#ctMv');if(b)b.textContent=CT.intro?'Passer':'Revoir l’animation'}
 function citeJoue(){clearTimeout(CT.t);const C=$('#cite');C.classList.remove('calme');CT.intro=true;citeBtn();CT.t=setTimeout(()=>{CT.intro=false;citeBtn()},5400)}
 function citeFige(){clearTimeout(CT.t);$('#cite').classList.add('calme');CT.intro=false;citeBtn()}
-function citeMaj(){if(!CT.ouverte)return;const C=$('#cite'),m=ctMoment(),ouvre=isWork(TODAY),soir=m==='soir'||!ouvre,nx=nextWork(TODAY,1),dem=nx===addD(TODAY,1)?'demain':fmt(nx,{weekday:'long'});
+/* ouvert ce jour-là ? Un jour férié légal compte comme fermé même s'il manque dans les Paramètres, sauf si quelqu'un est encodé à la CDM */
+const ctOuvre=s=>isWork(s)&&(!feteDu(s)||!!(ready&&cfg)&&agents().some(o=>surPlace(o,s,'M')||surPlace(o,s,'A')));
+const ctSuiv=s=>{let d=nextWork(s,1),g=0;while(!ctOuvre(d)&&g++<9)d=nextWork(d,1);return d};
+function citeMaj(){if(!CT.ouverte)return;const C=$('#cite'),m=ctMoment(),ouvre=ctOuvre(TODAY),soir=m==='soir'||!ouvre,nx=ctSuiv(TODAY),dem=nx===addD(TODAY,1)?'demain':fmt(nx,{weekday:'long'});
   const avant=new Date().getHours()<6,s=soir&&!(avant&&ouvre)?nx:TODAY,dj=soir?'M':m==='midi'?'A':'M',quand=soir?(s===TODAY?'ce matin':dem+' matin'):m==='midi'?'cet après-midi':'ce matin';
   C.className='cite ciel-'+(soir?'soir':m)+(C.classList.contains('calme')?' calme':'')+(document.documentElement.dataset.theme==='dark'||!document.documentElement.dataset.theme&&mqD.matches?' nuit':'');
   const T=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t},a=cfg?myAgent():null,mail=me.email.split('@')[0].split(/[._-]+/)[0]||'';
@@ -4016,12 +4019,13 @@ render(true);
 }
 
 /* ---------- texte coupé (« … ») : le texte entier s'affiche au survol ---------- */
-function ttCut(el){if(!(el instanceof HTMLElement)||el.matches('.wrap,main,#view,body,html,dialog,details,table,tbody,tr,ul,ol'))return false;
+function ttCut(el){if(!(el instanceof HTMLElement)||el.matches('.wrap,main,#view,body,html,dialog,details,table,tbody,tr,ul,ol,.sr,.vh,.odo,.odo *')||el.querySelector('.odo'))return false;   // chiffres qui tournent et textes pour lecteurs d'écran : pas du texte coupé
+
   const cs=getComputedStyle(el);if(cs.overflowX==='visible'&&cs.overflowY==='visible'&&cs.textOverflow!=='ellipsis'&&cs.webkitLineClamp==='none')return false;
   if(cs.overflowX==='auto'||cs.overflowX==='scroll'||cs.overflowY==='auto'||cs.overflowY==='scroll')return false;
   return el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+2}
 function ttFull(el){const t=el.tagName==='SELECT'?el.selectedOptions?.[0]?.textContent:el.tagName==='INPUT'||el.tagName==='TEXTAREA'?el.value:el.innerText||el.textContent;return alClean(t)}
-document.addEventListener('mouseover',e=>{let el=e.target;
+document.addEventListener('mouseover',e=>{let el=e.target;if(el.closest?.('#cite'))return;   // la page de bienvenue déborde exprès (neige, décors) : rien n'y est coupé
   for(let i=0;i<4&&el&&el!==document.body;i++,el=el.parentElement){
     if(el.title&&el.dataset.tt!=='auto')return;               // titre déjà prévu (ex. code + libellé)
     if(!ttCut(el))continue;
