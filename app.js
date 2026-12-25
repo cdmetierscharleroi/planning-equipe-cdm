@@ -333,7 +333,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{const i=e.target;if(i.matches?.('[data-mpall]')){const box=i.closest('.mp');box.querySelectorAll('.mpl2 input').forEach(x=>x.checked=i.checked);mpSync(box);return}if(i.matches?.('.mpl2 input'))mpSync(i.closest('.mp'))});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.mpp').forEach(x=>x.hidden=true)});
-const emptyNote=()=>ready&&!plan.size?`<div class="note">Aucun planning encodé pour l’instant. Pour reprendre ton fichier Excel, va dans <a href="#parametres">Paramètres</a> → « Importer depuis Excel ». Sinon, clique sur une case pour encoder.</div>`:'';
+const emptyNote=()=>ready&&!plan.size?`<div class="note">Aucun planning encodé pour l’instant. Pour reprendre un fichier Excel, va dans <a href="#parametres">Paramètres</a> → « Sauvegarde et import Excel ». Sinon, clique sur une case pour encoder.</div>`:'';
 const roNote=()=>canW?'':`<div class="note">Tu consultes le planning (consultation seule). L'encodage est réservé aux personnes désignées.</div>`;
 
 document.addEventListener('mouseover',e=>{const c=e.target.closest?.('#tBi td,#tBi th');const t=$('#tBi');if(!t)return;t.querySelectorAll('.hc').forEach(x=>x.classList.remove('hc'));if(!c||c.cellIndex<2)return;const i=c.cellIndex;t.querySelectorAll('tr').forEach(r=>r.cells[i]?.classList.add('hc'))});
@@ -2547,9 +2547,9 @@ V.parametres=()=>{
    {k:'regles',t:'Règles des demandes',c:'#f39008',i:'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>',d:'Maximum d\'absents, délai de prévenance et périodes bloquées pour les demandes d\'absence',n:(()=>{const g=draft.regles||{},n=[g.maxAbs&&'max '+g.maxAbs+' absent(s)',g.delai&&g.delai+' j de prévenance',(g.blocs||[]).length&&(g.blocs||[]).length+' période(s) bloquée(s)'].filter(Boolean);return n.join(' · ')||'aucune règle'})(),x:regEditor()},
    {k:'couv',t:'Couverture des besoins',c:'#e5484d',i:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>',d:'Minimum de personnes par activité, jour par jour (matin / après-midi)',n:`${covRules(draft).length} besoin(s)`,x:covEditor()},
    {k:'acces',t:'Accès à l\'application',c:'#14233a',i:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',d:'Qui peut se connecter, et avec quel rôle',n:'',x:`<p class="muted psh"><b>Lecteur</b> : consulte. <b>Contributeur</b> : encode aussi. <b>Administrateur</b> : encode, règle les paramètres et les accès. Le compte (e-mail + mot de passe provisoire) se crée d'abord dans Supabase → Authentication → Add user. Les changements d'accès sont enregistrés tout de suite.</p><div id="acc" class="muted">Chargement…</div>`},
-   {k:'sauv',t:'Sauvegarde et import Excel',c:'#55627a',i:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',d:'Télécharger une sauvegarde, restaurer depuis Excel',n:'',x:`<div class="ps2"><div class="pscard"><b>Sauvegarde</b><p class="muted">Tout le planning d’une année, tous les paramètres et les demandes d'absence dans un fichier Excel, réimportable tel quel. Les accès et l'Historique n'y sont pas. Conseil : une sauvegarde par semaine, rangée sur le serveur de l'équipe, à un endroit réservé aux administrateurs (le fichier contient des données personnelles).</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="bky">Année <select id="bkY" ${canA?'':'disabled'}>${yrList().map(y=>`<option ${y===yNow()?'selected':''}>${y}</option>`).join('')}</select></label><button class="btn pri" id="bkGo" ${canA?'':'disabled'}>Télécharger une sauvegarde (.xlsx)</button><span id="bkRes" style="font-size:14px" aria-live="polite"></span></div></div>
+   {k:'sauv',t:'Sauvegarde et import Excel',c:'#55627a',i:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',d:'Télécharger ou restaurer une sauvegarde, reprendre un fichier Excel',n:'',x:`<div class="ps2"><div class="pscard"><b>Sauvegarde</b><p class="muted">Tout le planning d’une année, tous les paramètres et les demandes d'absence dans un fichier Excel, que « Restaurer une sauvegarde » peut remettre en place. Les accès et l'Historique n'y sont pas. Conseil : une sauvegarde par semaine, rangée sur le serveur de l'équipe, à un endroit réservé aux administrateurs (le fichier contient des données personnelles).</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="bky">Année <select id="bkY" ${canA?'':'disabled'}>${yrList().map(y=>`<option ${y===yNow()?'selected':''}>${y}</option>`).join('')}</select></label><button class="btn pri" id="bkGo" ${canA?'':'disabled'}>Télécharger une sauvegarde (.xlsx)</button><span id="bkRes" style="font-size:14px" aria-live="polite"></span></div></div>
+     <div class="pscard"><b>Restaurer une sauvegarde</b><p class="muted">En cas de gros problème seulement, par exemple un planning effacé par erreur. L’app redevient comme elle était dans la sauvegarde choisie. <b>Rien ne change tant que tu n’as pas confirmé.</b><br>Fichier accepté : « Sauvegarde_planning_… » ou « Planning_${yNow()}….xlsx ».</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="xFile" accept=".xlsx,.xlsm" aria-label="Fichier de sauvegarde" ${canA?'':'disabled'}><button class="btn pri" id="xGo" disabled>Restaurer…</button></div><div id="xRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div></div>
      <div class="pscard wpcard"><b>Effacer les encodages${DEMO?' (espace DEMO)':''}</b><p class="muted">Vide toutes les demi-journées encodées sur une période, par exemple après des essais. Les paramètres et les horaires types restent. Une sauvegarde et une confirmation sont demandées avant.</p><div class="wprow"><label>Du <input type="date" id="wpDu" min="${calMin()}" max="${calMax()}" ${canA?'':'disabled'}></label><label>Au <input type="date" id="wpAu" min="${calMin()}" max="${calMax()}" ${canA?'':'disabled'}></label><button class="btn danger" id="wpOpen" ${canA?'':'disabled'}>Effacer…</button></div><div id="wpRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div></div>
-     <div class="pscard"><b>Importer depuis Excel</b><p class="muted">Fichier « Sauvegarde_planning_… » ou « Planning_${yNow()}… .xlsx » : ses paramètres et tout le planning de son année <b>remplacent</b> ce qui est enregistré ici. Ce que le fichier ne contient pas est conservé.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="xFile" accept=".xlsx,.xlsm" ${canA?'':'disabled'}><button class="btn pri" id="xGo" disabled>Importer</button></div><div id="xRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div><div class="prog" id="xProg" hidden><i></i></div></div>
      <div class="pscard"><b>Importer un ancien planning Excel (feuille « Prévisions »)</b><p class="muted">Fichier « Planning_2026… » ou « Planning 2027… .xlsm » de l'ancien format. Année passée : son planning est ajouté à son année. Cette année ou la suivante : il <b>complète</b> le planning de l'app sans écraser ce qui y est déjà (sauf si tu le demandes). Les paramètres ne sont pas modifiés.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="oFile" accept=".xlsx,.xlsm" ${canA?'':'disabled'}><button class="btn pri" id="oGo" disabled>Importer</button></div><div id="oRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div><div class="prog" id="oProg" hidden><i></i></div></div>
      <div class="pscard"><b>Importer les demandes d'absence (fichier « Absences_… .xlsx »)</b><p class="muted">Le tableau mensuel des absences (C, R, D, M, F, T, I). Ce qui est déjà dans le planning est marqué accepté ; le reste arrive chez le valideur comme demandes à valider. Le TAD et l'inactivité habituels (horaire type) ne sont pas repris.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="aFile" accept=".xlsx,.xlsm" ${canA?'':'disabled'}><button class="btn pri" id="aGo" disabled>Importer</button></div><div id="aRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div></div></div>`}
   ];
@@ -2937,13 +2937,13 @@ async function xRead(file){
     for(const id in ref){const o=ref[id];if(known.has(o.agent)&&!byId[o.agent])continue;
       for(const k in o.cells){if(acts(o.cells[k]).length&&known.has(o.agent))continue;if(!docs.has(id))docs.set(id,{agent:o.agent,mois:o.mois,cells:{}});const c=docs.get(id).cells;if(!c[k]){c[k]=o.cells[k];kept++}}}
     let dem=[];if(full&&!DEMO&&!full.demo&&(full.demandes||[]).length){const have=new Set((await xDem()).map(x=>x.id));dem=full.demandes.filter(x=>!have.has(x.id))}
-    xData={cfg:out,docs,annee,dem};
-    r.innerHTML=`${full?.demo&&!DEMO?'<b style="color:#b4232a">Attention : ce fichier vient de l\'espace DEMO.</b> L\'importer remplacerait le vrai planning par des exemples.<br>':''}<b>${full?'Sauvegarde complète':'Fichier sans copie exacte'}</b>${full?.fait?' du '+esc(new Date(full.fait).toLocaleString('fr-BE',{dateStyle:'long',timeStyle:'short'})):''} · planning ${annee} · ${out.agents.length} agents · ${out.codes.length} activités · ${n} activités et absences encodées${kept?` · ${kept} demi-journée(s) sans activité (lieu seul ou exception)`:''}.
+    xData={cfg:out,docs,annee,dem,fait:full?.fait||'',demo:!!full?.demo,nom:file.name};
+    r.innerHTML=`${full?.demo&&!DEMO?'<b style="color:#b4232a">Attention : ce fichier vient de l\'espace DEMO.</b> Le restaurer remplacerait le vrai planning par des exemples.<br>':''}<b>${full?'Sauvegarde complète':'Fichier sans copie exacte'}</b>${full?.fait?' du '+esc(new Date(full.fait).toLocaleString('fr-BE',{dateStyle:'long',timeStyle:'short'})):''} · planning ${annee} · ${out.agents.length} agents · ${out.codes.length} activités · ${n} activités et absences encodées${kept?` · ${kept} demi-journée(s) sans activité (lieu seul ou exception)`:''}.
       <br>${full?'Tous les réglages reviennent à leur état au moment de la sauvegarde.':'Les réglages que ce fichier ne contient pas (e-mails, anniversaires, règles, couverture, valideurs…) et les demi-journées sans activité restent comme ils sont dans l\'app.'}${out.annee!==yB?`<br><b>Les quotas de congés et les objectifs de ce fichier sont ceux de ${out.annee}.</b>`:''}
       ${dem.length?`<br><label class="svck"><input type="checkbox" id="xDemCk"> Remettre aussi ${dem.length} demande(s) d'absence présente(s) dans la sauvegarde mais plus dans l'app</label> <span class="muted">(coche si elles ont été perdues ; laisse vide si elles ont été annulées)</span>`:''}
-      <br>Clique sur « Importer » pour remplacer les données.`;
+      <br><b>Rien n’a encore changé.</b> « Restaurer… » montre ce qui serait remplacé, puis demande une confirmation.`;
     $('#xGo').disabled=false;
-  }catch(e){r.textContent='Import impossible : '+(e?.message||e)}
+  }catch(e){r.textContent='Lecture impossible : '+(e?.message||e)}
 }
 /* ---------- rapport Excel (TCD + graphiques), écrit à la main en Office Open XML ---------- */
 function xbBuild(M,CFB){
@@ -3530,23 +3530,58 @@ async function oGo(){if(!oData)return;const r=$('#oRes'),pr=$('#oProg');$('#oGo'
   catch(e){r.textContent='Import interrompu : '+(e?.message||e?.code||'erreur')+'. Tu peux relancer.';$('#oGo').disabled=false}pr.hidden=true}
 document.addEventListener('change',e=>{if(e.target.id==='oFile'&&e.target.files[0])oRead(e.target.files[0])});
 document.addEventListener('click',e=>{if(e.target.id==='oGo')oGo()});
+/* ce qu'une restauration changerait par rapport à l'app maintenant : demi-journées de l'année et rubriques des Paramètres */
+const XSEC=[['Agents',['agents']],['Opérateurs',['employeurs','conges','dispenses']],['Activités et catégories',['codes','familles','modeles','favoris','suivis']],['Heures des activités',['creneaux']],['Lieux et absences',['lieux','absences','tadW','tadM']],['Jours fériés et fermetures',['feries']],['Rappels de l’équipe',['rappels']],['Règles des demandes',['regles','valideur','valideurs']],['Couverture des besoins',['couvJ','besoins']]];
+const xSt=v=>v==null||v===''||typeof v==='object'&&!Object.keys(v).length?'':JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).filter(e=>e[1]!=null&&e[1]!=='').sort((a,b)=>a[0]<b[0]?-1:1)):x);
+const xCs=c=>{const a=acts(c);return a.length||c?.l||c?.x?JSON.stringify([c.l||'',c.x?1:0,a.map(x=>[x.code,x.info,x.r,x.h])]):''};
+function xCmp(X){const now=xDocs(plan,X.annee),fic=Object.fromEntries(X.docs),n={plus:0,modif:0,moins:0};
+  for(const id of new Set([...Object.keys(now),...Object.keys(fic)])){const A=now[id]?.cells||{},B=fic[id]?.cells||{};for(const k of new Set([...Object.keys(A),...Object.keys(B)])){const a=xCs(A[k]),b=xCs(B[k]);if(a!==b)n[!a?'plus':!b?'moins':'modif']++}}
+  const C=cfgW(),D=new Set([...Object.keys(C),...Object.keys(X.cfg)].filter(k=>!['annee','anneeBase','anneesData'].includes(k)&&xSt(C[k])!==xSt(X.cfg[k]))),S=XSEC.filter(([,K])=>K.some(k=>D.delete(k))&&(K.forEach(k=>D.delete(k)),true)).map(x=>x[0]);
+  if(D.size)S.push(S.length?'autres réglages':'Autres réglages');return {n,tot:n.plus+n.modif+n.moins,S}}
 async function xGo(){
-  if(!xData)return;const r=$('#xRes'),pr=$('#xProg');$('#xGo').disabled=true;pr.hidden=false;
+  if(!xData)return;const X=xData,y=X.annee,r=$('#xRes'),b=$('#xGo');b.disabled=true;
+  try{await planDe(y)}catch(e){r.textContent='Réessaie dans un instant : '+e.message+'.';return}finally{b.disabled=false}
+  const dem=$('#xDemCk')?.checked?X.dem:[],{n,tot,S}=xCmp(X),f=X.fait?new Date(X.fait):null;
+  const quand=f?`le <b>${esc(fmt(iso(f),{day:'numeric',month:'long',year:'numeric'}).replace(/^1 /,'1er '))} à ${pad(f.getHours())}:${pad(f.getMinutes())}</b>`:'';
+  const det=[[n.plus,'remise','remises'],[n.modif,'modifiée','modifiées'],[n.moins,'vidée','vidées']].filter(x=>x[0]).map(x=>plur(...x).replace(' ','\u00a0'));
+  let d=$('#rsDlg');if(!d){d=document.createElement('dialog');d.id='rsDlg';d.className='hrdlg wpdlg';d.setAttribute('aria-labelledby','rsT');document.body.append(d)}
+  d.innerHTML=`<h3 id="rsT">Restaurer cette sauvegarde ?</h3>
+   ${X.demo&&!DEMO?'<p><b style="color:#b4232a">Attention : ce fichier vient de l’espace DEMO.</b> Le vrai planning serait remplacé par des exemples.</p>':''}
+   <p>${DEMO?'Dans l’<b>espace DEMO</b>, l':'L'}’app ${f?'redevient comme elle était '+quand:`prend le contenu du fichier « ${esc(X.nom)} »`}${DEMO?'':', pour toute l’équipe'}.</p>
+   <dl class="rsc"><dt>Planning ${y}</dt><dd>${tot?`<b>${plur(tot,'demi-journée change','demi-journées changent')}</b> : ${det.join(', ')}.`:'Aucun changement.'}</dd>
+   <dt>Paramètres</dt><dd>${S.length?`${f?'Tout ce qui a été réglé depuis est <b>perdu</b> dans ces rubriques':'Ces rubriques sont <b>remplacées</b>'} : ${esc(S.join(' · '))}.`:'Aucun changement.'}</dd>
+   ${dem.length?`<dt>Demandes</dt><dd>${plur(dem.length,'demande d’absence remise','demandes d’absence remises')}.</dd>`:''}
+   <dt>Ne change pas</dt><dd>Le planning des autres années${dem.length?'':', les demandes d’absence'} et les accès.</dd></dl>
+   ${DEMO?'':`<div class="rsa"><p><b>Télécharge d’abord une sauvegarde à jour</b> : c’est ta seule façon de revenir en arrière d’un coup.</p><div><button type="button" class="btn sm" id="rsBk">Télécharger une sauvegarde (.xlsx)</button> <span id="rsBkR" class="muted" aria-live="polite"></span></div>
+   <label class="wpck"><input type="checkbox" id="rsOk"> J’ai une sauvegarde à jour.</label></div>`}
+   <div class="prog" id="rsProg" hidden><i></i></div><p id="rsMsg" class="muted" aria-live="polite"></p>
+   <div class="dact"><button type="button" class="btn" id="rsNo">Annuler</button><button type="button" class="btn danger" id="rsGo" ${DEMO?'':'disabled'}>Restaurer la sauvegarde</button></div>`;
+  let run=false;const go=$('#rsGo'),no=$('#rsNo'),ck=$('#rsOk'),chk=()=>{go.disabled=run||!!ck&&!ck.checked};
+  d.onchange=chk;d.oncancel=e=>{if(run)e.preventDefault()};
+  d.onclick=async e=>{
+    if(e.target.closest('#rsNo')){if(!run)d.close();return}
+    if(e.target.closest('#rsBk')){const q=$('#rsBkR'),bk=$('#rsBk');q.textContent='Préparation…';bk.disabled=true;const ok=await backup(y);bk.disabled=false;q.textContent=ok?'✓ Sauvegarde téléchargée.':'La sauvegarde a échoué.';if(ok){ck.checked=true;chk()}return}
+    if(e.target.closest('#rsGo')&&!go.disabled){run=true;chk();no.disabled=true;if(ck)ck.disabled=$('#rsBk').disabled=true;
+      const err=await xRun(X,dem,$('#rsMsg'),$('#rsProg'));run=false;no.disabled=false;if(!err)return d.close();
+      if(ck)ck.disabled=$('#rsBk').disabled=false;$('#rsMsg').innerHTML=`<b style="color:#b4232a">Restauration interrompue : ${esc(err)}.</b> Une partie est peut-être déjà remplacée : relance pour la terminer.`;go.textContent='Relancer';chk()}};
+  d.showModal();no.focus()}
+/* écrit la sauvegarde ; renvoie un texte seulement en cas d'erreur */
+async function xRun(X,dem,r,pr){
+  pr.hidden=false;
   try{
-    await db.doc('config/main').set(xData.cfg);
-    const y=String(xData.annee),dem=$('#xDemCk')?.checked?xData.dem:[];
+    await db.doc('config/main').set(X.cfg);
+    const y=String(X.annee);
     const prev=await db.collection('planning').where('mois','>=',y+'-01').where('mois','<=',y+'-12').get();
-    const all=[...xData.docs.entries()];prev.docs.forEach(d=>{if(!xData.docs.has(d.id))all.push([d.id,null])});
+    const all=[...X.docs.entries()];prev.docs.forEach(d=>{if(!X.docs.has(d.id))all.push([d.id,null])});
     let i=0;
     for(const [id,doc] of all){
       await retry(()=>doc?db.collection('planning').doc(id).set(doc):db.collection('planning').doc(id).delete());
-      i++;pr.firstChild.style.width=(100*i/all.length)+'%';r.textContent=`Import : ${i} / ${all.length} fiches agent-mois…`;
+      i++;pr.firstChild.style.width=(100*i/all.length)+'%';r.textContent=`Restauration : ${i} / ${all.length} mois d’agent…`;
     }
     for(let j=0;j<dem.length;j+=200){const x=await sb.from('demandes').insert(dem.slice(j,j+200));if(x.error)throw x.error}
     if(dem.length)await demLoad();
-    const msg='Import terminé : '+all.length+' fiches agent-mois enregistrées'+(dem.length?' et '+dem.length+' demande(s) remise(s)':'')+'.';draft=null;xData=null;render(true);flash(msg);const xr=$('#xRes');if(xr)xr.textContent=msg;return;
-  }catch(e){r.textContent='Import interrompu : '+(e?.message||e?.code||'erreur')+'. Tu peux relancer.';$('#xGo').disabled=false}
-  pr.hidden=true;
+    const msg=`Sauvegarde restaurée : planning ${y} et paramètres${dem.length?', '+plur(dem.length,'demande remise','demandes remises'):''}.`;draft=null;xData=null;render(true);flash(msg);const xr=$('#xRes');if(xr)xr.textContent=msg;return '';
+  }catch(e){pr.hidden=true;return String(e?.message||e?.code||'erreur')}
 }
 /* le planning d'une année (celle d'aujourd'hui si rien n'est dit), avec tous les réglages */
 async function backup(y){
@@ -3617,7 +3652,7 @@ async function wipeOpen(){const du=$('#wpDu').value,au=$('#wpAu').value,r=$('#wp
     if(e.target.closest('#wpGo')){const b=$('#wpGo');b.disabled=true;$('#wpNo').disabled=true;const pg=$('#wpProg');pg.hidden=false;let i=0,bad=0;
       for(const x of L){const patch={};x.ks.forEach(k=>patch[k]=null);try{await saveCells(x.ag,x.ym,patch)}catch{bad++}i++;pg.firstChild.style.width=Math.round(i/L.length*100)+'%';$('#wpMsg').textContent=`${i} / ${L.length} mois d'agent traités…`}
       $('#wpNo').disabled=false;$('#wpNo').textContent='Fermer';
-      $('#wpMsg').innerHTML=bad?`<b style="color:#b4232a">${bad} mois d'agent n'ont pas pu être effacés.</b> Recharge la page et recommence pour les terminer.`:`✓ ${n} demi-journée(s) effacée(s).${DEMO?'':' Chaque changement est noté dans l\'Historique : tu peux encore le rétablir de là, ou réimporter ta sauvegarde.'}`;
+      $('#wpMsg').innerHTML=bad?`<b style="color:#b4232a">${bad} mois d'agent n'ont pas pu être effacés.</b> Recharge la page et recommence pour les terminer.`:`✓ ${n} demi-journée(s) effacée(s).${DEMO?'':' Chaque changement est noté dans l\'Historique : tu peux encore le rétablir de là, ou restaurer ta sauvegarde.'}`;
       flash(`${n} demi-journée(s) effacée(s).`)}};
   d.showModal();$('#wpWord').focus()}
 
@@ -4132,7 +4167,7 @@ const HART=[
  ["admin","Où sont les collègues partis ou inactifs","Paramètres → Agents → « Inactifs » (la recherche, elle, porte toujours sur tout le monde). Ils figurent aussi dans la fiche de leur opérateur, sous « Anciens » si leur dernier jour est encodé, sous « Inactifs » sinon. Un collègue parti reste dans le planning et dans les bilans jusqu’à son dernier jour. S’il est « Inactif » sans dernier jour, son planning de l’année est caché : indique la date et tout réapparaît.","parametres"],
  ["admin","Opérateurs : collègues, congés, dispenses et activités","Paramètres → Opérateurs : chaque opérateur a sa fiche. « + Ajouter un opérateur », ou « Ajouter une liste… » pour en créer plusieurs d’un coup ; « Années où cet opérateur existe » permet de le limiter à une seule année. Dans la fiche : ses collègues (clique sur un prénom pour noter une arrivée, un départ, un retour ou un changement d’opérateur ; la fiche sépare les collègues présents, les nouveaux qui arrivent bientôt, les anciens (partis, ou passés chez un autre opérateur) et les inactifs sans dernier jour) ; les congés qu’il donne en plus des jours fériés (une date ou une période ; journée, matin ou après-midi), à copier vers d’autres opérateurs si besoin ; les dispenses de service, quand ses collègues travaillent mais peuvent terminer plus tôt (« Proposer les veilles de fête… » trouve les dates) ; le solde de congés par an ; et ses activités : « Toujours », « Jamais » ou « Par personne ». Les congés donnés par l’opérateur s’affichent « Congé, opérateur » : ils ne sont pas pris sur le solde, les demandes n’en tiennent pas compte et l’app ne propose pas ces collègues pour combler un trou. Une dispense de service s’affiche « fin −1 h » et ne change ni les activités, ni les besoins, ni les soldes. Les jours fériés, eux, sont les mêmes pour toute l’équipe.","parametres"],
  ["admin","Compléter les jours fériés","Paramètres → Jours fériés et fermetures → « Voir et compléter ». L’app compare ta liste aux dix jours fériés légaux belges de l’année et de la suivante, et ajoute ceux qui manquent. Elle montre aussi les « Congé » encodés un jour férié, qui comptent dans les soldes : tu choisis lesquels effacer, puis tu confirmes. Les ponts, les fermetures et les jours de remplacement s’ajoutent à la main.","parametres"],
- ["admin","Sauvegarde et import","Télécharge une sauvegarde chaque semaine (Paramètres → Sauvegarde et import Excel), en choisissant l’année : un fichier par année. En fin d’année, pense aussi à l’année suivante. L’import d’une sauvegarde remplace les paramètres et le planning de son année ; un ancien planning ou le tableau des absences s’importent aussi.","parametres"],
+ ["admin","Sauvegarde et import","Télécharge une sauvegarde chaque semaine (Paramètres → Sauvegarde et import Excel), en choisissant l’année : un fichier par année. En fin d’année, pense aussi à l’année suivante. En cas de gros problème, « Restaurer une sauvegarde » remet le planning de l’année du fichier et les paramètres comme ils étaient : l’app montre d’abord ce qui va changer, propose une sauvegarde à jour et demande une confirmation. Un ancien planning ou le tableau des absences s’importent aussi.","parametres"],
  ["admin","Une nouvelle année commence","Rien à ouvrir : tu peux déjà encoder l’année suivante, avance simplement jusqu’à la bonne date. Le 1er janvier, les quotas de congés et les objectifs de l’année finie sont gardés pour ses bilans, et ceux de la nouvelle année prennent le relais tout seuls. À préparer avant, dans les Paramètres : les jours fériés, les quotas (fiche de l’agent) et les objectifs (Activités et catégories), qui se notent pour les deux années ; sans chiffre, ceux de l’année en cours sont repris. Pense aussi aux congés et aux dispenses des opérateurs.","parametres"],
  ["admin","Effacer les encodages d’une période","Paramètres → Sauvegarde et import Excel : choisis la période, puis « Effacer… ». L’app compte les demi-journées concernées, propose une sauvegarde et demande de taper EFFACER. Seuls les encodages sont vidés ; chaque changement peut être rétabli dans l’Historique.","parametres"],
  ["admin","Voir l’app comme un autre rôle","Clique sur ton nom, en bas du menu, puis « Voir l’app comme » : Lecteur, Contributeur ou Admin. Un bandeau de la couleur du rôle rappelle que tu es en aperçu. Tes droits réels ne changent pas.",""],
