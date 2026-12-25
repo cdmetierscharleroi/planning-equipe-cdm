@@ -1571,10 +1571,16 @@ function remOu(r,z){const d=REM.rows.filter(o=>o!==r&&o.s===r.s&&o.dj===r.dj&&RE
 function remQuand(){const z=remFin();if(z===REM.d1)return dqQuand({d1:z,d2:z,dj:REM.m1===REM.m2?REM.m1:'J'});
   const o={weekday:'long',day:'numeric'},l={...o,month:'long',year:'numeric'},c=REM.d1.slice(0,7)===z.slice(0,7)?o:yOf(REM.d1)===yOf(z)?{...o,month:'long'}:l;
   return `Du ${jUn(fmt(REM.d1,c))}${REM.m1==='A'?' après-midi':''} au ${jUn(fmt(z,l))}${REM.m2==='M'?', à midi':''}`}
-/* raccourcis : aujourd'hui, le prochain jour ouvré, le reste de la semaine (ou la semaine prochaine) */
+/* raccourcis : aujourd'hui, le prochain jour ouvré, le reste de cette semaine */
 function remRac(){const L=[],on=isWork(TODAY),n=workFrom(addD(TODAY,1),1)[0],d=on?TODAY:n;if(on)L.push(['Aujourd’hui',TODAY,'']);
   if(n)L.push([n===addD(TODAY,1)?'Demain':capF(fmt(n,{weekday:'long',day:'numeric'})),n,'']);
-  if(d){const v=[4,3,2,1,0].map(i=>addD(monday(d),i)).find(isWork);if(v>d)L.push([monday(d)===monday(TODAY)?'Jusqu’à '+fmt(v,{weekday:'long'}):'La semaine prochaine',d,v])}return L}
+  if(d&&monday(d)===monday(TODAY)){const v=remSem(d)?.[1];if(v>d)L.push(['Jusqu’à '+fmt(v,{weekday:'long'}),d,v])}return L}
+/* une semaine entière : [premier jour ouvré, dernier] ; remSa(v) = celle qui suit (ou précède) la semaine choisie, à partir de la semaine prochaine */
+const remSem=s=>{const J=[0,1,2,3,4].map(i=>addD(monday(s),i)).filter(isWork);return J.length?[J[0],J.length>1?J[J.length-1]:'']:null};
+const remS0=()=>addD(monday(TODAY),7),remSc=()=>{const d=REM.d1,S=d&&monday(d)>=remS0()&&REM.m1==='M'&&REM.m2==='A'?remSem(d):null;return S&&S[0]===d&&S[1]===REM.d2?monday(d):''};
+function remSa(v){let m=remSc();m=m?addD(m,7*v):remS0();for(let i=0;i<4;i++,m=addD(m,7*v)){if(m<remS0())return null;const S=remSem(m);if(S)return S[0]<=calMax()?S:null}return null}
+function remSb(){const m=remSc(),t=m&&m>remS0()?'Semaine du '+jUn(fmt(m,{day:'numeric',month:'long'})):'La semaine prochaine',p=m&&remSa(-1),n=remSa(1);if(!m)return n?remB('w:1',false,t,'btn sm'):'';
+  return `<span class="rxw" role="group" aria-label="Semaine"><button type="button" data-rx="w:-1" aria-label="Semaine précédente" title="Semaine précédente" ${p?'':'disabled'}>${svg(IC.left,15)}</button><button type="button" data-rx="w:1" aria-pressed="true" ${n?`title="Passer à la semaine suivante"`:''}>${esc(t)}</button><button type="button" data-rx="w:+" aria-label="Semaine suivante" title="Semaine suivante" ${n?'':'disabled'}>${svg(IC.right,15)}</button></span>`}
 /* redessine un bloc sans perdre l'endroit où l'on est au clavier */
 function remPut(sel,h){const b=$(sel);if(!b||b._h===h)return;const f=b.contains(document.activeElement)?document.activeElement:null,q=f&&['rx','dqc','dqnav'].find(k=>f.dataset[k]!==undefined),v=q&&f.dataset[q];b.innerHTML=h;b._h=h;
   if(q)(b.querySelector(`[data-${q}="${CSS.escape(v)}"]:not(:disabled)`)||$('#remCal [tabindex="0"]'))?.focus({preventScroll:true})}
@@ -1583,17 +1589,17 @@ function remDraw(){if(!$('#remBody'))return;const a=AG[REM.ag],z=remFin(),d1=REM
   /* 1. les collègues : ceux de l'équipe à ces dates, avec ce qui est déjà noté */
   const L=bad?agVenir():agents(false,d1,z);if(a&&!L.includes(a))L.push(a);
   remPut('#remAgs',L.map(o=>{const V=H.map(({s,dj})=>eff(o.id,s,dj)),e=V.length&&V.every(v=>v.ab||v.pI)?V[0]:null,t=e?e.pI?pIl(e):e.x[0]?.code:'';return remB('ag:'+o.id,o.id===REM.ag,`${av(o.id,'s')}<span><b>${esc(o.nom)}</b>${t?`<small>${esc(t)}</small>`:''}</span>`)}).join(''));
-  /* 2. les dates */
-  remPut('#remQk',remRac().map(([t,x,y])=>remB(`q:${x}:${y}`,x===d1&&(y||x)===z&&REM.m1==='M'&&REM.m2==='A',esc(t),'btn sm')).join(''));document.querySelector('.rxe').hidden=!d1;
+  /* 3. les dates */
+  remPut('#remQk',remRac().map(([t,x,y])=>remB(`q:${x}:${y}`,x===d1&&(y||x)===z&&REM.m1==='M'&&REM.m2==='A',esc(t),'btn sm')).join('')+remSb());document.querySelector('.rxe').hidden=!d1;
   $('#remD1').value=d1;$('#remD2').value=REM.d2;document.querySelectorAll('.rem2 .dtex').forEach(b=>b.hidden=!(b.dataset.rx==='x:2'?REM.d2:d1));
   $('#remP').textContent=!d1?'touche le jour dans le calendrier':REM.p?'touche le dernier jour, ou garde ce seul jour':'';
   if(!REM.m)REM.m=(d1||TODAY).slice(0,7);
-  remPut('#remCal',dqCal(a,{d1,d2:z,dj:'J',type:'conge'},bad,{F:REM,tout:REM.tout,trou:d=>!a||d<TODAY?[]:['M','A'].flatMap(dj=>{const v=eff(a.id,d,dj);return v.ab||v.pI?[]:v.x.filter(x=>!noRepl(x.code)).map(x=>`${djT(dj)} : ${x.code}`)})}));
+  remPut('#remCal',dqCal(a,{d1,d2:z,dj:'J',type:'conge'},bad,{F:REM,tout:REM.tout}));
   const jr=s=>jUn(fmt(s,{weekday:'long',day:'numeric'}));
   remPut('#remMo',un||bad?`<div class="dqm"><span>Moment</span><div class="aseg" role="group" aria-label="Moment">${[['J','Journée entière'],['M','Matin'],['A','Après-midi']].map(([k,t])=>remB('j:'+k,k===(REM.m1===REM.m2?REM.m1:'J'),t)).join('')}</div></div>`
     :`<div class="dqm"><span>Premier jour, ${esc(jr(d1))}</span><div class="aseg" role="group" aria-label="Premier jour">${remB('1:M',REM.m1==='M','Dès le matin')}${remB('1:A',REM.m1==='A','Dès l’après-midi')}</div></div>
      <div class="dqm"><span>Dernier jour, ${esc(jr(z))}</span><div class="aseg" role="group" aria-label="Dernier jour">${remB('2:M',REM.m2==='M','Jusqu’à midi')}${remB('2:A',REM.m2==='A','Toute la journée')}</div></div>`);
-  /* 3. le motif */
+  /* 2. le motif */
   remPut('#remMots',remAbs().map(x=>remB('o:'+x.nom,x.nom===REM.mot,`<i style="${bgs(x.nom)}"></i>${esc(x.nom)}`,'btn')).join(''));
   remRender()}
 const remAbs=()=>(cfg.absences||[]).filter(a=>!isInact(a.nom));
@@ -1630,13 +1636,13 @@ function remInit(fresh){if(!$('#remBody'))return;
   const abs=remAbs();if(!abs.some(a=>a.nom===REM.mot))REM.mot=abs.find(a=>/maladie/i.test(a.nom))?.nom||abs[0]?.nom||'';if(REM.ag&&!AG[REM.ag])REM.ag='';
   remBuild();remDraw()}
 V.remplacements=()=>`${demRemBlock()}<div class="rem2">
- <section class="crd rx1"><div class="dqst"><i>1</i><h3 id="remT">Qui est absent ?</h3></div><div id="remAgs" class="rxg" role="group" aria-labelledby="remT"></div></section>
- <section class="crd rx2"><div class="dqst"><i>2</i><h3>Quand ?</h3><button type="button" class="lnk rxe" data-rx="x:1" hidden>${svg(IC.x,14)} Effacer les dates</button><span id="remP"></span></div>
+ <section class="crd rx1"><div class="dqst"><i>1</i><h3 id="remT">Qui est absent ?</h3></div><div id="remAgs" class="rxg" role="group" aria-labelledby="remT"></div>
+  <div class="rxmo"><div class="dqst"><i>2</i><h3 id="remM">Motif</h3></div><div id="remMots" class="rxq" role="group" aria-labelledby="remM"></div></div></section>
+ <section class="crd rx2"><div class="dqst"><i>3</i><h3>Quand ?</h3><button type="button" class="lnk rxe" data-rx="x:1" hidden>${svg(IC.x,14)} Effacer les dates</button><span id="remP"></span></div>
   <div id="remQk" class="rxq"></div>
   <div class="rxd"><div class="dtef"><label>Du<input type="date" id="remD1" data-rng="s" data-opt min="${calMin()}" max="${calMax()}"></label><button type="button" class="dtex" data-rx="x:1" aria-label="Effacer les dates">Effacer</button></div>
    <div class="dtef"><label>Au<input type="date" id="remD2" data-rng="e" data-opt min="${calMin()}" max="${calMax()}"></label><button type="button" class="dtex" data-rx="x:2" aria-label="Effacer la date « Au »">Effacer</button></div></div>
-  <div id="remCal"></div><div id="remMo" class="rxm"></div>
-  <div class="dqst"><i>3</i><h3 id="remM">Motif</h3></div><div id="remMots" class="rxq" role="group" aria-labelledby="remM"></div></section>
+  <div id="remCal"></div><div id="remMo" class="rxm"></div></section>
  <section class="crd rx3"><div class="dqst"><i>4</i><h3>Qui reprend ses activités ?</h3></div><div id="remBody"></div></section></div>`;
 V.remplacements.ctl=()=>'';
 /* un nouveau choix : les remplaçants proposés suivent, ceux choisis à la main restent */
@@ -1688,6 +1694,7 @@ document.addEventListener('click',async e=>{
   if(k==='p'){const r=REM.rows.find(r=>r.id===v[0]);if(r){REM.man[r.id+'|'+r.x.code]=REM.sel[r.id]=v.slice(1).join(':');remRender()}return}
   if(k==='ag')return remMaj({ag:x===REM.ag?'':x,man:{}});
   if(k==='q')return remMaj({d1:v[0],d2:v[1],m1:'M',m2:'A'});
+  if(k==='w'){const S=remSa(x==='-1'?-1:1);return S&&remMaj({d1:S[0],d2:S[1],m1:'M',m2:'A'})}
   if(k==='x')return remMaj(x==='2'?{d2:'',m2:'A'}:{d1:''});
   if(k==='j')return remMaj({m1:x==='J'?'M':x,m2:x==='J'?'A':x});
   if(k==='1'||k==='2')return remMaj({['m'+k]:x});
@@ -3439,22 +3446,23 @@ function dqTrou(a,T,s,dj){if(T.k==='ech')return [];const v=eff(a.id,s,dj);if(T.k
   if(v.ab||!v.x.length)return [];const K=covKeys().filter(k=>covNeed(k,s,dj)&&v.x.some(x=>{try{return covMatchK(k)(x.code)}catch{return false}}));if(!K.length)return [];
   const n=covCount(s,dj);return K.filter(k=>n[k]-1<covNeed(k,s,dj)).map(k=>`${covLab(k)} : ${n[k]-1}\u00a0sur\u00a0${covNeed(k,s,dj)}`)}
 const dqVis=()=>innerWidth>820?2:1;
-/* O = pour un autre écran (Remplacements) : { F : mois affiché, trou(d) : ce qu'il faut signaler ce jour-là } */
-function dqCal(a,r,bad,O){const F=O?O.F:dqF(),T=DT[r.type],n=O?1:dqVis(),P=O?[]:DEM.filter(x=>x.agent===a.id&&x.statut==='attente'&&x.type!=='echange'),V0=new Set();let plus=false,trou=false,demi=false,foc='';
+/* O = pour un autre écran (Remplacements) : { F : mois affiché, tout : le mois entier } ; les activités prévues s'y lisent dans les cases, le matin en haut, l'après-midi en bas */
+function dqCal(a,r,bad,O){const F=O?O.F:dqF(),T=DT[r.type],n=O?1:dqVis(),P=O?[]:DEM.filter(x=>x.agent===a.id&&x.statut==='attente'&&x.type!=='echange'),V0=new Set();let plus=false,trou=false,demi=false,act=false,foc='';
   const vis=Array.from({length:n},(_,i)=>dqYm(F.m,i)),dans=s=>vis.includes(s.slice(0,7)),t0=r.d1&&dans(r.d1)?r.d1:'';
   const jour=d=>{const f=FER[d];if(f){V0.add('fer');return `<span class="dqd fer${!bad&&r.d1<=d&&d<=r.d2?' in':''}" title="${esc(f)}"><b>${+d.slice(8)}</b><small>Férié</small></span>`}
     const E=['M','A'].map(dj=>a?dqEt(a,d,dj,P):['','']),[m,p]=E,un=m[0]===p[0]&&m[1]===p[1],x=un?m:['',''];if(!un)demi=true;E.forEach(e=>{e[0]&&V0.add(e[0]);if(e[0]==='abs'&&e[1]==='Formation')V0.add('form')});
-    const k=O?O.trou(d):d>=TODAY?[...new Set(['M','A'].filter(dj=>r.dj==='J'||r.dj===dj).flatMap(dj=>dqTrou(a,T,d,dj)))]:[];if(k.length)trou=true;
-    const on=!bad&&r.d1<=d&&d<=r.d2,et=un?dqDit(m[1]):E.map((e,i)=>e[1]?`${dqDit(e[1])} ${i?'l’après-midi':'le matin'}`:'').filter(Boolean).join(', '),tit=[et,k.join(' · ')].filter(Boolean).join(' · ');
-    if(!foc&&(t0?d===t0:d>=TODAY))foc=d;
-    return `<button type="button" class="dqd${x[0]?' e-'+x[0]:''}${!un&&m[0]&&p[0]?' dqdd':''}${on?' on':''}${on&&d===r.d1?' d1':''}${on&&d===r.d2?' d2':''}${d<TODAY?' pa':''}${d===TODAY?' auj':''}" data-dqc="${d}" aria-pressed="${on}" tabindex="${foc===d?0:-1}" aria-label="${esc(jUn(fmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+(tit?' : '+tit:''))}"${tit?` title="${esc(capF(tit))}"`:''}><b>${+d.slice(8)}${k.length?'<i class="tr"></i>':''}</b>${un?`<small>${dqLb(x[1])}</small>`:`<span class="dqhf">${E.map((e,i)=>`<small class="${e[0]?'e-'+e[0]:''}${e[0]&&E[1-i][0]?' deux':''}">${dqLb(e[1])}</small>`).join('')}</span>`}</button>`};
+    const k=O?[]:d>=TODAY?[...new Set(['M','A'].filter(dj=>r.dj==='J'||r.dj===dj).flatMap(dj=>dqTrou(a,T,d,dj)))]:[];if(k.length)trou=true;
+    const on=!bad&&r.d1<=d&&d<=r.d2,X=O&&a?E.map((e,i)=>e[0]&&e[0]!=='tad'?[]:grpX(eff(a.id,d,i?'A':'M').x.map(x=>({...x,dj:i?'A':'M'})))):[[],[]],pl=X.some(x=>x.length),et=[un?dqDit(m[1]):E.map((e,i)=>e[1]?`${dqDit(e[1])} ${i?'l’après-midi':'le matin'}`:'').filter(Boolean).join(', '),...X.map((L,i)=>L.length?`${i?'après-midi':'matin'} : ${L.map(g=>[g.code,...new Set(g.hs)].join(' ')).join(' + ')}`:'')].filter(Boolean).join(' · '),tit=[et,k.join(' · ')].filter(Boolean).join(' · ');
+    if(!foc&&(t0?d===t0:d>=TODAY))foc=d;if(pl)act=true;
+    const dans2=pl||(O&&!un)?E.map((e,i)=>`<span class="dqhb${e[0]?' e-'+e[0]:''}">${X[i].map(g=>`<span style="${bgs(g.code)}">${esc(g.code).replace(/\.(?=.)/g,'.<wbr>')}${g.n>1?' ×'+g.n:''}</span>`).join('')||(un?'':dqLb(e[1]))}</span>`).join(''):'';
+    return `<button type="button" class="dqd${x[0]?' e-'+x[0]:''}${dans2?' dqac':!un&&m[0]&&p[0]?' dqdd':''}${on?' on':''}${on&&d===r.d1?' d1':''}${on&&d===r.d2?' d2':''}${d<TODAY?' pa':''}${d===TODAY?' auj':''}" data-dqc="${d}" aria-pressed="${on}" tabindex="${foc===d?0:-1}" aria-label="${esc(jUn(fmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+(tit?' : '+tit:''))}"${tit?` title="${esc(capF(tit))}"`:''}><b>${+d.slice(8)}${k.length?'<i class="tr"></i>':''}${dans2&&un&&x[1]?`<em>${esc(x[1])}</em>`:''}</b>${dans2||(un?`<small>${dqLb(x[1])}</small>`:`<span class="dqhf">${E.map((e,i)=>`<small class="${e[0]?'e-'+e[0]:''}${e[0]&&E[1-i][0]?' deux':''}">${dqLb(e[1])}</small>`).join('')}</span>`)}</button>`};
   const mois=vis.map(m=>{let h='',s0=monday(m+'-01');/* téléphone : pas les semaines déjà passées ; Remplacements : la semaine passée reste visible, les autres sur demande */
     if(n===1&&m===TODAY.slice(0,7)&&!O?.tout){const w=addD(monday(TODAY),O?-7:0);if(w>s0&&!(r.d1&&r.d1<w)){s0=w;plus=!!O}}
     for(let s=s0;s.slice(0,7)<=m;s=addD(s,7)){const W=[0,1,2,3,4].map(i=>addD(s,i));if(W.some(d=>d.startsWith(m)))h+=W.map(d=>d.startsWith(m)?jour(d):'<span></span>').join('')}
     return `<div class="dqmo"><h4>${esc(capF(fmt(m+'-01',{month:'long',year:'numeric'})))}</h4><div class="dqgr"><span>lun.</span><span>mar.</span><span>mer.</span><span>jeu.</span><span>ven.</span>${h}</div></div>`}).join('');
   const nav=(v,l,i,off)=>`<button type="button" class="btn dqnv ${v<0?'p':'s'}" data-dqnav="${v}" aria-label="${l}" ${off?'disabled':''}>${svg(i,18)}</button>`,lg=(k,c,x)=>V0.has(k)?`<span><i class="${c}"></i>${x}</span>`:'';
   return `<div class="dqcal">${nav(-1,'Mois précédent',IC.left,F.m<=calMin().slice(0,7))}${nav(1,'Mois suivant',IC.right,vis[n-1]>=calMax().slice(0,7))}${mois}</div>${plus?'<button type="button" class="lnk rxt" data-rx="tout">Voir tout le mois</button>':''}
-   <div class="dqlg">${lg('tad','e-tad','Télétravail')}${lg('ina','e-ina','Inactivité')}${lg('abs','e-abs',V0.has('form')?'Absence ou formation':'Absence')}${lg('att','e-att','Demande en attente')}${demi?'<span><i class="dqmi"></i>À gauche le matin, à droite l’après-midi</span>':''}${trou?`<span><i class="tr"></i>${O?'Activité à confier à un collègue':T.k==='tad'?'Activité à faire à la CDM ce jour-là':'Sans toi, un besoin n’est plus couvert'}</span>`:''}</div>`}
+   <div class="dqlg">${lg('tad','e-tad','Télétravail')}${lg('ina','e-ina','Inactivité')}${lg('abs','e-abs',V0.has('form')?'Absence ou formation':'Absence')}${lg('att','e-att','Demande en attente')}${O?act||demi?'<span><i class="dqmi h"></i>En haut le matin, en bas l’après-midi</span>':'':demi?'<span><i class="dqmi"></i>À gauche le matin, à droite l’après-midi</span>':''}${trou?`<span><i class="tr"></i>${T.k==='tad'?'Activité à faire à la CDM ce jour-là':'Sans toi, un besoin n’est plus couvert'}</span>`:''}</div>`}
 /* résumé de la demande, redessiné à chaque choix */
 function dqSync(){const t=$('#dqT');if(!t)return;const F=dqF(),ech=t.value==='echange',a=myAgent(),D1=$('#dqD1'),D2=$('#dqD2'),J=$('#dqJ');if(!a)return;if(ech&&J.value==='J')J.value='M';/* le moment choisi avant l'échange revient quand on quitte l'échange */if(ech&&F.t!=='echange')F.dj0=F.dj;if(!ech&&F.t==='echange'&&F.dj0)J.value=F.dj0;if(D1.value&&!D2.value)D2.value=D1.value;
   document.querySelectorAll('[data-dqt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dqt===t.value));
@@ -4452,7 +4460,7 @@ const HART=[
  ["encodeur","Encodage répétitif","Agenda de l’équipe → « Modifier » → « Encodage répétitif », par exemple pour chaque mardi : agents, dates, moment, ligne. Le nombre de demi-journées concernées s’affiche avant d’encoder ; week-ends et fériés sont sautés.","equipe"],
  ["encodeur","Copier une semaine","Agenda de l’équipe → « Modifier » → « Copier une semaine » : semaine modèle, période visée, agents. Par défaut, seules les demi-journées vides sont complétées, et les absences ne sont ni copiées ni écrasées.","equipe"],
  ["encodeur","Combler un trou","Depuis Ma journée, Aujourd’hui, Accueil · dispatch, Agenda de l’équipe ou À traiter : jusqu’à trois personnes disponibles là où l’activité peut se faire, les libres avant le back-office, puis qui l’a le moins fait. Si personne n’est libre, l’app propose d’ajouter la permanence à quelqu’un déjà en permanence. Après ton choix, un message est prêt à copier et « Annuler » revient en arrière.","equipe"],
- ["encodeur","Remplacements","Planifier → « Remplacements » : touche la personne absente, le premier et le dernier jour dans le calendrier (ou « Aujourd’hui », « Demain »…), puis le motif. Un jour choisi par erreur ? « Effacer les dates », ou touche-le une seconde fois. Pour chaque activité, l’app propose jusqu’à trois collègues libres ou en back-office, là où l’activité peut se faire : garde la proposition ou choisis quelqu’un d’autre. « Enregistrer l’absence » écrit tout dans le planning, prépare un message pour chaque collègue qui reprend une activité et un récapitulatif à copier. « Tout annuler » remet le planning comme avant.","remplacements"],
+ ["encodeur","Remplacements","Planifier → « Remplacements » : touche la personne absente et le motif, puis le premier et le dernier jour dans le calendrier (ou « Aujourd’hui », « Demain »…). « La semaine prochaine » avance d’une semaine à chaque clic. Le calendrier montre les activités déjà prévues pour cette personne : le matin en haut, l’après-midi en bas. Un jour choisi par erreur ? « Effacer les dates », ou touche-le une seconde fois. Pour chaque activité, l’app propose jusqu’à trois collègues libres ou en back-office, là où l’activité peut se faire : garde la proposition ou choisis quelqu’un d’autre. « Enregistrer l’absence » écrit tout dans le planning, prépare un message pour chaque collègue qui reprend une activité et un récapitulatif à copier. « Tout annuler » remet le planning comme avant.","remplacements"],
  ["encodeur","Activités à replacer","Quand une demande acceptée libère des activités, elles attendent dans « Activités à replacer », sur Remplacements (ou Demandes à valider) : « Confier » à quelqu’un, « Déplacer » à un autre moment ou « Supprimer ». Le bouton qui confie toutes les activités proposées prépare aussi le message pour l’équipe.","remplacements"],
  ["encodeur","Alertes « À vérifier »","Dans l’agenda de l’équipe, en mode « Modifier », « À vérifier » se déplie : permanences sous le minimum (avec « Choisir quelqu’un »), activité sur une demi-journée non prestée, au mauvais endroit (CDM ou télétravail), à la mauvaise heure ou non attribuée à la personne, et télétravail au-delà du maximum.","equipe"],
  ["encodeur","Historique","Chaque modification, d’où qu’elle vienne : qui, quand, avant → après. « Prévenir » copie un message pour la personne. « Rétablir » remet les demi-journées comme avant ; une confirmation signale celles modifiées depuis et permet d’en décocher.","historique"],
@@ -4525,7 +4533,7 @@ const HOWTO={
  encoder:['Choisis une activité : à droite de la grille, ou au-dessus sur téléphone.','Touche une case, ou glisse pour en remplir plusieurs. Une erreur ? « Annuler ».','Fini ? « Terminé ». Tout est enregistré immédiatement.'],
  agenda:['Choisis la personne en haut de la page.','Passe de la semaine au mois avec les deux boutons.','« Outlook » met ce planning dans ton agenda.'],
  demandes:['Choisis ce que tu demandes.','Touche le premier et le dernier jour dans le calendrier.','Vérifie le résumé « Ta demande », puis « Envoyer la demande ». La réponse s’affiche dans « Mes demandes envoyées ».'],
- remplacements:['Touche la personne absente, puis le ou les jours dans le calendrier.','Vérifie les remplaçants proposés : un clic suffit pour en changer.','« Enregistrer l’absence », puis préviens les collègues concernés.'],
+ remplacements:['Touche la personne absente et le motif, puis le ou les jours dans le calendrier : ses activités y sont affichées.','Vérifie les remplaçants proposés : un clic suffit pour en changer.','« Enregistrer l’absence », puis préviens les collègues concernés.'],
  planif:['Ajoute ce qu’il faut planifier.','« Proposer un planning » : rien n’est encore écrit.','Garde ce qui te convient, puis inscris-le.'],
  historique:['Chaque changement : qui, quand, avant et après.',['« Rétablir » annule un changement, « Prévenir » prépare un message.','Filtre par agent, par personne ou par période.'],['Coche plusieurs lignes pour les annuler d’un coup.','Le plus récent est en haut.']],
  atraiter:['Commence par les blocs rouges et orange.','Touche un besoin non couvert pour choisir quelqu’un.','« Préparer la semaine prochaine » enchaîne les étapes.'],
