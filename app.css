@@ -706,7 +706,7 @@ dialog{border-top:5px solid var(--blue)}
 .dpp button{border:0;background:none;color:var(--mute);font:inherit;font-size:13px;padding:5px 7px;border-radius:7px;cursor:pointer}
 .dpp button:hover{background:var(--soft);color:var(--ink)}
 .dpp button.on{background:var(--soft);color:var(--red);font-weight:700}
-.dpf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dpf.one{grid-template-columns:1fr}
+.dpf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dpf.one{grid-template-columns:1fr}.dpf.one.vd{grid-template-columns:minmax(0,1fr) auto;align-items:center}
 .dpf label{display:block;border:1px solid var(--line);border-radius:10px;padding:4px 10px 3px;font-size:12px;color:var(--mute);background:var(--panel);margin:0}
 .dpf label:focus-within{border-color:var(--red);box-shadow:0 0 0 3px rgba(238,31,40,.15)}
 .dpf input{display:block;width:100%;border:0!important;background:none!important;box-shadow:none!important;font:inherit;font-size:15px;color:var(--ink);padding:2px 0!important;min-height:0!important;outline:none}
@@ -2027,7 +2027,7 @@ table[data-ptab=rappels] [data-k=type]{min-width:122px}table[data-ptab=rappels] 
 .virt.hpc .hh1{display:block}.virt.hpc{background:transparent;color:var(--mute);font-weight:600;opacity:1;outline-color:var(--line2)}
 .emps{align-items:start}.emps li{flex-wrap:wrap}.flj .emdt{flex-basis:100%;padding:0 0 6px 26px;font-size:13px;color:var(--mute)}.flj .emdt[hidden]{display:none!important}.flj .emdt input{width:auto;height:auto;min-height:36px!important}
 .parl input,.parl select{width:100%!important;box-sizing:border-box;min-width:0}
-#parDlg{width:min(800px,calc(100vw - 24px));max-width:none}.parl select{text-overflow:ellipsis}.parl{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}.parl li{display:grid;grid-template-columns:minmax(0,1fr) 154px 154px 44px;gap:10px;align-items:end}.parl.sop li{grid-template-columns:1fr 1fr 44px}
+#parDlg{width:min(800px,calc(100vw - 24px));max-width:none}.parl select{text-overflow:ellipsis}.parl{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}.parl li{display:grid;grid-template-columns:minmax(0,1fr) 172px 172px 44px;gap:10px;align-items:end}.parl.sop li{grid-template-columns:1fr 1fr 44px}
 .emo{margin:14px 0 7px;font-size:13px;font-weight:700;color:var(--mute)}.emo small{font-weight:600}.emgv{display:block;margin-top:5px;font-size:11.5px;font-weight:600;color:var(--mute)}.emn.old button,.emn.old span{border-style:dashed;background:transparent}#agSans .emn{margin-top:8px}.agst{margin:0;display:grid;gap:1px;line-height:1.35}.agst small{color:var(--mute);font-size:12.5px;font-weight:500}.parh{color:var(--mute)}.parh b{font-weight:600}
 /* une couleur par groupe de collègues d'un opérateur */
 .g-ici{--gb:light-dark(#e2f1da,#22402a);--gt:light-dark(#2c5f15,#bfe6ae);--gl:light-dark(#b2d69f,#41704a)}
@@ -2113,3 +2113,6 @@ table.ta tr.rk .n{cursor:default}table.ta tr.rk .n:has(>.dzb){cursor:pointer}@me
 table.tc.tm .tcc{width:auto}table.tc.tm td.n:not(.tct){min-width:46px}.tcw:has(>.tm){min-height:0}
 @media(max-width:640px){.dzt th,.dzt td{padding:7px 5px}.dzt :is(th,td):first-child{padding-left:14px}.dzt :is(th,td):last-child{padding-right:14px}.dzt .dzm>th:first-child{padding:0}.dzm button{padding:9px 14px 9px 10px}.dzt .dzq small{display:block;margin-left:0}.dzt .dzq .dji{display:none}.dz2 .dzp{display:none}.dzn{display:block;font-weight:600;margin-top:2px}.dzt .dzd{white-space:normal}.dzt .chip{white-space:normal;overflow-wrap:anywhere}.dzh{padding:12px 14px 10px}.dzf{padding:10px 14px 14px}}
 @media print{.dzb{color:inherit!important;background:none!important;box-shadow:none!important}}
+/* effacer une date dans les périodes d'un collègue */
+.dtef{position:relative;min-width:0}.dtef>.plf{display:grid;width:100%;max-width:none;margin:0;box-sizing:border-box}.dtex{all:unset;position:absolute;right:0;top:-3px;padding:3px 2px;font-size:12.5px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer}.dtex[hidden]{display:none}.dtex:hover{text-decoration-thickness:2px}.dtex:focus-visible{outline:2px solid var(--ink);outline-offset:1px;border-radius:4px}
+@media(max-width:760px){.dtex{display:none}}
