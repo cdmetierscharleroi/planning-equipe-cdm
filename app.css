@@ -2001,7 +2001,7 @@ table[data-ptab=rappels] [data-k=type]{min-width:122px}table[data-ptab=rappels] 
 .fldlg .wpck{display:flex!important;align-items:flex-start;gap:8px;margin:10px 0;line-height:1.45;cursor:pointer}.fldlg .wpck input{flex:none;width:18px;height:18px;min-height:0!important;margin:2px 0 0}.fldlg .wpck small{opacity:.85}
 .fldlg .dact{position:sticky;bottom:-20px;margin:12px -22px -20px;padding:12px 22px 16px;background:var(--panel);border-top:1px solid var(--line)}
 
-/* ---------- jours fériés selon l'employeur ---------- */
+/* ---------- congés selon l'employeur ---------- */
 .emql{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
 .emql li{display:grid;grid-template-columns:minmax(150px,220px) 1fr auto;gap:8px 14px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .emql input{width:100%;min-width:0}.emqn{font-size:13.5px;line-height:1.45;color:var(--mute)}.emqn b{color:var(--ink)}.emqb{display:flex;gap:6px}
@@ -2010,3 +2010,9 @@ table[data-ptab=rappels] [data-k=type]{min-width:122px}table[data-ptab=rappels] 
 #empB{margin-bottom:6px}#empB>.btn{margin-top:8px}
 @media(max-width:760px){.emql li{grid-template-columns:1fr}.emqb .btn:first-child{flex:1}}
 .jhd .fep{display:block;margin:2px 0 0!important;white-space:normal;line-height:1.25;text-align:center}
+.cgh{display:block;font-size:12px;font-weight:700;color:#9a5b00;line-height:1.3}.cgh:not(:empty){margin-top:3px}:root[data-theme=dark] .cgh{color:#ffc46b}
+[data-ptab=conges] input[type=date]{min-width:140px;width:150px}[data-ptab=conges] input[type=text]{min-width:150px}[data-ptab=conges] select{min-width:128px}
+.virt.cgc{opacity:.92}.eqg td .chip.cgc{padding-left:1px;padding-right:1px}.eqg td .chip.cgc .hh1{font-size:9.5px;letter-spacing:-.2px}
+@media(max-width:760px){[data-ptab=conges],[data-ptab=conges] tbody{display:block;min-width:0!important}[data-ptab=conges] thead{display:none}
+ [data-ptab=conges] tr{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-bottom:1px solid var(--line)}[data-ptab=conges] tr:last-child{border-bottom:0}[data-ptab=conges] td{display:block;padding:0!important;border:0!important;min-width:0}
+ [data-ptab=conges] td input,[data-ptab=conges] td select{width:100%!important;min-width:0!important}[data-ptab=conges] td:nth-child(3){grid-column:1/-1}[data-ptab=conges] td:nth-child(4){grid-column:1}[data-ptab=conges] td:nth-child(5){justify-self:end;align-self:end}}
