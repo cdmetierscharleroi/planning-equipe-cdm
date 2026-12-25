@@ -2071,7 +2071,7 @@ function dzRecs(s){
   const dans=(d,m,ag)=>(!ids||ids.has(ag))&&AG[ag]&&(!s.m||m===s.m)&&(!rg||(d>=rg[0]&&d<=rg[1]))&&(!s.x||(s.x==='p')===(d<=TODAY));
   if(s.k==='l'||(s.k==='bt'&&s.v==='l')){const R=[],[a,b]=rg||[cfg.annee+'-01-01',cfg.annee+'-12-31'];for(let d=a;d<=b;d=addD(d,1)){const m=+d.slice(5,7);if((s.m&&m!==s.m)||!isWork(d))continue;for(const ag of tous){if(!dans(d,m,ag))continue;for(const dj of ['M','A']){const v=eff(ag,d,dj);if(!v.ab&&!v.pI&&v.lieu&&(V?V.has(v.lieu):v.lieu===s.v))R.push({d,m,ag,dj,code:v.lieu})}}}return R}
   const un=e=>e.abs&&e.r===1,T={act:e=>!e.abs,dj:e=>!e.abs&&e.r===1,f:e=>!e.abs&&e.fam===s.v,sans:e=>!e.abs&&!FA.has(e.fam),c:e=>e.code===s.v,cs:e=>V.has(e.code),abs:e=>un(e)&&!isInact(e.code),mot:e=>un(e)&&e.code===s.v,ina:e=>un(e)&&isInact(e.code),inav:e=>un(e)&&isInact(e.code)&&e.virt,inae:e=>un(e)&&isInact(e.code)&&!e.virt,bt:e=>V.has(e.code)&&(s.v==='a'?un(e):!e.abs)}[s.k];
-  return ENT.filter(e=>dans(e.d,e.m,e.ag)&&T(e))}
+  return (s.y?entY(s.y):ENT).filter(e=>dans(e.d,e.m,e.ag)&&T(e))}
 function dzOpen(s){
   const E=dzRecs(s),jour=/^(abs|mot|ina|inav|inae|l)$/.test(s.k)||(s.k==='bt'&&s.v!=='c'),seul=!/^[*+b]$/.test(s.a)?s.a:route==='tableau'&&ui.tb.ags.length===1?ui.tb.ags[0]:'',noms=canA&&!seul,anon=!canA&&!seul;
   const rang=new Map(Object.values(AG).sort((a,b)=>a.nom.localeCompare(b.nom,'fr')).map((a,i)=>[a.id,i])),multi=new Set(E.map(e=>e.m)).size>1;let L;
@@ -2080,7 +2080,7 @@ function dzOpen(s){
   else{const act=new Map();if(s.k==='dj'){const K=new Set(E.map(e=>e.d+e.dj+e.ag));for(const e of ENT){const k=e.d+e.dj+e.ag;if(!e.abs&&K.has(k))(act.get(k)||act.set(k,[]).get(k)).push(e)}}
     L=E.map(e=>{const X=act.get(e.d+e.dj+e.ag)||[e];return {d:e.d,f:e.d,dj:e.dj,ag:e.ag,code:e.code,X,n:1,h:X.length<2?hTxt(hOf(X[0],e.dj)):'',info:X.map(x=>x.info).filter(Boolean).join(' · ')}})}
   L.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:x.dj!==y.dj&&!jour?(x.dj==='M'?-1:1):(rang.get(x.ag)??0)-(rang.get(y.ag)??0)||String(x.code).localeCompare(String(y.code),'fr'));
-  const n=L.reduce((a,g)=>a+g.n,0),nJ=new Set(E.map(e=>e.d)).size,y=cfg.annee,rg=route==='bilan'&&ui.bi.what!=='__cong'?biRange():null;
+  const n=L.reduce((a,g)=>a+g.n,0),nJ=new Set(E.map(e=>e.d)).size,y=s.y||cfg.annee,rg=route==='bilan'&&ui.bi.what!=='__cong'?biRange():null;
   const quoi={act:'Activités encodées',dj:'Demi-journées d’activité',f:s.v,sans:'Sans catégorie',c:s.v,cs:s.v,abs:'Jours d’absence',mot:s.v,ina:'Inactivité (temps partiel)',inav:'Inactivité de l’horaire type',inae:'Inactivité encodée',l:lieuNom(s.v),bt:{c:'Activités',a:'Absences',l:'Lieux'}[s.v]}[s.k];
   const quand=s.m?MOIS[s.m-1].toLowerCase()+' '+y:rg?(ui.bi.pq==='r'?`du ${fmt(rg[0],{day:'numeric',month:'short'})} au ${fmt(rg[1],{day:'numeric',month:'short',year:'numeric'})}`:(BIQ.find(x=>x[0]===ui.bi.pq)?.[1]||'')+' '+y):'année '+y,nS=route==='tableau'?ui.tb.ags.length:canA?ui.bi.ags.length:0;
   const qui=seul?AG[seul]?.nom:nS?plur(nS,'agent sélectionné','agents sélectionnés'):'toute l’équipe';
@@ -3163,7 +3163,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rgadd],[da
   if(b.dataset.rgdel!==undefined)g.blocs.splice(+b.dataset.rgdel,1);else g.blocs.push({nom:'',du:'',au:''});pDirtySoon();body()});
 /* alertes d'une demande selon les règles */
 function regWarn(r,forAgent){const g=REG(),W=[],T=DT[r.type];if(!T||T.k!=='a'&&T.k!=='inact')return W;const H=demHalf(r);
-  if(T.k==='a'&&g.delai){const cr=(r.cree||new Date().toISOString()).slice(0,10);const lim2=addD(cr,g.delai);if(r.d1<lim2)W.push(`demandée moins de ${g.delai} jour(s) à l'avance (délai de prévenance)`)}
+  if(T.k==='a'&&g.delai){const cr=(r.cree||new Date().toISOString()).slice(0,10);const lim2=addD(cr,g.delai);if(r.d1<lim2)W.push(`demandée moins de ${plur(g.delai,'jour','jours')} à l’avance (délai de prévenance)`)}
   if(T.k==='a')for(const b of (g.blocs||[]))if(b.du&&b.au&&r.d1<=b.au&&r.d2>=b.du)W.push(`tombe dans une période bloquée${b.nom?` : ${b.nom}`:''} (${fmt(b.du,{day:'numeric',month:'short'})} → ${fmt(b.au,{day:'numeric',month:'short'})})`);
   if(g.maxAbs){const over=[];for(const [s,dj] of H){let n=0;for(const a of agAt(s)){if(a.id===r.agent)continue;const v=eff(a.id,s,dj);if(v.ab&&!v.pI&&!isInact(v.x[0]?.code))n++}
       if(n+1>g.maxAbs)over.push([s,dj,n])}
@@ -3297,35 +3297,58 @@ async function demSplit(r,S){const D=[...new Set(demHalf(r).map(x=>x[0]))],U=D.f
   if(ins.length){const x=await sb.from('demandes').insert(ins);if(x.error)throw x.error;DEM.push(...ins)}
   await demUpd(r,{d1:RU[0][0],d2:RU[0][1]});return ins.slice(RU.length-1)}
 async function demUpd(r,p){p.maj=new Date().toISOString();p.par=me.email;const x=await sb.from('demandes').update(p).eq('id',r.id);if(x.error)throw x.error;Object.assign(r,p);demBadge()}
-/* ---------- écran agent ---------- */
+/* ---------- écran agent : ses congés, une demande en trois étapes, le résumé avant l'envoi, puis le suivi ---------- */
+const DQI={conge:[IC.sun,'compté sur ton solde'],recup:[IC.clock,'heures à récupérer'],dispense:['<path d="M6 3h9l4 4v14H6z"/><path d="M9 14l2 2 4-4"/>','de service'],formation:['<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.500v4.500c2.500 2.200 9.500 2.200 12 0v-4.500"/>','précise laquelle'],
+  medical:['<path d="M12 20.500s-8-4.800-8-10.700A4.600 4.600 0 0 1 12 7a4.600 4.600 0 0 1 8 2.800c0 5.900-8 10.700-8 10.700z"/><path d="M12 10.500v4M10 12.500h4"/>','médecin, soins'],tad:[IC.home,'en plus ou changé'],echange:[IC.swap,'avec un collègue'],inact:['<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M9 15h6"/>','temps partiel changé']};
+const dqNom=k=>String(DT[k]?.t||k).replace(/ \(.*$/,'').replace(/ en plus ou changée?$/,'').replace(/ d'activité avec un collègue$/,'');
+const dqIc=(k,w=19)=>`<span class="dqi dqi-${esc(k)}" aria-hidden="true">${svg(DQI[k]?.[0]||IC.cal,w)}</span>`;
+/* le brouillon survit à un rafraîchissement de l'écran ; p = 1 : le premier jour est choisi, on attend le dernier */
+const dqF=()=>DQ.f=DQ.f||{t:'conge',d1:'',d2:'',dj:'J',n:'',p:0,m:TODAY.slice(0,7),eq:{}};
+const dqYm=(m,n)=>{const d=new Date(+m.slice(0,4),+m.slice(5)-1+n,1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`};
+const jUn=s=>s.replace(/ 1(?= |$)/,' 1er');
+function dqQuand(r){const o={weekday:'long',day:'numeric'},l={...o,month:'long',year:'numeric'};if(r.d1===r.d2)return capF(jUn(fmt(r.d1,l)))+(r.dj==='J'?'':', '+djT(r.dj));
+  const c=r.d1.slice(0,7)===r.d2.slice(0,7)?o:yOf(r.d1)===yOf(r.d2)?{...o,month:'long'}:l;return `Du ${jUn(fmt(r.d1,c))} au ${jUn(fmt(r.d2,l))}${r.dj==='J'?'':r.dj==='M'?', les matins':', les après-midi'}`}
+/* solde d'une année : grand chiffre, barre, et les dates derrière chaque nombre */
+function dqSolde({y,q,c,pend,rest},a){const tot=c.cp+c.cf+pend,D=Math.max(q,tot)||1,w=n=>(100*n/D).toFixed(2)+'%',b=(v,x,l)=>v?`<button type="button" data-dz="${esc(JSON.stringify({k:'mot',v:'Congé',x,a:a.id,m:0,y}))}" title="Voir les dates">${nf(v)} ${l}</button>`:`<span>0 ${l}</span>`;
+  return `<div class="dqy"><div class="dqn"><b class="${rest<0?'neg':''}">${nf(rest).replace('-','−')}</b><span>${rest<0?`solde ${y} dépassé`:`${rest<2?'jour':'jours'} de congé à prendre en ${y}`}</span></div>
+   <div class="dqb" aria-hidden="true"><i style="width:${w(c.cp)}"></i><i class="f" style="width:${w(c.cf)}"></i><i class="w" style="width:${w(pend)}"></i>${tot>q?`<u style="left:${w(q)}"></u>`:''}</div>
+   <div class="dql">${b(c.cp,'p','pris')}${b(c.cf,'f',c.cf<2?'planifié':'planifiés')}${pend?`<span class="w">${nf(pend)} en attente</span>`:''}<span class="q">sur ${nf(q)}</span></div></div>`}
+function dqLi(r){const p=r.d1!==r.d2,at=r.statut==='attente';return `<li class="dqv${DQ.neuf===r.id?' neuf':''}"><span class="jsd" aria-hidden="true"><b>${+r.d1.slice(8)}</b><small>${esc(fmt(r.d1,{month:'short'}))}</small></span>
+   <div><b>${esc(dqNom(r.type))}</b><span>${esc(p?dqQuand(r):capF(fmt(r.d1,{weekday:'long'}))+' '+jUn(fmt(r.d1,{day:'numeric',month:'long',...(yOf(r.d1)===yNow()?{}:{year:'numeric'})}))+(r.dj==='J'?'':', '+djT(r.dj)))}</span>${r.type==='echange'?`<span>${echTxt(r)}</span>`:''}${r.note?`<span><i>${esc(r.note)}</i></span>`:''}${r.statut==='refusee'&&r.motif?`<span class="mo">Motif : ${esc(r.motif)}</span>`:''}</div>
+   <div class="dqz"><span class="dst ds-${r.statut}">${DST[r.statut]||r.statut}</span>${at?`<button type="button" class="btn sm" data-dqdel="${esc(r.id)}">Annuler</button>`:''}</div></li>`}
 V.demandes=()=>{const a=myAgent();if(!a)return '<div class="empty">Ton compte n\'est relié à aucun agent : demande à un administrateur de mettre ton e-mail sur ta fiche agent.</div>';
   if(!DEMok){demLoad().then(()=>render(true));return '<div class="empty">Chargement…</div>'}
   if(DEMerr==='nosql')return '<div class="note">Les demandes ne sont pas encore activées : un administrateur doit d\'abord installer la table « demandes » dans Supabase.</div>';
-  const M=DEM.filter(r=>r.agent===a.id).sort((x,y)=>x.d1<y.d1?1:-1),SO=cgAns(a).filter(x=>x.q),mn=TODAY;
-  const acc=(k,ti,sum,body,def)=>`<details class="atfull" data-atk="${k}" ${ATO.has(k)||def&&!ATC.has(k)?'open':''}><summary><h3>${ti}</h3><span class="muted atsum">${sum}</span></summary>${body}</details>`;
-  const nP=M.filter(r=>r.statut==='attente').length;
-  setTimeout(dqSync);
-  return `  <p class="dnote2"><b>Ton TAD et ton temps partiel habituels sont déjà prévus</b> par ton horaire type : ne demande que les <b>changements</b> ou les <b>jours en plus</b>. Ta demande entre dans le planning quand elle est acceptée.</p>
-  <div class="atw dvw"><div class="atmain"><section class="crd"><h3>Nouvelle demande</h3><div class="dqp" role="group" aria-label="Je demande">${Object.entries(DT).map(([k,t])=>`<button type="button" data-dqt="${k}">${esc(t.t)}</button>`).join('')}</div>
-  <div class="dform"><label hidden>Je demande<select id="dqT">${Object.entries(DT).map(([k,t])=>`<option value="${k}">${esc(t.t)}</option>`).join('')}</select></label>
-   <label>Du<input type="date" id="dqD1" value="${mn}" min="${calMin()}" max="${calMax()}"></label><label>Au<input type="date" id="dqD2" value="${mn}" min="${calMin()}" max="${calMax()}"></label>
-   <div class="dqm"><span>Moment</span><div class="aseg" role="group" aria-label="Moment"><button type="button" data-dqj="J">Journée entière</button><button type="button" data-dqj="M">Matin</button><button type="button" data-dqj="A">Après-midi</button></div><select id="dqJ" hidden><option value="J">Journée entière</option><option value="M">Matin</option><option value="A">Après-midi</option></select></div>
-   <div id="dqEch" class="dfull dech2" hidden></div>
-   <label class="dfull">Commentaire (facultatif)<input id="dqN" maxlength="160" placeholder="ex. à la place de mercredi, formation X, …"></label>
-   <div class="dfull" id="dqW"></div><div class="dfull dqs"><button class="btn pri" id="dqGo">${svg(IC.check,16)} Envoyer la demande</button><span class="muted" id="dqC"></span></div></div><div id="dqRes" aria-live="polite"></div></section></div>
-  <aside class="atside"><section class="crd" id="dqE"></section>
-  ${SO.length?acc('msold','Mes congés',SO.map(x=>(SO.length>1?x.y+' : ':'')+nf(x.rest)+' j').join(' · ')+' restant(s)',SO.map(({y,q,c,pend,rest})=>`<h4 class="msy">${y}</h4><ul class="msl"><li>Quota <b>${nf(q)}</b></li><li>Pris <b>${nf(c.cp)}</b></li><li>Planifiés <b>${nf(c.cf)}</b></li>${pend?`<li>Demandés (en attente) <b>${nf(pend)}</b></li>`:''}<li class="mslr">Restant <b class="${rest<0?'neg':''}">${nf(rest)}</b></li></ul>`).join(''),true):''}
-  ${acc('mlist','Mes demandes',M.length?`${M.length} · ${nP} en attente`:'aucune',M.length?`<ul class="mdl">${M.map(r=>`<li class="dk-${esc(r.type)}"><div><b>${esc((DT[r.type]?.t||r.type).replace(/ \(.*$/,'').replace(/ en plus ou changée?$/,''))}</b> <span class="dst ds-${r.statut}">${DST[r.statut]||r.statut}</span></div><div class="muted">${esc(dPer(r))}</div>${r.note?`<div class="muted"><i>${esc(r.note)}</i></div>`:''}${r.statut==='refusee'&&r.motif?`<div>Motif : ${esc(r.motif)}</div>`:''}${r.statut==='attente'?`<button class="btn sm" data-dqdel="${esc(r.id)}">Annuler</button>`:''}</li>`).join('')}</ul>`:'<p class="muted">Aucune demande pour l\'instant.</p>',true)}
-  </aside></div>`};
+  const F=dqF(),SO=cgAns(a).filter(x=>x.q),M=DEM.filter(r=>r.agent===a.id).sort((x,y)=>x.d1<y.d1?-1:1),pas=r=>r.statut!=='attente'&&r.d2<TODAY,
+    A=M.filter(r=>r.statut==='attente'),V1=M.filter(r=>r.statut!=='attente'&&!pas(r)),O=M.filter(pas).reverse(),op=(k,t)=>`<option value="${k}" ${F.dj===k?'selected':''}>${t}</option>`;
+  setTimeout(()=>{echRefresh();dqSync()});
+  return `<div class="dqg">${SO.length?`<section class="dqsol" aria-label="Mes congés">${SO.map(x=>dqSolde(x,a)).join('')}</section>`:''}
+  <section class="crd dqf" aria-label="Nouvelle demande">
+   <div class="dqst"><i>1</i><h3>Que veux-tu demander ?</h3></div>
+   <div class="dqk" role="group" aria-label="Je demande">${Object.keys(DT).map(k=>`<button type="button" data-dqt="${k}">${dqIc(k)}<span><b>${esc(dqNom(k))}</b><small>${esc(DQI[k][1])}</small></span></button>`).join('')}</div>
+   <select id="dqT" hidden>${Object.entries(DT).map(([k,x])=>`<option value="${k}" ${F.t===k?'selected':''}>${esc(x.t)}</option>`).join('')}</select>
+   <p class="dqh" id="dqH" hidden></p>
+   <div class="dqst"><i>2</i><h3>Quand ?</h3><span id="dqP"></span></div>
+   <div class="dqw"><label><span id="dqL">Du</span><input type="date" id="dqD1" value="${F.d1}" min="${calMin()}" max="${calMax()}"></label><label>Au<input type="date" id="dqD2" value="${F.d2}" min="${calMin()}" max="${calMax()}"></label>
+    <div class="dqm"><span>Moment</span><div class="aseg" role="group" aria-label="Moment"><button type="button" data-dqj="J">Journée entière</button><button type="button" data-dqj="M">Matin</button><button type="button" data-dqj="A">Après-midi</button></div><select id="dqJ" hidden>${op('J','Journée entière')}${op('M','Matin')}${op('A','Après-midi')}</select></div></div>
+   <div id="dqCal"></div>
+   <div id="dqEch" class="dech2" hidden></div>
+   <div class="dqst"><i>3</i><h3>Un commentaire ?</h3><span>facultatif</span></div>
+   <input id="dqN" class="dqnt" maxlength="160" value="${esc(F.n)}" aria-label="Commentaire (facultatif)" placeholder="ex. à la place de mercredi, formation X…"></section>
+  <aside class="crd dqa" aria-label="Résumé de ta demande"><h3>Ta demande</h3><div id="dqR" aria-live="polite"></div><div id="dqC"></div><div id="dqE"></div><div id="dqW"></div>
+   <button type="button" class="btn pri" id="dqGo">${svg(IC.check,16)} Envoyer la demande</button><div id="dqRes" role="alert"></div><p class="dqpi">Elle entre dans le planning quand elle est acceptée.</p></aside>
+  <section class="crd dqs2" aria-label="Mes demandes envoyées"><div class="dqst"><h3>Mes demandes envoyées</h3>${A.length?`<span>${A.length} en attente</span>`:''}</div>
+   ${A.length+V1.length?`<ul class="mdl">${[...A,...V1].map(dqLi).join('')}</ul>`:`<p class="muted">${O.length?'Rien en cours.':'Aucune demande pour l’instant.'} Tu verras ici si ta demande est acceptée ou refusée.</p>`}
+   ${O.length?`<details class="dqo" data-atk="dqo" ${ATO.has('dqo')?'open':''}><summary>${plur(O.length,'demande passée','demandes passées')}</summary><ul class="mdl">${O.map(dqLi).join('')}</ul></details>`:''}</section></div>`};
 document.addEventListener('click',async e=>{const b=e.target.closest('#dqGo,[data-dqdel]');if(!b)return;const a=myAgent();if(!a)return;
   if(b.dataset.dqdel){if(!await askOk('Annuler la demande ?','La demande sera retirée.','Annuler la demande',true))return;const x=await sb.from('demandes').delete().eq('id',b.dataset.dqdel);if(x.error){flash('Annulation refusée : '+x.error.message,true);return}DEM=DEM.filter(r=>r.id!==b.dataset.dqdel);render(true);return}
   const r={id:(crypto.randomUUID?crypto.randomUUID():'d'+Date.now()+Math.random().toString(36).slice(2)),agent:a.id,email:String(me.email||'').toLowerCase(),type:$('#dqT').value,d1:$('#dqD1').value,d2:$('#dqD2').value||$('#dqD1').value,dj:$('#dqJ').value,note:$('#dqN').value.trim(),statut:'attente',source:'app',cree:new Date().toISOString()};
   if(r.type==='echange'){r.d2=r.d1;if(r.dj==='J')r.dj='M';const c1=$('#eqC1')?.value,ag2=$('#eqAg')?.value;if(!c1||!ag2){$('#dqRes').textContent='Choisis l\'activité que tu donnes et le collègue.';return}
-    r.decision={ech:{ag2,c1,c2:$('#eqC2')?.value||'',s2:$('#eqD2')?.value||r.d1,dj2:$('#eqJ2')?.value||'M',ok:!!$('#eqOk')?.checked}};if(!r.decision.ech.ok&&!await askOk('Accord du collègue','Tu n\'as pas coché « J\'ai l\'accord de ce collègue ». Parle-lui-en d\'abord : c\'est plus simple pour tout le monde.','Envoyer quand même'))return}
+    r.decision={ech:{ag2,c1,c2:$('#eqC2')?.value||'',s2:$('#eqD2')?.value||r.d1,dj2:$('#eqJ2')?.value||'M',ok:!!$('#eqOk')?.checked}};if(!r.decision.ech.ok&&!await askOk('Accord du collègue','Tu n\'as pas coché « J’ai l’accord de ce collègue ». Parle-lui-en d\'abord : c\'est plus simple pour tout le monde.','Envoyer quand même'))return}
   const res=$('#dqRes');if(!r.d1||r.d2<r.d1){res.textContent='Choisis des dates valides (du … au …).';return}if(!demHalf(r).length){res.textContent=demCg(r).length?'Ton opérateur te donne déjà congé à ce moment-là : aucune demande n’est nécessaire.':'Aucun jour ouvré dans cette période (week-end ou jour férié).';return}
   if(DEM.some(x=>x.agent===r.agent&&x.statut!=='refusee'&&x.type===r.type&&x.d1===r.d1&&x.d2===r.d2&&x.dj===r.dj)){res.textContent='Tu as déjà fait cette demande.';return}
   const RW=regWarn(r,true);if(RW.length&&!await askOk('Ta demande ne respecte pas une règle de l\'équipe',RW.map(w=>'• '+esc(w.charAt(0).toUpperCase()+w.slice(1))).join('<br>')+'<br><br>Tu peux l\'envoyer quand même : le valideur décidera.','Envoyer quand même'))return;
-  b.disabled=true;const x=await sb.from('demandes').insert(r);b.disabled=false;if(x.error){res.textContent='Envoi refusé : '+x.error.message;return}DEM.push(r);flash('Demande envoyée.');render(true)});
+  b.disabled=true;const x=await sb.from('demandes').insert(r);b.disabled=false;if(x.error){res.textContent='Envoi refusé : '+x.error.message;return}DEM.push(r);DQ.f=null;DQ.neuf=r.id;flash('Demande envoyée.');render(true);document.querySelector('.dqv.neuf')?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 
 /* ---------- échange d'activité entre collègues ---------- */
 const echOf=r=>r.decision?.ech||{};
@@ -3340,34 +3363,78 @@ function echWarn(r){const e=echOf(r),W=[];const va=eff(r.agent,r.d1,r.dj),vb=eff
 async function echApply(r){const e=echOf(r),W=[];const mv=(from,to,s,dj,code)=>{const cf=cellOf(from,s,dj),ct=cellOf(to,s,dj);const i=(cf.a||[]).findIndex(x=>x[0]===code);if(i<0)throw new Error(code+' introuvable au planning');const it=cf.a.splice(i,1)[0];ct.a=(ct.a||[]).filter(x=>!info(x[0])?.abs);if(ct.a.length>=4)throw new Error('trop d\'activités sur cette demi-journée');ct.a.push(it);W.push({ag:from,s,dj,cell:cf},{ag:to,s,dj,cell:ct})};
   mv(r.agent,e.ag2,r.d1,r.dj,e.c1);if(e.c2)mv(e.ag2,r.agent,e.s2,e.dj2,e.c2);await demWrite(W)}
 function echForm(){const a=myAgent();if(!a)return '';const s=$('#dqD1')?.value||TODAY,dj=$('#dqJ')?.value==='A'?'A':'M',mine=eff(a.id,s,dj).x.filter(x=>!info(x.code)?.abs);
-  const ag2=$('#eqAg')?.value||'',s2=$('#eqD2')?.value||s,dj2=$('#eqJ2')?.value||'M',theirs=ag2?eff(ag2,s2,dj2).x.filter(x=>!info(x.code)?.abs):[];
-  return `<label>Ce que je donne <select id="eqC1">${mine.length?mine.map(x=>`<option>${esc(x.code)}</option>`).join(''):'<option value="">(rien au planning ce jour-là)</option>'}</select></label>
+  const Q=dqF().eq,ag2=$('#eqAg')?.value??Q.ag2??'',s2=$('#eqD2')?.value||Q.s2||s,dj2=$('#eqJ2')?.value||Q.dj2||'M',theirs=ag2?eff(ag2,s2,dj2).x.filter(x=>!info(x.code)?.abs):[];
+  return `<div class="eqb"><h4>Tu donnes</h4><label>Ton activité <select id="eqC1">${mine.length?mine.map(x=>`<option>${esc(x.code)}</option>`).join(''):`<option value="">${$('#dqD1')?.value?'(rien au planning à ce moment-là)':'(choisis d’abord le jour)'}</option>`}</select></label>
    <label>À qui <select id="eqAg"><option value="">Choisir…</option>${agAt(s).filter(x=>x.id!==a.id).map(x=>`<option value="${esc(x.id)}" ${x.id===ag2?'selected':''}>${esc(x.nom)}</option>`).join('')}</select></label>
-   <label>En échange, je reprends son… <span class="eqrow"><input type="date" id="eqD2" value="${s2}"><select id="eqJ2"><option value="M" ${dj2==='M'?'selected':''}>matin</option><option value="A" ${dj2==='A'?'selected':''}>après-midi</option></select></span></label>
-   <label>Activité reprise <select id="eqC2"><option value="">rien (je donne seulement)</option>${theirs.map(x=>`<option>${esc(x.code)}</option>`).join('')}</select></label>
-   <label class="eqok"><input type="checkbox" id="eqOk"> J'ai l'accord de ce collègue</label>`}
-function echRefresh(){const b=$('#dqEch');if(!b)return;const on=$('#dqT')?.value==='echange';b.hidden=!on;const d2=$('#dqD2')?.closest('label'),jJ=$('#dqJ option[value="J"]');if(d2)d2.hidden=on;if(jJ){jJ.hidden=on;if(on&&$('#dqJ').value==='J')$('#dqJ').value='M'}if(on){const keep={c1:$('#eqC1')?.value,c2:$('#eqC2')?.value,ok:$('#eqOk')?.checked};b.innerHTML=echForm();if(keep.c1&&[...$('#eqC1').options].some(o=>o.value===keep.c1))$('#eqC1').value=keep.c1;if(keep.c2&&[...$('#eqC2').options].some(o=>o.value===keep.c2))$('#eqC2').value=keep.c2;if(keep.ok)$('#eqOk').checked=true}}
+   </div><span class="eqi" aria-hidden="true">${svg(IC.swap,20)}</span><div class="eqb"><h4>Tu reprends <small>facultatif</small></h4><label>Quand <span class="eqrow"><input type="date" id="eqD2" value="${s2}"><select id="eqJ2"><option value="M" ${dj2==='M'?'selected':''}>matin</option><option value="A" ${dj2==='A'?'selected':''}>après-midi</option></select></span></label>
+   <label>Activité reprise <select id="eqC2"><option value="">rien (tu donnes seulement)</option>${theirs.map(x=>`<option>${esc(x.code)}</option>`).join('')}</select></label>
+   </div><label class="eqok"><input type="checkbox" id="eqOk"> J’ai l’accord de ce collègue</label>`}
+function echRefresh(){const b=$('#dqEch');if(!b)return;const on=$('#dqT')?.value==='echange';b.hidden=!on;const d2=$('#dqD2')?.closest('label'),jJ=$('#dqJ option[value="J"]');if(d2)d2.hidden=on;if(jJ){jJ.hidden=on;if(on&&$('#dqJ').value==='J')$('#dqJ').value='M'}if(on){const Q=dqF().eq,keep={c1:$('#eqC1')?.value??Q.c1,c2:$('#eqC2')?.value??Q.c2,ok:$('#eqOk')?.checked??Q.ok};b.innerHTML=echForm();if(keep.c1&&[...$('#eqC1').options].some(o=>o.value===keep.c1))$('#eqC1').value=keep.c1;if(keep.c2&&[...$('#eqC2').options].some(o=>o.value===keep.c2))$('#eqC2').value=keep.c2;if(keep.ok)$('#eqOk').checked=true}}
 document.addEventListener('change',e=>{if(['dqT','dqD1','dqJ','eqAg','eqD2','eqJ2'].includes(e.target.id))echRefresh()});
-/* ce que la demande change pour l'équipe, avant de l'envoyer */
-function dqSync(){const t=$('#dqT');if(!t)return;const ech=t.value==='echange';if(ech&&$('#dqJ').value==='J')$('#dqJ').value='M';
+/* ce que je suis censé faire une demi-journée donnée, pour le calendrier de la demande */
+function dqEt(a,s,dj,P){const w=P.find(r=>r.d1<=s&&s<=r.d2&&(r.dj==='J'||r.dj===dj));if(w)return ['att',dqNom(w.type)];const e=eff(a.id,s,dj);
+  if(e.hp)return ['ina','Hors équipe'];if(e.cg)return ['abs',e.cg];if(e.pI||isInact(e.x[0]?.code))return ['ina',INACT()];if(e.ab)return ['abs',e.x[0].code];return e.lieu==='TAD'?['tad','TAD']:['','']}
+/* les besoins qui ne seraient plus couverts sans moi (ou, en télétravail, ce qui ne se fait qu'à la CDM) */
+function dqTrou(a,T,s,dj){if(T.k==='ech')return [];const v=eff(a.id,s,dj);if(T.k==='tad'){const L=v.x.filter(x=>!info(x.code)?.abs&&!fits(x.code,'TAD')).map(x=>x.code);return L.length?[misplTxt(L,'TAD')]:[]}
+  if(v.ab||!v.x.length)return [];const K=covKeys().filter(k=>covNeed(k,s,dj)&&v.x.some(x=>{try{return covMatchK(k)(x.code)}catch{return false}}));if(!K.length)return [];
+  const n=covCount(s,dj);return K.filter(k=>n[k]-1<covNeed(k,s,dj)).map(k=>`${covLab(k)} : ${n[k]-1}\u00a0sur\u00a0${covNeed(k,s,dj)}`)}
+const dqVis=()=>innerWidth>820?2:1;
+function dqCal(a,r,bad){const F=dqF(),T=DT[r.type],n=dqVis(),P=DEM.filter(x=>x.agent===a.id&&x.statut==='attente'&&x.type!=='echange'),V0=new Set();let trou=false,demi=false,foc='';
+  const vis=Array.from({length:n},(_,i)=>dqYm(F.m,i)),dans=s=>vis.includes(s.slice(0,7)),t0=r.d1&&dans(r.d1)?r.d1:'';
+  const jour=d=>{const f=FER[d];if(f){V0.add('fer');return `<span class="dqd fer${!bad&&r.d1<=d&&d<=r.d2?' in':''}" title="${esc(f)}"><b>${+d.slice(8)}</b><small>Férié</small></span>`}
+    const E=['M','A'].map(dj=>dqEt(a,d,dj,P)),[m,p]=E,un=m[0]===p[0]&&m[1]===p[1],x=un?m:['',''];if(!un)demi=true;E.forEach(e=>e[0]&&V0.add(e[0]));
+    const k=d>=TODAY?[...new Set(['M','A'].filter(dj=>r.dj==='J'||r.dj===dj).flatMap(dj=>dqTrou(a,T,d,dj)))]:[];if(k.length)trou=true;
+    const on=!bad&&r.d1<=d&&d<=r.d2,et=un?m[1]==='TAD'?'télétravail':m[1]:E.map((e,i)=>e[1]?`${e[1]==='TAD'?'télétravail':e[1]} ${i?'l’après-midi':'le matin'}`:'').filter(Boolean).join(', '),tit=[et,k.join(' · ')].filter(Boolean).join(' · ');
+    if(!foc&&(t0?d===t0:d>=TODAY))foc=d;
+    return `<button type="button" class="dqd${x[0]?' e-'+x[0]:''}${on?' on':''}${on&&d===r.d1?' d1':''}${on&&d===r.d2?' d2':''}${d<TODAY?' pa':''}${d===TODAY?' auj':''}" data-dqc="${d}" aria-pressed="${on}" tabindex="${foc===d?0:-1}" aria-label="${esc(jUn(fmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+(tit?' : '+tit:''))}"${tit?` title="${esc(capF(tit))}"`:''}><b>${+d.slice(8)}${k.length?'<i class="tr"></i>':''}</b>${un?`<small>${esc(x[1])}</small>`:`<span class="dqhf">${E.map((e,i)=>`<small class="${e[0]?'e-'+e[0]:''}${e[0]&&E[1-i][0]?' deux':''}">${esc(e[0]==='ina'&&E[1-i][0]?'Inact.':e[1])}</small>`).join('')}</span>`}</button>`};
+  const mois=vis.map(m=>{let h='',s0=monday(m+'-01');if(n===1&&m===TODAY.slice(0,7)&&!(r.d1&&r.d1<monday(TODAY)))s0=monday(TODAY);/* téléphone : pas les semaines déjà passées */
+    for(let s=s0;s.slice(0,7)<=m;s=addD(s,7)){const W=[0,1,2,3,4].map(i=>addD(s,i));if(W.some(d=>d.startsWith(m)))h+=W.map(d=>d.startsWith(m)?jour(d):'<span></span>').join('')}
+    return `<div class="dqmo"><h4>${esc(capF(fmt(m+'-01',{month:'long',year:'numeric'})))}</h4><div class="dqgr"><span>lun.</span><span>mar.</span><span>mer.</span><span>jeu.</span><span>ven.</span>${h}</div></div>`}).join('');
+  const nav=(v,l,i,off)=>`<button type="button" class="btn dqnv ${v<0?'p':'s'}" data-dqnav="${v}" aria-label="${l}" ${off?'disabled':''}>${svg(i,18)}</button>`,lg=(k,c,x)=>V0.has(k)?`<span><i class="${c}"></i>${x}</span>`:'';
+  return `<div class="dqcal">${nav(-1,'Mois précédent',IC.left,F.m<=calMin().slice(0,7))}${nav(1,'Mois suivant',IC.right,vis[n-1]>=calMax().slice(0,7))}${mois}</div>
+   <div class="dqlg">${lg('tad','e-tad','Télétravail')}${lg('ina','e-ina','Inactivité')}${lg('abs','e-abs','Absence')}${lg('att','e-att','Demande en attente')}${demi?'<span><i class="dqmi"></i>À gauche le matin, à droite l’après-midi</span>':''}${trou?`<span><i class="tr"></i>${T.k==='tad'?'Activité à faire à la CDM ce jour-là':'Sans toi, un besoin n’est plus couvert'}</span>`:''}</div>`}
+/* résumé de la demande, redessiné à chaque choix */
+function dqSync(){const t=$('#dqT');if(!t)return;const F=dqF(),ech=t.value==='echange',a=myAgent(),D1=$('#dqD1'),D2=$('#dqD2'),J=$('#dqJ');if(!a)return;if(ech&&J.value==='J')J.value='M';if(D1.value&&!D2.value)D2.value=D1.value;
   document.querySelectorAll('[data-dqt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dqt===t.value));
-  document.querySelectorAll('[data-dqj]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.dqj===$('#dqJ').value);b.hidden=ech&&b.dataset.dqj==='J'});
-  const a=myAgent(),E=$('#dqE'),W=$('#dqW'),C=$('#dqC');if(!a||!E)return;
-  const d1=$('#dqD1').value,d2=$('#dqD2').value||d1,r={id:'',agent:a.id,type:t.value,d1,d2:ech?d1:d2,dj:$('#dqJ').value,statut:'attente'},T=DT[r.type],bad=!d1||r.d2<d1||r.d2>addD(d1,370),H=bad?[]:demHalf(r),CG=bad?[]:demCg(r);
-  const w=bad||ech?[]:regWarn(r,true);W.innerHTML=w.length?`<div class="dqr"><b>Règles de l’équipe</b>${w.map(x=>`<span>• ${esc(capF(x))}</span>`).join('')}</div>`:'';
-  C.textContent=r.type==='conge'?demAns(r).map(([y,n])=>{const x=cgSolde(a,y);return x.q?`Congés ${y} : ${nf(x.rest)} j disponible(s), ${nf(x.rest-n)} après cette demande`:''}).filter(Boolean).join(' · '):'';
+  document.querySelectorAll('[data-dqj]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.dqj===J.value);b.hidden=ech&&b.dataset.dqj==='J'});
+  const d1=D1.value,d2=D2.value||d1;if(d1&&d1!==F.d1&&(d1.slice(0,7)<F.m||d1.slice(0,7)>dqYm(F.m,dqVis()-1)))F.m=d1.slice(0,7);
+  Object.assign(F,{t:t.value,d1,d2:D2.value,dj:J.value,n:$('#dqN').value});if(ech&&$('#eqAg'))F.eq={c1:$('#eqC1').value,ag2:$('#eqAg').value,s2:$('#eqD2').value,dj2:$('#eqJ2').value,c2:$('#eqC2').value,ok:$('#eqOk').checked};
+  const r={id:'',agent:a.id,type:t.value,d1,d2:ech?d1:d2,dj:J.value,statut:'attente'},T=DT[r.type],vide=!d1,bad=vide||r.d2<d1||r.d2>addD(d1,370),H=bad?[]:demHalf(r),CG=bad?[]:demCg(r),h0=$('#dqH'),R0=$('#dqR'),C=$('#dqC'),E=$('#dqE'),W=$('#dqW');
+  const fo=document.activeElement?.dataset?.dqc;$('#dqCal').innerHTML=dqCal(a,r,bad);if(fo)document.querySelector(`[data-dqc="${fo}"]`)?.focus({preventScroll:true});
+  h0.hidden=T.k!=='tad'&&T.k!=='inact';h0.innerHTML=T.k==='tad'?'<b>Ton télétravail habituel est déjà prévu</b>, tu le vois dans le calendrier : demande seulement les jours en plus ou changés.':'<b>Ton temps partiel habituel est déjà prévu</b>, tu le vois dans le calendrier : demande seulement les jours en plus ou changés.';
+  $('#dqL').textContent=ech?'Jour':'Du';$('#dqP').textContent=ech?'touche le jour de l’activité que tu donnes':F.p&&d1?'touche le dernier jour, ou garde ce seul jour':vide?'touche le premier jour dans le calendrier':'';
+  const Q=F.eq,dup=!bad&&DEM.some(x=>x.agent===a.id&&x.statut!=='refusee'&&x.type===r.type&&x.d1===r.d1&&x.d2===r.d2&&x.dj===r.dj),deja=H.length>0&&!ech&&demDone(r),
+    fer=[];if(!bad&&!ech)for(let s=d1;s<=r.d2;s=addD(s,1))if(FER[s]&&pd(s).getDay()%6)fer.push(FER[s]);
+  const nj=H.length/2;R0.innerHTML=vide?`<div class="dqv0">${dqIc(r.type,22)}<p><b>${esc(dqNom(r.type))}</b><span>Choisis tes jours dans le calendrier : l’effet sur l’équipe s’affiche ici avant l’envoi.</span></p></div>`
+    :`<div class="dqv0">${dqIc(r.type,22)}<p><b>${esc(dqNom(r.type))}</b><span class="q">${bad?'Dates à corriger':esc(dqQuand(r))}</span></p></div>${H.length&&!ech?`<div class="dqnj"><b>${nj===.5?'½':nf(nj)}</b><span>${nj<=1?'jour demandé':'jours demandés'}${fer.length?`<small>${plur(fer.length,'jour férié non compté','jours fériés non comptés')} : ${esc(fer.join(', '))}</small>`:''}</span></div>`:''}`;
+  C.innerHTML=r.type==='conge'&&H.length?demAns(r).map(([y,n])=>{const x=cgSolde(a,y);return x.q?`<p class="dqsd"><span>Congés ${y} : </span><b>${nf(x.rest)} → <span class="${x.rest-n<0?'neg':''}">${nf(x.rest-n)}</span> j</b></p>`:''}).join(''):'';
   let h='';
-  if(ech)h='<p class="muted">Un échange ne change pas le nombre de personnes : choisis l’activité et le collègue.</p>';
-  else if(!H.length)h=`<p class="muted">${bad?'Choisis des dates valides (du … au …).':CG.length?'Ton opérateur te donne déjà congé à ce moment-là : aucune demande n’est nécessaire.':'Aucun jour ouvré dans cette période.'}</p>`;
-  else{const K=covKeys(),R=H.map(([s,dj])=>{let m=[];if(T.k!=='tad'&&K.some(k=>covNeed(k,s,dj))){const v=eff(a.id,s,dj),n=covCount(s,dj);m=K.filter(k=>{const q=covNeed(k,s,dj);if(!q||n[k]-1>=q)return false;const M=covMatchK(k);return v.x.some(x=>{try{return M(x.code)}catch{return false}})}).map(k=>`${covLab(k)} : ${n[k]-1}/${covNeed(k,s,dj)}`)}
-      if(T.k==='tad'){const L=eff(a.id,s,dj).x.filter(x=>!info(x.code)?.abs&&!fits(x.code,'TAD')).map(x=>x.code);if(L.length)m=[misplTxt(L,'TAD')]}
-      return {s,dj,ko:m.length>0,t:m.length?m.join(' · '):T.k==='tad'?'Possible en télétravail':'Couverture assurée'}}),L=[];
+  if(ech){if(!vide){const B=AG[Q.ag2],vb=B?eff(B.id,r.d1,r.dj):null;h=!Q.c1?'<p class="muted">Tu n’as pas d’activité au planning à ce moment-là : choisis un autre jour ou un autre moment.</p>':!B?'<p class="muted">Choisis l’activité que tu donnes et le collègue.</p>'
+      :`<p class="dqec">Tu donnes <b>${esc(Q.c1)}</b> à <b>${esc(B.nom)}</b>${Q.c2?` et tu reprends <b>${esc(Q.c2)}</b> (${esc(jUn(fmt(Q.s2,{weekday:'short',day:'numeric',month:'short'})))} ${djT(Q.dj2)})`:''}.</p>`+(vb.ab||vb.pI?`<p class="dqko">${esc(B.nom)} n’est pas là à ce moment-là.</p>`:vb.x.length?`<p class="muted">${esc(B.nom)} a déjà ${esc(vb.x.map(x=>x.code).join(' + '))} à ce moment-là : l’activité s’y ajoutera.</p>`:`<p class="muted">${esc(B.nom)} n’a rien d’autre au planning à ce moment-là.</p>`)}}
+  else if(vide)h='';
+  else if(!H.length)h=`<p class="muted">${bad?'Choisis des dates valides (du … au …).':CG.length?'Ton opérateur te donne déjà congé à ce moment-là : aucune demande n’est nécessaire.':'Aucun jour ouvré dans cette période (week-end ou jour férié).'}</p>`;
+  else{const R=H.map(([s,dj])=>{const m=dqTrou(a,T,s,dj);return {s,dj,ko:m.length>0,t:m.length?m.join(' · '):T.k==='tad'?'Possible en télétravail':'Couverture assurée'}}),L=[];
     for(const x of R){const p=L[L.length-1];if(p&&p.s===x.s&&p.t===x.t)p.dj='J';else L.push({...x})}
-    h=`<ul>${L.slice(0,12).map(x=>`<li><span>${esc(capF(fmt(x.s,{weekday:'short',day:'numeric',month:'short'})))}${x.dj==='J'?'':x.dj==='M'?' matin':' ap.-midi'}</span><b class="${x.ko?'ko':'ok'}">${esc(x.t)}</b></li>`).join('')}</ul>${L.length>12?`<p class="muted">… et ${L.length-12} autre(s) ligne(s)</p>`:''}`}
+    /* ce qui pose problème, jour par jour ; le reste tient en une ligne */
+    const K=L.filter(x=>x.ko),O=L.filter(x=>!x.ko),li=x=>`<li><span>${esc(capF(fmt(x.s,{weekday:'short',day:'numeric',month:'short'})))}${x.dj==='J'?'':x.dj==='M'?' matin':' ap.-midi'}</span><b class="${x.ko?'ko':'ok'}">${esc(x.t)}</b></li>`;
+    h=`<h4>Effet sur l’équipe</h4><ul>${K.slice(0,8).map(li).join('')}${O.length===1?li(O[0]):O.length?`<li><span>${K.length?'Les autres jours':'Tous les jours'}</span><b class="ok">${esc(O[0].t)}</b></li>`:''}</ul>${K.length>8?`<p class="muted">… et ${plur(K.length-8,'autre ligne','autres lignes')}</p>`:''}`;
+    const C2=[...new Set(demConf(r).map(x=>x.code))];if(C2.length)h+=`<p class="dqdj"><span>Déjà prévu pour toi à ce moment-là :</span> ${C2.map(c=>ch(c)).join(' ')}</p>`}
   if(H.length&&CG.length)h+=`<p class="muted">Déjà donné par ton opérateur, pas compté dans ta demande : ${esc([...new Set(CG.map(x=>x[0]))].map(s=>{const J=CG.filter(x=>x[0]===s);return fmt(s,{weekday:'short',day:'numeric',month:'short'})+(J.length>1||r.dj!=='J'?'':' '+djT(J[0][1]))+' ('+cgAg(a,s,J[0][1])+')'}).join(', '))}.</p>`;
-  E.innerHTML=`<h3>Effet sur l’équipe</h3>${h}`}
+  E.innerHTML=h;
+  const w=bad||ech?[]:[...(deja?[T.k==='tad'?'tu es déjà en télétravail à ce moment-là : aucune demande n’est nécessaire':'c’est déjà dans ton planning']:[]),...(dup?['tu as déjà fait cette demande']:[]),...regWarn(r,true)];
+  W.innerHTML=w.length?`<div class="dqr"><b>À savoir avant d’envoyer</b>${w.map(x=>`<span>• ${esc(capF(x))}</span>`).join('')}</div>`:'';$('#dqRes').textContent='';
+  $('#dqGo').disabled=!H.length||(ech&&(!Q.c1||!Q.ag2))}
+function dqPrend(s){const F=dqF(),D1=$('#dqD1'),D2=$('#dqD2'),ech=$('#dqT').value==='echange';if(!ech&&F.p&&s>=D1.value){D2.value=s;F.p=0}else{D1.value=D2.value=s;F.p=ech?0:1}echRefresh();dqSync()}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-dqc]'),n=e.target.closest('[data-dqnav]');if(c)return dqPrend(c.dataset.dqc);if(!n)return;const F=dqF(),v=n.dataset.dqnav;F.m=dqYm(F.m,+v);dqSync();document.querySelector(`[data-dqnav="${v}"]:not(:disabled)`)?.focus({preventScroll:true})});
+/* au clavier : les flèches passent d'un jour à l'autre, même d'un mois à l'autre */
+document.addEventListener('keydown',e=>{const c=e.target.closest?.('[data-dqc]');if(!c)return;const v={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(!v)return;e.preventDefault();let s=c.dataset.dqc,g=0;do s=addD(s,v);while(!isWork(s)&&g++<9);if(s<calMin()||s>calMax())return;
+  const F=dqF(),m=s.slice(0,7);if(m<F.m||m>dqYm(F.m,dqVis()-1)){F.m=m<F.m?m:dqYm(m,1-dqVis());dqSync()}const b=document.querySelector(`[data-dqc="${s}"]`);if(b){document.querySelectorAll('[data-dqc][tabindex="0"]').forEach(x=>x.tabIndex=-1);b.tabIndex=0;b.focus()}});
+/* le dernier jour reste à choisir : la période se dessine sous la souris */
+document.addEventListener('mouseover',e=>{const F=DQ.f;if(!F?.p||route!=='demandes')return;const c=e.target.closest?.('[data-dqc]')?.dataset.dqc||'';document.querySelectorAll('[data-dqc]').forEach(b=>b.classList.toggle('pv',!!c&&b.dataset.dqc>F.d1&&b.dataset.dqc<=c))});
+document.addEventListener('input',e=>{if(e.target.id==='dqN')dqF().n=e.target.value});
+let dqLg=0;addEventListener('resize',()=>{if(route!=='demandes'||dqLg===dqVis())return;dqLg=dqVis();dqSync()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dqt],[data-dqj]');if(!b)return;const s=b.dataset.dqt?$('#dqT'):$('#dqJ');s.value=b.dataset.dqt||b.dataset.dqj;s.dispatchEvent(new Event('change',{bubbles:true}))});
-document.addEventListener('change',e=>{if(['dqT','dqD1','dqD2','dqJ'].includes(e.target.id))dqSync()});
+document.addEventListener('change',e=>{const k=e.target.id;if(!['dqT','dqD1','dqD2','dqJ','eqC1','eqAg','eqD2','eqJ2','eqC2','eqOk'].includes(k))return;const D1=$('#dqD1'),D2=$('#dqD2');if(k==='dqD1'||k==='dqD2')dqF().p=0;if(k==='dqD1'&&D1.value&&D2.value<D1.value)D2.value=D1.value;dqSync()});
 /* ---------- écran du valideur ---------- */
 /* ---------- activités à replacer : un remplaçant est proposé ---------- */
 const TDL=()=>{const L=[];for(const r of DEM)(r.decision?.todo||[]).forEach((t,i)=>L.push({r,i,t,k:`${r.id}|${i}`}));return L};
@@ -4330,7 +4397,7 @@ const HART=[
  ["lecteur","Se connecter et s’installer","Entre ton e-mail et ton mot de passe. Change le mot de passe provisoire dès la première fois. L’app s’installe sur ordinateur et téléphone. Sans connexion, elle s’ouvre mais le planning n’est pas gardé sur l’appareil, par confidentialité.",""],
  ["lecteur","La page de bienvenue","Après la connexion, Charleroi se dessine d’un seul trait : chaque bâtiment est une porte vers une partie de l’app. À la Cité des Métiers (« L’équipe »), une fenêtre allumée = une personne présente. Les fenêtres sont jaunes le matin et orange l’après-midi ; le soir, elles sont toutes bleues, car la Cité est fermée. Un jour férié, et dès le dernier jour ouvrable avant, la page l’annonce et la ville prend un décor de fête : sapin et neige à Noël (à partir du 15 décembre), feux d’artifice au Nouvel An… Le responsable a une porte en plus : « À traiter ». L’animation se joue à la première ouverture du jour ; « Passer » ou un clic à côté du dessin la saute. Pour revoir la ville : le logo, en haut du menu. Pour quitter l’app depuis cette page : « Déconnexion », en haut à droite (sur téléphone, l’icône avec une flèche). Pour ouvrir directement Ma journée : clique sur ton nom, puis « À l’ouverture ».","bienvenue"],
  ["lecteur","Ma journée","Les boutons « Que veux-tu faire ? » mènent droit au but. En dessous : où tu es et ce que tu fais, avec qui, ta semaine, ce qui arrive. Un encadré « Depuis ta dernière visite » montre les changements faits par les collègues.","majournee"],
- ["lecteur","Demander un congé, un télétravail ou un échange","« Mes demandes » : choisis le type, les dates et le moment, puis « Envoyer la demande ». Avant l’envoi, l’app montre l’effet sur l’équipe, tes congés restants et ce qui pose problème. La demande entre dans le planning quand elle est acceptée ; tant qu’elle est en attente, tu peux l’annuler. Ton télétravail et ton temps partiel habituels sont déjà prévus : ne demande que les changements. Pour un échange d’activité, mets-toi d’abord d’accord avec ton collègue.","demandes"],
+ ["lecteur","Demander un congé, un télétravail ou un échange","« Mes demandes » : choisis ce que tu demandes, puis touche le premier et le dernier jour dans le calendrier (il montre déjà ton télétravail, tes absences et les jours fériés). Le résumé « Ta demande » montre l’effet sur l’équipe, tes congés restants et ce qui pose problème, puis « Envoyer la demande ». La demande entre dans le planning quand elle est acceptée ; tant qu’elle est en attente, tu peux l’annuler. Ton télétravail et ton temps partiel habituels sont déjà prévus : ne demande que les changements. Pour un échange d’activité, mets-toi d’abord d’accord avec ton collègue.","demandes"],
  ["lecteur","Lire une case du planning","Une case = une personne, un jour, une demi-journée, jusqu’à 4 activités. La couleur donne la catégorie ; « ⌂ TAD » signale le télétravail. Une pastille en pointillé vient de l’horaire type. La petite ligne grise est l’info : salle, partenaire… Une absence affiche son motif, visible par toute l’équipe.","equipe"],
  ["lecteur","Les vues","Le menu regroupe les pages voisines, affichées en onglets en haut. L’équipe : Aujourd’hui (qui est là), Accueil · dispatch (à qui transférer, avec le « Grand écran » pour l’accueil), Agenda de l’équipe (semaine ou mois) et Agenda par agent. Chiffres : Tableau de bord et Bilan.","aujourdhui"],
  ["lecteur","Changer de semaine, de mois ou d’année","Le planning ne s’arrête pas au 31 décembre : les flèches passent de décembre à janvier, et un clic sur la date ouvre le calendrier pour aller plus loin. L’app s’ouvre toujours sur aujourd’hui. Seuls les Chiffres (Tableau de bord et Bilan) se lisent par année : choisis-la en haut de la page. Un congé compte sur le solde de l’année de sa date.","equipe"],
@@ -4394,7 +4461,7 @@ const HOWTO={
  equipe:[['La ligne « À couvrir » montre ce qui manque. Touche un chiffre pour ajouter quelqu’un.','La ligne « À couvrir » montre ce qui manque, demi-journée par demi-journée.'],'Touche une case pour voir le détail.',['Pour changer le planning : « Modifier ». Rien ne change avant.','« Tous les agents » permet de ne voir que certaines personnes.']],
  encoder:['Choisis une activité : à droite de la grille, ou au-dessus sur téléphone.','Touche une case, ou glisse pour en remplir plusieurs. Une erreur ? « Annuler ».','Fini ? « Terminé ». Tout est enregistré immédiatement.'],
  agenda:['Choisis la personne en haut de la page.','Passe de la semaine au mois avec les deux boutons.','« Outlook » met ce planning dans ton agenda.'],
- demandes:['Choisis le type de demande.','Indique les dates, puis « Envoyer la demande ».','Avant l’envoi, l’effet sur l’équipe s’affiche. « Mon suivi » montre tes congés restants et tes demandes.'],
+ demandes:['Choisis ce que tu demandes.','Touche le premier et le dernier jour dans le calendrier.','Vérifie le résumé « Ta demande », puis « Envoyer la demande ». La réponse s’affiche dans « Mes demandes envoyées ».'],
  remplacements:['Indique qui est absent et de quand à quand.','Vérifie les remplaçants proposés et change-les si besoin.','« Appliquer », puis copie le récapitulatif.'],
  planif:['Ajoute ce qu’il faut planifier.','« Proposer un planning » : rien n’est encore écrit.','Garde ce qui te convient, puis inscris-le.'],
  historique:['Chaque changement : qui, quand, avant et après.',['« Rétablir » annule un changement, « Prévenir » prépare un message.','Filtre par agent, par personne ou par période.'],['Coche plusieurs lignes pour les annuler d’un coup.','Le plus récent est en haut.']],
