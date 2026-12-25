@@ -3162,7 +3162,7 @@ document.addEventListener('change',e=>{const x=e.target;if(!draft)return;const g
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rgadd],[data-rgdel]');if(!b||!draft)return;const g=draft.regles=draft.regles||{};g.blocs=g.blocs||[];
   if(b.dataset.rgdel!==undefined)g.blocs.splice(+b.dataset.rgdel,1);else g.blocs.push({nom:'',du:'',au:''});pDirtySoon();body()});
 /* alertes d'une demande selon les règles */
-function regWarn(r,forAgent){const g=REG(),W=[],T=DT[r.type];if(!T||T.k!=='a'&&T.k!=='inact')return W;const H=demHalf(r);
+function regWarn(r,forAgent){const g=REG(),W=[],T=DT[r.type];if(!T||T.k!=='a'&&T.k!=='inact'||r.type==='medical')return W;/* une maladie ne se prévoit pas : ni délai, ni période bloquée */const H=demHalf(r);
   if(T.k==='a'&&g.delai){const cr=(r.cree||new Date().toISOString()).slice(0,10);const lim2=addD(cr,g.delai);if(r.d1<lim2)W.push(`demandée moins de ${plur(g.delai,'jour','jours')} à l’avance (délai de prévenance)`)}
   if(T.k==='a')for(const b of (g.blocs||[]))if(b.du&&b.au&&r.d1<=b.au&&r.d2>=b.du)W.push(`tombe dans une période bloquée${b.nom?` : ${b.nom}`:''} (${fmt(b.du,{day:'numeric',month:'short'})} → ${fmt(b.au,{day:'numeric',month:'short'})})`);
   if(g.maxAbs){const over=[];for(const [s,dj] of H){let n=0;for(const a of agAt(s)){if(a.id===r.agent)continue;const v=eff(a.id,s,dj);if(v.ab&&!v.pI&&!isInact(v.x[0]?.code))n++}
@@ -3239,8 +3239,8 @@ function atBadge(){if(!cfg)return;const n=nPend();badge(document.querySelector('
 /* ================= DEMANDES D'ABSENCE ET DE CHANGEMENT ================= */
 let DEM=[],DEMok=false,DEMerr='';const DQ={open:null,todoOpen:null,mois:null,view:'cal',day:null};
 const absN=(re,d)=>(cfg.absences||[]).find(a=>re.test(norm(String(a.nom))))?.nom||d;
-const DT={conge:{t:'Congé',k:'a',v:()=>absN(/^conge/,'Congé'),l:'C'},recup:{t:'Récup',k:'a',v:()=>RECUP(),l:'R'},dispense:{t:'Dispense',k:'a',v:()=>absN(/dispense/,'Dispense'),l:'D'},
-  formation:{t:'Formation',k:'c',v:()=>'FORM',l:'F'},medical:{t:'Rendez-vous médical',k:'c',v:()=>'RDV MED',l:'M'},
+const DT={conge:{t:'Congé',k:'a',v:()=>absN(/^conge/,'Congé'),l:'C'},recup:{t:'Récup',k:'a',v:()=>RECUP(),l:'R'},dispense:{t:'Dispense',k:'a',v:()=>absN(/dispense/,'Dispense'),l:'D'},medical:{t:'Maladie',k:'a',v:()=>absN(/^maladie/,'Maladie'),l:'M'},
+  formation:{t:'Formation',k:'c',v:()=>'FORM',l:'F'},
   tad:{t:'Télétravail (TAD) en plus ou changé',k:'tad',l:'T'},echange:{t:'Échange d\'activité avec un collègue',k:'ech',l:'E'},inact:{t:'Inactivité (temps partiel) en plus ou changée',k:'inact',l:'I'}};
 const DST={attente:'En attente',acceptee:'Acceptée',refusee:'Refusée'};
 const valList=c=>(Array.isArray(c?.valideurs)?c.valideurs:c?.valideur?[c.valideur]:[]).map(x=>String(x).toLowerCase()).filter(Boolean);
@@ -3299,7 +3299,7 @@ async function demSplit(r,S){const D=[...new Set(demHalf(r).map(x=>x[0]))],U=D.f
 async function demUpd(r,p){p.maj=new Date().toISOString();p.par=me.email;const x=await sb.from('demandes').update(p).eq('id',r.id);if(x.error)throw x.error;Object.assign(r,p);demBadge()}
 /* ---------- écran agent : ses congés, une demande en trois étapes, le résumé avant l'envoi, puis le suivi ---------- */
 const DQI={conge:[IC.sun,'compté sur ton solde'],recup:[IC.clock,'heures à récupérer'],dispense:['<path d="M6 3h9l4 4v14H6z"/><path d="M9 14l2 2 4-4"/>','de service'],formation:['<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.500v4.500c2.500 2.200 9.500 2.200 12 0v-4.500"/>','précise laquelle'],
-  medical:['<path d="M12 20.500s-8-4.800-8-10.700A4.600 4.600 0 0 1 12 7a4.600 4.600 0 0 1 8 2.800c0 5.900-8 10.700-8 10.700z"/><path d="M12 10.500v4M10 12.500h4"/>','médecin, soins'],tad:[IC.home,'en plus ou changé'],echange:[IC.swap,'avec un collègue'],inact:['<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M9 15h6"/>','temps partiel changé']};
+  medical:['<path d="M12 20.500s-8-4.800-8-10.700A4.600 4.600 0 0 1 12 7a4.600 4.600 0 0 1 8 2.800c0 5.900-8 10.700-8 10.700z"/><path d="M12 10.500v4M10 12.500h4"/>','ou soins médicaux'],tad:[IC.home,'en plus ou changé'],echange:[IC.swap,'avec un collègue'],inact:['<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M9 15h6"/>','temps partiel changé']};
 const dqNom=k=>String(DT[k]?.t||k).replace(/ \(.*$/,'').replace(/ en plus ou changée?$/,'').replace(/ d'activité avec un collègue$/,'');
 const dqIc=(k,w=19)=>`<span class="dqi dqi-${esc(k)}" aria-hidden="true">${svg(DQI[k]?.[0]||IC.cal,w)}</span>`;
 /* le brouillon survit à un rafraîchissement de l'écran ; p = 1 : le premier jour est choisi, on attend le dernier */
@@ -3372,10 +3372,10 @@ function echForm(){const a=myAgent();if(!a)return '';const s=$('#dqD1')?.value||
 function echRefresh(){const b=$('#dqEch');if(!b)return;const on=$('#dqT')?.value==='echange';b.hidden=!on;const d2=$('#dqD2')?.closest('label'),jJ=$('#dqJ option[value="J"]');if(d2)d2.hidden=on;if(jJ){jJ.hidden=on;if(on&&$('#dqJ').value==='J')$('#dqJ').value='M'}if(on){const Q=dqF().eq,keep={c1:$('#eqC1')?.value??Q.c1,c2:$('#eqC2')?.value??Q.c2,ok:$('#eqOk')?.checked??Q.ok};b.innerHTML=echForm();if(keep.c1&&[...$('#eqC1').options].some(o=>o.value===keep.c1))$('#eqC1').value=keep.c1;if(keep.c2&&[...$('#eqC2').options].some(o=>o.value===keep.c2))$('#eqC2').value=keep.c2;if(keep.ok)$('#eqOk').checked=true}}
 document.addEventListener('change',e=>{if(['dqT','dqD1','dqJ','eqAg','eqD2','eqJ2'].includes(e.target.id))echRefresh()});
 /* ce que je suis censé faire une demi-journée donnée, pour le calendrier de la demande */
-const DQM='RDV méd.',DQC={Formation:'Form.',[DQM]:'RDV','Inactivité':'Inact.',Dispense:'Disp.','Hors équipe':'Hors éq.'},dqLb=x=>DQC[x]?`<span class="dqll">${esc(x)}</span><span class="dqlc">${esc(DQC[x])}</span>`:x?`<span>${esc(x)}</span>`:'',dqDit=x=>x==='TAD'?'télétravail':x===DQM?'rendez-vous médical':x;
-function dqEt(a,s,dj,P){const w=P.find(r=>r.d1<=s&&s<=r.d2&&(r.dj==='J'||r.dj===dj));if(w)return ['att',w.type==='medical'?DQM:w.type==='tad'?'TAD':dqNom(w.type)];const e=eff(a.id,s,dj),c=k=>e.x.some(x=>x.code===DT[k].v());
-  /* une formation ou un rendez-vous médical est encodé comme une activité, mais on n'est pas là : il se montre comme une absence */
-  if(c('formation'))return ['abs','Formation'];if(c('medical'))return ['abs',DQM];
+const DQC={Formation:'Form.','Inactivité':'Inact.',Dispense:'Disp.','Hors équipe':'Hors éq.'},dqLb=x=>DQC[x]?`<span class="dqll">${esc(x)}</span><span class="dqlc">${esc(DQC[x])}</span>`:x?`<span>${esc(x)}</span>`:'',dqDit=x=>x==='TAD'?'télétravail':x;
+function dqEt(a,s,dj,P){const w=P.find(r=>r.d1<=s&&s<=r.d2&&(r.dj==='J'||r.dj===dj));if(w)return ['att',w.type==='tad'?'TAD':dqNom(w.type)];const e=eff(a.id,s,dj),c=k=>e.x.some(x=>x.code===k);
+  /* FORM et RDV MED sont encodés comme des activités, mais on n'est pas là : ils se montrent comme une absence */
+  if(c(DT.formation.v()))return ['abs','Formation'];if(c('RDV MED'))return ['abs',DT.medical.t];
   if(e.hp)return ['ina','Hors équipe'];if(e.cg)return ['abs',e.cg];if(e.pI||isInact(e.x[0]?.code))return ['ina',INACT()];if(e.ab)return ['abs',e.x[0].code];return e.lieu==='TAD'?['tad','TAD']:['','']}
 /* les besoins qui ne seraient plus couverts sans moi (ou, en télétravail, ce qui ne se fait qu'à la CDM) */
 function dqTrou(a,T,s,dj){if(T.k==='ech')return [];const v=eff(a.id,s,dj);if(T.k==='tad'){const L=v.x.filter(x=>!info(x.code)?.abs&&!fits(x.code,'TAD')).map(x=>x.code);return L.length?[misplTxt(L,'TAD')]:[]}
@@ -3517,10 +3517,10 @@ function demCard(r){const a=AG[r.agent],T=DT[r.type]||{t:r.type,k:''},C=demConf(
 function demCal(){const m=DQ.mois||TODAY.slice(0,7);const N=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),D=[];for(let i=1;i<=N;i++){const s=m+'-'+String(i).padStart(2,'0');if(pd(s).getDay()%6)D.push(s)}
   const P=DEM.filter(r=>r.statut==='attente');const pv=(ag,s,dj)=>P.find(r=>r.agent===ag&&r.d1<=s&&r.d2>=s&&(r.dj==='J'||r.dj===dj));
   const lt=(a,s,dj)=>{if(!isWork(s))return['fer',''];{const z=eff(a.id,s,dj);if(z.hp)return['',''];if(z.cg)return['ab','E']}const p=pv(a.id,s,dj);if(p)return['pen',DT[p.type]?.l||'?'];const v=eff(a.id,s,dj);if(v.pI||isInact(v.x[0]?.code))return['in','I'];if(v.ab){const n=norm(v.x[0]?.code||'');return['ab',n.startsWith('conge')?'C':n.startsWith('recup')?'R':n.startsWith('dispense')?'D':n.startsWith('maladie')?'M':(v.x[0]?.code||'?')[0]]}
-    if(v.x.some(x=>x.code==='FORM'))return['fo','F'];if(v.x.some(x=>x.code==='RDV MED'))return['fo','M'];if(v.lieu==='TAD')return['td','T'];return['','']};
+    if(v.x.some(x=>x.code==='FORM'))return['fo','F'];if(v.x.some(x=>x.code==='RDV MED'))return['ab','M'];if(v.lieu==='TAD')return['td','T'];return['','']};
   const prv=addD(m+'-01',-1).slice(0,7),nxt=addD(m+'-28',7).slice(0,7);
   return `<div class="sec"><h3>Calendrier des absences · ${esc(fmt(m+'-01',{month:'long',year:'numeric'}))}</h3><span><button class="btn sm" data-dqm="${prv}" aria-label="Mois précédent">‹</button> <button class="btn sm" data-dqm="${nxt}" aria-label="Mois suivant">›</button></span></div>
-  <p class="muted dleg"><span class="qc qc-ab">C</span> congé · <span class="qc qc-ab">R</span> récup · <span class="qc qc-ab">D</span> dispense · <span class="qc qc-ab">M</span> maladie / médical · ${(cfg.conges||[]).length?'<span class="qc qc-ab">E</span> congé donné par l’opérateur · ':''}<span class="qc qc-fo">F</span> formation · <span class="qc qc-td">T</span> télétravail · <span class="qc qc-in">I</span> inactivité · <span class="qc qc-pen">C</span> demande en attente · ligne du haut = matin, du bas = après-midi</p>
+  <p class="muted dleg"><span class="qc qc-ab">C</span> congé · <span class="qc qc-ab">R</span> récup · <span class="qc qc-ab">D</span> dispense · <span class="qc qc-ab">M</span> maladie · ${(cfg.conges||[]).length?'<span class="qc qc-ab">E</span> congé donné par l’opérateur · ':''}<span class="qc qc-fo">F</span> formation · <span class="qc qc-td">T</span> télétravail · <span class="qc qc-in">I</span> inactivité · <span class="qc qc-pen">C</span> demande en attente · ligne du haut = matin, du bas = après-midi</p>
   <div class="wrap dcalw"><table class="dcal"><thead><tr><th class="ag">Agent</th>${D.map(s=>`<th class="${isWork(s)?'':'fer'}">${esc(fmt(s,{weekday:'narrow'}))}<br>${+s.slice(8)}</th>`).join('')}</tr></thead><tbody>${agents(false,D[0],D[D.length-1]).map(a=>`<tr><th class="ag">${esc(a.nom)}</th>${D.map(s=>{const [c1,l1]=lt(a,s,'M'),[c2,l2]=lt(a,s,'A');return `<td><span class="qc qc-${c1||'no'}">${l1}</span><span class="qc qc-${c2||'no'}">${l2}</span></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
 function demMonth(P){let m=DQ.mois;if(!m)m=DQ.mois=TODAY.slice(0,7);
   const first=m+'-01',N=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),last=m+'-'+String(N).padStart(2,'0');const cov=s=>P.filter(r=>r.d1<=s&&r.d2>=s&&isWork(s)&&!cgAg(AG[r.agent],s,r.dj==='J'?'':r.dj));
@@ -3547,7 +3547,7 @@ V.validation=()=>{if(!isVal())return '<div class="empty">Cet écran est réserv�
   ${acc('vdone','Demandes traitées',done.length+' dernière(s)',`<div class="wrap"><table class="t dlist"><thead><tr><th>Agent</th><th>Demande</th><th>Quand</th><th>Décision</th></tr></thead><tbody>${done.map(r=>`<tr><td>${esc(AG[r.agent]?.nom||'?')}</td><td>${esc(DT[r.type]?.t||r.type)}</td><td>${esc(dPer(r))}</td><td><span class="dst ds-${r.statut}">${DST[r.statut]}</span>${r.decision?.mode==='echange'?' (échange)':''}${r.motif?` · ${esc(r.motif)}`:''}</td></tr>`).join('')}</tbody></table></div>`,false)}
   </div><aside class="atside"><h3 class="atsec">Outils <small class="muted">(touche un titre pour l'ouvrir)</small></h3>
   ${acc('vcal','Calendrier des demandes',P.length+' en attente',demMonth(P),true)}
-  ${acc('vflt','Filtrer et accélérer',DQ.ag?esc(AG[DQ.ag]?.nom||''):'tous les agents',`<div class="atrow"><label>Agent ${agSel}</label>${easy.length?`<button class="btn" id="dqAll" title="Congés, récups, dispenses, formations et RDV sans conflit ni alerte">Accepter les ${easy.length} demandes sans conflit</button>`:'<p class="muted">Aucune demande sans conflit à accepter d\'un coup.</p>'}</div>`,true)}
+  ${acc('vflt','Filtrer et accélérer',DQ.ag?esc(AG[DQ.ag]?.nom||''):'tous les agents',`<div class="atrow"><label>Agent ${agSel}</label>${easy.length?`<button class="btn" id="dqAll" title="Congés, récups, dispenses, maladies et formations sans conflit ni alerte">Accepter les ${easy.length} demandes sans conflit</button>`:'<p class="muted">Aucune demande sans conflit à accepter d\'un coup.</p>'}</div>`,true)}
   </aside></div>`};
 V.demandes.ctl=()=>'';V.validation.ctl=()=>'';
 /* ---------- import du fichier Absences (Excel) ---------- */
@@ -4481,7 +4481,7 @@ $('#howBtn').addEventListener('click',()=>{if(cfg&&loggedIn)howOpen()});
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-how]');if(!b)return;$('#howDlg').close();const k=b.dataset.how;if(k==='keys')$('#kbDlg').showModal();else if(k==='tour')tourOpen();else location.hash='aide'});
 /* gestes courants proposés par « Rechercher » : titre, mots-clés, page ou action, visible si */
 const QACT=[
- ['Demander un congé ou une absence','conge absence demander recup teletravail vacances dispense formation',()=>{location.hash='demandes'},()=>visR('demandes'),IC.calplus],
+ ['Demander un congé ou une absence','conge absence demander recup teletravail vacances dispense formation maladie',()=>{location.hash='demandes'},()=>visR('demandes'),IC.calplus],
  ['Quelqu’un est absent : le remplacer','remplacer remplacement malade maladie absent',()=>{location.hash='remplacements'},()=>canW,IC.swap],
  ['Modifier le planning','modifier encoder encodage pinceau planning copier semaine repetitif',()=>{location.hash='encoder'},()=>canW,ICO.encoder],
  ['Combler les trous du planning','trous combler manque couvrir besoins',()=>{GL.quinze=gapList();gapOpen(GL.quinze[0],GL.quinze)},()=>canW&&covKeys().length,IC.alert],
