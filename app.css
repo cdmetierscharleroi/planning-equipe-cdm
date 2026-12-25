@@ -2041,3 +2041,34 @@ table[data-ptab=rappels] [data-k=type]{min-width:122px}table[data-ptab=rappels] 
 .parr{line-height:1.5;font-size:14px}.parr p{margin:0 0 4px}.parr .muted{font-size:13px;margin-top:6px}#parR{margin-top:14px;padding:10px 14px;border-radius:12px;background:var(--soft)}#parR.err{font-weight:600}
 .parv{list-style:none;margin:0;padding:0;display:grid;gap:3px}.parv span{color:var(--mute)}
 @media(max-width:760px){.parl li,.parl.sop li{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)}.parl:not(.sop) li>:first-child{grid-column:1/4}}
+/* Tableau de bord · détail par code : une ligne par code, zéros effacés, totaux figés en haut et à droite */
+.tcs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:2px 0 4px;font-size:13.5px;font-weight:600;color:var(--mute)}.tcs b{font-weight:800;color:var(--ink)}
+.tcm{font-size:12.5px;margin:0 0 8px}
+.tcbox{container-type:inline-size}
+.tbpan .wrap.tcw{max-height:var(--tch,60vh)!important;border-radius:12px;scrollbar-width:thin}
+.tcw:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+table.tc{border-collapse:separate;border-spacing:0;font-size:13.5px;--tcf:light-dark(#e6eff8,#22375a);--tcn:light-dark(#f1f7fd,#1d2f4e)}
+table.tc th,table.tc td{box-sizing:border-box;height:36px;padding:4px 8px;background:var(--panel)}
+table.tc td.n{font-weight:600}
+table.tc .z,table.tc td.z{color:light-dark(#aab5c5,#5f7295);font-weight:500}
+table.tc .tq{border-left:1px solid var(--line)}
+table.tc tbody .tnow{background:var(--tcn)}
+table.tc thead tr:first-child th{height:38px;font-weight:600}
+table.tc thead tr:first-child th.tnow{color:var(--ink);font-weight:800}
+.wrap table.tc thead tr.tcr th{top:38px;height:38px;background:var(--tcf);color:var(--ink);font-size:13.5px;font-weight:800;border-bottom:0}
+.wrap table.tc thead tr.tcr th::after{bottom:0;border-bottom:2px solid light-dark(#9dbbd9,#4a6aa0)}
+.wrap table.tc thead tr.tcr th.z{color:var(--mute)}
+.wrap table.tc thead tr.tcr th.tcl{font-weight:600;color:var(--mute)}
+table.tc .tcc{position:sticky;left:0;z-index:2;white-space:nowrap;font-weight:700;padding-left:14px}
+table.tc .tcc small{display:none;font-size:11.5px;font-weight:500;color:var(--mute);line-height:1.25;white-space:normal}
+table.tc .tcl{width:100%;max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.tc .tct{position:sticky;right:0;z-index:2;min-width:72px;padding-right:14px;background:var(--tcf);font-weight:800;border-left:1px solid light-dark(#b9cde2,#3d5a8a)}
+table.tc .tco,table.tc .tcp{position:sticky;z-index:2;background:var(--tcf)}
+table.tc .tcp{right:0;width:62px;min-width:62px;max-width:62px;padding-right:14px}table.tc .tco{right:62px;width:84px;min-width:84px;max-width:84px}
+table.tc.avob .tct{right:146px;padding-right:8px}
+.wrap table.tc thead th.tcc,.wrap table.tc thead th.tct,.wrap table.tc thead th.tco,.wrap table.tc thead th.tcp{z-index:5}
+table.tc thead button{all:unset;cursor:pointer;font:inherit;color:inherit;white-space:nowrap}table.tc thead button:hover{text-decoration:underline}table.tc thead button:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+table.tc tbody tr:not(.tcz):hover td{background:var(--soft)}table.tc tbody tr:not(.tcz):hover td.tct,table.tc tbody tr:not(.tcz):hover td.tco,table.tc tbody tr:not(.tcz):hover td.tcp{background:var(--tcf)}
+table.tc .tcz td{padding-left:14px;font-size:12.5px;color:var(--mute)}table.tc .tcz button{position:sticky;left:14px}
+@container (max-width:1040px){table.tc .tcl{display:none}table.tc .tcc small{display:block}table.tc .tcc{white-space:normal;width:100%}table.tc tbody td{height:44px}table.tc th,table.tc td{padding-left:5px;padding-right:5px}table.tc .tcc{padding-left:14px;min-width:168px}table.tc .tct{min-width:58px}table.tc .tcp{width:54px;min-width:54px;max-width:54px;padding-right:10px}table.tc .tco{right:54px;width:70px;min-width:70px;max-width:70px}table.tc.avob .tct{right:124px;padding-right:5px}}
+@container (max-width:640px){table.tc .tcc{min-width:128px;width:128px;max-width:128px;padding-left:10px;font-size:12.5px;overflow-wrap:anywhere}table.tc .tcc small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:11px}table.tc .tcr .tcc small{display:none}table.tc .tct,table.tc.avob .tct{right:0;min-width:60px;padding-right:10px}table.tc .tco,table.tc .tcp{position:static}}
