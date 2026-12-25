@@ -4305,7 +4305,7 @@ function citeOpen(){const C=$('#cite');document.body.classList.remove('boot');
   if(CT.ouverte)return citeMaj();CT.ouverte=true;
   const D=window.CITE_DESSIN||{zones:{},scene:'',allume:3.4},porte=k=>{const z=D.zones[k]||[0,15,0];return `<a class="porte p-${k}" data-ctp="${k}" style="left:${z[0]}%;width:${z[1]}%" hidden><span class="enseigne" style="animation-delay:${z[2]}s"><b></b><span></span></span></a>`};
   C.innerHTML=`<header class="haut"><span class="marque"><img src="${$('.sbrand img').src}" alt="La Cité des Métiers de Charleroi"><span>Planning<br>d’équipe</span></span>
-   <button type="button" class="bouton" id="ctMv" ${ctCalme()?'hidden':''}></button><button type="button" class="bouton" id="ctOut" title="Déconnexion" aria-label="Déconnexion">${svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',16)}<span>Déconnexion</span></button><a class="bouton plein" id="ctGo" href="#majournee"><span>Aller à Ma journée</span> ${svg(IC.right,16)}</a></header>
+   <button type="button" class="bouton" id="ctMv" ${ctCalme()?'hidden':''}></button><button type="button" class="bouton" id="ctOut" title="Déconnexion" aria-label="Déconnexion">${svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',16)}<span>Déconnexion</span></button><a class="bouton plein" id="ctGo" href="#majournee"><span><span class="ctlg2">Aller à </span>Ma journée</span> ${svg(IC.right,16)}</a></header>
    <div class="accroche"><p class="sur" id="ctD"></p><h1 tabindex="-1"><span id="ctS"></span> <b id="ctN"></b></h1><p class="voeu" id="ctV" hidden></p><p class="moment" id="ctM"></p><div class="faits" id="ctF"></div></div>
    <main class="milieu-page" aria-label="Les portes de la Cité"><div class="scene"><div class="dessin">${D.scene}</div><div class="rang"></div>${Object.keys(D.zones).map(porte).join('')}</div></main>
    <footer class="pied"><span class="aide" id="ctL"></span></footer>`;
@@ -4315,7 +4315,7 @@ function citeOpen(){const C=$('#cite');document.body.classList.remove('boot');
   CT.calme=false;try{localStorage.setItem('cdm-cite',TODAY)}catch{}
   citeMaj();scrollTo(0,0)}
 function citeClose(){if(!CT.ouverte)return;CT.ouverte=false;clearTimeout(CT.t);const C=$('#cite');C.hidden=true;C.innerHTML='';delete C.dataset.fete;document.body.classList.remove('cite-on');if(!PREF.tour?.[me.role])tourMaybe()}
-function citeBtn(){const b=$('#ctMv');if(b)b.textContent=CT.intro?'Passer':'Revoir l’animation'}
+function citeBtn(){const b=$('#ctMv');if(!b)return;b.innerHTML=CT.intro?'Passer':'<span>Revoir<span class="ctlg"> l’animation</span></span>';b.setAttribute('aria-label',b.textContent)}
 function citeJoue(){clearTimeout(CT.t);const C=$('#cite');C.classList.remove('calme');CT.intro=true;citeBtn();CT.t=setTimeout(()=>{CT.intro=false;citeBtn()},5400)}
 function citeFige(){clearTimeout(CT.t);$('#cite').classList.add('calme');CT.intro=false;citeBtn()}
 /* ouvert ce jour-là ? Un jour férié légal compte comme fermé même s'il manque dans les Paramètres, sauf si quelqu'un est encodé à la CDM */

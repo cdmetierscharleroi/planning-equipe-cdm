@@ -1902,8 +1902,9 @@ table[data-ptab=rappels] [data-k=type]{min-width:122px}table[data-ptab=rappels] 
 @media (max-width:480px){
 #cite .marque>span{display:none}
 #cite .marque{gap:0}
-#cite #ctOut{width:44px;padding:0;justify-content:center}#cite #ctOut span{display:none}
+#cite #ctOut{width:44px;padding:0;justify-content:center}#cite #ctOut span,#cite .ctlg{display:none}
 }
+@media (max-width:350px){#cite .ctlg2{display:none}}
 @media (max-height:700px) and (min-width:761px){
 #cite .haut{padding-top:12px}
 #cite .accroche{padding-top:4px}
