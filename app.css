@@ -1988,5 +1988,4 @@ table[data-ptab=rappels] [data-k=type]{min-width:122px}table[data-ptab=rappels] 
 #cite .osc.b,#cite .bal.b,#cite .flotte.b{animation-delay:-2.1s!important}}
 /* enseigne de la Cité des Métiers : elle s'allume quand le trait a fini le bâtiment */
 .cite .ens{animation:trait-allume .9s ease 3.35s both}
-.cite .ens rect{fill:#ee1f28}
-.cite .ens text{fill:#ffffff;font-family:Montserrat,sans-serif;font-size:13.4px;font-weight:700}
+.cite .ens text{fill:var(--encre,#ffffff);font-family:Montserrat,sans-serif;font-size:15px;font-weight:600;letter-spacing:-.02em}
