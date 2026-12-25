@@ -1857,7 +1857,8 @@ table[data-ptab=rappels] [data-k=type]{min-width:122px}table[data-ptab=rappels] 
 #cite a.fait:hover span{border-bottom-color:#e8343f}
 #cite .fait em{font-style:normal;min-width:21px;height:21px;padding:0 5px;border-radius:11px;background:#c8101a;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;box-sizing:border-box}
 #cite .fait svg{flex:none}
-#cite .milieu-page{margin:auto 0;padding:clamp(8px,2vh,24px) clamp(8px,2.4vw,40px)}
+/* la ville est posée au bas de la page */
+#cite .milieu-page{margin:auto 0 0;padding:clamp(8px,2vh,24px) clamp(8px,2.4vw,40px)}
 #cite .scene{position:relative;width:min(100%,1500px,calc(46vh * 5.31));margin:0 auto}
 #cite .dessin{position:relative}
 #cite .dessin svg{display:block;width:100%;height:auto;overflow:visible}
@@ -1905,13 +1906,16 @@ table[data-ptab=rappels] [data-k=type]{min-width:122px}table[data-ptab=rappels] 
 #cite #ctOut{width:44px;padding:0;justify-content:center}#cite #ctOut span,#cite .ctlg{display:none}
 }
 @media (max-width:350px){#cite .ctlg2{display:none}}
+/* tablette, téléphone couché : les mots sous les bâtiments prennent trois lignes */
+@media (min-width:761px) and (max-width:1100px){#cite .milieu-page{padding-bottom:42px!important}}
+@media (min-width:761px) and (max-width:1100px) and (min-height:701px){#cite .milieu-page{padding-bottom:58px!important}}
 @media (max-height:700px) and (min-width:761px){
 #cite .haut{padding-top:12px}
 #cite .accroche{padding-top:4px}
 #cite .accroche .sur{margin-bottom:2px}
 #cite .faits{margin-top:2px}
 #cite .scene{width:min(100%,calc(34vh * 5.31))}
-#cite .milieu-page{padding-top:4px;padding-bottom:4px}
+#cite .milieu-page{padding-top:4px;padding-bottom:24px}
 #cite .rang,#cite .enseigne{height:52px}
 }
 /* ===== Bienvenue : décors des jours fériés, au même trait que la ville ===== */
