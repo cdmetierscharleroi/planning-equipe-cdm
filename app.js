@@ -3644,7 +3644,7 @@ const HART=[
  ["encodeur","Historique","Chaque modification, d’où qu’elle vienne : qui, quand, avant → après. « Prévenir » copie un message pour la personne. « Rétablir » remet les demi-journées comme avant ; une confirmation signale celles modifiées depuis et permet d’en décocher.","historique"],
  ["encodeur","S’entraîner : l’espace DEMO","Clique sur ton nom, en bas du menu, puis « Espace DEMO ». Toute l’app sur un planning d’exemple : rien n’est enregistré dans le vrai planning. Un bandeau rayé orange le rappelle partout.",""],
  ["lecteur","Se connecter et s’installer","Entre ton e-mail et ton mot de passe. Change le mot de passe provisoire dès la première fois. L’app s’installe sur ordinateur et téléphone. Sans connexion, elle s’ouvre mais le planning n’est pas gardé sur l’appareil, par confidentialité.",""],
- ["lecteur","La page de bienvenue","Après la connexion, Charleroi se dessine d’un seul trait : chaque bâtiment est une porte vers une partie de l’app. À la Cité des Métiers (« L’équipe »), une fenêtre allumée = une personne présente. Les fenêtres sont jaunes le matin et orange l’après-midi ; le soir, elles sont toutes bleues, car la Cité est fermée. Le responsable a une porte en plus : « À traiter ». L’animation se joue à la première ouverture du jour ; « Passer » ou un clic à côté du dessin la saute. Pour revoir la ville : le logo, en haut du menu. Pour ouvrir directement Ma journée : clique sur ton nom, puis « À l’ouverture ».","bienvenue"],
+ ["lecteur","La page de bienvenue","Après la connexion, Charleroi se dessine d’un seul trait : chaque bâtiment est une porte vers une partie de l’app. À la Cité des Métiers (« L’équipe »), une fenêtre allumée = une personne présente. Les fenêtres sont jaunes le matin et orange l’après-midi ; le soir, elles sont toutes bleues, car la Cité est fermée. Un jour férié, la page l’annonce et la ville prend un décor de fête : sapin et neige à Noël, feux d’artifice au Nouvel An… Le responsable a une porte en plus : « À traiter ». L’animation se joue à la première ouverture du jour ; « Passer » ou un clic à côté du dessin la saute. Pour revoir la ville : le logo, en haut du menu. Pour ouvrir directement Ma journée : clique sur ton nom, puis « À l’ouverture ».","bienvenue"],
  ["lecteur","Ma journée","Les boutons « Que veux-tu faire ? » mènent droit au but. En dessous : où tu es et ce que tu fais, avec qui, ta semaine, ce qui arrive. Un encadré « Depuis ta dernière visite » montre les changements faits par les collègues.","majournee"],
  ["lecteur","Demander un congé, un télétravail ou un échange","« Mes demandes » : choisis le type, les dates et le moment, puis « Envoyer la demande ». Avant l’envoi, l’app montre l’effet sur l’équipe, tes congés restants et ce qui pose problème. La demande entre dans le planning quand elle est acceptée ; tant qu’elle est en attente, tu peux l’annuler. Ton télétravail et ton temps partiel habituels sont déjà prévus : ne demande que les changements. Pour un échange d’activité, mets-toi d’abord d’accord avec ton collègue.","demandes"],
  ["lecteur","Lire une case du planning","Une case = une personne, un jour, une demi-journée, jusqu’à 4 activités. La couleur donne la catégorie ; « ⌂ TAD » signale le télétravail. Une pastille en pointillé vient de l’horaire type. La petite ligne grise est l’info : salle, partenaire… Une absence affiche son motif, visible par toute l’équipe.","equipe"],
@@ -3773,12 +3773,26 @@ function ctFetes(){const s=TODAY,L=[],nx=nextWork(s,1),q=d=>d===addD(s,1)?'Demai
   const f=d=>agents().filter(o=>bdOn(o,d)).map(o=>String(o.nom).split(/\s+/)[0]).join(' et ');
   const a=f(s),b=f(nx);if(a)L.push('Aujourd’hui, on fête '+a);if(b)L.push(q(nx)+', on fête '+b);
   for(const x of rpDue(s))L.push(rpTxt(x));return L.slice(0,2)}
+/* jour de fête : [nom affiché, vœu, décor]. La date d'abord (Pâques est calculé), puis le libellé du jour férié encodé dans les Paramètres */
+const FETES={nouvelan:['Nouvel An','Bonne année {an} !'],paques:['Lundi de Pâques','Joyeuses Pâques !'],mai:['Fête du Travail','Bon 1er mai !'],ascension:['Ascension','Bon jeudi de l’Ascension !'],pentecote:['Lundi de Pentecôte','Bon lundi de Pentecôte !'],nationale:['Fête nationale','Bonne fête nationale !'],ete:['Assomption','Bon 15 août !'],federation:['Fête de la Fédération Wallonie-Bruxelles','Bonne fête !'],toussaint:['Toussaint',''],armistice:['Armistice','Jour de mémoire'],noel:['Noël','Joyeux Noël !']};
+const FETE_J={'01-01':'nouvelan','05-01':'mai','07-21':'nationale','08-15':'ete','11-01':'toussaint','11-11':'armistice','12-25':'noel'};
+const FETE_L=[[/no[ëe]l/i,'noel'],[/nouvel\s*an|jour de l.an/i,'nouvelan'],[/p[âa]ques/i,'paques'],[/1er mai|f[êe]te du travail/i,'mai'],[/ascension/i,'ascension'],[/pentec[ôo]te/i,'pentecote'],[/f[êe]te nationale|21 juillet/i,'nationale'],[/assomption|15 ao[ûu]t/i,'ete'],[/toussaint/i,'toussaint'],[/armistice|11 novembre/i,'armistice'],[/f[ée]d[ée]ration|wallonie|communaut[ée] fran[çc]aise|27 septembre/i,'federation']];
+function easter(y){const a=y%19,b=y/100|0,c=y%100,d=b>>2,e=b%4,g=(8*b+13)/25|0,h=(19*a+b-d-g+15)%30,i=c>>2,k=c%4,l=(32+2*e+2*i-h-k)%7,m=(a+11*h+22*l)/451|0,n=h+l-7*m+114;return y+'-'+String(n/31|0).padStart(2,'0')+'-'+String(n%31+1).padStart(2,'0')}
+function ctFete(s){const lib=String(FER[s]||'').trim(),p=easter(+s.slice(0,4)),mob={[p]:'paques',[addD(p,1)]:'paques',[addD(p,39)]:'ascension',[addD(p,49)]:'pentecote',[addD(p,50)]:'pentecote'};
+  let k=FETE_J[s.slice(5)]||mob[s]||'';const vrai=!!k||!!lib&&s.slice(5)==='09-27';if(!k&&lib)k=FETE_L.find(x=>x[0].test(lib))?.[1]||(s.slice(5)>='12-24'?'noel':'');
+  if(!k&&!lib)return null;const F=FETES[k];return {k,nom:lib||(s===p?'Pâques':s===addD(p,49)?'Pentecôte':F[0]),voeu:vrai&&F?F[1].replace('{an}',s.slice(0,4)):''}}
+function ctDecor(F){const C=$('#cite'),petit=matchMedia('(max-width:760px)').matches,sig=(F?.k||'')+(petit?'·p':'');if(C.dataset.fete===sig)return;C.dataset.fete=sig;
+  C.querySelectorAll('.tombe,.fete').forEach(e=>e.remove());const D=F?.k&&window.CITE_FETE?.(F.k,{petit,annee:TODAY.slice(0,4)});if(!D)return;
+  C.insertAdjacentHTML('afterbegin',D.fond);C.querySelector('.dessin svg')?.insertAdjacentHTML('beforeend',`<g class="fete">${D.scene}</g>`)}
+/* ce qui tombe s'arrête au pied des bâtiments */
+function ctSol(){const C=$('#cite'),t=C.querySelector('.tombe'),d=C.querySelector('.dessin');if(t&&d)t.style.setProperty('--sol',Math.round(d.getBoundingClientRect().bottom-C.getBoundingClientRect().top)+'px')}
+addEventListener('resize',()=>{if(CT.ouverte){ctDecor(ctFete(TODAY));ctSol()}});
 function citeOpen(){const C=$('#cite');document.body.classList.remove('boot');
   if(CT.ouverte)return citeMaj();CT.ouverte=true;
   const D=window.CITE_DESSIN||{zones:{},scene:'',allume:3.4},porte=k=>{const z=D.zones[k]||[0,15,0];return `<a class="porte p-${k}" data-ctp="${k}" style="left:${z[0]}%;width:${z[1]}%" hidden><span class="enseigne" style="animation-delay:${z[2]}s"><b></b><span></span></span></a>`};
   C.innerHTML=`<header class="haut"><span class="marque"><img src="${$('.sbrand img').src}" alt="La Cité des Métiers de Charleroi"><span>Planning<br>d’équipe</span></span>
    <button type="button" class="bouton" id="ctMv" ${ctCalme()?'hidden':''}></button><a class="bouton plein" id="ctGo" href="#majournee"><span>Aller à Ma journée</span> ${svg(IC.right,16)}</a></header>
-   <div class="accroche"><p class="sur" id="ctD"></p><h1 tabindex="-1"><span id="ctS"></span> <b id="ctN"></b></h1><p class="moment" id="ctM"></p><div class="faits" id="ctF"></div></div>
+   <div class="accroche"><p class="sur" id="ctD"></p><h1 tabindex="-1"><span id="ctS"></span> <b id="ctN"></b></h1><p class="voeu" id="ctV" hidden></p><p class="moment" id="ctM"></p><div class="faits" id="ctF"></div></div>
    <main class="milieu-page" aria-label="Les portes de la Cité"><div class="scene"><div class="dessin">${D.scene}</div><div class="rang"></div>${Object.keys(D.zones).map(porte).join('')}</div></main>
    <footer class="pied"><span class="aide" id="ctL"></span></footer>`;
   C.hidden=false;document.body.classList.add('cite-on');
@@ -3786,7 +3800,7 @@ function citeOpen(){const C=$('#cite');document.body.classList.remove('boot');
   if(CT.calme||ctCalme()||vu===TODAY)citeFige();else citeJoue();
   CT.calme=false;try{localStorage.setItem('cdm-cite',TODAY)}catch{}
   citeMaj();scrollTo(0,0)}
-function citeClose(){if(!CT.ouverte)return;CT.ouverte=false;clearTimeout(CT.t);const C=$('#cite');C.hidden=true;C.innerHTML='';document.body.classList.remove('cite-on');if(!PREF.tour?.[me.role])tourMaybe()}
+function citeClose(){if(!CT.ouverte)return;CT.ouverte=false;clearTimeout(CT.t);const C=$('#cite');C.hidden=true;C.innerHTML='';delete C.dataset.fete;document.body.classList.remove('cite-on');if(!PREF.tour?.[me.role])tourMaybe()}
 function citeBtn(){const b=$('#ctMv');if(b)b.textContent=CT.intro?'Passer':'Revoir l’animation'}
 function citeJoue(){clearTimeout(CT.t);const C=$('#cite');C.classList.remove('calme');CT.intro=true;citeBtn();CT.t=setTimeout(()=>{CT.intro=false;citeBtn()},5400)}
 function citeFige(){clearTimeout(CT.t);$('#cite').classList.add('calme');CT.intro=false;citeBtn()}
@@ -3794,8 +3808,8 @@ function citeMaj(){if(!CT.ouverte)return;const C=$('#cite'),m=ctMoment(),ouvre=i
   const avant=new Date().getHours()<6,s=soir&&!(avant&&ouvre)?nx:TODAY,dj=soir?'M':m==='midi'?'A':'M',quand=soir?(s===TODAY?'ce matin':dem+' matin'):m==='midi'?'cet après-midi':'ce matin';
   C.className='cite ciel-'+(soir?'soir':m)+(C.classList.contains('calme')?' calme':'')+(document.documentElement.dataset.theme==='dark'||!document.documentElement.dataset.theme&&mqD.matches?' nuit':'');
   const T=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t},a=cfg?myAgent():null,mail=me.email.split('@')[0].split(/[._-]+/)[0]||'';
-  T('#ctD',capF(fmt(TODAY,{weekday:'long',day:'numeric',month:'long'})));T('#ctS',m==='soir'&&!avant?'Bonsoir':'Bonjour');T('#ctN',a?String(a.nom).split(/\s+/)[0]:capF(mail));
-  T('#ctM',!ouvre?`La Cité est fermée aujourd’hui. À ${dem}.`:avant?'La Cité dort encore.':m==='soir'?`La Cité ferme ses portes. À ${dem}.`:m==='midi'?'La Cité bat son plein.':'La Cité s’éveille.');
+  const F=ctFete(TODAY);T('#ctD',capF(fmt(TODAY,{weekday:'long',day:'numeric',month:'long'})).replace(/ 1 /,' 1er ')+(F?.nom?' · '+F.nom:''));T('#ctV',F?.voeu||'');$('#ctV').hidden=!F?.voeu;ctDecor(F);T('#ctS',m==='soir'&&!avant?'Bonsoir':'Bonjour');T('#ctN',a?String(a.nom).split(/\s+/)[0]:capF(mail));
+  T('#ctM',!ouvre?`La Cité est fermée aujourd’hui. À\u00a0${dem}.`:avant?'La Cité dort encore.':m==='soir'?`La Cité ferme ses portes. À\u00a0${dem}.`:m==='midi'?'La Cité bat son plein.':'La Cité s’éveille.');
   T('#ctL','Chaque bâtiment est une porte. '+(soir?'La Cité des Métiers est fermée : ses fenêtres passent au bleu nuit.':'À la Cité des Métiers, une fenêtre allumée = une personne présente.'));
   const su=ready&&cfg,ici=su&&!soir?agents().filter(o=>surPlace(o,s,dj)):[],n=ici.length,nb=n+(n>1?' personnes':' personne')+' à la CDM '+quand;
   $('#ctF').innerHTML=(su&&!soir?`<a class="fait" href="#aujourdhui">${svg(IC.equipe,16)}<span>${esc(nb)}</span></a>`:'')+(su?ctFetes():[]).map(t=>`<span class="fait">${svg(IC.cake,16)}<span>${esc(t)}</span></span>`).join('');
@@ -3810,7 +3824,7 @@ function citeMaj(){if(!CT.ouverte)return;const C=$('#cite'),m=ctMoment(),ouvre=i
     equipe:['L’équipe',a||!cfg?'aujourdhui':'equipe',soir||!su?'qui est là, semaine':n+' à la CDM '+quand],aide:['Aide','aide','mode d’emploi']};
   C.querySelectorAll('[data-ctp]').forEach(el=>{const p=P[el.dataset.ctp];el.hidden=!p;if(!p)return;el.setAttribute('href','#'+p[1]);el.setAttribute('aria-label',p[0]+' : '+p[2]+(el.dataset.ctp==='equipe'&&n?' ('+ici.map(o=>o.nom).join(', ')+')':''));if(el.dataset.ctp==='equipe'&&n)el.title=ici.map(o=>o.nom).join(', ');else el.removeAttribute('title');
     const h=esc(p[0])+(el.dataset.ctp==='traiter'?` <em>${nt}</em>`:''),b=el.querySelector('b'),t=el.querySelector('.enseigne>span');if(b.innerHTML!==h)b.innerHTML=h;if(t.textContent!==p[2])t.textContent=p[2]});
-  const go=$('#ctGo');go.hidden=!!cfg&&!a}
+  const go=$('#ctGo');go.hidden=!!cfg&&!a;ctSol()}
 document.addEventListener('click',e=>{if(!CT.ouverte)return;
   if(e.target.closest('#ctMv')){if(CT.intro)citeFige();else{const D=$('#cite .scene');citeFige();CT.intro=true;citeMaj();setTimeout(citeJoue,60);void D}return}
   if(CT.intro&&e.target.closest('#cite')&&!e.target.closest('a,button'))citeFige()});

@@ -9,7 +9,7 @@ Application web de planning d'équipe (GitHub Pages + Supabase).
 | `index.html` | Structure de la page : en-tête, menu, conteneurs des vues, fenêtres (dialogues). |
 | `app.css` | Toute la mise en forme (thèmes clair/sombre, mises en page, impression). |
 | `app.js` | Toute la logique : connexion Supabase, vues, encodage, paramètres, historique… |
-| `cite.js` | Dessin au trait de Charleroi pour la page de bienvenue et la connexion (données seules). |
+| `cite.js` | Dessin au trait de Charleroi pour la page de bienvenue et la connexion, et décors des jours fériés (aucune donnée du planning). |
 | `guard.js` | Garde-fou : refuse l'affichage dans un cadre d'un site inconnu (sauf Teams / SharePoint). |
 | `vendor/` | Bibliothèques hébergées localement (Supabase, XLSX), vérifiées par `integrity`, avec leurs licences. |
 | `apple-touch-icon.png`, `icon-*.png` | Icônes (onglet, écran d'accueil, application installée). |

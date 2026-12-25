@@ -1943,3 +1943,45 @@ table[data-ptab=rappels] [data-k=type]{min-width:122px}table[data-ptab=rappels] 
 #cite .milieu-page{padding-top:4px;padding-bottom:4px}
 #cite .rang,#cite .enseigne{height:52px}
 }
+/* ===== Bienvenue : décors des jours fériés, au même trait que la ville ===== */
+#cite{isolation:isolate;--f-j:#ffd23f;--f-r:#f0434d;--f-o:#ff8f2e}
+#cite.ciel-matin:not(.nuit),#cite.ciel-midi:not(.nuit){--f-j:#d99a00;--f-r:#d8232e;--f-o:#e0700a}
+#cite .accroche .voeu{margin:10px 0 0;font-size:clamp(17px,2.9vh,25px);font-weight:600;letter-spacing:-.005em;color:var(--f-j);animation:cite-titre .5s ease .3s both}
+#cite .accroche .voeu[hidden]{display:none}
+#cite.ciel-matin:not(.nuit) .voeu,#cite.ciel-midi:not(.nuit) .voeu{color:var(--accent)}
+#cite .fete,#cite .mo{pointer-events:none}
+#cite .l.f{animation:trait-detail .8s cubic-bezier(.4,0,.2,1) both}
+#cite .l.f.fin{stroke-width:2.2}
+#cite .l.m{fill:var(--fond)}
+#cite .l.j{stroke:var(--f-j)}#cite .l.f.r{stroke:var(--f-r)}#cite .l.o{stroke:var(--f-o)}
+#cite .l.p.j{fill:var(--f-j)}#cite .l.p.r{fill:var(--f-r)}#cite .l.p.e{fill:var(--encre)}
+#cite .l.fan{stroke-width:2;stroke-dasharray:none;animation:cite-poindre .5s ease both}
+#cite .fan.n{fill:#10131a}#cite .l.fan.j{fill:#fdd33c;stroke:var(--encre)}#cite .l.fan.r{fill:#e8343f;stroke:var(--encre)}
+#cite .ff{fill:none;stroke:var(--encre);stroke-width:3;stroke-linecap:round}#cite .ff.fin{stroke-width:2}#cite .ff.j{stroke:var(--f-j)}#cite .ff.r{stroke:var(--f-r)}
+#cite .brille{filter:drop-shadow(0 0 7px rgba(255,210,63,.75))}
+#cite .tombe{position:absolute;top:0;left:0;right:0;height:var(--sol,72%);z-index:-1;overflow:hidden;pointer-events:none;color:var(--encre);-webkit-mask-image:radial-gradient(ellipse 380px 150px at 50% 180px,rgba(0,0,0,.18) 55%,#000),linear-gradient(#000 calc(100% - 46px),transparent);-webkit-mask-composite:source-in;mask-image:radial-gradient(ellipse 380px 150px at 50% 180px,rgba(0,0,0,.18) 55%,#000),linear-gradient(#000 calc(100% - 46px),transparent);mask-composite:intersect}
+#cite .tombe~.haut #ctMv{background:var(--fond)}
+#cite.ciel-matin:not(.nuit) .tombe,#cite.ciel-midi:not(.nuit) .tombe{color:#8fa3c4}
+#cite .nappe{position:absolute;left:0;right:0;top:0;height:200%}
+#cite .nappe svg,#cite .nappe i{position:absolute;overflow:visible}
+#cite .nappe path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#cite .nappe i{width:4px;height:4px;border-radius:50%;background:currentColor}
+#cite .nappe .j{color:var(--f-j)}#cite .nappe .o{color:var(--f-o)}
+#cite .n0{opacity:.55}#cite .n1{opacity:.6}#cite .n2{opacity:.8}
+@media (max-width:760px){#cite .l.f.fin{stroke-width:4}#cite .l.fan{stroke-width:3.500}#cite .ff{stroke-width:6}#cite .ff.fin{stroke-width:4}}
+@keyframes f-tombe{from{transform:translateY(-50%)}to{transform:none}}
+@keyframes f-feu{0%{transform:scale(.15);opacity:0}12%{opacity:1}38%{transform:scale(1);opacity:1}62%,100%{transform:scale(1.06);opacity:0}}
+@keyframes f-scint{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes f-osc{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+@keyframes f-bal{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes f-flotte{from{transform:translateY(5px)}to{transform:translateY(-9px)}}
+/* le décor continue de vivre après le tracé ; il reste immobile si l'appareil demande moins d'animations */
+@media (prefers-reduced-motion:no-preference){
+#cite .nappe{animation:f-tombe 80s linear infinite!important}#cite .n1{animation-duration:60s!important}#cite .n2{animation-duration:44s!important}
+#cite .feu{transform-box:fill-box;transform-origin:50% 50%;animation:f-feu 5.6s cubic-bezier(.2,.7,.3,1) infinite both!important}
+#cite .scint{animation:f-scint 3.2s ease-in-out infinite!important}
+#cite .osc{transform-box:fill-box;transform-origin:50% 100%;animation:f-osc 4.4s ease-in-out infinite alternate!important}
+#cite .bal{transform-box:fill-box;transform-origin:50% 0;animation:f-bal 2.6s ease-in-out infinite alternate!important}
+#cite .flotte{animation:f-flotte 5s ease-in-out infinite alternate!important}
+#cite .drap{transform-box:fill-box;transform-origin:0 50%;animation:f-osc 3.4s ease-in-out infinite alternate!important}
+#cite .osc.b,#cite .bal.b,#cite .flotte.b{animation-delay:-2.1s!important}}
