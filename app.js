@@ -2547,10 +2547,10 @@ V.parametres=()=>{
    {k:'regles',t:'Règles des demandes',c:'#f39008',i:'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>',d:'Maximum d\'absents, délai de prévenance et périodes bloquées pour les demandes d\'absence',n:(()=>{const g=draft.regles||{},n=[g.maxAbs&&'max '+g.maxAbs+' absent(s)',g.delai&&g.delai+' j de prévenance',(g.blocs||[]).length&&(g.blocs||[]).length+' période(s) bloquée(s)'].filter(Boolean);return n.join(' · ')||'aucune règle'})(),x:regEditor()},
    {k:'couv',t:'Couverture des besoins',c:'#e5484d',i:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>',d:'Minimum de personnes par activité, jour par jour (matin / après-midi)',n:`${covRules(draft).length} besoin(s)`,x:covEditor()},
    {k:'acces',t:'Accès à l\'application',c:'#14233a',i:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',d:'Qui peut se connecter, et avec quel rôle',n:'',x:`<p class="muted psh"><b>Lecteur</b> : consulte. <b>Contributeur</b> : encode aussi. <b>Administrateur</b> : encode, règle les paramètres et les accès. Le compte (e-mail + mot de passe provisoire) se crée d'abord dans Supabase → Authentication → Add user. Les changements d'accès sont enregistrés tout de suite.</p><div id="acc" class="muted">Chargement…</div>`},
-   {k:'sauv',t:'Sauvegarde et import Excel',c:'#55627a',i:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',d:'Télécharger ou restaurer une sauvegarde, reprendre un fichier Excel',n:'',x:`<div class="ps2"><div class="pscard"><b>Sauvegarde</b><p class="muted">Tout le planning d’une année, tous les paramètres et les demandes d'absence dans un fichier Excel, que « Restaurer une sauvegarde » peut remettre en place. Les accès et l'Historique n'y sont pas. Conseil : une sauvegarde par semaine, rangée sur le serveur de l'équipe, à un endroit réservé aux administrateurs (le fichier contient des données personnelles).</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="bky">Année <select id="bkY" ${canA?'':'disabled'}>${yrList().map(y=>`<option ${y===yNow()?'selected':''}>${y}</option>`).join('')}</select></label><button class="btn pri" id="bkGo" ${canA?'':'disabled'}>Télécharger une sauvegarde (.xlsx)</button><span id="bkRes" style="font-size:14px" aria-live="polite"></span></div></div>
+   {k:'sauv',t:'Sauvegarde et import Excel',c:'#55627a',i:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',d:'Mettre à jour depuis l’Excel, télécharger ou restaurer une sauvegarde',n:'',x:`<div class="ps2"><div class="pscard imcard"><b>Mettre à jour depuis l’Excel de l’équipe</b><p class="muted">Pour le fichier Excel du planning (feuille « Prévisions »), tant qu’il continue à être rempli. Importe-le aussi souvent que tu veux : l’app reprend ce qui a changé dans l’Excel depuis la dernière fois et <b>garde ce qui a été modifié dans l’app</b>. Tu vois tout avant de confirmer.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="oFile" accept=".xlsx,.xlsm" aria-label="Fichier Excel de l’équipe" ${canA?'':'disabled'}><button class="btn pri" id="oGo" disabled>Voir les changements…</button></div><div id="oRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div><p class="muted imder">${imDerns()}</p></div>
+     <div class="pscard"><b>Sauvegarde</b><p class="muted">Tout le planning d’une année, tous les paramètres et les demandes d'absence dans un fichier Excel, que « Restaurer une sauvegarde » peut remettre en place. Les accès et l'Historique n'y sont pas. Conseil : une sauvegarde par semaine, rangée sur le serveur de l'équipe, à un endroit réservé aux administrateurs (le fichier contient des données personnelles).</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="bky">Année <select id="bkY" ${canA?'':'disabled'}>${yrList().map(y=>`<option ${y===yNow()?'selected':''}>${y}</option>`).join('')}</select></label><button class="btn pri" id="bkGo" ${canA?'':'disabled'}>Télécharger une sauvegarde (.xlsx)</button><span id="bkRes" style="font-size:14px" aria-live="polite"></span></div></div>
      <div class="pscard"><b>Restaurer une sauvegarde</b><p class="muted">En cas de gros problème seulement, par exemple un planning effacé par erreur. L’app redevient comme elle était dans la sauvegarde choisie. <b>Rien ne change tant que tu n’as pas confirmé.</b><br>Fichier accepté : « Sauvegarde_planning_… » ou « Planning_${yNow()}….xlsx ».</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="xFile" accept=".xlsx,.xlsm" aria-label="Fichier de sauvegarde" ${canA?'':'disabled'}><button class="btn pri" id="xGo" disabled>Restaurer…</button></div><div id="xRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div></div>
      <div class="pscard wpcard"><b>Effacer les encodages${DEMO?' (espace DEMO)':''}</b><p class="muted">Vide toutes les demi-journées encodées sur une période, par exemple après des essais. Les paramètres et les horaires types restent. Une sauvegarde et une confirmation sont demandées avant.</p><div class="wprow"><label>Du <input type="date" id="wpDu" min="${calMin()}" max="${calMax()}" ${canA?'':'disabled'}></label><label>Au <input type="date" id="wpAu" min="${calMin()}" max="${calMax()}" ${canA?'':'disabled'}></label><button class="btn danger" id="wpOpen" ${canA?'':'disabled'}>Effacer…</button></div><div id="wpRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div></div>
-     <div class="pscard"><b>Importer un ancien planning Excel (feuille « Prévisions »)</b><p class="muted">Fichier « Planning_2026… » ou « Planning 2027… .xlsm » de l'ancien format. Année passée : son planning est ajouté à son année. Cette année ou la suivante : il <b>complète</b> le planning de l'app sans écraser ce qui y est déjà (sauf si tu le demandes). Les paramètres ne sont pas modifiés.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="oFile" accept=".xlsx,.xlsm" ${canA?'':'disabled'}><button class="btn pri" id="oGo" disabled>Importer</button></div><div id="oRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div><div class="prog" id="oProg" hidden><i></i></div></div>
      <div class="pscard"><b>Importer les demandes d'absence (fichier « Absences_… .xlsx »)</b><p class="muted">Le tableau mensuel des absences (C, R, D, M, F, T, I). Ce qui est déjà dans le planning est marqué accepté ; le reste arrive chez le valideur comme demandes à valider. Le TAD et l'inactivité habituels (horaire type) ne sont pas repris.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="aFile" accept=".xlsx,.xlsm" ${canA?'':'disabled'}><button class="btn pri" id="aGo" disabled>Importer</button></div><div id="aRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div></div></div>`}
   ];
   ui.psOpen=ui.psOpen||{};
@@ -2843,7 +2843,7 @@ async function pSave(){
   if(JSON.stringify(d.creneaux)===JSON.stringify(CREN0)&&!cfg.creneaux)delete d.creneaux;
   if(Array.isArray(d.couvJ)){const bx=d.couvJ.find(r=>r.du!==undefined&&(!r.du||!r.au||r.au<r.du));if(bx){r.textContent=`Couverture : l'exception${bx.nom?' « '+bx.nom+' »':''} (${covLab(bx.cible||'code:?')}) a besoin d'une date de début et de fin.`;return}
     const dup=new Set();for(const x of d.couvJ){if(!x.cible){x._x=1;continue}const key=x.cible+'|'+(x.du||'')+'|'+(x.au||'');if(dup.has(key)){x._x=1;continue}dup.add(key)}d.couvJ=d.couvJ.filter(x=>!x._x)}
-  const out=JSON.parse(JSON.stringify(d));out.codes.forEach(c=>{delete c._new;delete c._sv});out.codes.sort((a,b)=>String(a.code).localeCompare(String(b.code),'fr',{sensitivity:'base'}));if(cfg.besoins)out.besoins=cfg.besoins;out.annee=+out.annee;
+  const out=JSON.parse(JSON.stringify(d));out.codes.forEach(c=>{delete c._new;delete c._sv});out.codes.sort((a,b)=>String(a.code).localeCompare(String(b.code),'fr',{sensitivity:'base'}));if(cfg.besoins)out.besoins=cfg.besoins;if(cfg.impX)out.impX=cfg.impX;else delete out.impX;out.annee=+out.annee;
   {const E=new Set((out.employeurs||[]).map(x=>x.id)),K=new Set(out.codes.map(c=>c.code));if(!E.size)delete out.employeurs;
     (out.employeurs||[]).forEach(x=>{x.nom=x.nom.trim();for(const k of ['oui','non'])if(x[k]){x[k]=x[k].filter(c=>K.has(c));if(!x[k].length)delete x[k]}});
     {const M=Object.fromEntries((out.employeurs||[]).map(x=>[x.id,x]));out.agents.forEach(a=>{empSet(a,empSegs(M,a));for(const k of ['du','au'])if(!a[k])delete a[k];if(a.au)a.actif=true;if(a.hors){a.hors=a.hors.filter(h=>h.du&&h.au&&h.du<=h.au&&(!a.au||h.du<=a.au));if(!a.hors.length)delete a.hors}})}
@@ -2873,7 +2873,7 @@ async function xRead(file){
   const r=$('#xRes');r.textContent='Lecture du fichier…';$('#xGo').disabled=true;xData=null;
   try{
     await loadXLSX();
-    const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
+    const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});if(wb.Sheets['Prévisions']&&!wb.Sheets['Données'])throw new Error('ce fichier est l’Excel de l’équipe. Utilise « Mettre à jour depuis l’Excel de l’équipe »');
     const P=XLSX.utils.sheet_to_json(wb.Sheets['Paramètres'],{header:1,raw:true,defval:null});
     const D=XLSX.utils.sheet_to_json(wb.Sheets['Données'],{header:1,raw:true,defval:null});
     let full=null;if(wb.Sheets[XB]){try{full=xUnpack(XLSX.utils.sheet_to_json(wb.Sheets[XB],{header:1,raw:true,defval:null}).slice(1).map(x=>x[0]).filter(Boolean))}catch{}if(!full?.cfg||!full.docs)throw new Error('l\'onglet « '+XB+' » de cette sauvegarde est abîmé. Utilise le fichier d\'origine, tel qu\'il a été téléchargé')}
@@ -2904,6 +2904,8 @@ async function xRead(file){
     const yB=+yrBase();out.annee=full?+full.cfg.annee:Math.max(annee,yB);
     {const Y=new Set((out.anneesData||[]).map(Number));[...(cfg.anneesData||[]).map(Number),yB,annee].forEach(y=>{if(y&&y!==out.annee&&y!==out.annee-1)Y.add(y)});if(Y.size)out.anneesData=[...Y].sort()}
     out.agents.forEach((a,i)=>{if(!a.id)a.id='a'+pad(i+1)+Date.now().toString(36).slice(-3)});
+    /* dernier import de l'Excel : celui de la sauvegarde pour l'année restaurée, celui de l'app pour les autres */
+    {const I={...(cfg.impX||{})},v=full?.cfg.impX?.[annee];if(v)I[annee]=v;else delete I[annee];if(Object.keys(I).length)out.impX=I;else delete out.impX}
     const HS=wb.Sheets['Horaires'];
     if(HS){const rows=XLSX.utils.sheet_to_json(HS,{header:1,raw:true,defval:null}).slice(1);const m={};
       for(const [nom,du,jour,mom,val] of rows){const d=ser(du),j=JL.indexOf(jour);if(!nom||!d||j<1||!val)continue;
@@ -3498,45 +3500,164 @@ document.addEventListener('change',e=>{const c=e.target;if(c.dataset?.valck===un
 /* Remplacements : rappel des activités à replacer */
 function demRemBlock(){if(!isVal()||!DEM.length)return '';const T=demTodos();return T.length?`<div class="dremb"><div class="drmh"><h4>Activités libérées par des demandes acceptées (${T.length})</h4>${todoAll()}</div><ul class="dtodos">${T.join('')}</ul></div>`:''}
 
-/* ---------- import d'une année précédente (ancien format « Prévisions ») ---------- */
-let oData=null;
+/* ---------- mise à jour depuis l'Excel de l'équipe (feuille « Prévisions »), autant de fois qu'on veut ----------
+   Chaque demi-journée est comparée dans trois états : l'Excel choisi, l'app, et l'Excel du dernier import (retenu dans cfg.impX).
+   Changée dans l'Excel seulement : reprise. Dans l'app seulement : gardée. Des deux côtés : à choisir. Rien n'est écrit avant la confirmation. */
 const OLDC={'SI-Armée':'Armée','SI-INFO CREA':'SI-CREA','SI-INFO COLL CREA':'SI-CREA'};/* anciens codes → codes actuels */
-async function oRead(file){const r=$('#oRes');r.textContent='Lecture du fichier…';oData=null;$('#oGo').disabled=true;
-  try{await loadXLSX();const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false});const ws=wb.Sheets['Prévisions'];if(!ws){r.textContent='Feuille « Prévisions » introuvable : ce n\'est pas l\'ancien format.';return}
-    const rg=XLSX.utils.decode_range(ws['!ref']);rg.s.c=0;rg.s.r=0;const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,range:rg});let h0=3;for(let i=0;i<10;i++)if(typeof rows[i+1]?.[5]==='number'&&(rows[i]||[]).slice(6).some(v=>typeof v==='string'&&v.trim())){h0=i;break}const H=rows[h0]||[];
-    const N=s=>norm(String(s||'').trim());const agBy={};agents(true).forEach(a=>{const k=N(a.nom);if(!agBy[k]||agBy[k].actif===false)agBy[k]=a});
-    const blocks=[],skip=[],guess=[],miss=[];for(let c=6;c<H.length;c++){const v=H[c];if(!v||!String(v).trim())continue;const st=6+Math.floor((c-6)/4)*4;const a=agBy[N(v)];if(a)blocks.push({st,a});else miss.push([st,String(v).trim()])}
-    for(const [st,v] of miss){const used=new Set(blocks.map(b=>b.a.id)),C=Object.values(agBy).filter(a=>!used.has(a.id)&&N(a.nom).startsWith(N(v)));if(C.length===1){blocks.push({st,a:C[0]});guess.push(v+' → '+C[0].nom)}else skip.push(v)}
-    const ser=v=>typeof v==='number'?new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5).toISOString().slice(0,10):'';
-    const docs=new Map(),unk=new Map(),years=new Map();let n=0;
-    const LI=new Set((cfg.lieux||[]).map(l=>l.nom));
-    for(let i=h0+1;i<rows.length;i++){const R0=rows[i];const d=ser(R0?.[5]);if(!d)continue;
-      for(const {st,a} of blocks)for(const [k,dj] of [[0,'M'],[2,'A']]){const l=String(R0[st+k]??'').trim(),codes=String(R0[st+k+1]??'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(x=>OLDC[x]||x);
-        if(!l&&!codes.length)continue;codes.forEach(c=>{if(!info(c))unk.set(c,(unk.get(c)||0)+1)});
-        const ab=codes.length&&info(codes[0])?.abs;const cell={l:ab?'':(LI.has(l)?l:''),a:codes.slice(0,4).map(c=>[c,''])};
-        const ym=d.slice(0,7),id=docId(a.id,ym);if(!docs.has(id))docs.set(id,{agent:a.id,mois:ym,cells:{}});docs.get(id).cells[d.slice(8)+dj]=cell;n++;years.set(d.slice(0,4),(years.get(d.slice(0,4))||0)+1)}}
-    const Y=[...years.entries()].sort((x,y)=>y[1]-x[1]);const yr=Y[0]?.[0];
-    if(!yr){r.textContent='Aucune date lisible dans la feuille « Prévisions ».';return}
-    for(const [id,d] of docs)if(!d.mois.startsWith(yr))docs.delete(id);
-    /* cette année et les suivantes : compléter ; une année finie : remplacer */
-    await planDe(+yr<yNow()?yNow():+yr);const base=+yr>=yNow();let nN=0,nS=0,nD=0;if(base)for(const [id,d] of docs){const old=plan.get(id)?.cells||{};for(const k in d.cells){const o=old[k];if(!o||!(o.a||[]).length&&!o.l)nN++;else if(JSON.stringify(o)===JSON.stringify(d.cells[k]))nS++;else nD++}}
-    oData={yr,docs,base};const U=[...unk.entries()].sort((x,y)=>y[1]-x[1]);
-    r.innerHTML=`<b>${yr}</b> : ${n} demi-journées pour ${blocks.length} agent(s), ${docs.size} fiches agent-mois.${skip.length?`<br>Agents absents de la liste actuelle (ignorés) : ${esc(skip.join(', '))}.`:''}${guess.length?`<br>Noms rapprochés : ${esc(guess.join(', '))} (vérifie que c'est la bonne personne).`:''}${U.length?`<br>${U.length} code(s) qui n'existent plus aujourd'hui (importés tels quels, comptés « code inconnu ») : ${esc(U.slice(0,12).map(([c,k])=>c+' ('+k+')').join(', '))}${U.length>12?'…':''}.`:''}${base?`<br>${nN} demi-journée(s) vide(s) dans l'app seront remplies, ${nS} identique(s). ${nD} demi-journée(s) déjà remplie(s) autrement dans l'app : <b>gardées telles quelles</b>, sauf si tu coches ci-dessous.<br><label class="svck"><input type="checkbox" id="oRep"> Remplacer aussi ces ${nD} demi-journée(s) par le contenu du fichier</label>`:`<br>Les fiches ${yr} déjà présentes pour ces agents seront <b>remplacées</b>.`}`;
-    $('#oGo').disabled=false}catch(e){r.textContent='Lecture impossible : '+(e?.message||e)}}
-async function oGo(){if(!oData)return;const r=$('#oRes'),pr=$('#oProg');$('#oGo').disabled=true;pr.hidden=false;
-  try{let i=0;const rep=!!$('#oRep')?.checked;const all=[...oData.docs.entries()];for(const [id,d0] of all){let doc=d0;if(oData.base){const old=plan.get(id)?.cells||{},c={...old};for(const k in d0.cells){const o=old[k];if(rep||!o||!(o.a||[]).length&&!o.l)c[k]=d0.cells[k]}doc={...d0,cells:c}}await retry(()=>db.collection('planning').doc(id).set(doc));i++;pr.firstChild.style.width=(100*i/all.length)+'%';r.textContent=`Import ${oData.yr} : ${i} / ${all.length} fiches…`}
-    if(+oData.yr<+yrBase()){const x=cfgW();x.anneesData=[...new Set([...(x.anneesData||[]),+oData.yr])];await db.doc('config/main').set(x)}
-    r.textContent=oData.base?`Import terminé : ${all.length} fiches ${oData.yr} complétées.`:`Import terminé : ${all.length} fiches ${oData.yr}. Pour le consulter, va à une date de ${oData.yr} avec le calendrier, ou choisis ${oData.yr} dans « Chiffres ».`;flash(`Planning ${oData.yr} importé.`);oData=null}
-  catch(e){r.textContent='Import interrompu : '+(e?.message||e?.code||'erreur')+'. Tu peux relancer.';$('#oGo').disabled=false}pr.hidden=true}
-document.addEventListener('change',e=>{if(e.target.id==='oFile'&&e.target.files[0])oRead(e.target.files[0])});
-document.addEventListener('click',e=>{if(e.target.id==='oGo')oGo()});
+let IMP=null;
+/* valeur d'une demi-journée de l'Excel : « lieu|code⏎code », vide si rien */
+const imV=(l,c)=>l||c.length?l+'|'+c.join('\n'):'';
+const imP=v=>{const i=v.indexOf('|');return {l:v.slice(0,Math.max(0,i)),c:i<0?[]:v.slice(i+1).split('\n').filter(Boolean)}};
+const imTri=c=>[...c].sort().join('\n'),imSame=(p,q)=>p===q||imP(p).l===imP(q).l&&imTri(imP(p).c)===imTri(imP(q).c);
+/* version retenue d'une année : {le,par,nom,mod,d:[valeurs],m:{agent:{mois:'2 caractères par demi-journée'}}} */
+const imGet=(B,ag,s,dj)=>{const x=(B?.m?.[ag]?.[s.slice(5,7)]||'').substr((+s.slice(8)-1)*4+(dj==='A'?2:0),2);return !x||x==='--'?null:B.d[parseInt(x,36)]??null};
+function imPack(L,info){const d=[''],D=new Map([['',0]]),T={};
+  for(const [ag,s,dj,v] of L){if(v==null)continue;let i=D.get(v);if(i===undefined){i=d.length;if(i>1295)continue;D.set(v,i);d.push(v)}
+    const a=T[ag]=T[ag]||{},m=s.slice(5,7),z=a[m]=a[m]||Array(62).fill('--');z[(+s.slice(8)-1)*2+(dj==='A'?1:0)]=i.toString(36).padStart(2,'0')}
+  const m={};for(const ag in T){m[ag]={};for(const k in T[ag])m[ag][k]=T[ag][k].join('').replace(/(--)+$/,'')}
+  return {...info,d,m}}
+/* l'app dit-elle la même chose que cette valeur ? On compare ce que l'équipe voit : lieu habituel et horaire type compris, sans les heures ni les infos */
+function imEq(e,v){const f=imP(v),x=e.x.map(z=>z.code),a=x.length?x:e.pI&&!e.cg&&!e.hp?[INACT()]:[];
+  if(imTri(a)!==imTri(f.c))return false;if(a.length)return !!info(a[0])?.abs||!f.l||f.l===e.lieu;return f.l?f.l===e.lieu:!e.c?.l}
+/* l'app n'a rien à perdre : aucune activité ni absence, et pas un autre lieu */
+function imLibre(e,v,hors){const f=imP(v);if(e.x.length||hors)return false;if(!f.c.length)return !e.c?.l&&!e.p;return !!info(f.c[0])?.abs||!f.l||f.l===e.lieu||!e.c?.l&&!e.pL}
+function imCell(e,v){if(!v)return null;const f=imP(v),c=e.c,ab=!!info(f.c[0])?.abs;
+  return {l:ab?'':f.l||c?.l||'',a:f.c.map(k=>{const o=(c?.a||[]).find(z=>z?.[0]===k);return o?[...o]:[k,'']}),x:!ab&&(c?.x||!f.c.length&&e.p==='I')?1:0}}
+async function imRead(file){
+  await loadXLSX();const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false}),ws=wb.Sheets['Prévisions'];if(!ws)throw new Error(wb.Sheets[XB]||wb.Sheets['Données']?'ce fichier est une sauvegarde de l’app. Utilise « Restaurer une sauvegarde »':'ce fichier n’a pas de feuille « Prévisions »');
+  const rg=XLSX.utils.decode_range(ws['!ref']);rg.s.c=0;rg.s.r=0;const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,range:rg});
+  let h0=3;for(let i=0;i<10;i++)if(typeof rows[i+1]?.[5]==='number'&&(rows[i]||[]).slice(6).some(v=>typeof v==='string'&&v.trim())){h0=i;break}const H=rows[h0]||[];
+  const N=s=>norm(String(s||'')).replace(/\s+/g,' ').trim(),txt=v=>v==null?'':String(v).trim(),ser=v=>typeof v==='number'?new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5).toISOString().slice(0,10):'';
+  const by={};agents(true).forEach(a=>{const k=N(a.nom);if(!by[k]||by[k].actif===false)by[k]=a});
+  const blocks=[],absents=[],guess=[],miss=[],doubles=[];for(let c=6;c<H.length;c++){const v=txt(H[c]);if(!v)continue;const st=6+Math.floor((c-6)/4)*4,a=by[N(v)];if(!a)miss.push([st,v]);else if(blocks.some(b=>b.a===a))doubles.push(v);else blocks.push({st,a})}
+  for(const [st,v] of miss){const used=new Set(blocks.map(b=>b.a.id)),C=Object.values(by).filter(a=>!used.has(a.id)&&N(a.nom).startsWith(N(v)));if(C.length===1){blocks.push({st,a:C[0]});guess.push(v+' → '+C[0].nom)}else absents.push(v)}
+  const dates=[],Y={};for(let i=h0+1;i<rows.length;i++){const d=ser(rows[i]?.[5]);if(d){dates.push([d,rows[i]]);const n=rows[i].slice(6).filter(v=>txt(v)).length;Y[d.slice(0,4)]=(Y[d.slice(0,4)]||0)+n}}
+  const yr=Object.keys(Y).sort((a,b)=>Y[b]-Y[a])[0];if(!yr||!Y[yr])throw new Error('aucune demi-journée remplie dans la feuille « Prévisions »');
+  if(!blocks.length)throw new Error('aucun nom de la feuille « Prévisions » ne correspond à un collègue de l’app');
+  /* une colonne remplie mais sans nom lisible serait ignorée en silence : on le dit */
+  const named=new Set();for(let c=6;c<H.length;c++)if(txt(H[c]))named.add(6+Math.floor((c-6)/4)*4);
+  const large=Math.max(...dates.map(x=>x[1].length)),anonymes=[];for(let c=6;c+3<large;c+=4)if(!named.has(c)){const n=dates.filter(([d,r])=>d.startsWith(yr)&&[0,1,2,3].some(k=>txt(r[c+k]))).length;if(n)anonymes.push(XLSX.utils.encode_col(c))}
+  const K=new Map([...(cfg.codes||[]).map(c=>c.code),...(cfg.absences||[]).map(a=>a.nom)].map(c=>[N(c),c])),LI=new Map((cfg.lieux||[]).map(l=>[N(l.nom),l.nom])),unk=new Map(),lx=new Set(),L=[];
+  for(const [s,r] of dates)if(s.startsWith(yr))for(const {st,a} of blocks)for(const [k,dj] of [[0,'M'],[2,'A']]){
+    const l0=txt(r[st+k]),l=LI.get(N(l0))||'';if(l0&&!l)lx.add(l0);let u=0;
+    const c=[...new Set(txt(r[st+k+1]).split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(x=>{const y=OLDC[x]||x,z=info(y)?y:K.get(N(y));if(z)return z;u=1;unk.set(y,(unk.get(y)||0)+1);return y}))].slice(0,4);
+    L.push({ag:a.id,s,dj,v:imV(info(c[0])?.abs?'':l,c),u:u||(l0&&!l&&!c.length?2:0)})}/* u : 1 code inconnu, 2 seulement un lieu inconnu → laissée de côté */
+  const mod=wb.Props?.ModifiedDate?new Date(wb.Props.ModifiedDate):null;
+  return {yr:+yr,nom:file.name,mod:mod&&!isNaN(mod)?mod.toISOString():'',L,nA:blocks.length,absents,doubles,guess,anonymes,unk:[...unk.keys()],lx:[...lx]}}
+/* classe chaque demi-journée */
+function imCmp(F){
+  const B=cfg.impX?.[F.yr]||null,M={...F,B,A:[],Q:[],C:[],same:0,fer:0,inc:0,vid:0};
+  /* premier import : l'Historique dit si l'app avait la valeur de l'Excel avant d'être modifiée */
+  const J=new Map();if(!B&&JR.ok)for(const r of JR.rows)if(String(r.mois).startsWith(String(F.yr)))for(const k in r.changes||{}){const o=r.changes[k]?.o;if(o){const q=r.agent+'|'+r.mois+'-'+k;J.has(q)?J.get(q).push(o):J.set(q,[o])}}
+  for(const x of F.L){const {ag,s,dj,v}=x,a=AG[ag],e=eff(ag,s,dj),f=imP(v),b=imGet(B,ag,s,dj),hors=hpAg(a,s)||cgAg(a,s,dj),act=f.c.some(c=>!info(c)?.abs);
+    x.b=b;x.fin=v;
+    if(x.u){if(x.u===1)M.inc++;x.fin=b;continue}
+    if(imEq(e,v)){if(v)M.same++;continue}/* les demi-journées vides des deux côtés ne sont pas comptées */
+    if((FER[s]||hors)&&!act){if(f.c.includes(FL_C)&&!(b!==null&&imSame(b,v)))M.fer++;continue}
+    const row={x,ag,s,dj,v,e,nom:a.nom};
+    if(b!==null){if(imSame(b,v))M.C.push(row);else if(imEq(e,b)||imLibre(e,v,hors)){M.A.push(row);if(!v)M.vid++}else M.Q.push(row)}
+    else if(!v||!f.c.length&&(e.x.length||e.pI))M.C.push(row);
+    else if(imLibre(e,v,hors))M.A.push(row);
+    else if((J.get(ag+'|'+s+dj)||[]).some(o=>imEq({c:o,x:acts(o),lieu:o.l||a.lieu||''},v)))M.C.push(row);
+    else M.Q.push(row)}
+  const tri=(p,q)=>p.s<q.s?-1:p.s>q.s?1:q.dj.localeCompare(p.dj)||p.nom.localeCompare(q.nom,'fr');
+  M.A.sort(tri);M.Q.sort((p,q)=>p.nom.localeCompare(q.nom,'fr')||tri(p,q));M.C.sort(tri);
+  /* beaucoup de cases vidées d'un coup : peut-être pas le bon fichier, on ne les coche pas d'office */
+  M.gros=M.vid>40;M.A.forEach(r=>{r.on=!(M.gros&&!r.v);r.att=!r.on});M.Q.forEach(r=>r.pick='');M.C.forEach(r=>r.on=false);
+  M.lim={A:IM_PAS,Q:IM_PAS,C:IM_PAS};M.vieux=!!(B?.mod&&F.mod&&F.mod<B.mod);return M}
+const imQuand=t=>{const d=new Date(t);return fmt(iso(d),{day:'numeric',month:'long',...(d.getFullYear()!==yNow()?{year:'numeric'}:{})}).replace(/^1 /,'1er ')+' à '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const imApp=e=>e.x.length||e.c?.l?cellChips({...e.c,l:e.ab?'':e.lieu}):e.cg?'<span class="muted">congé donné par l’opérateur</span>':e.hp?`<span class="muted">${HPQ[e.hp]}</span>`:e.p?`<span class="muted">${esc(e.p==='I'?INACT():e.p)} (horaire type)</span>`:'<span class="muted">vide</span>';
+const imXls=v=>{const f=imP(v);return cellChips(v?{l:f.l,a:f.c.map(c=>[c,''])}:null)};
+const imJour=r=>`${fmt(r.s,{weekday:'short',day:'numeric',month:'short'}).replace(/ 1 /,' 1er ')} · ${r.dj==='M'?'matin':'après-midi'}`;
+const IM_PAS=200;
+/* une des trois listes : A à reprendre, Q à choisir, C gardées de l'app */
+function imListe(k){const M=IMP,L=M[k],n=M.lim[k],t=r=>`<span class="imj"><b>${esc(r.nom)}</b> ${esc(imJour(r))}</span>`;
+  return L.slice(0,n).map((r,i)=>k==='Q'?`<fieldset class="imr imq"><legend><b>${esc(r.nom)}</b> ${esc(imJour(r))}</legend><label><input type="radio" name="imq${i}" data-imq="${i}" value="a" ${r.pick==='a'?'checked':''}><span>App</span>${imApp(r.e)}</label><label><input type="radio" name="imq${i}" data-imq="${i}" value="x" ${r.pick==='x'?'checked':''}><span>Excel</span>${imXls(r.v)}</label></fieldset>`
+    :`<label class="imr"><input type="checkbox" data-imk="${k}" data-imi="${i}" ${r.on?'checked':''}>${t(r)}<span class="imv">${imApp(r.e)}${k==='A'?'<i aria-label="devient">→</i>':'<small class="muted">Excel :</small>'}${imXls(r.v)}</span></label>`).join('')+(L.length>n?`<button type="button" class="btn sm implus" data-implus="${k}">Voir ${nf(Math.min(IM_PAS,L.length-n))} de plus (${nf(L.length-n)} non affichées)</button>`:'')}
+const imChoix=M=>[...M.A.filter(r=>r.on),...M.Q.filter(r=>r.pick==='x'),...M.C.filter(r=>r.on)],imN=()=>imChoix(IMP).length;
+function imBtn(){const b=$('#imOk');if(!b)return;const n=imN();b.textContent=n?`Mettre à jour ${plur(n,'demi-journée','demi-journées')}`:'Terminer sans rien changer'}
+const imDern=y=>{const B=cfg?.impX?.[y];return B?`Dernier import ${y} : le ${imQuand(B.le)}${B.par?' par '+esc(whoName(B.par)):''}.`:''};
+const imDerns=()=>Object.keys(cfg?.impX||{}).sort().map(imDern).filter(Boolean).join('<br>');
+const imMaj=()=>{const x=document.querySelector('.imder');if(x)x.innerHTML=imDerns()};
+function imShow(){
+  const M=IMP,d=emDlg('imDlg','imdlg'),dj=(n,s,p)=>`<b>${plur(n,'demi-journée','demi-journées')}</b> ${n<2?s:p}`,J=M.L.map(x=>x.s),w=[];d.setAttribute('aria-labelledby','imT');
+  if(M.vieux)w.push(`Ce fichier est <b>plus ancien</b> que celui du dernier import (enregistré le ${imQuand(M.mod)}, l’autre le ${imQuand(M.B.mod)}). Vérifie que c’est le bon.`);
+  if(M.gros)w.push(`L’Excel ne contient plus <b>${plur(M.vid,'demi-journée','demi-journées')}</b> du dernier import. Elles ne sont pas cochées : vérifie que c’est le bon fichier.`);
+  if(M.anonymes.length)w.push(`${M.anonymes.length>1?'Des colonnes n’ont':'Une colonne n’a'} pas de nom lisible dans l’Excel (${esc(M.anonymes.join(', '))}) : ${M.anonymes.length>1?'elles sont ignorées':'elle est ignorée'}.`);
+  if(M.doubles.length)w.push(`En double dans l’Excel, seule la première colonne est lue : ${esc(M.doubles.join(', '))}.`);
+  if(M.absents.length)w.push(`Pas dans l’app, donc ignoré : ${esc(M.absents.join(', '))}.`);
+  if(M.guess.length&&!M.B)w.push(`Nom rapproché : ${esc(M.guess.join(', '))}. Vérifie que c’est la bonne personne.`);
+  if(M.lx.length)w.push(`Lieu inconnu dans l’app, ignoré : ${esc(M.lx.join(', '))}. Si c’est un vrai lieu, ajoute-le dans « Lieux et absences », puis importe à nouveau.`);
+  if(M.inc)w.push(`${dj(M.inc,'a','ont')} un code que l’app ne connaît pas (${esc(M.unk.slice(0,8).join(', '))}${M.unk.length>8?'…':''}) : ${M.inc<2?'elle est laissée':'elles sont laissées'} de côté. Ajoute le code dans « Activités et catégories », puis importe à nouveau.`);
+  d.innerHTML=`<h3 id="imT">Mettre à jour le planning ${M.yr} depuis l’Excel</h3>
+   <p class="muted">« ${esc(M.nom)} »${M.mod?`, enregistré le ${imQuand(M.mod)}`:''} · ${plur(M.nA,'collègue','collègues')}, du ${esc(flDate(J[0]).replace(/^\S+ /,''))} au ${esc(flDate(J[J.length-1]).replace(/^\S+ /,''))}.<br>${M.B?imDern(M.yr):'Premier import avec suivi : tout le fichier est comparé avec l’app. Les prochains ne montreront que les changements.'}</p>
+   ${w.length?`<ul class="imw">${w.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+   <dl class="rsc"><dt>À reprendre</dt><dd>${M.A.length?dj(M.A.length,M.B?'changée dans l’Excel.':'remplie dans l’Excel et pas encore dans l’app.',M.B?'changées dans l’Excel.':'remplies dans l’Excel et pas encore dans l’app.'):'Rien de nouveau dans l’Excel.'}</dd>
+   ${M.Q.length?`<dt>À choisir</dt><dd>${dj(M.Q.length,'différente','différentes')} dans l’app et dans l’Excel. Sans choix, l’app ne bouge pas et la question reviendra au prochain import.</dd>`:''}
+   ${M.C.length?`<dt>Gardées</dt><dd>${dj(M.C.length,'modifiée ou complétée dans l’app : elle ne bouge pas.','modifiées ou complétées dans l’app : elles ne bougent pas.')}</dd>`:''}
+   <dt>Identiques</dt><dd>${plur(M.same,'demi-journée','demi-journées')}.</dd>
+   ${M.fer?`<dt>Laissés de côté</dt><dd>${plur(M.fer,'« Congé » encodé','« Congé » encodés')} un jour férié ou déjà donné par l’opérateur : ${M.fer<2?'il ne doit':'ils ne doivent'} pas compter dans les soldes.</dd>`:''}</dl>
+   ${M.Q.length?`<details class="ims" open><summary>À choisir <b>${nf(M.Q.length)}</b></summary><div class="imb"><button type="button" class="btn sm" data-imall="a">Tout garder de l’app</button> <button type="button" class="btn sm" data-imall="x">Tout prendre de l’Excel</button></div><div data-iml="Q">${imListe('Q')}</div></details>`:''}
+   ${M.A.length?`<details class="ims" ${M.A.length<=30?'open':''}><summary>À reprendre de l’Excel <b>${nf(M.A.length)}</b></summary><div class="imb"><button type="button" class="btn sm" data-imtout="1">Tout cocher</button> <button type="button" class="btn sm" data-imtout="">Tout décocher</button> <span class="muted">Si tu décoches une ligne, l’app garde sa version.</span></div><div data-iml="A">${imListe('A')}</div></details>`:''}
+   ${M.C.length?`<details class="ims"><summary>Gardées de l’app <b>${nf(M.C.length)}</b></summary><div class="imb"><button type="button" class="btn sm" data-imcop>Copier la liste</button> <span class="muted">Pour corriger aussi l’Excel. Coche une ligne pour prendre quand même l’Excel.</span></div><div data-iml="C">${imListe('C')}</div></details>`:''}
+   <div class="prog" id="imProg" hidden><i></i></div><p id="imMsg" class="muted" aria-live="polite"></p>
+   <div class="dact"><button type="button" class="btn" id="imNo">Annuler</button><button type="button" class="btn pri" id="imOk"></button></div>`;
+  imBtn();let run=false;d.oncancel=e=>{if(run)e.preventDefault()};
+  d.onchange=e=>{const c=e.target;if(c.dataset.imk){const r=M[c.dataset.imk][+c.dataset.imi];r.on=c.checked;r.att=false}if(c.dataset.imq!==undefined)M.Q[+c.dataset.imq].pick=c.value;imBtn()};
+  d.onclick=async e=>{const al=e.target.closest('[data-imall]');
+    const to=e.target.closest('[data-imtout]'),pl=e.target.closest('[data-implus]'),re=k=>d.querySelector(`[data-iml="${k}"]`).innerHTML=imListe(k);
+    if(al){M.Q.forEach(r=>r.pick=al.dataset.imall);re('Q');return imBtn()}
+    if(to){M.A.forEach(r=>{r.on=!!to.dataset.imtout;r.att=false});re('A');return imBtn()}
+    if(pl){const k=pl.dataset.implus,n=M.lim[k];M.lim[k]+=IM_PAS;re(k);d.querySelectorAll(`[data-iml="${k}"]>.imr`)[n]?.querySelector('input')?.focus();return}
+    if(e.target.closest('[data-imcop]')){const tx=c=>cellTxt(c)||'vide';copier(M.C.map(r=>{const f=imP(r.v);return `${r.nom}, ${imJour(r)} : ${r.e.x.length||r.e.c?.l?tx(r.e.c):r.e.p==='I'?INACT():r.e.lieu||'vide'} (dans l’Excel : ${tx(r.v?{l:f.l,a:f.c.map(c=>[c,''])}:null)})`}).join('\n'));return}
+    if(e.target.closest('#imNo')){if(!run)d.close();return}
+    if(e.target.closest('#imOk')&&!run){run=true;$('#imOk').disabled=$('#imNo').disabled=true;d.querySelectorAll('input,.imb button,.implus').forEach(x=>x.disabled=true);await imGo(d);run=false}};
+  if(!d.open)d.showModal();d.scrollTop=0;$('#imNo').focus({preventScroll:true})}
+/* écrit une liste de demi-journées, un mois d'agent à la fois ; renvoie celles qui ont échoué */
+async function imWrite(L){const G=new Map(),bad=[];L.forEach(r=>{const k=r.ag+'|'+r.s.slice(0,7);G.has(k)?G.get(k).push(r):G.set(k,[r])});let i=0;const pr=$('#imProg');if(pr)pr.hidden=false;
+  for(const [k,R] of G){const [ag,ym]=k.split('|'),p={};R.forEach(r=>p[r.s.slice(8)+r.dj]=r.c);try{await saveCells(ag,ym,p)}catch{bad.push(...R)}i++;if(pr)pr.firstChild.style.width=Math.round(100*i/G.size)+'%';const m=$('#imMsg');if(m)m.textContent=`${i} / ${G.size} mois d’agent…`}
+  if(pr)pr.hidden=true;return bad}
+const imBase=async(y,B)=>{const x=cfgW(),I={...(x.impX||{})};if(B)I[y]=B;else delete I[y];x.impX=I;if(y<+yrBase()&&!(x.anneesData||[]).map(Number).includes(y))x.anneesData=[...(x.anneesData||[]),y];await db.doc('config/main').set(x);if(draft){draft.impX=I;if(x.anneesData)draft.anneesData=x.anneesData}};
+/* encodages effacés : l'app oublie aussi ce que l'Excel disait sur ces dates, pour pouvoir les reprendre au prochain import */
+async function imOubli(du,au){const I=cfg?.impX;if(!I||!Object.keys(I).some(y=>y>=du.slice(0,4)&&y<=au.slice(0,4)))return;
+  const x=cfgW(),N={...I};for(const y in I){const m={};for(const ag in I[y].m){m[ag]={};for(const k in I[y].m[ag])m[ag][k]=I[y].m[ag][k].replace(/.{2}/g,(v,i)=>{const s=`${y}-${k}-${pad(Math.floor(i/4)+1)}`;return s>=du&&s<=au?'--':v}).replace(/(--)+$/,'')}N[y]={...I[y],m}}
+  x.impX=N;await db.doc('config/main').set(x);if(draft)draft.impX=N}
+async function imGo(d){
+  const M=IMP,T=imChoix(M),bouge=new Set(T.filter(r=>xCs(getCell(r.ag,r.s,r.dj))!==xCs(r.e.c)).map(r=>r.x));/* modifiées dans l'app depuis l'affichage : on n'y touche pas */
+  const W=T.filter(r=>!bouge.has(r.x)).map(r=>({...r,c:imCell(r.e,r.v),avant:r.e.c||null})),bad=new Set((await imWrite(W)).map(r=>r.x));
+  /* ce qui n'est pas décidé (sans choix, décoché d'office, modifié entre-temps, refusé) garde l'ancienne version : la question reviendra */
+  const att=[...M.Q.filter(r=>!r.pick),...M.A.filter(r=>r.att),...T.filter(r=>bouge.has(r.x))];[...att.map(r=>r.x),...bad].forEach(x=>x.fin=x.b);
+  const vus=new Set(M.L.map(x=>x.ag+'|'+x.s+x.dj)),L=M.L.map(x=>[x.ag,x.s,x.dj,x.fin]);
+  for(const ag in M.B?.m||{})for(const m in M.B.m[ag])for(let j=1;j<32;j++)for(const dj of ['M','A']){const s=`${M.yr}-${m}-${pad(j)}`;if(!vus.has(ag+'|'+s+dj)){const v=imGet(M.B,ag,s,dj);if(v!=null)L.push([ag,s,dj,v])}}
+  let ko='';try{await imBase(M.yr,imPack(L,{le:new Date().toISOString(),par:me.email||'',nom:M.nom,mod:M.mod}))}catch(e){ko=humanErr(e?.message||e?.code||'erreur')}
+  const fait=W.filter(r=>!bad.has(r.x));IMP=null;
+  d.innerHTML=`<h3 id="imT">Planning ${M.yr} : ${fait.length?`${plur(fait.length,'demi-journée mise','demi-journées mises')} à jour`:'rien à changer'}</h3>
+   <p>${fait.length?'L’app a repris les changements de l’Excel. Le reste n’a pas bougé.':'L’app n’a pas bougé.'} ${ko?'':'Au prochain import, elle ne montrera que ce qui aura changé depuis.'}</p>
+   ${bouge.size?`<p>${plur(bouge.size,'demi-journée a été modifiée','demi-journées ont été modifiées')} dans l’app pendant que tu regardais : ${bouge.size<2?'elle n’a':'elles n’ont'} pas été touchée${bouge.size<2?'':'s'}.</p>`:''}
+   ${att.length?`<p>${plur(att.length,'demi-journée reste','demi-journées restent')} à décider : la question reviendra au prochain import.</p>`:''}
+   ${bad.size?`<p><b class="err">${plur(bad.size,'demi-journée n’a pas pu être enregistrée','demi-journées n’ont pas pu être enregistrées')}.</b> Importe à nouveau le fichier pour les terminer.</p>`:''}
+   ${ko?`<p><b class="err">L’app n’a pas pu retenir cette version de l’Excel : ${esc(ko)}.</b> Le planning est bon, mais le prochain import comparera de nouveau tout le fichier.</p>`:''}
+   <div class="prog" id="imProg" hidden><i></i></div><p id="imMsg" class="muted" aria-live="polite"></p>
+   <div class="dact">${fait.length?'<button type="button" class="btn" id="imUndo">Annuler cette mise à jour</button>':''}<button type="button" class="btn pri" id="imNo">Fermer</button></div>`;
+  d.scrollTop=0;$('#imNo').focus();flash(fait.length?`${plur(fait.length,'demi-journée mise','demi-journées mises')} à jour depuis l’Excel.`:'Version de l’Excel retenue.');const o=$('#oRes');if(o)o.innerHTML='';const g=$('#oGo');if(g)g.disabled=true;imMaj();
+  d.onclick=async e=>{if(e.target.closest('#imNo')){d.close();if(route==='parametres')body();return}const u=e.target.closest('#imUndo');if(!u)return;u.disabled=$('#imNo').disabled=true;
+    /* on ne remet que ce qui n'a pas été modifié entre-temps */
+    const R=fait.filter(r=>xCs(getCell(r.ag,r.s,r.dj))===xCs(r.c)).map(r=>({...r,c:r.avant})),b=await imWrite(R);let k2='';try{await imBase(M.yr,M.B);imMaj()}catch(er){k2=' L’app compare encore avec la version annulée.'}
+    $('#imNo').disabled=false;u.remove();$('#imT').textContent=`Planning ${M.yr} : mise à jour annulée`;$('#imMsg').textContent=`${plur(R.length-b.length,'demi-journée remise','demi-journées remises')} comme avant${fait.length-R.length?`, ${plur(fait.length-R.length,'gardée','gardées')} car modifiée${fait.length-R.length>1?'s':''} entre-temps`:''}${b.length?`, ${plur(b.length,'non remise','non remises')} : recommence depuis l’Historique`:''}.${k2}`;flash('Mise à jour annulée.')}}
+async function imOpen(file){const r=$('#oRes'),g=$('#oGo');r.textContent='Lecture et comparaison…';g.disabled=true;IMP=null;
+  try{const F=await imRead(file);await planDe(F.yr);if(JR.ok===null&&!DEMO&&!cfg.impX?.[F.yr])await Promise.race([jrLoad(),new Promise(z=>setTimeout(z,6000))]).catch(()=>{});
+    IMP=imCmp(F);const o=$('#oRes');if(o)o.innerHTML=`<b>Rien n’a encore changé.</b> ${plur(IMP.A.length,'demi-journée','demi-journées')} à reprendre${IMP.Q.length?`, ${nf(IMP.Q.length)} à choisir`:''}.`;const b=$('#oGo');if(b)b.disabled=false;imShow()}
+  catch(e){const o=$('#oRes');if(o)o.textContent='Lecture impossible : '+(e?.message||e)+'.'}}
+/* le même fichier peut être choisi deux fois de suite : on vide le champ avant */
+document.addEventListener('click',e=>{if(e.target.id==='oFile')e.target.value='';if(e.target.id==='oGo'&&IMP){IMP=imCmp(IMP);imShow()}});
+document.addEventListener('change',e=>{if(e.target.id==='oFile'&&e.target.files[0])imOpen(e.target.files[0])});
 /* ce qu'une restauration changerait par rapport à l'app maintenant : demi-journées de l'année et rubriques des Paramètres */
 const XSEC=[['Agents',['agents']],['Opérateurs',['employeurs','conges','dispenses']],['Activités et catégories',['codes','familles','modeles','favoris','suivis']],['Heures des activités',['creneaux']],['Lieux et absences',['lieux','absences','tadW','tadM']],['Jours fériés et fermetures',['feries']],['Rappels de l’équipe',['rappels']],['Règles des demandes',['regles','valideur','valideurs']],['Couverture des besoins',['couvJ','besoins']]];
 const xSt=v=>v==null||v===''||typeof v==='object'&&!Object.keys(v).length?'':JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).filter(e=>e[1]!=null&&e[1]!=='').sort((a,b)=>a[0]<b[0]?-1:1)):x);
 const xCs=c=>{const a=acts(c);return a.length||c?.l||c?.x?JSON.stringify([c.l||'',c.x?1:0,a.map(x=>[x.code,x.info,x.r,x.h])]):''};
 function xCmp(X){const now=xDocs(plan,X.annee),fic=Object.fromEntries(X.docs),n={plus:0,modif:0,moins:0};
   for(const id of new Set([...Object.keys(now),...Object.keys(fic)])){const A=now[id]?.cells||{},B=fic[id]?.cells||{};for(const k of new Set([...Object.keys(A),...Object.keys(B)])){const a=xCs(A[k]),b=xCs(B[k]);if(a!==b)n[!a?'plus':!b?'moins':'modif']++}}
-  const C=cfgW(),D=new Set([...Object.keys(C),...Object.keys(X.cfg)].filter(k=>!['annee','anneeBase','anneesData'].includes(k)&&xSt(C[k])!==xSt(X.cfg[k]))),S=XSEC.filter(([,K])=>K.some(k=>D.delete(k))&&(K.forEach(k=>D.delete(k)),true)).map(x=>x[0]);
+  const C=cfgW(),D=new Set([...Object.keys(C),...Object.keys(X.cfg)].filter(k=>!['annee','anneeBase','anneesData','impX'].includes(k)&&xSt(C[k])!==xSt(X.cfg[k]))),S=XSEC.filter(([,K])=>K.some(k=>D.delete(k))&&(K.forEach(k=>D.delete(k)),true)).map(x=>x[0]);
   if(D.size)S.push(S.length?'autres réglages':'Autres réglages');return {n,tot:n.plus+n.modif+n.moins,S}}
 async function xGo(){
   if(!xData)return;const X=xData,y=X.annee,r=$('#xRes'),b=$('#xGo');b.disabled=true;
@@ -3651,6 +3772,7 @@ async function wipeOpen(){const du=$('#wpDu').value,au=$('#wpAu').value,r=$('#wp
     if(e.target.closest('#wpBk')){$('#wpBkR').textContent='Préparation…';try{for(const y of wY)if(!await backup(y))throw 0;$('#wpBkR').textContent=wY.length>1?'✓ Sauvegardes téléchargées.':'✓ Sauvegarde téléchargée.';$('#wpOk').checked=true;chk()}catch{$('#wpBkR').textContent='La sauvegarde a échoué.'}return}
     if(e.target.closest('#wpGo')){const b=$('#wpGo');b.disabled=true;$('#wpNo').disabled=true;const pg=$('#wpProg');pg.hidden=false;let i=0,bad=0;
       for(const x of L){const patch={};x.ks.forEach(k=>patch[k]=null);try{await saveCells(x.ag,x.ym,patch)}catch{bad++}i++;pg.firstChild.style.width=Math.round(i/L.length*100)+'%';$('#wpMsg').textContent=`${i} / ${L.length} mois d'agent traités…`}
+      try{await imOubli(du,au)}catch{}
       $('#wpNo').disabled=false;$('#wpNo').textContent='Fermer';
       $('#wpMsg').innerHTML=bad?`<b style="color:#b4232a">${bad} mois d'agent n'ont pas pu être effacés.</b> Recharge la page et recommence pour les terminer.`:`✓ ${n} demi-journée(s) effacée(s).${DEMO?'':' Chaque changement est noté dans l\'Historique : tu peux encore le rétablir de là, ou restaurer ta sauvegarde.'}`;
       flash(`${n} demi-journée(s) effacée(s).`)}};
@@ -4167,7 +4289,8 @@ const HART=[
  ["admin","Où sont les collègues partis ou inactifs","Paramètres → Agents → « Inactifs » (la recherche, elle, porte toujours sur tout le monde). Ils figurent aussi dans la fiche de leur opérateur, sous « Anciens » si leur dernier jour est encodé, sous « Inactifs » sinon. Un collègue parti reste dans le planning et dans les bilans jusqu’à son dernier jour. S’il est « Inactif » sans dernier jour, son planning de l’année est caché : indique la date et tout réapparaît.","parametres"],
  ["admin","Opérateurs : collègues, congés, dispenses et activités","Paramètres → Opérateurs : chaque opérateur a sa fiche. « + Ajouter un opérateur », ou « Ajouter une liste… » pour en créer plusieurs d’un coup ; « Années où cet opérateur existe » permet de le limiter à une seule année. Dans la fiche : ses collègues (clique sur un prénom pour noter une arrivée, un départ, un retour ou un changement d’opérateur ; la fiche sépare les collègues présents, les nouveaux qui arrivent bientôt, les anciens (partis, ou passés chez un autre opérateur) et les inactifs sans dernier jour) ; les congés qu’il donne en plus des jours fériés (une date ou une période ; journée, matin ou après-midi), à copier vers d’autres opérateurs si besoin ; les dispenses de service, quand ses collègues travaillent mais peuvent terminer plus tôt (« Proposer les veilles de fête… » trouve les dates) ; le solde de congés par an ; et ses activités : « Toujours », « Jamais » ou « Par personne ». Les congés donnés par l’opérateur s’affichent « Congé, opérateur » : ils ne sont pas pris sur le solde, les demandes n’en tiennent pas compte et l’app ne propose pas ces collègues pour combler un trou. Une dispense de service s’affiche « fin −1 h » et ne change ni les activités, ni les besoins, ni les soldes. Les jours fériés, eux, sont les mêmes pour toute l’équipe.","parametres"],
  ["admin","Compléter les jours fériés","Paramètres → Jours fériés et fermetures → « Voir et compléter ». L’app compare ta liste aux dix jours fériés légaux belges de l’année et de la suivante, et ajoute ceux qui manquent. Elle montre aussi les « Congé » encodés un jour férié, qui comptent dans les soldes : tu choisis lesquels effacer, puis tu confirmes. Les ponts, les fermetures et les jours de remplacement s’ajoutent à la main.","parametres"],
- ["admin","Sauvegarde et import","Télécharge une sauvegarde chaque semaine (Paramètres → Sauvegarde et import Excel), en choisissant l’année : un fichier par année. En fin d’année, pense aussi à l’année suivante. En cas de gros problème, « Restaurer une sauvegarde » remet le planning de l’année du fichier et les paramètres comme ils étaient : l’app montre d’abord ce qui va changer, propose une sauvegarde à jour et demande une confirmation. Un ancien planning ou le tableau des absences s’importent aussi.","parametres"],
+ ["admin","Sauvegarde et import","Télécharge une sauvegarde chaque semaine (Paramètres → Sauvegarde et import Excel), en choisissant l’année : un fichier par année. En fin d’année, pense aussi à l’année suivante. En cas de gros problème, « Restaurer une sauvegarde » remet le planning de l’année du fichier et les paramètres comme ils étaient : l’app montre d’abord ce qui va changer, propose une sauvegarde à jour et demande une confirmation. Le tableau des absences s’importe aussi.","parametres"],
+ ["admin","Mettre à jour depuis l’Excel de l’équipe","Tant que l’Excel est encore utilisé : Paramètres → Sauvegarde et import Excel → « Mettre à jour depuis l’Excel de l’équipe ». Choisis le fichier, aussi souvent que tu veux. L’app compare chaque demi-journée avec le dernier import : ce qui a changé dans l’Excel est repris, ce qui a été modifié dans l’app est gardé, et si les deux ont changé, tu choisis. Les heures et les infos ajoutées dans l’app restent ; les « Congé » un jour férié sont laissés de côté. Rien n’est écrit avant ta confirmation, et « Annuler cette mise à jour » remet tout comme avant.","parametres"],
  ["admin","Une nouvelle année commence","Rien à ouvrir : tu peux déjà encoder l’année suivante, avance simplement jusqu’à la bonne date. Le 1er janvier, les quotas de congés et les objectifs de l’année finie sont gardés pour ses bilans, et ceux de la nouvelle année prennent le relais tout seuls. À préparer avant, dans les Paramètres : les jours fériés, les quotas (fiche de l’agent) et les objectifs (Activités et catégories), qui se notent pour les deux années ; sans chiffre, ceux de l’année en cours sont repris. Pense aussi aux congés et aux dispenses des opérateurs.","parametres"],
  ["admin","Effacer les encodages d’une période","Paramètres → Sauvegarde et import Excel : choisis la période, puis « Effacer… ». L’app compte les demi-journées concernées, propose une sauvegarde et demande de taper EFFACER. Seuls les encodages sont vidés ; chaque changement peut être rétabli dans l’Historique.","parametres"],
  ["admin","Voir l’app comme un autre rôle","Clique sur ton nom, en bas du menu, puis « Voir l’app comme » : Lecteur, Contributeur ou Admin. Un bandeau de la couleur du rôle rappelle que tu es en aperçu. Tes droits réels ne changent pas.",""],
