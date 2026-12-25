@@ -1218,7 +1218,7 @@ tr.accr td:first-child{box-shadow:inset 4px 0 0 var(--c)}
 /* rythme des objectifs */
 .pace{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
 .pace small{font-weight:600;opacity:.85}
-.pace.p-up{background:#e1f5ed;color:#0f5a3e}.pace.p-ok{background:#e3f4fc;color:#0d4a68}.pace.p-low{background:#fff1dc;color:#6b3d00}.pace.p-late{background:#fdecea;color:#a31515}.pace.p-wait{background:var(--soft);color:var(--mute)}
+.pace.p-up{background:#e1f5ed;color:#0f5a3e}.pace.p-ok{background:#e3f4fc;color:#0d4a68}.pace.p-low{background:#fff1dc;color:#6b3d00}.pace.p-late{background:#fdecea;color:#a31515}
 /* plusieurs années */
 .yrsel{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px}.yrsel .lbl{color:var(--mute)}.yrsel select{flex:1;min-height:36px}
 body.side-c .yrsel .lbl{display:none}body.side-c .yrsel select{padding:2px;font-size:11px}
