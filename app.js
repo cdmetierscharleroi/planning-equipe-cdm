@@ -32,12 +32,12 @@ const nf=n=>(Math.round(n*10)/10).toLocaleString('fr-BE');
 const TODAY=iso(new Date());
 
 let db=null,user=null,canW=true,canA=false,ready=false,cfgLoaded=false;
-let cfg=null,CODE={},ABS={},AG={},FER={},CGE={},CGT=new Set(),DSP={},EMP={},LIEU={},plan=new Map(),ENT=[],unsubPlan=null,planYear=null;
+let cfg=null,CODE={},ABS={},AG={},FER={},CGE={},CGT=new Set(),DSP={},SGC=new WeakMap(),EMP={},LIEU={},plan=new Map(),ENT=[],unsubPlan=null,planYear=null;
 const ui={q:[]};
 
 /* ---------- index ---------- */
 function indexCfg(){
-  CODE={};ABS={};AG={};FER={};CGE={};DSP={};EMP={};LIEU={};CRT={};
+  CODE={};ABS={};AG={};FER={};CGE={};DSP={};SGC=new WeakMap();EMP={};LIEU={};CRT={};
   const fg={};(cfg.familles||[]).forEach(f=>fg[f.nom]=f.grp);
   (cfg.codes||[]).forEach(c=>CODE[c.code]={...c,grp:fg[c.fam]||'I'});
   (cfg.absences||[]).forEach(a=>ABS[a.nom]=a);
@@ -85,22 +85,34 @@ const siteOf=(row)=>{const d=siteDef(row?.code,row?.fam);return {cdm:row?.cdm??d
 const fits=(code,lieu)=>{const c=CODE[code];if(!c)return true;const s=siteOf(c),l=String(lieu||'').trim().toUpperCase();return l==='TAD'?s.tad:l==='CDM'?s.cdm:true};
 const misplTxt=(L,lieu)=>[...new Set(L)].join(', ')+(new Set(L).size>1?' se font':' se fait')+(String(lieu).toUpperCase()==='TAD'?' seulement à la CDM':' seulement en télétravail');
 /* opérateurs : cfg.employeurs=[{id,nom,an?,oui?:[codes],non?:[codes]}] ; an = ne vaut que cette année-là, oui / non = activités toujours / jamais possibles pour ses collègues.
-   agent.emp = opérateur habituel, agent.emps={2026:id} = opérateur d'une année précise (il passe devant) */
-const empIn=(M,a,y)=>{for(const id of [a?.emps?.[y],a?.emp]){const x=id&&M[id];if(x&&(!x.an||+x.an===+y))return x}return null};
-const empOf=(a,y)=>empIn(EMP,a,y||cfg.annee);
+   agent.emp = premier opérateur, agent.empd=[{du:'AAAA-MM-JJ',emp:id|''}] = changements datés.
+   agent.emps={2026:id} = ancienne écriture (opérateur d'une année) : toujours lue, remplacée au prochain enregistrement des paramètres */
+const sgNet=L=>L.filter((g,i)=>!i||g.emp!==L[i-1].emp),sgAt=(L,s)=>{let r=L[0];for(const g of L)if(g.du<=s)r=g;return r};
+/* L avec cet opérateur du … au … ('' = sans limite) ; ce qui était prévu après reprend ensuite */
+const sgPut=(L,id,du,au)=>{const fin=au?addD(au,1):'';return sgNet([...L.filter(g=>g.du<du),{du,emp:id},...(fin?[{du:fin,emp:sgAt(L,fin).emp},...L.filter(g=>g.du>fin)]:[])])};
+const empSegs=(M,a)=>{const id=k=>M[k]?k:'';let L=[{du:'',emp:id(a?.emp)},...(a?.empd||[]).filter(g=>g.du).map(g=>({du:g.du,emp:id(g.emp)})).sort((p,q)=>p.du<q.du?-1:1)];
+  for(const y of Object.keys(a?.emps||{}).sort()){const x=M[a.emps[y]];if(x&&(!x.an||+x.an===+y))L=sgPut(L,x.id,y+'-01-01',y+'-12-31')}return sgNet(L)};
+/* d = une date, ou une année : aujourd'hui si c'est l'année en cours, sinon son jour le plus proche */
+const dRef=d=>{const c=TODAY.slice(0,4);d=String(d);return d.length>4?d:d===c?TODAY:d>c?d+'-01-01':d+'-12-31'};
+const empIn=(M,a,d,L)=>{if(!a)return null;d=dRef(d);const x=M[sgAt(L||empSegs(M,a),d).emp];return x&&(!x.an||+x.an===+d.slice(0,4))?x:null};
+const empOf=(a,d)=>{if(!a)return null;let L=SGC.get(a);if(!L)SGC.set(a,L=empSegs(EMP,a));return empIn(EMP,a,d||cfg.annee,L)};
+/* présence dans l'équipe : agent.du = arrivée, agent.au = dernier jour (facultatifs) ; 'av' avant l'arrivée, 'ap' après le départ */
+const hpAg=(a,s)=>a?.du&&s<a.du?'av':a?.au&&s>a.au?'ap':'',dansEq=(a,s,t)=>!(a.du&&a.du>(t||s))&&!(a.au&&a.au<s);
+const dLg=d=>fmt(d,{day:'numeric',month:'long',year:'numeric'}).replace(/^1 /,'1er '),HPL={av:'Avant arrivée',ap:'Après départ'};
+const hpT=(a,k)=>k==='av'?'Arrivée le '+dLg(a.du):'Dernier jour le '+dLg(a.au);
 const empRule=(x,c)=>!x?'':(x.non||[]).includes(c)?'non':(x.oui||[]).includes(c)?'oui':'';
 /* activités attribuées : agent.no = codes NON attribués (les absences restent toujours possibles) ; la règle de l'opérateur passe devant */
 const isOff=c=>CODE[c]?.actif===false;
 const ACT=()=>(cfg.codes||[]).filter(c=>c.actif!==false);
-const canDo=(ag,c)=>{const i=info(c);if(!i||i.abs)return true;if(isOff(c))return false;const g=empRule(empOf(AG[ag]),c);return g?g==='oui':!(AG[ag]?.no||[]).includes(c)};
+const canDo=(ag,c,s)=>{const i=info(c);if(!i||i.abs)return true;if(isOff(c))return false;const g=empRule(empOf(AG[ag],s),c);return g?g==='oui':!(AG[ag]?.no||[]).includes(c)};
 const isWork=s=>{const w=pd(s).getDay();return w>0&&w<6&&!FER[s]};
 /* congé donné par l'opérateur : cfg.conges=[{date,au?,dj:'J'|'M'|'A',lib,emp:[id]}].
    Le libellé si ce collègue en bénéficie, sinon '' ; sans demi-journée demandée : la journée entière seulement. Jamais pris sur le solde. Les jours fériés (FER) valent pour toute l'équipe. */
-const cgAg=(a,s,dj)=>{const x=CGE[s]&&isWork(s)?empOf(a,s.slice(0,4)):null;if(!x)return '';const h=j=>CGE[s].find(z=>z.emp.includes(x.id)&&(z.dj==='J'||z.dj===j))?.lib||'';if(dj)return h(dj);const m=h('M');return m&&h('A')?m:''};
+const cgAg=(a,s,dj)=>{const x=CGE[s]&&isWork(s)&&!hpAg(a,s)?empOf(a,s):null;if(!x)return '';const h=j=>CGE[s].find(z=>z.emp.includes(x.id)&&(z.dj==='J'||z.dj===j))?.lib||'';if(dj)return h(dj);const m=h('M');return m&&h('A')?m:''};
 const empNom=id=>EMP[id]?.nom||'';
 /* dispense de service : cfg.dispenses=[{date,h,lib,emp:[id]}] ; la personne travaille mais peut terminer h heures plus tôt. Ni absence ni congé : besoins, demandes et soldes ne changent pas.
    opérateur.dsp / opérateur.dst = précision affichée aux collègues sur place / en télétravail */
-const dsDay=(a,s)=>{const x=DSP[s]&&isWork(s)?empOf(a,s.slice(0,4)):null;return x?DSP[s].find(z=>z.emp.includes(x.id))||null:null};
+const dsDay=(a,s)=>{const x=DSP[s]&&isWork(s)?empOf(a,s):null;return x?DSP[s].find(z=>z.emp.includes(x.id))||null:null};
 /* elle porte sur la dernière demi-journée prestée : l'après-midi, sinon le matin */
 const dsAg=(a,s,dj)=>{const d=a&&dsDay(a,s);if(!d)return null;const non=k=>{const e=eff(a.id,s,k);return e.ab||e.pI};return (dj==='A'?!non('A'):non('A')&&!non('M'))?d:null};
 const dsMom=(a,s)=>dsAg(a,s,'A')?'A':dsAg(a,s,'M')?'M':'';
@@ -108,17 +120,20 @@ const dsH=h=>(h=+h||1)<1?Math.round(h*60)+' min':Math.floor(h)+' h'+(h%1?' '+pad
 const dsT=d=>`peut terminer ${dsH(d.h)} plus tôt`+(d.lib?' ('+d.lib+')':'');
 const dsChip=(a,s,dj)=>{const d=dsAg(a,s,dj);return d?`<span class="dsp" title="${esc('Dispense de service : '+dsT(d))}">${svg(IC.clock,11)}fin −${dsH(d.h)}</span>`:''};
 const dsPart=(s,court)=>isWork(s)?(DSP[s]||[]).map(f=>{const N=f.emp.map(empNom).filter(Boolean);return (f.lib||'Dispense de service')+', fin '+dsH(f.h)+' plus tôt ('+(court&&N.length>2?N.length+' opérateurs':N.join(', '))+')'}).join(' · '):'';
-const dsNote=s=>{const L=agents().filter(a=>dsMom(a,s)),G=new Map();L.forEach(a=>{const k=dsH(dsDay(a,s).h);G.set(k,[...(G.get(k)||[]),a.nom])});return L.length?`<div class="note dsn">${svg(IC.clock,17)}<span>Dispense de service : ${[...G].map(([k,N])=>`<b>${esc(etL(N))}</b> ${N.length>1?'peuvent':'peut'} terminer ${k} plus tôt`).join(' ; ')}.</span></div>`:''};
+const dsNote=s=>{const L=agents(false,s).filter(a=>dsMom(a,s)),G=new Map();L.forEach(a=>{const k=dsH(dsDay(a,s).h);G.set(k,[...(G.get(k)||[]),a.nom])});return L.length?`<div class="note dsn">${svg(IC.clock,17)}<span>Dispense de service : ${[...G].map(([k,N])=>`<b>${esc(etL(N))}</b> ${N.length>1?'peuvent':'peut'} terminer ${k} plus tôt`).join(' ; ')}.</span></div>`:''};
 /* tout ce que les opérateurs donnent ce jour-là, pour les en-têtes et les bulles */
 const opPart=(s,court)=>[cgPart(s,court),dsPart(s,court)].filter(Boolean).join(' · '),opTit=s=>[cgPart(s)&&'Congé : '+cgPart(s),dsPart(s)&&'Dispense de service : '+dsPart(s)].filter(Boolean).join('. ');
 /* les congés d'un jour, avec leurs opérateurs ; court : pour un en-tête étroit */
 const cgPart=(s,court)=>isWork(s)?(CGE[s]||[]).map(f=>{const N=f.emp.map(empNom).filter(Boolean);return f.lib+(f.dj==='J'?'':', '+djT(f.dj))+' ('+(court&&N.length>2?N.length+' opérateurs':N.join(', '))+')'}).join(' · '):'';
-/* demi-journée sans encodage et non prestée : congé donné par l'opérateur, ou temps partiel */
-const pIl=e=>e.cg?FL_C:INACT(),pIs=e=>bgs(pIl(e)),pIt=e=>e.cg?'Congé donné par l’opérateur : '+e.cg:'Horaire type : temps partiel',
-  pIc=(e,cls='chip')=>`<span class="${cls} virt${e.cg?' cgc':''}" style="${pIs(e)}" title="${esc(pIt(e))}">${esc(pIl(e))}${e.cg&&cls==='chip'?'<small class="hh1">opérateur</small>':''}</span>`;
+/* demi-journée sans encodage et non prestée : congé donné par l'opérateur, temps partiel, avant l'arrivée ou après le départ */
+const pIl=e=>e.hp?HPL[e.hp]:e.cg?FL_C:INACT(),pIs=e=>bgs(e.hp?INACT():pIl(e)),pIt=e=>e.hp?hpT(e.a,e.hp):e.cg?'Congé donné par l’opérateur : '+e.cg:'Horaire type : temps partiel',
+  pIc=(e,cls='chip')=>`<span class="${cls} virt${e.cg?' cgc':''}${e.hp?' hpc':''}" style="${e.hp?'':pIs(e)}" title="${esc(pIt(e))}">${e.hp&&cls==='chip'?HPL[e.hp].replace(/ (.*)/,' <small class="hh1">$1</small>'):esc(pIl(e))}${e.cg&&cls==='chip'?'<small class="hh1">opérateur</small>':''}</span>`;
 let YAG=null;/* année passée : agents ayant du planning cette année-là (actifs ou non) */
-const agents=(all)=>(cfg?.agents||[]).filter(a=>all||(YAG&&cfg&&+cfg.annee!==+(cfg.anneeBase||cfg.annee)?YAG.has(a.id):a.actif!==false));
-const shown=()=>agents().filter(a=>!ui.q.length||ui.q.includes(a.id));
+/* s, t = seulement ceux qui sont dans l'équipe ce jour-là ou pendant cette période (ou qui y ont déjà quelque chose d'encodé) */
+const encAg=(a,s,t)=>{for(let d=s;d<=(t||s);d=addD(d,1))if(acts(getCell(a.id,d,'M')).length||acts(getCell(a.id,d,'A')).length)return true;return false};
+const agents=(all,s,t)=>{const L=cfg?.agents||[];if(all)return L;const y=+cfg?.annee,b=+(cfg?.anneeBase||y),enc=a=>!!YAG?.has(a.id);
+  return L.filter(a=>(YAG&&y<b?enc(a):a.actif!==false&&(dansEq(a,y+'-01-01',y+'-12-31')||enc(a))||y>b&&enc(a))&&(!s||dansEq(a,s,t)||encAg(a,s,t)))};
+const shown=(s,t)=>agents(false,s,t).filter(a=>!ui.q.length||ui.q.includes(a.id));
 const docId=(ag,ym)=>ym+'~'+ag;
 let PUBH=null;/* lecteurs : planning visible jusqu'à cette date */
 const getCell=(ag,s,dj)=>PUBH&&s>PUBH?null:plan.get(docId(ag,s.slice(0,7)))?.cells?.[s.slice(8)+dj]||null;
@@ -132,10 +147,10 @@ const horB=(p,s)=>!!p?.alt&&Math.abs(horWk(p,s))%2===1;
 function horOf(a,s){let r=null;for(const h of (a?.hor||[]))if(h.du&&h.du<=s&&(!r||h.du>=r.du))r=h;return r?(horB(r,s)?(r.h2||{}):r.h):null}
 const pat=(a,s,dj)=>{const h=horOf(a,s);return h?h[pd(s).getDay()+dj]||'':''};
 function eff(agId,s,dj){
-  const a=AG[agId],c=getCell(agId,s,dj),x=acts(c,dj),p=a&&isWork(s)?pat(a,s,dj):'',ign=!!c?.x,cg=x.length||!ign&&p==='I'?'':cgAg(a,s,dj);
-  const pI=!!cg||!ign&&p==='I'&&!x.length,pL=!ign&&p&&p!=='I'?p:'';
+  const a=AG[agId],c=getCell(agId,s,dj),x=acts(c,dj),hp=a&&!x.length&&isWork(s)?hpAg(a,s):'',p=a&&!hp&&isWork(s)?pat(a,s,dj):'',ign=!!c?.x,cg=x.length||hp||!ign&&p==='I'?'':cgAg(a,s,dj);
+  const pI=!!hp||!!cg||!ign&&p==='I'&&!x.length,pL=!ign&&p&&p!=='I'?p:'';
   const ab=x[0]?!!info(x[0].code)?.abs:pI;
-  return {a,c,x,p,ign,cg,pI,pL,lieu:ab?'':(c?.l||pL||a?.lieu||''),lieuV:!ab&&!c?.l&&!!pL,ab};
+  return {a,c,x,p,ign,cg,hp,pI,pL,lieu:ab?'':(c?.l||pL||a?.lieu||''),lieuV:!ab&&!c?.l&&!!pL,ab};
 }
 function build(){
   PUBH=!canW&&cfg.publie?cfg.publie:null;ENT=[];YAG=new Set();for(const doc of plan.values())if(String(doc.mois).startsWith(String(cfg.annee))&&doc.cells&&Object.keys(doc.cells).length)YAG.add(doc.agent);
@@ -156,7 +171,7 @@ function build(){
   for(const ag of cfg.agents||[]){
     if(!(ag.hor||[]).length)continue;
     for(let s=y+'-01-01';s.startsWith(String(y));s=addD(s,1)){
-      if(!isWork(s))continue;
+      if(!isWork(s)||hpAg(ag,s))continue;
       for(const dj of ['M','A']){
         if(pat(ag,s,dj)!=='I')continue;
         const c=getCell(ag.id,s,dj);if(c?.x||acts(c).length)continue;
@@ -186,7 +201,7 @@ const monday=s=>{const w=pd(s).getDay()||7;return addD(s,1-w)};
 /* ---------- anniversaires (jour et mois seulement, jamais l'année) ---------- */
 function bdDay(a,y){const m=a?.annivOk!==false&&/^\d\d-\d\d$/.test(a?.anniv||'')?a.anniv:'';if(!m)return '';let d=y+'-'+m;if(m==='02-29'&&!(y%4===0&&(y%100||y%400===0)))d=y+'-02-28';
   let g=0;while(!isWork(d)&&g++<6)d=addD(d,-1);return d}   /* fêté le jour ouvré précédent si week-end ou férié */
-const bdOn=(a,s)=>!!a&&bdDay(a,+s.slice(0,4))===s;
+const bdOn=(a,s)=>!!a&&!hpAg(a,s)&&bdDay(a,+s.slice(0,4))===s;
 function cake(a,days){const L=[].concat(days);const s=L.find(x=>bdOn(a,x));if(!s)return '';const real=(s.slice(0,4))+'-'+a.anniv;
   return ` <span class="bday" title="${esc(`Anniversaire de ${a.nom} : ${fmt(real,{weekday:'long',day:'numeric',month:'long'})}${real!==s?` (fêté le ${fmt(s,{weekday:'long',day:'numeric'})})`:''}`)}" aria-label="Anniversaire">${svg(IC.cake,14)}</span>`}
 /* ---------- rendering helpers ---------- */
@@ -341,13 +356,13 @@ function gapCodes(k,dj){if(k.startsWith('code:'))return [k.slice(5)];const t=cov
   const L=ACT().map(c=>c.code).filter(t);return L.map((c,i)=>({c,i,off:offH(c,dj)})).sort((x,y)=>x.off-y.off||(u[y.c]||0)-(u[x.c]||0)||x.i-y.i).map(x=>x.c)}
 function gapCands(s,dj,k,code){const t=covTest(k),n=covNeed('cat:bo',s,dj),bo=!!n&&(covCount(s,dj)['cat:bo']||0)-1<n,Q=qCount(k,s),mon=monday(s),L=[];
   if(!code||offH(code,dj))return L;
-  for(const a of agents()){if(!canDo(a.id,code))continue;const e=eff(a.id,s,dj);if(e.ab||e.pI||!fits(code,e.lieu)||e.x.some(x=>t(x.code)))continue;if(!e.x.every(x=>isBO(x.code)&&!isBO(code)))continue;
+  for(const a of agents()){if(!canDo(a.id,code,s))continue;const e=eff(a.id,s,dj);if(e.ab||e.pI||!fits(code,e.lieu)||e.x.some(x=>t(x.code)))continue;if(!e.x.every(x=>isBO(x.code)&&!isBO(code)))continue;
     let load=0;for(let i=0;i<5;i++)for(const j of ['M','A']){const v=eff(a.id,addD(mon,i),j);if(!v.ab)load+=v.x.filter(x=>!isBO(x.code)).length}
     L.push({id:a.id,bo:e.x.length>0,trou:e.x.length>0&&bo,tad:e.lieu==='TAD',n:Q[a.id]||0,load,nom:a.nom})}
   return L.sort((x,y)=>x.trou-y.trou||x.bo-y.bo||x.n-y.n||x.load-y.load||x.nom.localeCompare(y.nom,'fr'))}
 /* personne n'est libre : qui, déjà en permanence, pourrait prendre aussi celle-ci */
 function gapDouble(s,dj,k,code){if(!code||isBO(code)||isMiti(code)||offH(code,dj))return [];const t=covTest(k),Q=qCount(k,s);
-  return agents().map(a=>({a,e:eff(a.id,s,dj)})).filter(({a,e})=>canDo(a.id,code)&&!e.ab&&!e.pI&&fits(code,e.lieu)&&!e.x.some(x=>t(x.code))&&e.x.length&&e.x.length<4&&e.x.every(x=>isBO(x.code)||info(x.code)?.fam==='Accueil & permanences'&&!isMiti(x.code)))
+  return agents().map(a=>({a,e:eff(a.id,s,dj)})).filter(({a,e})=>canDo(a.id,code,s)&&!e.ab&&!e.pI&&fits(code,e.lieu)&&!e.x.some(x=>t(x.code))&&e.x.length&&e.x.length<4&&e.x.every(x=>isBO(x.code)||info(x.code)?.fam==='Accueil & permanences'&&!isMiti(x.code)))
     .map(({a,e})=>({id:a.id,codes:e.x.map(x=>x.code).join(' + '),tad:e.lieu==='TAD',n:Q[a.id]||0})).sort((x,y)=>x.n-y.n)}
 const workFrom=(s,n)=>{const L=[],y=String(cfg.annee);for(let d=s<y+'-01-01'?y+'-01-01':s,g=0;L.length<n&&g<n*2+20&&d.startsWith(y);d=addD(d,1),g++)if(isWork(d))L.push(d);return L};
 const gapSame=(a,b)=>a.s===b.s&&a.dj===b.dj&&a.k===b.k;
@@ -399,7 +414,7 @@ function mjCard(a,s,dj){const {e,off,abs}=mjEt(a,s,dj),L=hSort(e.x,dj).map(o=>o.
   const mates=off||abs?[]:agents().filter(o=>o.id!==a.id&&eff(o.id,s,dj).x.some(x=>L.some(y=>y.code===x.code)));
   const lieu=off||abs?'':`<span class="jl">${lieuIco(e.lieu)}${esc(lieuNom(e.lieu))}</span>${dsChip(a,s,dj)}`;
   let c;if(off)c=`<div class="jt">${esc(off)}</div>`;
-  else if(abs)c=`<div class="jt">${esc(abs)}</div><div class="jx">${e.cg?`<span class="muted">Donné par ton opérateur : ${esc(e.cg)}</span>`:`<span class="chip" style="${bgs(abs)}">${esc(abs)}</span>`}${e.cg?'':e.pI?'<span class="muted">jour non presté</span>':e.x[0]?.info?`<span class="muted">${esc(e.x[0].info)}</span>`:''}</div>`;
+  else if(abs)c=`<div class="jt">${esc(abs)}</div><div class="jx">${e.cg?`<span class="muted">Donné par ton opérateur : ${esc(e.cg)}</span>`:`<span class="chip" style="${bgs(abs)}">${esc(abs)}</span>`}${e.cg?'':e.pI?`<span class="muted">${e.hp?esc(hpT(a,e.hp)):'jour non presté'}</span>`:e.x[0]?.info?`<span class="muted">${esc(e.x[0].info)}</span>`:''}</div>`;
   else if(!L.length)c=`<div class="jt jv">Rien d’encodé</div><div class="jx">${lieu}</div>`;
   else if(L.length===1)c=`<div class="jt">${esc(i?.lib||un.code)}</div><div class="jx"><span class="chip" style="${bgs(un.code)}">${esc(un.code)}</span>${lieu}${un.info?`<span class="muted">${esc(un.info)}</span>`:''}</div>`;
   else c=`<ul class="js">${L.map(x=>`<li><b>${hOf(x,dj)?esc(hTxt(hOf(x,dj))):'sans heure'}</b><span><span class="chip" style="${bgs(x.code)}">${esc(x.code)}</span> ${esc(info(x.code)?.lib||'')}${x.info?` <small class="muted">${esc(x.info)}</small>`:''}</span></li>`).join('')}</ul><div class="jx">${lieu}</div>`;
@@ -417,7 +432,7 @@ function mjBan(a,s){const B=[],b=(cls,ico,h,btn)=>B.push(`<section class="jb ${c
   const R=[],when=d=>d===s?(s===TODAY?'Aujourd’hui':'Ce jour-là'):d===addD(s,1)&&s===TODAY?'Demain':capF(fmt(d,{weekday:'long',day:'numeric'}));
   if(bdOn(a,s))R.push(`Joyeux anniversaire, ${esc(pren(a))} !`);for(let i=0;i<=7;i++){const d=addD(s,i),L=agents().filter(x=>x.id!==a.id&&bdOn(x,d)).map(x=>esc(pren(x)));if(L.length)R.push(`${when(d)}, on fête ${etL(L)}`)}
   rpDue(s).forEach(x=>R.push(esc(rpTxt(x))));
-  for(let i=0;i<=7;i++){const d=addD(s,i),k=dsMom(a,d);if(!k)continue;const z=dsDay(a,d),o=empOf(a,d.slice(0,4)),p=eff(a.id,d,k).lieu==='TAD'?o.dst:o.dsp;
+  for(let i=0;i<=7;i++){const d=addD(s,i),k=dsMom(a,d);if(!k)continue;const z=dsDay(a,d),o=empOf(a,d),p=eff(a.id,d,k).lieu==='TAD'?o.dst:o.dsp;
     b('',IC.clock,`<b>${when(d)}, tu peux terminer ${dsH(z.h)} plus tôt</b><p>Dispense de service${z.lib?' : '+esc(z.lib):''}, donnée par ${esc(o.nom)}.</p>${p?`<p>${esc(p)}</p>`:''}`,d===s?'':`<button type="button" class="btn sm" data-mjd="${d}">Voir ce jour</button>`);break}
   if(R.length)b('',IC.cake,`<b>${R[0]}</b>${R.slice(1,4).map(x=>`<p>${x}</p>`).join('')}`);
   return B.length?`<div class="jbs">${B.join('')}</div>`:''}
@@ -428,7 +443,7 @@ function mjWeek(a,s){const wk=monday(s),R=tadRule().w,t=tadWeek(a,wk),D=[0,1,2,3
   return `<section class="jc jwk"><div class="jch"><h2>Ma semaine</h2><span class="muted">${esc(wkTxt(wk).replace(/^semaine /,'').replace(/ \d{4}$/,''))} · touche un jour</span><a class="btn sm" href="#agenda" data-mjag="${esc(a.id)}">Mon agenda</a></div>
    <div class="jww">${D.map(d=>`<button type="button" class="jwd${d===s?' on':''}${d===TODAY?' td':''}" data-mjd="${d}" ${isWork(d)?'':'disabled'} aria-pressed="${d===s}"><span class="jwn">${esc(fmt(d,{weekday:'short',day:'numeric'}))}</span>${cell(d,'M')}${cell(d,'A')}${dsChip(a,d,dsMom(a,d)||'A')}</button>`).join('')}</div>
    <div class="jtad">${svg(IC.home,17)}<span>Mon télétravail ${wk===monday(TODAY)?'cette semaine':'cette semaine-là'}</span>${R?`<span class="jtb" aria-hidden="true">${Array.from({length:Math.round(R*2)},(_,i)=>`<i class="${i<t*2?'on':''}"></i>`).join('')}</span><b class="${t>R?'neg':''}">${plur(t,'jour','jours')} sur ${nf(R)}</b>`:`<b>${plur(t,'jour','jours')}</b>`}</div></section>`}
-function mjTeam(a,s){const O=agents().filter(o=>o.id!==a.id),E=O.map(o=>({o,M:eff(o.id,s,'M'),A:eff(o.id,s,'A')})),chip=(o,t,ti)=>`<span class="jp" ${ti?`title="${esc(ti)}"`:''}>${av(o.id,'s')}${esc(o.nom)}${t||''}</span>`;
+function mjTeam(a,s){const O=agents(false,s).filter(o=>o.id!==a.id),E=O.map(o=>({o,M:eff(o.id,s,'M'),A:eff(o.id,s,'A')})),chip=(o,t,ti)=>`<span class="jp" ${ti?`title="${esc(ti)}"`:''}>${av(o.id,'s')}${esc(o.nom)}${t||''}</span>`;
   if(!isWork(s))return `<section class="jc jte"><h2>Avec moi</h2><p class="muted">${esc(FER[s]||'Jour non ouvré')}.</p></section>`;
   const sur=e=>!e.ab&&!e.pI&&e.x.length&&e.lieu!=='TAD'&&(String(e.lieu).toUpperCase()==='CDM'||e.lieu===(e.a?.lieu||''));
   const grp=(t,H,n)=>n?`<div class="jg"><div class="jgh"><span>${t}</span><b>${n}</b></div><div class="jgl">${H}</div></div>`:'';
@@ -495,7 +510,7 @@ document.addEventListener('input',e=>{if(e.target.matches?.('[data-preptxt]')&&P
 /* ---------- imprimer la semaine : aperçu, avec ou sans le motif des absences ---------- */
 let PRT=null;
 function printOpen(o){PRT={w:o?.w||ui.week,ag:o?.ag||'',why:!!PRT?.why};printDraw()}
-function printTab(){const {w,ag,why}=PRT,D=[0,1,2,3,4].map(i=>addD(w,i)),L=ag?[AG[ag]]:agents();
+function printTab(){const {w,ag,why}=PRT,D=[0,1,2,3,4].map(i=>addD(w,i)),L=ag?[AG[ag]]:agents(false,w,addD(w,4));
   const c=(a,d,dj)=>{if(!isWork(d))return FER[d]||'Férié';const e=eff(a.id,d,dj);if(e.cg)return why?FL_C:'Absent';if(e.pI||e.x[0]&&isInact(e.x[0].code))return '—';if(e.ab)return why?e.x[0].code:'Absent';const ds=dsAg(a,d,dj);
     const t=hSort(e.x,dj).map(o=>o.x.code+(hSpec(o.x,dj)?' '+hCourt(hSpec(o.x,dj)):'')).join(' + ');return (t||'—')+(e.lieu==='TAD'?' (TAD)':'')+(ds?' (fin −'+dsH(ds.h)+')':'')};
   return `<h3>${ag?'Planning de '+esc(AG[ag]?.nom):'Planning d’équipe'} · ${esc(wkTxt(w))}</h3><table><thead><tr><th rowspan="2" aria-label="Agent"></th>${D.map(d=>`<th colspan="2">${esc(capF(fmt(d,{weekday:'short',day:'numeric',month:'short'})))}</th>`).join('')}</tr><tr>${D.map(()=>'<td>M</td><td>AM</td>').join('')}</tr></thead><tbody>${L.map(a=>`<tr><th>${esc(a.nom)}</th>${D.map(d=>`<td>${esc(c(a,d,'M'))}</td><td>${esc(c(a,d,'A'))}</td>`).join('')}</tr>`).join('')}</tbody></table><p>M : matin · AM : après-midi · TAD : télétravail</p>`}
@@ -513,7 +528,7 @@ document.addEventListener('change',e=>{if(e.target.id==='mjDay'){ui.mj=e.target.
 const lieuN=l=>{const k=String(l||'').trim().toUpperCase();return k==='CDM'?'Cité des Métiers':k==='TAD'?'Télétravail':l||''};
 /* une demi-journée en ligne : pastille avec ses heures, intitulé, lieu inhabituel */
 function dayHalf(e,dj){
-  if(e.pI)return `${pIc(e)}<span class="dtx">${e.cg?esc(e.cg):'temps partiel'}</span>`;
+  if(e.pI)return `${pIc(e)}<span class="dtx">${e.cg?esc(e.cg):e.hp?esc(hpT(e.a,e.hp)):'temps partiel'}</span>`;
   if(!e.x.length)return '<span class="dtx">Sans encodage</span>'+(e.lieu&&e.lieu!==e.a.lieu?lieuP(e):'');
   const G=grpX(e.x),un=G.length===1?G[0]:null,inf=e.x.filter(x=>x.info).map(x=>x.info).join(' · '),lib=un?info(un.code)?.lib:'';
   return G.map(g=>{const t=e.ab?'':[...new Set(e.x.filter(x=>x.code===g.code).map(x=>hOf({...x,dj})).filter(Boolean).map(hCourt))].join(' et ');
@@ -522,7 +537,7 @@ function dayHalf(e,dj){
 const lieuP=e=>`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}" title="${e.lieuV?'Horaire type':'Lieu encodé'}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`;
 const dayPlace=(m,p)=>{const A=m.ab||m.pI?'':m.lieu,B=p.ab||p.pI?'':p.lieu;return A===B||!B?lieuN(A):!A?lieuN(B):String(A).toUpperCase()==='TAD'?'Télétravail le matin':String(B).toUpperCase()==='TAD'?'Télétravail l’après-midi':lieuN(A)+' puis '+lieuN(B)};
 V.aujourdhui=()=>{
-  const s=ui.day;const ags=shown();
+  const s=ui.day;const ags=shown(s);
   const n={pm:0,pa:0,ab:0,in:0,tad:0,ne:0};let tm=0,ta=0;const st={};
   ags.forEach(a=>{const m=eff(a.id,s,'M'),p=eff(a.id,s,'A');
     const isI=e=>e.pI&&!e.cg||(e.x[0]&&isInact(e.x[0].code)),isA=e=>e.ab&&!isI(e),isP=e=>e.x[0]&&!e.ab;
@@ -561,9 +576,9 @@ function moTable(){
   const ds=[...Array(n)].map((_,i)=>y+'-'+pad(m)+'-'+pad(i+1));
   const head=ds.map(s=>isWork(s)?`<th colspan="2" class="thk" data-eqweek="${s}" title="${opPart(s)?esc(opTit(s))+'. ':''}Voir cette semaine">${JOURS[pd(s).getDay()]} ${+s.slice(8)}</th>`:`<th class="off n" rowspan="2" title="${esc(FER[s]||'Week-end')}">${+s.slice(8)}</th>`).join('');
   const head2=ds.filter(isWork).map(()=>`<th title="Matin">${dji('M',13)}</th><th title="Après-midi">${dji('A',13)}</th>`).join('');
-  const rows=shown().map(a=>`<tr><td class="ag"><span class="agn">${av(a.id,'s')}<button type="button" class="lnk" data-dag="${esc(a.id)}">${esc(a.nom)}</button>${cake(a,ds)}</span></td>${ds.map(s=>isWork(s)?['M','A'].map(dj=>{
+  const rows=shown(ds[0],ds[n-1]).map(a=>`<tr><td class="ag"><span class="agn">${av(a.id,'s')}<button type="button" class="lnk" data-dag="${esc(a.id)}">${esc(a.nom)}</button>${cake(a,ds)}</span></td>${ds.map(s=>isWork(s)?['M','A'].map(dj=>{
       const e=eff(a.id,s,dj),x=e.x,unus=e.lieu&&e.lieu!==a.lieu;if(!x.length&&!e.pI&&!unus)return `<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}"></td>`;
-      const tip=x.map(z=>z.code+' — '+(info(z.code)?.lib||'?')+(z.info?' ('+z.info+')':'')).join('\n')+(e.pI?e.cg?pIt(e):INACT()+' (horaire type)':'')+(unus?'\nLieu : '+e.lieu+(e.lieuV?' (horaire type)':''):'')+(z=>z?'\nDispense de service : '+dsT(z):'')(dsAg(a,s,dj));
+      const tip=x.map(z=>z.code+' — '+(info(z.code)?.lib||'?')+(z.info?' ('+z.info+')':'')).join('\n')+(e.pI?e.cg||e.hp?pIt(e):INACT()+' (horaire type)':'')+(unus?'\nLieu : '+e.lieu+(e.lieuV?' (horaire type)':''):'')+(z=>z?'\nDispense de service : '+dsT(z):'')(dsAg(a,s,dj));
       const lb=unus?`<span class="lb${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}"></span>`:'';
       const c1=x[0]?grpX(x).map(g=>chipG(g,'c1')).join(''):e.pI?pIc(e,'c1'):'';
       const inf=x.filter(z=>z.info).map(z=>z.info);
@@ -647,12 +662,13 @@ function pzAlerts(){
   const days=pzDays().filter(isWork),ags=shown(),L=[];
   for(const s of days)for(const a of ags)for(const dj of ['M','A']){const e=eff(a.id,s,dj);if(e.ab)continue;
     const p=isWork(s)?pat(a,s,dj):'';
-    if(e.x.length&&cgAg(a,s,dj))L.push({t:'cg',s,dj,a,msg:`activité encodée alors que son opérateur lui donne congé (${cgAg(a,s,dj)})`});
+    if(e.x.length&&hpAg(a,s))L.push({t:'inact',s,dj,a,msg:`activité encodée ${hpAg(a,s)==='av'?'avant son arrivée':'après son départ'} (${hpT(a,hpAg(a,s)).toLowerCase()})`});
+    else if(e.x.length&&cgAg(a,s,dj))L.push({t:'cg',s,dj,a,msg:`activité encodée alors que son opérateur lui donne congé (${cgAg(a,s,dj)})`});
     else if(p==='I'&&!e.ign&&e.x.length)L.push({t:'inact',s,dj,a,msg:`activité encodée sur une demi-journée non prestée (temps partiel)`});
     {const x=e.x.filter(z=>!fits(z.code,e.lieu));if(x.length)L.push({t:'tad',s,dj,a,msg:`${e.lieu==='TAD'?'en télétravail':'à la CDM'}, mais ${misplTxt(x.map(z=>z.code),e.lieu)}`})}
     {const h=e.x.map(z=>({z,t:hOf(z)})).filter(o=>o.t).sort((p,q)=>p.t[0].localeCompare(q.t[0])),k=h.findIndex((o,i)=>i&&o.t[0]<h[i-1].t[1]&&(hSpec(o.z)||hSpec(h[i-1].z))&&(o.z.h||h[i-1].z.h));if(k>0)L.push({t:'heure',s,dj,a,msg:`${h[k-1].z.code} (${hTxt(h[k-1].t)}) et ${h[k].z.code} (${hTxt(h[k].t)}) se chevauchent`})}
     if(e.x.length>4)L.push({t:'max',s,dj,a,msg:`plus de 4 activités`});
-    const nx=e.x.filter(z=>!canDo(a.id,z.code));if(nx.length)L.push({t:'na',s,dj,a,msg:`${[...new Set(nx.map(z=>z.code))].join(', ')} ne lui est pas attribué`})}
+    const nx=e.x.filter(z=>!canDo(a.id,z.code,s));if(nx.length)L.push({t:'na',s,dj,a,msg:`${[...new Set(nx.map(z=>z.code))].join(', ')} ne lui est pas attribué`})}
   const R=tadRule();
   if(R.w&&days.length){const W=[...new Set(days.map(monday))];for(const a of ags)for(const w of W){const n=tadWeek(a,w);if(n>R.w)L.push({t:'tadw',s:w,a,msg:`${nf(n)} j en TAD la semaine du ${fmt(w,{day:'numeric',month:'short'})} (maximum ${nf(R.w)})`})}}
   if(R.m&&days.length){const M=[...new Set(days.map(s=>s.slice(0,7)))];for(const a of ags)for(const ym of M){const n=tadMonth(a,+ym.slice(0,4),+ym.slice(5));if(n>R.m)L.push({t:'tadm',s:ym+'-01',a,msg:`${nf(n)} j en TAD en ${MOIS[+ym.slice(5)-1].toLowerCase()} (maximum ${nf(R.m)})`})}}
@@ -674,12 +690,12 @@ document.addEventListener('click',e=>{const s=e.target.closest('details.dvide>su
 /* ---------- accueil · dispatch : les deux demi-journées côte à côte ---------- */
 const DROW=[['tel','Permanence téléphonique','#f7a8ae'],['miti','MITI','#f7a8ae'],['bo','Back-office · traite les e-mails','#68c8f1'],['acc','Accueil et permanences sur place','#f7a8ae'],['occ','Occupés : entretiens, ateliers, réunions','#55627a']];
 function dData(s,dj,list){const o={cdm:[],tad:[],aut:[],abs:[],ne:[],cats:{}};DCAT.forEach(c=>o.cats[c.k]=[]);
-  for(const a of list||shown()){const e=eff(a.id,s,dj),x={a,e};if(e.ab||e.pI){o.abs.push(x);continue}
+  for(const a of list||shown(s)){const e=eff(a.id,s,dj),x={a,e};if(e.ab||e.pI){o.abs.push(x);continue}
     if(!e.x.length){o.ne.push(x);continue}
     const L=e.lieu||a.lieu;x.tad=L==='TAD';(x.tad?o.tad:L===a.lieu||L==='CDM'?o.cdm:o.aut).push(x);
     for(const c of DCAT){const xs=e.x.filter(z=>c.m(z.code));if(xs.length)o.cats[c.k].push({...x,xs})}}
   return o}
-function dPres(s,M,A){const card=(k,t)=>{const m=M[k],a=A[k],ids=[...new Set([...m,...a].map(x=>x.a.id))],one=ids.map(id=>{const x=m.find(y=>y.a.id===id),z=a.find(y=>y.a.id===id),y=x||z,w=k==='abs'?(y.e.pI?y.e.cg?'congé':'temps partiel':y.e.x[0]?.code||''):k==='aut'?y.e.lieu:'',h=x&&z?'':x?'matin':'après-midi',p=[w,h].filter(Boolean).join(', ');return `<button type="button" class="dn2" data-dag="${esc(id)}" title="Voir l'agenda de ${esc(AG[id].nom)}">${esc(AG[id].nom)}</button>${p?` <small>(${esc(p)})</small>`:''}`});
+function dPres(s,M,A){const card=(k,t)=>{const m=M[k],a=A[k],ids=[...new Set([...m,...a].map(x=>x.a.id))],one=ids.map(id=>{const x=m.find(y=>y.a.id===id),z=a.find(y=>y.a.id===id),y=x||z,w=k==='abs'?(y.e.pI?y.e.cg?'congé':y.e.hp?pIl(y.e).toLowerCase():'temps partiel':y.e.x[0]?.code||''):k==='aut'?y.e.lieu:'',h=x&&z?'':x?'matin':'après-midi',p=[w,h].filter(Boolean).join(', ');return `<button type="button" class="dn2" data-dag="${esc(id)}" title="Voir l'agenda de ${esc(AG[id].nom)}">${esc(AG[id].nom)}</button>${p?` <small>(${esc(p)})</small>`:''}`});
     return `<section class="dpc"><header><b>${t}</b><span>Matin <strong>${m.length}</strong> · après-midi <strong>${a.length}</strong></span></header><p>${one.join(', ')||'<span class="muted">Personne</span>'}</p></section>`};
   return `<div class="dpg4">${card('cdm','À la CDM')}${card('tad','En télétravail')}${card('aut','Ailleurs')}${card('abs','Absents')}</div>`}
 function dHalf(s,dj,D){const now=s===TODAY&&((new Date().getHours()<13)===(dj==='M')),C=covCount(s,dj),I=canW&&s>=TODAY;
@@ -704,7 +720,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dag]');if(
 const TV={dj:'',man:0,t:0};
 const tvNow=()=>new Date().getHours()<13?'M':'A';
 function tvDraw(){const el=$('#tv');if(!el||!cfg)return;const day=isWork(TODAY)&&TODAY.startsWith(String(cfg.annee))?TODAY:defDay(),jr=day===TODAY,cur=jr?tvNow():'M';if(TV.man&&Date.now()-TV.man>3e5)TV.man=0;
-  const dj=TV.man?TV.dj:cur,L=agents(),D=dData(day,dj,L),t=new Date(),hm=pad(t.getHours())+':'+pad(t.getMinutes()),pl=x=>x.tad?'en télétravail':x.e.lieu&&x.e.lieu!==x.a.lieu&&x.e.lieu!=='CDM'?x.e.lieu:'à la Cité',h=x=>x.replace(/^0/,'').replace(':','h');
+  const dj=TV.man?TV.dj:cur,L=agents(false,day),D=dData(day,dj,L),t=new Date(),hm=pad(t.getHours())+':'+pad(t.getMinutes()),pl=x=>x.tad?'en télétravail':x.e.lieu&&x.e.lieu!==x.a.lieu&&x.e.lieu!=='CDM'?x.e.lieu:'à la Cité',h=x=>x.replace(/^0/,'').replace(':','h');
   const end=x=>{const T=x.xs.map(z=>hOf(z,dj)).filter(Boolean).map(z=>z[1]).sort();return T.length?'jusqu’à '+h(T[T.length-1]):pl(x)};
   const till=x=>hSort(x.xs,dj).map(({x:z})=>{const q=hOf(z,dj),n=info(z.code)?.lib||z.code;return !q?n:n+' · '+(!jr||hm<q[0]?hTxt(q):hm<q[1]?'jusqu’à '+h(q[1]):'terminé à '+h(q[1]))}).join(' ; ');
   const nil=(t,n)=>`<div class="tvp"><span class="ava">–</span><span><b>${t}</b><small>${n}</small></span></div>`;
@@ -740,9 +756,9 @@ function eqTable(days,ed){const one=days.length===1,S=ui.sel,nx=canW||ed;
   const head=days.map(s=>`<th colspan="2" class="jhd${isWork(s)?'':' off'}${s===TODAY?' td':''}" ${ed&&isWork(s)?`data-pday="${s}" title="Appliquer à toute l'équipe ce jour-là"`:''}>${esc(fmt(s,one?{weekday:'long',day:'numeric',month:'long'}:{weekday:'short',day:'numeric'}))}${FER[s]||opPart(s)?` <small${FER[s]?'':` class="fep" title="${esc(opTit(s))}"`}>${esc(FER[s]||opPart(s,1))}</small>`:''}${rpIco(s)}</th>`).join('');
   const head2=days.map(s=>['M','A'].map(dj=>`<th class="${isWork(s)?'':'off'}" ${ed&&isWork(s)?`data-pcol="${s}|${dj}" title="Appliquer à toute l'équipe ce ${dj==='M'?'matin':'après-midi'}"`:`title="${dj==='M'?'Matin':'Après-midi'}"`}>${dji(dj,13)} ${one?(dj==='M'?'Matin':'Après-midi'):dj==='M'?'M':'AM'}</th>`).join('')).join('');
   const br=ed&&PZ.brush?.t==='code'?PZ.brush.code:'';
-  const rows=shown().map(a=>`<tr><th class="ag${ed?' prow':''}" scope="row" ${ed?`data-prow="${a.id}" title="Appliquer à ${esc(a.nom)} sur toute la période"`:''}><span class="agn">${av(a.id,'s')}${ed?`<span>${esc(a.nom)}</span>`:`<button type="button" class="lnk" data-dag="${esc(a.id)}" title="Voir l'agenda de ${esc(a.nom)}">${esc(a.nom)}</button>`}${cake(a,days)}</span></th>${days.map(s=>['M','A'].map(dj=>{
+  const rows=shown(days[0],days[days.length-1]).map(a=>`<tr><th class="ag${ed?' prow':''}" scope="row" ${ed?`data-prow="${a.id}" title="Appliquer à ${esc(a.nom)} sur toute la période"`:''}><span class="agn">${av(a.id,'s')}${ed?`<span>${esc(a.nom)}</span>`:`<button type="button" class="lnk" data-dag="${esc(a.id)}" title="Voir l'agenda de ${esc(a.nom)}">${esc(a.nom)}</button>`}${cake(a,days)}</span></th>${days.map(s=>['M','A'].map(dj=>{
     if(!isWork(s))return `<td class="${ed?'pc ':''}off"></td>`;const e=eff(a.id,s,dj),sel=!ed&&S&&S.ag===a.id&&S.s===s&&S.dj===dj;
-    return `<td class="${ed?'pc':'cell'}${s===TODAY?' td':''}${sel?' sel':''}${br&&!canDo(a.id,br)?' na':''}" data-ag="${a.id}" data-d="${s}" data-dj="${dj}" ${ed?'':'tabindex="0"'}>${chips(e)}${dsChip(a,s,dj)}</td>`}).join('')).join('')}</tr>`).join('');
+    return `<td class="${ed?'pc':'cell'}${s===TODAY?' td':''}${sel?' sel':''}${br&&!canDo(a.id,br,s)?' na':''}" data-ag="${a.id}" data-d="${s}" data-dj="${dj}" ${ed?'':'tabindex="0"'}>${chips(e)}${dsChip(a,s,dj)}</td>`}).join('')).join('')}</tr>`).join('');
   return `<table class="g eqg${one?' un':''}${ed?' pzg':''}"><thead><tr><th class="ag">Agent</th>${head}</tr><tr><th class="ag"></th>${head2}</tr>${covRow(days)}</thead><tbody>${rows}</tbody></table>`}
 const eqPill=days=>{if(!covKeys().length)return '';const I=covIssues(days),t=I.filter(x=>!x.n).length,j=I.length-t;return `<span class="pill ${t?'ko':j?'mid':'ok'}">${I.length?[t?plur(t,'trou','trous'):'',j?plur(j,'juste','justes'):''].filter(Boolean).join(' · '):'tout est couvert'}</span>`};
 const eqFill=days=>{if(!canW||!covKeys().length)return '';GL.grille=gapSort(covIssues(days));return GL.grille.length?`<button type="button" class="btn sm pri" data-do="gapg">Combler les trous</button>`:''};
@@ -756,7 +772,7 @@ const eqBtn=on=>`<button type="button" class="btn sm" data-eqdet aria-expanded="
 function eqSelH(){let S=ui.sel;if(!S||!AG[S.ag])return `<section class="esl vide"><p class="muted">Touche une case de la grille pour voir le détail : activités, heures, lieu et collègues.</p></section>`;
   const a=AG[S.ag],e=eff(S.ag,S.s,S.dj),L=hSort(e.x,S.dj).map(o=>o.x),ab=e.ab||e.pI,M=ab?[]:agents().filter(o=>o.id!==a.id&&eff(o.id,S.s,S.dj).x.some(x=>L.some(y=>y.code===x.code))),c=CHG.get(S.ag+'|'+S.s+'|'+S.dj);
   return `<section class="esl"><header><small>${esc(capF(fmt(S.s,{weekday:'long',day:'numeric',month:'long'})))} · ${djT(S.dj)}</small><b>${esc(a.nom)}</b><span>${e.cg?'Congé donné par l’opérateur':ab?'Absence':lieuIco(e.lieu)+esc(lieuNom(e.lieu))+(e.lieuV?' (horaire type)':'')}</span></header><div class="esb">
-   ${ab?`<div class="esa" style="${e.pI?pIs(e):bgs(L[0].code)}"><b>${esc(e.pI?pIl(e):L[0].code)}</b>${e.pI?`<small>${e.cg?esc(e.cg):'horaire type'}</small>`:L[0].info?`<small>${esc(L[0].info)}</small>`:''}</div>`:L.length?L.map(x=>{const i=info(x.code),t=hOf(x,S.dj);return `<div class="esa" style="${bgs(x.code)}"><small>${esc(x.code)}</small><b>${esc(i?.lib||x.code)}</b><small>${t?esc(hTxt(t)):'sans heure'}${x.info?' · '+esc(x.info):''}</small><button type="button" class="lnk" data-it="code|${esc(x.code)}">${ui.it?.k==='code'&&ui.it.v===x.code?'Tout afficher':'Voir où elle est prévue'}</button></div>`}).join(''):'<p class="muted">Rien d’encodé.</p>'}
+   ${ab?`<div class="esa" style="${e.pI?pIs(e):bgs(L[0].code)}"><b>${esc(e.pI?pIl(e):L[0].code)}</b>${e.pI?`<small>${e.cg?esc(e.cg):e.hp?esc(hpT(a,e.hp)):'horaire type'}</small>`:L[0].info?`<small>${esc(L[0].info)}</small>`:''}</div>`:L.length?L.map(x=>{const i=info(x.code),t=hOf(x,S.dj);return `<div class="esa" style="${bgs(x.code)}"><small>${esc(x.code)}</small><b>${esc(i?.lib||x.code)}</b><small>${t?esc(hTxt(t)):'sans heure'}${x.info?' · '+esc(x.info):''}</small><button type="button" class="lnk" data-it="code|${esc(x.code)}">${ui.it?.k==='code'&&ui.it.v===x.code?'Tout afficher':'Voir où elle est prévue'}</button></div>`}).join(''):'<p class="muted">Rien d’encodé.</p>'}
    ${(d=>d?`<p class="esm"><small>Dispense de service</small>${esc(capF(dsT(d)))}</p>`:'')(dsAg(a,S.s,S.dj))}
    ${M.length?`<p class="esm"><small>Avec</small>${esc(etL(M.map(o=>o.nom)))}</p>`:''}
    ${c?`<p class="eslc"><i class="chgdot"></i>Modifié par ${esc(whoName(c.email))} · avant : ${esc(cellTxt(c.o)||'vide')}</p>`:''}
@@ -779,7 +795,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#pubDlg [data-pubq]')
 /* ---------- agenda de l'équipe (semaine / mois) ---------- */
 ui.eq='w';
 const eqNote=()=>{const m=halfH('M'),a=halfH('A');return `<p class="eqn">Une heure sous une activité : elle sort de la demi-journée normale (${hTxt(m)} et ${hTxt(a)}).${ui.eq==='m'?' Barre de couleur au-dessus d’une case : lieu inhabituel. Touche une date pour ouvrir sa semaine.':''}</p>`};
-V.equipe=()=>{const days=eqDays(),ids=shown().map(a=>a.id);
+V.equipe=()=>{const days=eqDays(),ids=shown(days[0],days[days.length-1]).map(a=>a.id);
   if(narrow()){const h=ui.eq==='w'?V.semaine():V.mois(),lg=legend();return `${eqBar(days)}${h.replace(lg,'')}<details class="sda eqld"><summary>${svg('<path d="M9 6l6 6-6 6"/>',14)}<b>Résumé et légende</b></summary>${agSummary(ids,days)}${lg}</details>`}
   if(ui.sel&&!days.includes(ui.sel.s))ui.sel=null;
   if(!ui.sel){const m=myAgent();if(m&&days.includes(TODAY)&&isWork(TODAY)&&ids.includes(m.id))ui.sel={ag:m.id,s:TODAY,dj:new Date().getHours()<13?'M':'A'}}
@@ -806,7 +822,7 @@ function agSummary(ids,days,side){
   if(!canA){const mi=myAgent()?.id;if(!(ids.length===1&&ids[0]===mi)&&ids.length<agents().length)return ''}
   const fam={},lieux={};let ab=0,ina=0,cong=0,tot=0;
   for(const id of ids)for(const s of days){if(!isWork(s))continue;for(const dj of ['M','A']){const e=eff(id,s,dj);
-    if(e.cg)continue;if(e.pI||(e.x[0]&&isInact(e.x[0].code))){ina+=.5;continue}
+    if(e.cg||e.hp)continue;if(e.pI||(e.x[0]&&isInact(e.x[0].code))){ina+=.5;continue}
     if(e.x[0]&&e.ab){ab+=.5;if(e.x[0].code==='Congé')cong+=.5;continue}
     if(e.lieu&&e.lieu!==e.a.lieu)lieux[e.lieu]=(lieux[e.lieu]||0)+.5;
     for(const x of e.x){const f=info(x.code)?.fam||'Autres';fam[f]=(fam[f]||0)+1;tot++}}}
@@ -834,6 +850,7 @@ function agHalf(id,s,dj){
   const inf=x=>x.filter(z=>z.info).map(z=>esc(z.info)).join(' · ');let h;
   if(e.x[0]&&e.ab)h=B('Absence',bgs(e.x[0].code),esc(e.x[0].code),inf(e.x));
   else if(e.cg)h=B(FL_C,pIs(e),esc(e.cg)+', donné par l’opérateur','');
+  else if(e.hp)h=B(HPL[e.hp],pIs(e),esc(hpT(e.a,e.hp)),'');
   else if(e.pI)h=B('Horaire type',bgs(INACT()),esc(INACT()),'temps partiel');
   else h=grpX(e.x).map(g=>{const L=e.x.filter(x=>x.code===g.code),t=[...new Set(L.map(x=>hOf({...x,dj})).filter(Boolean).map(hCourt))].join(' et ');
     return B(`<span>${esc(g.code)}${g.n>1?' ×'+g.n:''}</span>${t?`<span>${t}</span>`:''}`,bgs(g.code),esc(info(g.code)?.lib||g.code),inf(L))}).join('')||'<p class="muted agn">Rien d’encodé</p>';
@@ -968,12 +985,12 @@ document.addEventListener('click',e=>{const a=e.target.closest?.('[data-favgo]')
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details.pgd')&&!norm(PZ.q||'').trim()){PZ.open=PZ.open||{};PZ.open[d.dataset.pgk]=d.open}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pgall]');if(!b)return;const o=b.dataset.pgall==='1';PZ.open=PZ.open||{};document.querySelectorAll('details.pgd').forEach(d=>{d.open=o;PZ.open[d.dataset.pgk]=o})});
 function pzGrid(){
-  const days=pzDays(),ags=shown();if(PZ.scope!=='m')return eqTable(days,true);
+  const days=pzDays(),ags=shown(days[0],days[days.length-1]);if(PZ.scope!=='m')return eqTable(days,true);
   const head=days.map(s=>`<th colspan="2" class="pdh${isWork(s)?'':' off'}" ${isWork(s)?`data-pday="${s}" title="Appliquer à toute l'équipe ce jour-là"`:''}>${esc(fmt(s,PZ.scope==='m'?{weekday:'short',day:'numeric'}:{weekday:'long',day:'numeric',month:'short'}))}${FER[s]||opPart(s)?' · '+esc(FER[s]||opPart(s,1)):''}</th>`).join('');
   const head2=days.map(s=>['M','A'].map(dj=>`<th class="pdh2${isWork(s)?'':' off'}" ${isWork(s)?`data-pcol="${s}|${dj}" title="Appliquer à toute l'équipe ce ${dj==='M'?'matin':'après-midi'}"`:''}>${dji(dj,13)} ${PZ.scope==='m'?'':dj==='M'?'Matin':'Ap.-midi'}</th>`).join('')).join('');
   const rows=ags.map(a=>`<tr><th class="ag prow" data-prow="${a.id}" title="Appliquer à ${esc(a.nom)} sur toute la période">${esc(a.nom)}</th>${days.map(s=>['M','A'].map(dj=>{
     if(!isWork(s))return '<td class="pc off"></td>';
-    const e=eff(a.id,s,dj);return `<td class="pc${PZ.brush?.t==='code'&&!canDo(a.id,PZ.brush.code)?' na':''}" data-ag="${a.id}" data-d="${s}" data-dj="${dj}">${grpX(e.x).map(g=>chipG(g)).join('')}${e.pI?pIc(e):''}${!e.ab&&e.lieu&&e.lieu!==a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`:''}${dsChip(a,s,dj)}</td>`}).join('')).join('')}</tr>`).join('');
+    const e=eff(a.id,s,dj);return `<td class="pc${PZ.brush?.t==='code'&&!canDo(a.id,PZ.brush.code,s)?' na':''}" data-ag="${a.id}" data-d="${s}" data-dj="${dj}">${grpX(e.x).map(g=>chipG(g)).join('')}${e.pI?pIc(e):''}${!e.ab&&e.lieu&&e.lieu!==a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`:''}${dsChip(a,s,dj)}</td>`}).join('')).join('')}</tr>`).join('');
   return `<table class="g pzg ${PZ.scope}"><thead><tr><th class="ag">Agent</th>${head}</tr><tr><th class="ag"></th>${head2}</tr></thead><tbody>${rows}</tbody></table>`;
 }
 function pzTitle(){return PZ.scope==='d'?fmt(ui.day,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):PZ.scope==='w'?`Semaine du ${fmt(ui.week,{day:'numeric',month:'long'})} au ${fmt(addD(ui.week,4),{day:'numeric',month:'long'})}`:`${MOIS[ui.month-1]} ${cfg.annee}`}
@@ -1017,18 +1034,19 @@ function pzNext(c,a,dj){ // nouvelle valeur d'une demi-journée selon le pinceau
 async function pzApply(cells){
   if(!PZ.brush){const c=cells[0];if(cells.length===1&&isWork(c.s)){pzRefresh();return openEd(c.ag,c.s,c.dj)}pzRefresh();pzMsg('Choisis d’abord une activité, un lieu ou la gomme à droite.',true);return}
   if(PZ.busy)return;
-  const groups=new Map(),undo=[],na=new Set(),fe=new Set(),feA=PZ.brush.t!=='erase'&&(cells.length>1||PZ.brush.t==='code'&&!!info(PZ.brush.code)?.abs);let n=0,skip=0;
+  const groups=new Map(),undo=[],na=new Set(),fe=new Set(),ho=new Set(),feA=PZ.brush.t!=='erase'&&(cells.length>1||PZ.brush.t==='code'&&!!info(PZ.brush.code)?.abs);let n=0,skip=0;
   for(const {ag,s,dj} of cells){
     if(!isWork(s)||!AG[ag])continue;
+    if(PZ.brush.t!=='erase'&&hpAg(AG[ag],s)){ho.add(AG[ag].nom);continue}
     if(feA&&cgAg(AG[ag],s,dj)){fe.add(AG[ag].nom);continue}
-    if(PZ.brush.t==='code'&&!canDo(ag,PZ.brush.code)){na.add(AG[ag].nom);continue}
+    if(PZ.brush.t==='code'&&!canDo(ag,PZ.brush.code,s)){na.add(AG[ag].nom);continue}
     const c=getCell(ag,s,dj),nc=pzNext(c,AG[ag],dj);if(nc===undefined){skip++;continue}
     const ym=s.slice(0,7),id=docId(ag,ym),k=s.slice(8)+dj;
     if(!groups.has(id))groups.set(id,{ag,ym,p:{}});
     groups.get(id).p[k]=nc;undo.push({ag,ym,k,prev:c?{l:c.l||'',a:c.a||[],x:c.x?1:0}:null});n++;
   }
-  const naT=na.size?` ${PZ.brush.code} n'est pas attribué à : ${[...na].join(', ')}.`:'',feT=fe.size?` Congé donné par l’opérateur, rien d’encodé pour : ${[...fe].join(', ')}.`:'';
-  if(!n){pzMsg(na.size?'Rien d\'encodé.'+naT+feT:fe.size?feT.trim()+(info(PZ.brush.code)?.abs?' Une absence n’est pas nécessaire à ce moment-là.':' Si la personne travaille quand même, touche une seule case à la fois.'):skip?'Rien à changer : ces cases sont pleines (4 activités au maximum).':'Aucune demi-journée ouvrée sélectionnée.',!!na.size);return}
+  const naT=na.size?` ${PZ.brush.code} n'est pas attribué à : ${[...na].join(', ')}.`:'',feT=`${fe.size?` Congé donné par l’opérateur, rien d’encodé pour : ${[...fe].join(', ')}.`:''}${ho.size?` Pas dans l’équipe à cette date : ${[...ho].join(', ')}.`:''}`;
+  if(!n){pzMsg(na.size?'Rien d\'encodé.'+naT+feT:fe.size?feT.trim()+(info(PZ.brush.code)?.abs?' Une absence n’est pas nécessaire à ce moment-là.':' Si la personne travaille quand même, touche une seule case à la fois.'):ho.size?feT.trim()+' Les dates se règlent dans Paramètres, fiche de l’agent.':skip?'Rien à changer : ces cases sont pleines (4 activités au maximum).':'Aucune demi-journée ouvrée sélectionnée.',!!na.size);return}
   PZ.busy=true;pzMsg(`Enregistrement de ${n} demi-journée(s)…`);
   try{for(const g of groups.values())await saveCells(g.ag,g.ym,g.p);
     PZ.undo.push(undo);if(PZ.undo.length>30)PZ.undo.shift();$('#pzUndo').disabled=false;
@@ -1469,7 +1487,7 @@ function remHalves(){const L=[];if(!REM.d1||!REM.d2)return L;
     if(s===REM.d1&&REM.m1==='A'&&dj==='M')continue;if(s===REM.d2&&REM.m2==='M'&&dj==='A')continue;if(REM.ag&&eff(REM.ag,s,dj).cg)continue;L.push({s,dj})}}return L}
 let HAB=null;function habit(code,ag){if(!HAB){HAB={};for(const e of ENT){if(e.abs)continue;(HAB[e.code]=HAB[e.code]||{})[e.ag]=(HAB[e.code][e.ag]||0)+1}}return HAB[code]?.[ag]||0}
 function remCands(s,dj,code,load,cnt={}){const L=[];
-  for(const a of agents()){if(a.id===REM.ag||!canDo(a.id,code))continue;const e=eff(a.id,s,dj);if(e.ab||e.pI)continue;
+  for(const a of agents()){if(a.id===REM.ag||!canDo(a.id,code,s))continue;const e=eff(a.id,s,dj);if(e.ab||e.pI)continue;
     const n=load[a.id+s+dj]||0,bo=e.x.length&&e.x.every(x=>isBO(x.code));
     const st=n?'pris':!e.x.length?'libre':bo?'bo':'occ';
     L.push({a,e,st,h:habit(code,a.id),k:cnt[a.id]||0,tadW:!fits(code,e.lieu)})}
@@ -1609,13 +1627,13 @@ function sesCard(b,i){const S=b.suivi||{};const ag=b.code?agents().filter(a=>can
       <div class="plin">Par les mêmes personnes ? ${yn(i,'suivi.same',S.same!==false)}</div></div>`:''))}
    ${Q(7,'Une info à noter ? (facultatif)',`<input class="plinfo" data-plk="info" data-pli="${i}" value="${esc(b.info||'')}" placeholder="Salle, groupe, partenaire…">`)}
   </div>`}
-function plAv(ag,s,dj,code,occ){if(!canDo(ag,code)||occ[ag+'|'+s+'|'+dj])return null;const e=eff(ag,s,dj);if(e.ab||e.pI)return null;if(!fits(code,e.lieu)||offH(code,dj))return null;if(!e.x.length)return 'libre';return e.x.every(x=>isBO(x.code))?'bo':null}
+function plAv(ag,s,dj,code,occ){if(!canDo(ag,code,s)||occ[ag+'|'+s+'|'+dj])return null;const e=eff(ag,s,dj);if(e.ab||e.pI)return null;if(!fits(code,e.lieu)||offH(code,dj))return null;if(!e.x.length)return 'libre';return e.x.every(x=>isBO(x.code))?'bo':null}
 function plTeam(slots,codes,k,occ,load,excl=[]){const L=[];
-  for(const a of agents()){if(excl.includes(a.id)||!codes.every(c=>canDo(a.id,c)))continue;let sc=0,ok=true;
+  for(const a of agents()){if(excl.includes(a.id)||!codes.every(c=>canDo(a.id,c,slots[0]?.s)))continue;let sc=0,ok=true;
     for(const x of slots){const v=plAv(a.id,x.s,x.dj,x.code||codes[0],occ);if(!v){ok=false;break}sc+=v==='libre'?1:.6}
     if(!ok)continue;if(PL.mode==='eq')sc+=-plRatio(a.id,load)*12+Math.random()*.9;else sc+=Math.min(habit(codes[0],a.id),20)/10+(codes[1]?Math.min(habit(codes[1],a.id),20)/20:0)-(load[a.id]||0)*.3;L.push({ag:a.id,sc})}
   L.sort((x,y)=>y.sc-x.sc);return L.length>=k?L.slice(0,k).map(x=>x.ag):null}
-function plTeamAlts(slots,codes,occ,team){return agents().filter(a=>!team.includes(a.id)&&codes.every(c=>canDo(a.id,c))&&slots.every(x=>plAv(a.id,x.s,x.dj,x.code||codes[0],occ))).map(a=>a.id)}
+function plTeamAlts(slots,codes,occ,team){return agents().filter(a=>!team.includes(a.id)&&codes.every(c=>canDo(a.id,c,slots[0]?.s))&&slots.every(x=>plAv(a.id,x.s,x.dj,x.code||codes[0],occ))).map(a=>a.id)}
 function sesPropose(b,occ,load,start){
   const S=b.suivi||{},k=Math.max(1,+b.nbAg||1),n=Math.max(1,+b.nbSe||1),withS=S.on&&S.code;
   const codesT=[b.code,...(withS&&S.same!==false&&b.same?[S.code]:[])];
@@ -1625,7 +1643,7 @@ function sesPropose(b,occ,load,start){
     if(b.consec){for(const dj of djs)for(let i=0;i+n<=days.length;i++){const q=days.slice(i,i+n);if(q.every((x,j)=>!j||nextWork(q[j-1],1)===x))sets.push(q.map(s=>({s,dj})))}
       sets.sort((x,y)=>x[0].s<y[0].s?-1:x[0].s>y[0].s?1:0)}
     else if(b.same){for(const dj of djs){const sl=days.map(s=>({s,dj}));
-        const cand=agents().filter(a=>codesT.every(c=>canDo(a.id,c))).map(a=>({ag:a.id,av:sl.filter(x=>plAv(a.id,x.s,x.dj,b.code,occ))}));
+        const cand=agents().filter(a=>codesT.every(c=>sl.some(x=>canDo(a.id,c,x.s)))).map(a=>({ag:a.id,av:sl.filter(x=>plAv(a.id,x.s,x.dj,b.code,occ))}));
         cand.sort((x,y)=>y.av.length-x.av.length||habit(b.code,y.ag)-habit(b.code,x.ag));
         for(const c0 of cand.slice(0,8)){let team=[c0],inter=c0.av;
           while(team.length<k){let best=null;for(const c of cand){if(team.includes(c))continue;const it=inter.filter(x=>c.av.includes(x));if(!best||it.length>best.it.length)best={c,it}}if(!best||best.it.length<n)break;team.push(best.c);inter=best.it}
@@ -1694,7 +1712,7 @@ function plPropose(){const B=plB().filter(b=>b.type!=='ses'&&b.code&&b.du&&b.au&
       const use={};
       while(miss>0){let best=null;
         for(const sl of slots){const su=use[sl.s+sl.dj]||0;
-          for(const a of agents()){if(!canDo(a.id,b.code))continue;const k=a.id+'|'+sl.s+'|'+sl.dj;if(occ[k])continue;
+          for(const a of agents()){if(!canDo(a.id,b.code,sl.s))continue;const k=a.id+'|'+sl.s+'|'+sl.dj;if(occ[k])continue;
             const e=eff(a.id,sl.s,sl.dj);if(e.ab||e.pI)continue;if(!fits(b.code,e.lieu)||offH(b.code,sl.dj))continue;
             const bo=e.x.length&&e.x.every(x=>isBO(x.code));if(e.x.length&&!bo)continue;if(bo&&covBlock(e,sl.s,sl.dj))continue;
             const h=habit(b.code,a.id),sc=covBonus(b.code,sl.s,sl.dj)+(PL.mode==='eq'?(bo?-.4:0)-plRatio(a.id,load)*12-su*.8+Math.random()*.9:(bo?2:3)+Math.min(h,20)/20-(load[a.id]||0)*.35-su*.8+(sl.dj==='M'?.01:0));
@@ -1705,7 +1723,7 @@ function plPropose(){const B=plB().filter(b=>b.type!=='ses'&&b.code&&b.du&&b.au&
   for(const p of P)p.alts=plAlts(p,occ);
   const SS=[];for(const b of plB()){if(b.type!=='ses'||b.plan||!b.code)continue;const r=sesPropose(b,occ,load,start);SS.push({bid:b.id,code:b.code,on:!r.fail,...r})}
   PL.props={P,S:SS,short,at:new Date(),rf,rt,mode:PL.mode};HAB=null}
-function plAlts(p,occ){const L=[];for(const a of agents()){if(a.id!==p.ag&&(!canDo(a.id,p.code)||occ[a.id+'|'+p.s+'|'+p.dj]))continue;const e=eff(a.id,p.s,p.dj);if(e.ab||e.pI)continue;if(!fits(p.code,e.lieu))continue;const bo=e.x.length&&e.x.every(x=>isBO(x.code));if(e.x.length&&!bo&&a.id!==p.ag)continue;L.push({ag:a.id,st:a.id===p.ag?p.st:bo?'bo':'libre',h:habit(p.code,a.id)})}
+function plAlts(p,occ){const L=[];for(const a of agents()){if(a.id!==p.ag&&(!canDo(a.id,p.code,p.s)||occ[a.id+'|'+p.s+'|'+p.dj]))continue;const e=eff(a.id,p.s,p.dj);if(e.ab||e.pI)continue;if(!fits(p.code,e.lieu))continue;const bo=e.x.length&&e.x.every(x=>isBO(x.code));if(e.x.length&&!bo&&a.id!==p.ag)continue;L.push({ag:a.id,st:a.id===p.ag?p.st:bo?'bo':'libre',h:habit(p.code,a.id)})}
   return L.sort((x,y)=>(x.ag===p.ag?-1:y.ag===p.ag?1:0)||(x.st==='libre'?0:1)-(y.st==='libre'?0:1)||y.h-x.h||AG[x.ag].nom.localeCompare(AG[y.ag].nom,'fr'))}
 function plBalHtml(R){if(!R.rf||!R.rt||!Object.keys(PRE).length)return '';
   const codes=new Set(plB().flatMap(b=>[b.code,b.suivi?.on?b.suivi.code:null]).filter(Boolean));
@@ -1813,7 +1831,7 @@ function cwPlan(){cwInit();
     for(const dj of ['M','A']){
       let c=getCell(ag,sd,dj);const isAb=c&&acts(c)[0]&&info(acts(c)[0].code)?.abs;if(isAb&&!CW.abs)c=null;
       const src=c&&(acts(c).length||c.l)?{l:c.l||'',a:(c.a||[]).filter(x=>x?.[0]),x:c.x?1:0}:null;
-      for(const w of weeks){const td=addD(w,k);if(td.slice(0,4)!==String(cfg.annee))continue;if(!isWork(td)||cgAg(AG[ag],td,dj)){skipF++;continue}
+      for(const w of weeks){const td=addD(w,k);if(td.slice(0,4)!==String(cfg.annee))continue;if(hpAg(AG[ag],td))continue;if(!isWork(td)||cgAg(AG[ag],td,dj)){skipF++;continue}
         const cur=getCell(ag,td,dj),curFull=cur&&(acts(cur).length||cur.l);
         if(CW.mode==='fill'){if(!src||curFull){if(src&&curFull)skipO++;continue}}
         else if(!src&&!curFull)continue;
@@ -1903,7 +1921,8 @@ async function fApply(erase){
   const groups=new Map();let n=0,skip=0;
   const naA=new Set();
   for(const x of targets()){
-    if(!erase&&F.line!=='L'&&!canDo(x.a.id,F.code)){naA.add(x.a.nom);continue}
+    if(!erase&&hpAg(x.a,x.s))continue;
+    if(!erase&&F.line!=='L'&&!canDo(x.a.id,F.code,x.s)){naA.add(x.a.nom);continue}
     const nc=nextCell(getCell(x.a.id,x.s,x.dj),x.a,erase);
     if(nc===undefined){skip++;continue}
     const id=docId(x.a.id,x.s.slice(0,7));
@@ -2210,7 +2229,7 @@ const ACT_INNER=()=>`<div class="actmod"><span class="actml">Modèle</span><sele
 `;
 function agBadges(a){const n=(N=>(draft.codes||[]).filter(x=>x.actif!==false&&N.has(x.code)).length)(actNo(a)),T=(draft.codes||[]).filter(x=>x.actif!==false).length,md=modOf(a);
   const hs=horSum(a);
-  return `${hs!=='Aucun'?`<span class="fa-agb hor" title="Horaire type">${esc(hs)}</span>`:''}<span class="fa-agb" title="Activités attribuées">${md&&md.d===0?esc(md.m.nom):n?`${T-n}/${T} activités`:'Toutes activités'}</span>${!a.email?'<span class="fa-agb warn" title="Pas d\'e-mail de compte">sans compte</span>':''}${empL().length&&a.actif!==false?(x=>x?`<span class="fa-agb" title="Opérateur">${esc(x.nom||'Nouvel opérateur')}</span>`:'<span class="fa-agb warn" title="Choisis son opérateur : ses congés et une partie de ses activités en dépendent">sans opérateur</span>')(empAD(a)):''}`}
+  return `${hs!=='Aucun'?`<span class="fa-agb hor" title="Horaire type">${esc(hs)}</span>`:''}<span class="fa-agb" title="Activités attribuées">${md&&md.d===0?esc(md.m.nom):n?`${T-n}/${T} activités`:'Toutes activités'}</span>${!a.email?'<span class="fa-agb warn" title="Pas d\'e-mail de compte">sans compte</span>':''}${[a.du>yD()+'-01-01'?'dès le '+dCt(a.du):'',a.au?'jusqu’au '+dCt(a.au):''].filter(Boolean).map(z=>`<span class="fa-agb hor" title="Présence dans l’équipe">${esc(z)}</span>`).join('')}${empL().length&&a.actif!==false?(P=>P.some(p=>!p.x)?'<span class="fa-agb warn" title="Choisis son opérateur : ses congés et une partie de ses activités en dépendent">sans opérateur</span>':P.length?`<span class="fa-agb" title="Opérateur">${esc(P.map(p=>p.x.nom||'Nouvel opérateur').join(' → '))}</span>`:'')(empTL(a,yD(),true)):''}`}
 function agList(){const L=(draft.agents||[]).map((a,i)=>({a,i})).filter(({a})=>(ui.agF==='tous'||(ui.agF==='actifs')===(a.actif!==false))&&(!ui.agQ||norm(a.nom+' '+(a.email||'')).includes(norm(ui.agQ))));
   return L.length?L.map(({a,i})=>`<button type="button" class="fa-agi${i===ui.agSel?' on':''}${a.actif===false?' off':''}" data-agsel="${i}"><span class="fa-agav" style="background:${lieuBg(a.lieu)}">${esc((a.nom||'?').slice(0,2).toUpperCase())}</span><span class="fa-agt"><b>${esc(a.nom||'Nouvel agent')}</b><span class="fa-agbs">${agBadges(a)}</span></span></button>`).join(''):'<p class="muted" style="padding:10px">Aucun agent.</p>'}
 function agPanel(){const i=Math.min(ui.agSel,(draft.agents||[]).length-1);ui.agSel=i;const a=draft.agents[i];if(!a)return '<div class="empty">Aucun agent. Clique sur « + Ajouter un agent ».</div>';actI=i;
@@ -2222,8 +2241,8 @@ function agPanel(){const i=Math.min(ui.agSel,(draft.agents||[]).length-1);ui.agS
    <label class="plf"><span>Nom complet (affiché sur son compte)</span><input data-t="agents" data-i="${i}" data-k="nc" value="${esc(a.nc||'')}" placeholder="ex. Nadina D'Arcangelo" maxlength="60" ${dis}></label>
    <label class="plf"><span>E-mail du compte (relie l'agent à son compte)</span><input type="email" data-t="agents" data-i="${i}" data-k="email" value="${esc(a.email||'')}" placeholder="prenom.nom@cdmetiers.be" ${dis}></label>
    <div class="plf"><span>Statut</span><label class="fa-sw2"><input type="checkbox" data-agact="${i}" ${a.actif!==false?'checked':''} ${dis}><i></i><b>${a.actif!==false?'Actif':'Inactif'}</b></label></div>
-   ${empL().length?`<label class="plf"><span>Opérateur ${yD()} (congés et une partie des activités)</span><select data-agemp="${i}" ${dis}><option value="">À choisir</option>${empL().filter(x=>!x.an||+x.an===yD()).map(x=>`<option value="${esc(x.id)}" ${x===empAD(a)?'selected':''}>${esc(x.nom||'Nouvel opérateur')}</option>`).join('')}</select>${(L=>L.length?`<small class="muted">${L.join(', ')}</small>`:'')(Object.entries(a.emps||{}).filter(([y,id])=>+y!==yD()&&empM()[id]&&id!==a.emp).map(([y,id])=>`En ${esc(y)} : ${esc(empM()[id].nom)}`))}</label>`:''}
    <div class="plf"><span>Quota de congés (jours)</span><span class="fa-stp"><button type="button" class="btn sm" data-agq="${i}|-1" aria-label="Moins" ${dis}>−</button><input type="number" data-t="agents" data-i="${i}" data-k="quota" value="${a.quota??''}" ${dis}><button type="button" class="btn sm" data-agq="${i}|1" aria-label="Plus" ${dis}>+</button></span></div></div></div>
+  <div class="fa-agcard" id="agPar"><h5>${svg('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 15h8M13 12l3 3-3 3"/>',16)} ${empL().length?'Arrivée, départ et opérateur':'Arrivée et départ'}${canA?`<button type="button" class="btn sm" data-par="${i}" style="margin-left:auto">Modifier</button>`:''}</h5><div class="parr">${empL().length?parTxt(a):parPres(a)}${dansEq(a,yD()+'-01-01',yD()+'-12-31')&&(a.du>yD()+'-01-01'||a.au&&a.au<yD()+'-12-31')?`<p class="muted">Présence incomplète en ${yD()} : vérifie son quota de congés.</p>`:''}</div></div>
   <div class="fa-agcard"><h5><span aria-hidden="true">${svg(IC.cake,16)}</span> Anniversaire <small class="muted">jour et mois seulement</small></h5>
    <div class="fa-bd"><label class="plf"><span>Jour</span><select data-agbd="${i}|d" ${dis}><option value="">—</option>${Array.from({length:31},(_,k)=>`<option ${a.anniv&&+a.anniv.slice(3)===k+1?'selected':''}>${k+1}</option>`).join('')}</select></label>
    <label class="plf"><span>Mois</span><select data-agbd="${i}|m" ${dis}><option value="">—</option>${MOIS.map((m,k)=>`<option value="${k+1}" ${a.anniv&&+a.anniv.slice(0,2)===k+1?'selected':''}>${m}</option>`).join('')}</select></label>
@@ -2249,7 +2268,6 @@ document.addEventListener('click',e=>{if(route!=='parametres')return;const t=e.t
   if(t.closest('#agAdd')){const row=TB.agents.add();const m=(draft.modeles||[]).find(x=>x.def);if(m){const ok=new Set(m.ok);row.no=(draft.codes||[]).map(c=>c.code).filter(c=>!ok.has(c))}draft.agents.push(row);ui.agSel=draft.agents.length-1;ui.agF='tous';body();setTimeout(()=>document.querySelector(`[data-i="${ui.agSel}"][data-k="nom"]`)?.focus(),50);return}});
 document.addEventListener('change',e=>{const t=e.target;if(route!=='parametres')return;
   if(t.dataset.agact!==undefined){draft.agents[+t.dataset.agact].actif=t.checked;agRepaint();emRepaint();return}
-  if(t.dataset.agemp!==undefined){const a=draft.agents[+t.dataset.agemp],x=empM()[t.value];if(a.emps){delete a.emps[yD()];if(!Object.keys(a.emps).length)delete a.emps}if(x)empMet(a,x);else delete a.emp;agRepaint();emRepaint();return}
   if(t.dataset.rre){setTimeout(body,0);return}
   if(t.dataset.rmd){const i=+t.dataset.rmd.split('|')[0],r=draft.rappels[i],d=document.querySelector(`[data-rmd="${i}|d"]`).value,m=document.querySelector(`[data-rmd="${i}|m"]`).value;
     if(d&&m){const max=[31,29,31,30,31,30,31,31,30,31,30,31][m-1];if(+d>max){flash(`${MOIS[m-1]} n'a que ${max} jours.`,true);t.value='';r.md='';return}r.md=pad(m)+'-'+pad(d)}else r.md='';pDirtySoon();return}
@@ -2388,11 +2406,36 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cvadd],[da
   pDirtySoon();body()});
 /* ---------- opérateurs : une fiche chacun (collègues, congés, activités) ; données décrites près de empIn et cgAg ---------- */
 const empL=()=>draft?.employeurs||[],empM=()=>Object.fromEntries(empL().map(x=>[x.id,x])),yD=()=>+draft.annee;
-const empAD=(a,y)=>empIn(empM(),a,y||yD());
-const empAg=x=>(draft.agents||[]).filter(a=>x.an?a.emps?.[x.an]===x.id:a.emp===x.id&&a.actif!==false);
-const empSans=()=>(draft.agents||[]).filter(a=>a.actif!==false&&!empAD(a));
-const empMet=(a,x)=>{if(x.an)a.emps={...(a.emps||{}),[x.an]:x.id};else a.emp=x.id};
-function empOte(a,x,tout){if(a.emp===x.id&&(!x.an||tout))delete a.emp;if(a.emps){for(const y in a.emps)if(a.emps[y]===x.id&&(tout||+y===+x.an))delete a.emps[y];if(!Object.keys(a.emps).length)delete a.emps}}
+/* parcours d'un collègue (brouillon) : arrivée, dernier jour, opérateurs successifs */
+/* un opérateur qui ne vaut qu'une année s'arrête tout seul : pas de ligne « Aucun » au 1er janvier suivant, qui couperait aussi l'opérateur d'après */
+const sgOk=(M,L)=>{L=sgNet(L.map((g,i)=>{const n=+M[g.emp]?.an,f=L[i+1];return n&&(g.du>n+'-12-31'||f&&f.du<=n+'-01-01')?{du:g.du,emp:''}:g}));return sgNet(L.filter((g,i)=>{const n=i&&!g.emp?+M[L[i-1].emp]?.an:0;return !n||g.du!==(n+1)+'-01-01'}))};
+const sgD=a=>{const M=empM();return sgOk(M,empSegs(M,a))},dMin=(a,b)=>a<b?a:b,dMax=(a,b)=>a>b?a:b,FINI='9999-12-31';
+const empAD=(a,y)=>empIn(empM(),a,dMin(dMax(dRef(y||yD()),a?.du||''),a?.au||FINI));
+const dCt=d=>fmt(d,{day:'numeric',month:'short',...(+d.slice(0,4)!==yD()?{year:'numeric'}:{})}).replace(/^1 /,'1er ');
+/* périodes [{x|null,du,au}] à partir du 1er janvier de l'année y ; seul = cette année-là seulement */
+function empTL(a,y,seul){const M=empM(),L=sgD(a),d1=(y||yD())+'-01-01',d2=seul?(y||yD())+'-12-31':FINI,R=[];
+  L.forEach((g,i)=>{let du=dMax(g.du,a.du||''),au=dMin(L[i+1]?addD(L[i+1].du,-1):FINI,a.au||FINI);const x=M[g.emp];if(du>au||au<d1||du>d2)return;
+    if(!x?.an)return R.push({x:x||null,du,au});const p=x.an+'-01-01',q=x.an+'-12-31',a1=dMax(du,p),b1=dMin(au,q);if(a1>b1)return R.push({x:null,du,au});
+    if(du<p&&addD(p,-1)>=d1)R.push({x:null,du,au:addD(p,-1)});if(b1>=d1)R.push({x,du:a1,au:b1});if(au>q&&addD(q,1)<=d2)R.push({x:null,du:dMax(du,addD(q,1)),au})});return R}
+const perT=(p,d1,d2)=>[p.du>d1?'dès le '+dCt(p.du):'',p.au<(d2||FINI)?'jusqu’au '+dCt(p.au):''].filter(Boolean).join(', ');
+const empPer=(a,x)=>empTL(a,x.an,!!x.an).filter(p=>p.x===x),empT=(a,x)=>empPer(a,x).map(p=>perT(p,(x.an||yD())+'-01-01',x.an?x.an+'-12-31':'')).filter(Boolean).join(' ; ');
+const empAg=x=>(draft.agents||[]).filter(a=>(x.an||a.actif!==false)&&empPer(a,x).length);
+/* là toute l'année avec cet opérateur : son solde par an s'applique tel quel */
+const empPlein=(a,x)=>{const y=x.an||yD(),P=empTL(a,y,true);return P.length===1&&P[0].x===x&&P[0].du<=y+'-01-01'&&P[0].au>=y+'-12-31'};
+const empTrou=a=>empTL(a,yD(),true).filter(p=>!p.x),empSans=()=>(draft.agents||[]).filter(a=>a.actif!==false&&empTrou(a).length);
+function empSet(a,L){L=sgOk(empM(),sgNet(L));if(L[0].emp)a.emp=L[0].emp;else delete a.emp;if(L.length>1)a.empd=L.slice(1);else delete a.empd;delete a.emps}
+/* rejoint cet opérateur à partir de du, jusqu'au prochain changement déjà noté ; sans date : comble l'année sans opérateur, sinon depuis toujours */
+function empMet(a,x,du){const L=sgD(a);if(x.an)return empSet(a,sgPut(L,x.id,dMax(du||'',x.an+'-01-01'),x.an+'-12-31'));
+  if(!du){const p=empTrou(a)[0];if(!p)return empSet(a,[{du:'',emp:x.id}]);const g=sgAt(L,dMax(p.du,yD()+'-01-01'));du=g.emp?yD()+'-01-01':g.du}
+  const n=L.find(g=>g.du>du);empSet(a,sgPut(L,x.id,du,n?addD(n.du,-1):''))}
+const sgSans=(L,id)=>{let p='';return sgNet(L.map(g=>({du:g.du,emp:p=g.emp===id?p:g.emp})))};
+/* n'est plus chez cet opérateur ; s'il y était déjà une année passée, cette année-là ne change pas */
+function empOte(a,x){const L=sgD(a),d1=(x.an||yD())+'-01-01',S=AG[a.id]?empSegs(EMP,AG[a.id]):[],vieux=!x.an&&(cfg.anneesData||[]).length&&S.some(g=>g.emp===x.id&&g.du<d1);
+  empSet(a,vieux?sgNet(L.flatMap((g,i)=>g.emp!==x.id?[g]:g.du>=d1?[{du:g.du,emp:''}]:L[i+1]&&L[i+1].du<=d1?[g]:[g,{du:d1,emp:''}])):sgSans(L,x.id))}
+/* l'opérateur ne vaut plus que pour une année, ou de nouveau pour toutes */
+function empAn(x,y){const v=x.an,P=(draft.agents||[]).map(a=>({a,L:sgD(a),T:empPer(a,x)})).filter(o=>o.L.some(g=>g.emp===x.id));if(y)x.an=+y;else delete x.an;
+  for(const {a,L,T} of P){if(y){let R=sgSans(L,x.id);const p=y+'-01-01',q=y+'-12-31',Z=T.filter(z=>z.du<=q&&z.au>=p);for(const z of Z.length?Z:v&&T.length?[{du:p,au:q}]:[])R=sgPut(R,x.id,dMax(z.du,p),dMin(z.au,q));empSet(a,R)}
+    else{const R=L.filter((g,i)=>!(i&&g.du===(+v+1)+'-01-01'&&L[i-1].emp===x.id)),i=R.findIndex(g=>g.emp===x.id);if(i===1&&!R[0].emp&&R[1].du===v+'-01-01'){R.shift();R[0]={...R[0],du:''}}empSet(a,R)}}}
 const emCg=(x,k)=>(draft[k||'conges']||[]).map((r,i)=>({r,i})).filter(({r})=>r.emp?.includes(x.id)),emDs=x=>emCg(x,'dispenses');
 const emNew=(nom,an)=>{let id;do id='e'+Math.random().toString(36).slice(2,9);while(empL().some(x=>x.id===id));const x={id,nom:nom||'',...(an?{an:+an}:{})};(draft.employeurs=draft.employeurs||[]).push(x);return x};
 const emIni=n=>{const w=String(n||'?').trim().split(/\s+/);return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase()};
@@ -2401,18 +2444,18 @@ function emList(){const C=emCur();return empL().map(x=>{const n=empAg(x).length,
 /* une date sans effet se voit tout de suite */
 const cgHint=r=>{const x=empM()[r.emp?.[0]];return !r.date?'':r.au&&r.au<r.date?'La fin est avant le début':x?.an&&r.date.slice(0,4)!==String(x.an)?`Opérateur valable en ${x.an} seulement`:r.au&&r.au>r.date?'':[0,6].includes(pd(r.date).getDay())?'Tombe un week-end':(draft.feries||[]).some(f=>f.date===r.date)?'Déjà un jour férié':''};
 const quotaD=(a,x)=>+((x.an&&x.an!==yD()?a.quotas?.[x.an]:null)??a.quota)||0;
-function emPanel(){const x=emCur();if(!x)return '';const i=empL().indexOf(x),dis=canA?'':'disabled',A=empAg(x),CG=emCg(x),DS=emDs(x),b=+yrBase(),Y=[...new Set([b-1,b,b+1,...(x.an?[+x.an]:[])])].sort();
-  const Q=[...new Set(A.map(a=>quotaD(a,x)))],C=(draft.codes||[]).filter(c=>c.actif!==false),oui=C.filter(c=>empRule(x,c.code)==='oui'),non=C.filter(c=>empRule(x,c.code)==='non'),pq=L=>L.map(c=>`<span class="chip" style="background:${GRP[(draft.familles||[]).find(z=>z.nom===c.fam)?.grp]?.[0]||'#eee'}" title="${esc(c.lib||'')}">${esc(c.code)}</span>`).join('');
+function emPanel(){const x=emCur();if(!x)return '';const i=empL().indexOf(x),dis=canA?'':'disabled',A=empAg(x),QA=A.filter(a=>empPlein(a,x)),QN=A.filter(a=>!empPlein(a,x)),CG=emCg(x),DS=emDs(x),b=+yrBase(),Y=[...new Set([b-1,b,b+1,...(x.an?[+x.an]:[])])].sort();
+  const Q=[...new Set(QA.map(a=>quotaD(a,x)))],C=(draft.codes||[]).filter(c=>c.actif!==false),oui=C.filter(c=>empRule(x,c.code)==='oui'),non=C.filter(c=>empRule(x,c.code)==='non'),pq=L=>L.map(c=>`<span class="chip" style="background:${GRP[(draft.familles||[]).find(z=>z.nom===c.fam)?.grp]?.[0]||'#eee'}" title="${esc(c.lib||'')}">${esc(c.code)}</span>`).join('');
   return `<div class="fa-agph"><span class="fa-agav big emav">${esc(emIni(x.nom))}</span><div><h4>${esc(x.nom||'Nouvel opérateur')}</h4><span class="muted">${x.an?`En ${x.an} seulement`:'Chaque année'}</span></div>${canA?`<button type="button" class="btn sm" data-emdel style="margin-left:auto">Supprimer</button>`:''}</div>
   <div class="fa-agcard"><div class="fa-agg"><label class="plf"><span>Nom de l’opérateur</span><input data-t="employeurs" data-i="${i}" data-k="nom" value="${esc(x.nom||'')}" maxlength="60" ${dis}></label>
-   <label class="plf"><span>Valable</span><select data-eman ${dis}><option value="">Chaque année</option>${Y.map(y=>`<option value="${y}" ${+x.an===y?'selected':''}>En ${y} seulement</option>`).join('')}</select></label></div></div>
+   <label class="plf"><span>Années où cet opérateur existe</span><select data-eman ${dis}><option value="">Chaque année</option>${Y.map(y=>`<option value="${y}" ${+x.an===y?'selected':''}>En ${y} seulement</option>`).join('')}</select></label></div>${x.an?`<p class="muted emh" style="margin-top:8px">Il ne compte qu’en ${x.an}. Pour un collègue qui arrive, part ou change d’opérateur en cours d’année, laisse « Chaque année » et note les dates en cliquant sur son prénom, ci-dessous.</p>`:''}</div>
   <div class="fa-agcard"><h5>${svg('<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c3 0 5 2 5 5"/>',16)} Collègues <small class="muted">${A.length||''}</small>${canA?'<button type="button" class="btn sm" data-empc style="margin-left:auto">Choisir les collègues</button>':''}</h5>
-   ${A.length?`<p class="emn">${A.map(a=>`<span>${esc(a.nom)}${a.actif===false?' <small>(inactif)</small>':''}</span>`).join('')}</p>`:'<p class="muted" style="margin:0">Aucun collègue pour l’instant.</p>'}</div>
+   ${A.length?`<p class="emn">${A.map(a=>{const T=empT(a,x),h=`${esc(a.nom)}${a.actif===false?' <small>(inactif)</small>':''}${T?` <small>${esc(T)}</small>`:''}`;return canA?`<button type="button" data-par="${draft.agents.indexOf(a)}" title="Arrivée, départ, changement d’opérateur">${h}</button>`:`<span>${h}</span>`}).join('')}</p>${canA?'<p class="muted emh" style="margin:10px 0 0">Quelqu’un arrive, part ou change d’opérateur en cours d’année ? Clique sur son prénom.</p>':''}`:'<p class="muted" style="margin:0">Aucun collègue pour l’instant.</p>'}</div>
   <div class="fa-agcard"><h5>${svg('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',16)} Congés donnés par cet opérateur</h5>
    <p class="muted emh">En plus des jours fériés, qui sont les mêmes pour toute l’équipe. Ces congés s’affichent chez ses collègues et <b>ne sont pas pris sur leur solde</b>.</p>
    ${CG.length?`<ul class="cgl">${CG.map(({r,i})=>`<li><label class="plf"><span>Date</span><input type="date" data-t="conges" data-i="${i}" data-k="date" value="${esc(r.date||'')}" ${dis}><small class="cgh" data-cgh="${i}">${cgHint(r)}</small></label><label class="plf"><span>Jusqu’au (facultatif)</span><input type="date" data-t="conges" data-i="${i}" data-k="au" value="${esc(r.au||'')}" ${dis}></label><label class="plf"><span>Moment</span><select data-t="conges" data-i="${i}" data-k="dj" ${dis}>${[['J','Journée'],['M','Matin'],['A','Après-midi']].map(([k,l])=>`<option value="${k}" ${(r.dj||'J')===k?'selected':''}>${l}</option>`).join('')}</select></label><label class="plf cgll"><span>Libellé</span><input data-t="conges" data-i="${i}" data-k="lib" value="${esc(r.lib||'')}" placeholder="ex. Pont de l’Ascension" maxlength="60" ${dis}></label>${canA?`<button type="button" class="btn" data-del="conges:${i}" aria-label="Supprimer ce congé">✕</button>`:''}</li>`).join('')}</ul>`:''}
    ${canA?`<p class="emb"><button type="button" class="btn sm" data-cgadd>+ Ajouter un congé</button>${CG.length&&empL().length>1?'<button type="button" class="btn sm" data-cgcp>Copier vers d’autres opérateurs…</button>':''}</p>`:''}
-   ${A.length?`<div class="emq"><span>Solde de congés par an : ${Q.length===1?`<b>${nf(Q[0])} jours</b> pour ${A.length>1?'tous':'cette personne'}`:esc(A.map(a=>a.nom+' '+nf(quotaD(a,x))).join(', '))}</span>${canA?`<span class="emqa"><input type="number" id="emQ" min="0" max="99" step="0.5" value="${Q.length===1?Q[0]:''}" placeholder="jours" aria-label="Jours de congé par an"><button type="button" class="btn sm" data-emq>Appliquer à ${A.length>1?`ses ${A.length} collègues`:'son collègue'}</button></span>`:''}</div>`:''}</div>
+   ${QA.length?`<div class="emq"><span>Solde de congés par an : ${Q.length===1?`<b>${nf(Q[0])} jours</b> pour ${QA.length>1?'tous':'cette personne'}`:esc(QA.map(a=>a.nom+' '+nf(quotaD(a,x))).join(', '))}</span>${canA?`<span class="emqa"><input type="number" id="emQ" min="0" max="99" step="0.5" value="${Q.length===1?Q[0]:''}" placeholder="jours" aria-label="Jours de congé par an"><button type="button" class="btn sm" data-emq>Appliquer à ${QA.length>1?`ses ${QA.length} collègues`:'son collègue'}</button></span>`:''}</div>`:''}${QN.length?`<p class="muted emh" style="margin-top:8px">Pas chez cet opérateur toute l’année : ${esc(etL(QN.map(a=>a.nom)))}. Leur solde se règle un par un, dans « Agents ».</p>`:''}</div>
   <div class="fa-agcard" id="emDs"><h5>${svg(IC.clock,16)} Dispenses de service</h5>
    <p class="muted emh">Les jours où ses collègues <b>travaillent, mais peuvent terminer plus tôt</b>. Leurs activités et leur solde de congés ne changent pas.</p>
    ${DS.length?`<ul class="cgl">${DS.map(({r,i})=>`<li><label class="plf"><span>Date</span><input type="date" data-t="dispenses" data-i="${i}" data-k="date" value="${esc(r.date||'')}" ${dis}><small class="cgh" data-dsh="${i}">${cgHint(r)}</small></label><label class="plf"><span>Fin avancée de</span><select data-t="dispenses" data-i="${i}" data-k="h" ${dis}>${[...new Set([.5,1,1.5,2,3,+r.h||1])].sort((p,q)=>p-q).map(h=>`<option value="${h}" ${(+r.h||1)===h?'selected':''}>${dsH(h)}</option>`).join('')}</select></label><label class="plf cgll"><span>Libellé (facultatif)</span><input data-t="dispenses" data-i="${i}" data-k="lib" value="${esc(r.lib||'')}" placeholder="ex. Veille de Noël" maxlength="60" ${dis}></label>${canA?`<button type="button" class="btn" data-del="dispenses:${i}" aria-label="Supprimer cette dispense">✕</button>`:''}</li>`).join('')}</ul>
@@ -2422,20 +2465,42 @@ function emPanel(){const x=emCur();if(!x)return '';const i=empL().indexOf(x),dis
    ${oui.length||non.length?`${oui.length?`<div class="ema"><b>Toujours</b><span>${pq(oui)}</span></div>`:''}${non.length?`<div class="ema"><b>Jamais</b><span>${pq(non)}</span></div>`:''}<p class="muted emh" style="margin-top:8px">Les ${C.length-oui.length-non.length} autres activités se règlent personne par personne, dans « Agents ».</p>`:'<p class="muted emh">Rien n’est réglé ici : tout se choisit personne par personne, dans « Agents ». Indique ici ce que ses collègues font toujours, ou jamais.</p>'}</div>`}
 function empBloc(){const E=empL(),S=E.length?empSans():[],B=canA?`<p class="emb"><button type="button" class="btn sm" data-empadd>+ Ajouter un opérateur</button><button type="button" class="btn sm" data-emliste>Ajouter une liste…</button></p>`:'';
   if(!E.length)return `<p class="muted psh">Tes collègues n’ont pas tous le même opérateur ? Ajoute les opérateurs, puis règle pour chacun ses collègues, ses congés (en plus des jours fériés) et une partie de leurs activités.</p>${B}`;
-  return `${cgBloc()}${S.length?`<p class="emqw"><b>Sans opérateur en ${yD()} :</b> ${esc(S.map(a=>a.nom).join(', '))}.</p>`:''}<div class="fa-age"><aside class="fa-agl"><div class="fa-agls" id="emLs">${emList()}</div>${B}</aside><section class="fa-agp" id="emP">${emPanel()}</section></div>`}
+  return `${cgBloc()}${S.length?`<p class="emqw"><b>Sans opérateur en ${yD()} :</b> ${esc(S.map(a=>{const T=empTrou(a).map(p=>perT(p,yD()+'-01-01',yD()+'-12-31')).filter(Boolean).join(' ; ');return a.nom+(T?' ('+T+')':'')}).join(', '))}.</p>`:''}<div class="fa-age"><aside class="fa-agl"><div class="fa-agls" id="emLs">${emList()}</div>${B}</aside><section class="fa-agp" id="emP">${emPanel()}</section></div>`}
 const empN=()=>empL().length?`${plur(empL().length,'opérateur','opérateurs')} · ${[(draft.conges||[]).length||!(draft.dispenses||[]).length?plur((draft.conges||[]).length,'congé','congés'):'',(draft.dispenses||[]).length?plur(draft.dispenses.length,'dispense','dispenses'):''].filter(Boolean).join(' · ')}`:'à créer';
 function emRepaint(){const b=$('#empB');if(!b)return;const y=$('#emLs')?.scrollTop||0;b.innerHTML=empBloc();if($('#emLs'))$('#emLs').scrollTop=y;document.querySelectorAll('details[data-ps="emp"] .psn,[data-psgo="emp"] small').forEach(x=>x.textContent=empN());pDirtySoon()}
 const emDlg=(id,c)=>{let d=$('#'+id);if(!d){d=document.createElement('dialog');d.id=id;d.className='hrdlg fldlg'+(c?' '+c:'');document.body.append(d)}return d};
-/* qui travaille pour cet opérateur */
-function empOpen(){const x=emCur();if(!x||!canA)return;const d=emDlg('empDlg'),M=empM(),autre=a=>{const z=x.an?null:M[a.emp];return z&&z!==x?z:null};
-  const L=(draft.agents||[]).map((a,j)=>({a,j})).filter(({a})=>x.an||a.actif!==false||a.emp===x.id).sort((p,q)=>String(p.a.nom).localeCompare(q.a.nom,'fr')),ici=a=>x.an?a.emps?.[x.an]===x.id:a.emp===x.id,libre=!x.an&&L.some(({a})=>!M[a.emp]);
-  d.innerHTML=`<h3>${x.nom?'Collègues de l’opérateur « '+esc(x.nom)+' »':'Collègues de cet opérateur'}</h3><p class="muted">${x.an?`Pour ${x.an}, cet opérateur passe devant leur opérateur habituel. Les autres années ne changent pas.`:'Un collègue n’a qu’un seul opérateur : si tu coches quelqu’un d’un autre opérateur, il change d’opérateur.'}</p>
-   <ul class="flj">${L.map(({a,j})=>`<li><label><input type="checkbox" data-empa="${j}" ${ici(a)?'checked':''}><span>${esc(a.nom)}${a.actif===false?' <small>inactif</small>':''}${autre(a)?` <small>${esc(autre(a).nom||'autre opérateur')}</small>`:''}</span></label></li>`).join('')}</ul>
-   <div class="dact"><button type="button" class="btn" id="empNo">Annuler</button>${libre?'<button type="button" class="btn" id="empSans">Cocher ceux sans opérateur</button>':''}<button type="button" class="btn pri" id="empOk">Valider</button></div>`;
+/* qui travaille pour cet opérateur ; quelqu'un qui vient d'un autre opérateur : à partir de quand */
+function empOpen(){const x=emCur();if(!x||!canA)return;const d=emDlg('empDlg'),y=x.an||yD(),ici=a=>empPer(a,x).length>0,autre=a=>[...new Set(empTL(a,y,true).map(p=>p.x).filter(z=>z&&z!==x).map(z=>z.nom||'autre opérateur'))].join(', '),libre=a=>!ici(a)&&!autre(a);
+  const L=(draft.agents||[]).map((a,j)=>({a,j})).filter(({a})=>ici(a)||(x.an||a.actif!==false)&&dansEq(a,y+'-01-01',FINI)).sort((p,q)=>String(p.a.nom).localeCompare(q.a.nom,'fr'));
+  d.innerHTML=`<h3>${x.nom?'Collègues de l’opérateur « '+esc(x.nom)+' »':'Collègues de cet opérateur'}</h3><p class="muted">Un collègue n’a qu’un opérateur à la fois. Si tu coches quelqu’un d’un autre opérateur, indique la date du changement ; sans date, c’est ${x.an?`toute l’année ${x.an}`:'depuis toujours'}.</p>
+   <ul class="flj emps">${L.map(({a,j})=>{const o=autre(a),T=empT(a,x);return `<li><label><input type="checkbox" data-empa="${j}" ${ici(a)?'checked':''}><span>${esc(a.nom)}${a.actif===false?' <small>inactif</small>':''}${T?` <small>${esc(T)}</small>`:o&&!ici(a)?` <small>${esc(o)}</small>`:''}</span></label>${o&&!ici(a)?`<label class="emdt" hidden>à partir du <input type="date" data-empj="${j}" value="${y}-01-01" aria-label="Date du changement pour ${esc(a.nom)}"></label>`:''}</li>`}).join('')}</ul>
+   <div class="dact"><button type="button" class="btn" id="empNo">Annuler</button>${L.some(({a})=>libre(a))?'<button type="button" class="btn" id="empSans">Cocher ceux sans opérateur</button>':''}<button type="button" class="btn pri" id="empOk">Valider</button></div>`;
+  d.onchange=e=>{const k=e.target.dataset.empa;if(k===undefined)return;const z=d.querySelector(`[data-empj="${k}"]`);if(z)z.parentElement.hidden=!e.target.checked};
   d.onclick=e=>{if(e.target.closest('#empNo'))return d.close();
-    if(e.target.closest('#empSans')){L.forEach(({a,j})=>{if(!M[a.emp])d.querySelector(`[data-empa="${j}"]`).checked=true});return}
-    if(!e.target.closest('#empOk'))return;L.forEach(({a,j})=>{if(d.querySelector(`[data-empa="${j}"]`).checked)empMet(a,x);else if(ici(a))empOte(a,x)});d.close();emRepaint();agRepaint()};
+    if(e.target.closest('#empSans')){L.forEach(({a,j})=>{if(libre(a))d.querySelector(`[data-empa="${j}"]`).checked=true});return}
+    if(!e.target.closest('#empOk'))return;L.forEach(({a,j})=>{const on=d.querySelector(`[data-empa="${j}"]`).checked,z=d.querySelector(`[data-empj="${j}"]`);if(on&&!ici(a)){if(z&&!z.value)empSet(a,x.an?sgPut(sgD(a),x.id,x.an+'-01-01',x.an+'-12-31'):[{du:'',emp:x.id}]);else empMet(a,x,z?.value)}else if(!on&&ici(a))empOte(a,x)});d.close();emRepaint();agRepaint()};
   d.showModal()}
+/* arrivée, dernier jour et opérateurs successifs d'un collègue */
+function parOpen(j){const a=draft?.agents?.[j];if(!a||!canA)return;const d=emDlg('parDlg'),E=empL(),S={du:a.du||'',au:a.au||'',L:sgD(a).map(g=>({...g}))};
+  const tri=()=>{const n=S.L.slice(1).filter(g=>g.du).sort((p,q)=>p.du<q.du?-1:1);return [S.L[0],...n]},T=()=>{const z={du:S.du,au:S.au};empSet(z,tri());return z};
+  const err=()=>S.du&&S.au&&S.au<S.du?'Le dernier jour est avant l’arrivée.':S.L.slice(1).some(g=>!g.du)?'Indique la date de chaque changement d’opérateur.':new Set(S.L.map(g=>g.du)).size<S.L.length?'Deux changements ont la même date.':'';
+  const res=()=>{const k=err(),p=$('#parR');p.classList.toggle('err',!!k);p.innerHTML=k?esc(k):E.length?parTxt(T()):parPres(T())};
+  const rows=()=>{$('#parL')&&($('#parL').innerHTML=S.L.map((g,i)=>`<li>${i?`<label class="plf"><span>À partir du</span><input type="date" data-pard="${i}" value="${esc(g.du)}"></label>`:`<span class="par0">Au début</span>`}<label class="plf"><select data-pars="${i}" aria-label="Opérateur ${i?'après ce changement':'au début'}"><option value="">Aucun</option>${E.map(x=>`<option value="${esc(x.id)}" ${x.id===g.emp?'selected':''}>${esc(x.nom||'Nouvel opérateur')}${x.an?` (${x.an} seulement)`:''}</option>`).join('')}</select></label>${i?`<button type="button" class="btn" data-parx="${i}" aria-label="Retirer ce changement">✕</button>`:''}</li>`).join(''))};
+  d.innerHTML=`<h3>${E.length?'Arrivée, départ et opérateur':'Arrivée et départ'} : ${esc(a.nom||'nouvel agent')}</h3><p class="muted">Remplis seulement ce qui change en cours d’année. ${E.length?'Congés, dispenses et activités suivent l’opérateur du jour. ':''}Avant l’arrivée et après le départ, cette personne n’est plus proposée ni comptée.</p>
+   <div class="parg"><label class="plf"><span>Arrivée (vide : déjà là)</span><input type="date" id="parDu" value="${esc(S.du)}"></label><label class="plf"><span>Dernier jour (vide : aucun départ prévu)</span><input type="date" id="parAu" value="${esc(S.au)}"></label></div>
+   ${E.length?`<h4>Opérateur</h4><ul class="parl" id="parL"></ul><p class="emb"><button type="button" class="btn sm" id="parAdd">+ Ajouter un changement d’opérateur</button></p>`:''}
+   <div id="parR" class="parr" role="status"></div><div class="dact"><button type="button" class="btn" id="parNo">Annuler</button><button type="button" class="btn pri" id="parOk">Valider</button></div>`;
+  rows();res();
+  d.oninput=d.onchange=e=>{const z=e.target;if(z.id==='parDu')S.du=z.value;else if(z.id==='parAu')S.au=z.value;else if(z.dataset.pard)S.L[+z.dataset.pard].du=z.value;else if(z.dataset.pars)S.L[+z.dataset.pars].emp=z.value;else return;res()};
+  d.onclick=e=>{const z=e.target.closest('button');if(!z)return;if(z.id==='parNo')return d.close();
+    if(z.id==='parAdd'){S.L.push({du:'',emp:''});rows();res();d.querySelector(`[data-pard="${S.L.length-1}"]`)?.focus();return}
+    if(z.dataset.parx){S.L.splice(+z.dataset.parx,1);rows();res();return}
+    if(z.id!=='parOk'||err())return z.id==='parOk'?res():null;
+    for(const k of ['du','au'])if(S[k])a[k]=S[k];else delete a[k];empSet(a,tri());d.close();emRepaint();agRepaint()};d.showModal()}
+const parPres=a=>{const L=[a.du&&'Arrivée le '+dLg(a.du),a.au&&'Dernier jour le '+dLg(a.au)].filter(Boolean);return `<p>${esc(L.join(' · ')||'Dans l’équipe toute l’année.')}</p>`};
+/* le parcours en clair, à partir de l'année affichée */
+const parTxt=a=>{const P=empTL(a),d1=yD()+'-01-01';return (a.du||a.au?parPres(a):'')+(P.length?`<ul class="parv">${P.map(p=>`<li><b${p.x?'':' class="nyw"'}>${esc(p.x?p.x.nom||'Nouvel opérateur':'Sans opérateur')}</b> <span>${esc(perT(p,d1)||'toute l’année')}</span></li>`).join('')}</ul>`:`<p>${esc(`Pas dans l’équipe en ${yD()}.`)}</p>`)};
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-par]');if(b&&draft)parOpen(+b.dataset.par)});
 /* plusieurs opérateurs d'un coup : un par ligne ou séparés par des virgules, « Nom (2026) » pour une seule année */
 const emParse=v=>{const V=new Set(empL().map(x=>norm(x.nom))),L=[];for(const s of String(v).split(/[\n,;]+/)){const m=s.match(/^(.*?)\s*\((?:en\s+)?(20\d\d)[^)]*\)\s*$/),n=(m?m[1]:s).trim().replace(/\s+/g,' ').slice(0,60);if(!n||V.has(norm(n)))continue;V.add(norm(n));L.push({n,an:m?+m[2]:0})}return L};
 function emListe(){if(!canA)return;const d=emDlg('emlDlg');d.innerHTML=`<h3>Ajouter plusieurs opérateurs</h3><p class="muted">Un par ligne, ou séparés par des virgules. Pour un opérateur qui ne vaut qu’une année, ajoute-la entre parenthèses : « Nom (${+yrBase()-1}) ».</p><textarea id="emlT" rows="8" aria-label="Liste des opérateurs"></textarea><div class="dact"><button type="button" class="btn" id="emlNo">Annuler</button><button type="button" class="btn pri" id="emlOk" disabled>Ajouter</button></div>`;
@@ -2478,11 +2543,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-em
   if(D.dsadd!==undefined){(draft.dispenses=draft.dispenses||[]).push({date:'',h:1,lib:'',emp:[x.id]});emRepaint();document.querySelector(`[data-t="dispenses"][data-i="${draft.dispenses.length-1}"][data-k="date"]`)?.focus();return}
  if(D.emact!==undefined)return emActs();
   if(D.cgadd!==undefined){(draft.conges=draft.conges||[]).push({date:'',dj:'J',lib:'',emp:[x.id]});emRepaint();document.querySelector(`[data-t="conges"][data-i="${draft.conges.length-1}"][data-k="date"]`)?.focus();return}
-  if(D.emq!==undefined){const v=$('#emQ').value,n=+v;if(v===''||!(n>=0))return flash('Indique d’abord le nombre de jours.',true);const A=empAg(x);A.forEach(a=>{if(x.an&&x.an!==yD())a.quotas={...(a.quotas||{}),[x.an]:n};else a.quota=n});emRepaint();agRepaint();flash(`${nf(n)} jours par an pour ${plur(A.length,'collègue','collègues')}. Pense à enregistrer les paramètres.`);return}
+  if(D.emq!==undefined){const v=$('#emQ').value,n=+v;if(v===''||!(n>=0))return flash('Indique d’abord le nombre de jours.',true);const A=empAg(x).filter(a=>empPlein(a,x));A.forEach(a=>{if(x.an&&x.an!==yD())a.quotas={...(a.quotas||{}),[x.an]:n};else a.quota=n});emRepaint();agRepaint();flash(`${nf(n)} jours par an pour ${plur(A.length,'collègue','collègues')}. Pense à enregistrer les paramètres.`);return}
   if(D.emdel!==undefined){const n=empAg(x).length,c=emCg(x).length,ds=emDs(x).length;if((n||c||ds)&&!await askOk(`Supprimer « ${x.nom||'cet opérateur'} » ?`,[n&&`${plur(n,'collègue n’aura','collègues n’auront')} plus d’opérateur`,c&&`${plur(c,'congé sera retiré','congés seront retirés')}${ds?'':' de cette fiche'}`,ds&&`${plur(ds,'dispense sera retirée','dispenses seront retirées')} de cette fiche`].filter(Boolean).join(', ')+'. Le planning déjà encodé ne change pas.','Supprimer',true))return;
-    draft.employeurs=empL().filter(z=>z!==x);(draft.agents||[]).forEach(a=>empOte(a,x,true));for(const k of ['conges','dispenses'])draft[k]=(draft[k]||[]).map(r=>({...r,emp:(r.emp||[]).filter(id=>id!==x.id)})).filter(r=>r.emp.length);ui.emSel=null;return body()}});
+    draft.employeurs=empL().filter(z=>z!==x);(draft.agents||[]).forEach(a=>empSet(a,sgD(a).map(g=>g.emp===x.id?{du:g.du,emp:''}:g)));for(const k of ['conges','dispenses'])draft[k]=(draft[k]||[]).map(r=>({...r,emp:(r.emp||[]).filter(id=>id!==x.id)})).filter(r=>r.emp.length);ui.emSel=null;return body()}});
 document.addEventListener('change',e=>{const d=e.target.dataset;if(!d||!draft)return;
-  if(d.eman!==undefined){const x=emCur(),A=empAg(x);A.forEach(a=>empOte(a,x));if(e.target.value)x.an=+e.target.value;else delete x.an;A.forEach(a=>empMet(a,x));emRepaint();agRepaint();return}
+  if(d.eman!==undefined){empAn(emCur(),e.target.value);emRepaint();agRepaint();return}
   if(d.t==='employeurs')setTimeout(()=>{const l=$('#emLs');if(l)l.innerHTML=emList();const x=emCur(),h=document.querySelector('#emP .fa-agph h4');if(h)h.textContent=x.nom||'Nouvel opérateur';agRepaint()},0);
   if((d.t==='conges'||d.t==='dispenses')&&/^Opérateur « /.test($('#pRes')?.textContent||''))$('#pRes').textContent='';
   if(d.t==='conges'||d.t==='dispenses'||d.t==='feries'&&d.k==='date')setTimeout(()=>document.querySelectorAll('[data-cgh],[data-dsh]').forEach(z=>{const r=z.dataset.dsh?draft?.dispenses?.[+z.dataset.dsh]:draft?.conges?.[+z.dataset.cgh];if(r)z.textContent=cgHint(r)}),0)});
@@ -2548,14 +2613,14 @@ async function nyOpen(){if(!canA)return;const b=+yrBase(),n=b+1,fn=(cfg.feries||
   <li><b>Jours fériés ${n}</b> : ${fn?`${fn} jour(s) déjà enregistré(s).`:'<span class="nyw">aucun pour l\'instant</span> — ajoute-les en un clic dans « Année et jours fériés », bouton « Voir et compléter » (tu peux aussi le faire après).'}</li>
   ${(cfg.employeurs||[]).length?`<li><b>Congés et dispenses donnés par les opérateurs en ${n}</b> : ${(m=>m?`${m} déjà noté(s).`:'<span class="nyw">aucun pour l’instant</span> — à noter dans « Opérateurs ».')([...(cfg.conges||[]),...(cfg.dispenses||[])].filter(f=>String(f.date).startsWith(n)).length)}</li>`:''}
   <li><b>Quotas de congés et objectifs</b> : ceux de ${b} sont <b>mémorisés pour ${b}</b> (les bilans de ${b} ne changeront pas) et <b>repris pour ${n}</b> ; tu pourras les modifier ensuite.</li>
-  <li><b>Horaire type, agents, codes</b> : repris tels quels. Pense à ajouter les nouveaux agents et à retirer ceux qui partent.</li></ol>
+  <li><b>Horaire type, agents, codes</b> : repris tels quels. Une arrivée, un départ ou un changement d’opérateur se note avec sa date, dans la fiche de l’agent.</li></ol>
   <label class="svck"><input type="checkbox" id="nyOk"> J'ai vérifié, je passe à ${n}</label>
   <p id="nyErr" class="err"></p><div class="ft"><button class="btn" value="x">Annuler</button><button type="button" class="btn pri" id="nyGo" disabled>Passer à ${n}</button></div></form>`;
   d.showModal()}
 document.addEventListener('click',async e=>{if(e.target.closest('[data-nya]'))return nyOpen();
   if(e.target.id==='nyBk'){const ok=await backup(),s=document.getElementById('nyBkOk');if(s)s.textContent=ok?'✓ téléchargée':'La sauvegarde a échoué.';return}
   if(e.target.id!=='nyGo')return;const b=+yrBase(),n=b+1,x=cfgW();
-  (x.agents||[]).forEach(a=>{a.quotas={...(a.quotas||{}),[b]:+a.quota||0};if(a.emp&&!a.emps?.[b])a.emps={...(a.emps||{}),[b]:a.emp}});(x.familles||[]).forEach(f=>{if(f.obj!=null)f.objs={...(f.objs||{}),[b]:f.obj}});(x.codes||[]).forEach(c=>{if(c.obj!=null)c.objs={...(c.objs||{}),[b]:c.obj}});
+  (x.agents||[]).forEach(a=>{a.quotas={...(a.quotas||{}),[b]:+a.quota||0}});(x.familles||[]).forEach(f=>{if(f.obj!=null)f.objs={...(f.objs||{}),[b]:f.obj}});(x.codes||[]).forEach(c=>{if(c.obj!=null)c.objs={...(c.objs||{}),[b]:c.obj}});
   x.annee=n;x.nextOpen=false;x.anneesData=[...new Set([...(x.anneesData||[]),b])];
   try{await db.doc('config/main').set(x);try{localStorage.removeItem(YK)}catch{}draft=null;document.getElementById('nyDlg').close();flash(`Bienvenue en ${n} !`);setTimeout(()=>location.reload(),600)}catch(er){document.getElementById('nyErr').textContent='Échec : '+(er?.message||er)}});
 document.addEventListener('change',e=>{if(e.target.id==='nyOk')document.getElementById('nyGo').disabled=!e.target.checked});
@@ -2567,6 +2632,7 @@ async function pSave(){
   {const x=empL().length&&(d.dispenses||[]).find(f=>!f.date);if(x){const z=empM()[x.emp?.[0]];ui.emSel=z?.id;emRepaint();r.textContent=`Opérateur « ${z?.nom||'?'} » : une dispense de service n’a pas de date.`;return}}
   {const x=empL().length&&(d.conges||[]).find(f=>!f.date||f.au&&f.au<f.date);if(x){const z=empM()[x.emp?.[0]];ui.emSel=z?.id;emRepaint();r.textContent=`Opérateur « ${z?.nom||'?'} » : ${x.date?`le congé du ${flDate(x.date)} se termine avant de commencer`:'un congé n’a pas de date'}.`;return}}
   const rb=(d.rappels||[]).find(x=>!String(x.qui||'').trim()||(x.type==='event'?!x.date:!x.md));if(rb){r.textContent=`Rappel${rb.qui?' « '+rb.qui+' »':''} : indique ${!String(rb.qui||'').trim()?'pour qui ou quoi':'la date'}.`;return}
+  {const a=d.agents.find(a=>a.du&&a.au&&a.au<a.du);if(a){r.textContent=`${a.nom} : le dernier jour est avant l’arrivée.`;return}}
   const nd=d.agents.find(a=>(a.hor||[]).some(h=>!h.du));if(nd){r.textContent=`Horaire type de ${nd.nom} : une période n'a pas de date de début.`;return}
   for(const c of d.creneaux||[]){if(!String(c.nom||'').trim()){r.textContent='Heures des activités : un type n’a pas de nom.';return}for(const k of ['M','A']){const [s,f]=c[k]||['',''];if(!s!==!f||s&&s>=f){r.textContent=`Heures des activités, « ${c.nom} » : vérifie l’heure de début et l’heure de fin (${k==='M'?'matin':'après-midi'}).`;return}}}
   {const c=(d.codes||[]).find(x=>{const s=siteOf(x);return !s.cdm&&!s.tad});if(c){r.textContent=`Activité « ${c.code} » : choisis au moins « À la CDM » ou « En TAD ».`;return}}
@@ -2576,7 +2642,7 @@ async function pSave(){
   const out=JSON.parse(JSON.stringify(d));out.codes.forEach(c=>{delete c._new;delete c._sv});out.codes.sort((a,b)=>String(a.code).localeCompare(String(b.code),'fr',{sensitivity:'base'}));if(cfg.besoins)out.besoins=cfg.besoins;out.annee=+out.annee;
   {const E=new Set((out.employeurs||[]).map(x=>x.id)),K=new Set(out.codes.map(c=>c.code));if(!E.size)delete out.employeurs;
     (out.employeurs||[]).forEach(x=>{x.nom=x.nom.trim();for(const k of ['oui','non'])if(x[k]){x[k]=x[k].filter(c=>K.has(c));if(!x[k].length)delete x[k]}});
-    out.agents.forEach(a=>{if(!E.has(a.emp))delete a.emp;if(a.emps){for(const y in a.emps)if(!E.has(a.emps[y]))delete a.emps[y];if(!Object.keys(a.emps).length)delete a.emps}});
+    {const M=Object.fromEntries((out.employeurs||[]).map(x=>[x.id,x]));out.agents.forEach(a=>{empSet(a,empSegs(M,a));for(const k of ['du','au'])if(!a[k])delete a[k]})}
     out.conges=(out.conges||[]).map(f=>({date:f.date,...(f.au&&f.au>f.date?{au:f.au}:{}),dj:f.dj||'J',lib:String(f.lib||'').trim(),emp:(f.emp||[]).filter(id=>E.has(id))})).filter(f=>f.date&&f.emp.length).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.dj>b.dj?-1:1);if(!out.conges.length)delete out.conges;
     out.dispenses=(out.dispenses||[]).map(f=>({date:f.date,h:+f.h||1,lib:String(f.lib||'').trim(),emp:(f.emp||[]).filter(id=>E.has(id))})).filter(f=>f.date&&f.emp.length).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);if(!out.dispenses.length)delete out.dispenses;
     (out.employeurs||[]).forEach(x=>{for(const k of ['dsp','dst']){x[k]=String(x[k]||'').trim();if(!x[k])delete x[k]}})}
@@ -3100,7 +3166,7 @@ const TDL=()=>{const L=[];for(const r of DEM)(r.decision?.todo||[]).forEach((t,i
 function todoPlan(){const pris=new Set(),P=DQ.pick=DQ.pick||{};return TDL().map(o=>{const {t}=o,L=noRepl(t.code)?[]:gapCands(t.s,t.dj,'code:'+t.code,t.code).filter(c=>c.id!==t.ag),z=c=>c.id+t.s+t.dj;
   const rep=o.k in P?P[o.k]:L.find(c=>!pris.has(z(c)))?.id||'';if(rep)pris.add(rep+t.s+t.dj);return {...o,L,rep}})}
 function demTodoHtml(o){const {r,i,t,k,L,rep}=o,ag=AG[t.ag]?.nom||'',T=new Set(L.map(c=>c.id)),X=[];
-  for(const a of agents())if(a.id!==t.ag&&!T.has(a.id)){const v=eff(a.id,t.s,t.dj);if(v.ab||v.pI||v.x.length>=4||v.x.some(x=>x.code===t.code))continue;X.push([a,v.x.length?v.x.map(x=>x.code).join(' + '):'libre',canDo(a.id,t.code)?fits(t.code,v.lieu)?'':v.lieu==='TAD'?'en télétravail':'à la CDM':'activité non attribuée'])}
+  for(const a of agents())if(a.id!==t.ag&&!T.has(a.id)){const v=eff(a.id,t.s,t.dj);if(v.ab||v.pI||v.x.length>=4||v.x.some(x=>x.code===t.code))continue;X.push([a,v.x.length?v.x.map(x=>x.code).join(' + '):'libre',canDo(a.id,t.code,t.s)?fits(t.code,v.lieu)?'':v.lieu==='TAD'?'en télétravail':'à la CDM':'activité non attribuée'])}
   const S=[];for(let s=addD(t.s,1),g=0;s<=cfg.annee+'-12-31'&&S.length<3&&g<40;s=addD(s,1),g++){if(!isWork(s))continue;for(const dj of ['M','A']){const v=eff(t.ag,s,dj);if(!v.ab&&!v.pI&&!v.x.length&&!offH(t.code,dj)&&S.length<3)S.push([s,dj])}}
   const op=DQ.todoOpen===k,opt=(id,n,s)=>`<option value="${esc(id)}" ${rep===id?'selected':''}>${esc(n)} (${esc(s)})</option>`;
   return `<li class="dtodo"><div class="dtt"><span class="chip" style="${bgs(t.code)}">${esc(t.code)}</span><span><b>${esc(capF(fmt(t.s,{weekday:'short',day:'numeric',month:'short'})))} ${djT(t.dj)}</b><small>prévu pour ${esc(ag)}${t.info?' · '+esc(t.info):''}</small></span></div>
@@ -3154,12 +3220,12 @@ function demCard(r){const a=AG[r.agent],T=DT[r.type]||{t:r.type,k:''},C=demConf(
    <div class="dref" hidden><input data-dqmot placeholder="Motif du refus (obligatoire)" maxlength="160"><button class="btn danger" data-dqno="${esc(r.id)}">Confirmer le refus</button></div></article>`}
 function demCal(){const y=cfg.annee,m=DQ.mois||(TODAY.startsWith(String(y))?TODAY.slice(0,7):y+'-01');const N=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),D=[];for(let i=1;i<=N;i++){const s=m+'-'+String(i).padStart(2,'0');if(pd(s).getDay()%6)D.push(s)}
   const P=DEM.filter(r=>r.statut==='attente');const pv=(ag,s,dj)=>P.find(r=>r.agent===ag&&r.d1<=s&&r.d2>=s&&(r.dj==='J'||r.dj===dj));
-  const lt=(a,s,dj)=>{if(!isWork(s))return['fer',''];if(eff(a.id,s,dj).cg)return['ab','E'];const p=pv(a.id,s,dj);if(p)return['pen',DT[p.type]?.l||'?'];const v=eff(a.id,s,dj);if(v.pI||isInact(v.x[0]?.code))return['in','I'];if(v.ab){const n=norm(v.x[0]?.code||'');return['ab',n.startsWith('conge')?'C':n.startsWith('recup')?'R':n.startsWith('dispense')?'D':n.startsWith('maladie')?'M':(v.x[0]?.code||'?')[0]]}
+  const lt=(a,s,dj)=>{if(!isWork(s))return['fer',''];{const z=eff(a.id,s,dj);if(z.hp)return['',''];if(z.cg)return['ab','E']}const p=pv(a.id,s,dj);if(p)return['pen',DT[p.type]?.l||'?'];const v=eff(a.id,s,dj);if(v.pI||isInact(v.x[0]?.code))return['in','I'];if(v.ab){const n=norm(v.x[0]?.code||'');return['ab',n.startsWith('conge')?'C':n.startsWith('recup')?'R':n.startsWith('dispense')?'D':n.startsWith('maladie')?'M':(v.x[0]?.code||'?')[0]]}
     if(v.x.some(x=>x.code==='FORM'))return['fo','F'];if(v.x.some(x=>x.code==='RDV MED'))return['fo','M'];if(v.lieu==='TAD')return['td','T'];return['','']};
   const prv=addD(m+'-01',-1).slice(0,7),nxt=addD(m+'-28',7).slice(0,7);
   return `<div class="sec"><h3>Calendrier des absences · ${esc(fmt(m+'-01',{month:'long',year:'numeric'}))}</h3><span><button class="btn sm" data-dqm="${prv}" aria-label="Mois précédent">‹</button> <button class="btn sm" data-dqm="${nxt}" aria-label="Mois suivant">›</button></span></div>
   <p class="muted dleg"><span class="qc qc-ab">C</span> congé · <span class="qc qc-ab">R</span> récup · <span class="qc qc-ab">D</span> dispense · <span class="qc qc-ab">M</span> maladie / médical · ${(cfg.conges||[]).length?'<span class="qc qc-ab">E</span> congé donné par l’opérateur · ':''}<span class="qc qc-fo">F</span> formation · <span class="qc qc-td">T</span> télétravail · <span class="qc qc-in">I</span> inactivité · <span class="qc qc-pen">C</span> demande en attente · ligne du haut = matin, du bas = après-midi</p>
-  <div class="wrap dcalw"><table class="dcal"><thead><tr><th class="ag">Agent</th>${D.map(s=>`<th class="${isWork(s)?'':'fer'}">${esc(fmt(s,{weekday:'narrow'}))}<br>${+s.slice(8)}</th>`).join('')}</tr></thead><tbody>${agents().map(a=>`<tr><th class="ag">${esc(a.nom)}</th>${D.map(s=>{const [c1,l1]=lt(a,s,'M'),[c2,l2]=lt(a,s,'A');return `<td><span class="qc qc-${c1||'no'}">${l1}</span><span class="qc qc-${c2||'no'}">${l2}</span></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
+  <div class="wrap dcalw"><table class="dcal"><thead><tr><th class="ag">Agent</th>${D.map(s=>`<th class="${isWork(s)?'':'fer'}">${esc(fmt(s,{weekday:'narrow'}))}<br>${+s.slice(8)}</th>`).join('')}</tr></thead><tbody>${agents(false,D[0],D[D.length-1]).map(a=>`<tr><th class="ag">${esc(a.nom)}</th>${D.map(s=>{const [c1,l1]=lt(a,s,'M'),[c2,l2]=lt(a,s,'A');return `<td><span class="qc qc-${c1||'no'}">${l1}</span><span class="qc qc-${c2||'no'}">${l2}</span></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
 function demMonth(P){const y=cfg.annee;let m=DQ.mois;if(!m){const f=P.map(r=>r.d1).sort()[0];m=(TODAY.startsWith(String(y))?TODAY:f&&f.startsWith(String(y))?f:y+'-01-01').slice(0,7);DQ.mois=m}
   const first=m+'-01',N=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),last=m+'-'+String(N).padStart(2,'0');const cov=s=>P.filter(r=>r.d1<=s&&r.d2>=s&&isWork(s)&&!cgAg(AG[r.agent],s,r.dj==='J'?'':r.dj));
   const cells=[];let s=monday(first);while(s<=last){for(let i=0;i<5;i++){const d=addD(s,i);cells.push(d)}s=addD(s,7)}
@@ -3349,7 +3415,7 @@ let ed=null;
 function eRowHtml(i,c,inf,show){return `<div class="ec" id="eR${i}" ${show?'':'hidden'}><span class="ecn" aria-hidden="true">${i+1}</span><div class="ecm"><input class="cb" role="combobox" aria-autocomplete="list" id="eC${i}" value="${esc(c)}" placeholder="${i?'Code d\'une autre activité':'Code : ACC, EI-ORI1, Congé…'}" autocomplete="off" aria-label="Activité ${i+1}" aria-describedby="eL${i}"><span class="ecl" id="eL${i}"></span></div><input class="eci" id="eI${i}" placeholder="Info : salle, partenaire…" value="${esc(inf)}" aria-label="Info ${i+1}" autocomplete="off"><div class="ech" id="eH${i}" hidden><span>de</span><input type="time" id="eS${i}" aria-label="Heure de début ${i+1}"><span>à</span><input type="time" id="eF${i}" aria-label="Heure de fin ${i+1}"><button type="button" class="lnk" data-ehb="${i}" hidden>Heure habituelle</button></div><button type="button" class="ecx" data-erm="${i}" aria-label="Retirer l'activité ${i+1}" title="Retirer">✕</button></div>`}
 function eLook(i){const r=$('#eR'+i);if(!r)return;const c=$('#eC'+i).value.trim(),o=c&&info(c),l=$('#eL'+i);
   r.style.setProperty('--ec',o?bg(c):'var(--line)');r.classList.toggle('ecok',!!o);r.classList.toggle('ecab',!!o?.abs);
-  l.className='ecl'+(c&&!o?' bad':'');l.textContent=!c?'':!o?'Code inconnu : choisis-le dans la liste':o.abs?'Absence':(o.lib||'')+(!canDo(ed.ag,c)?' · non attribué à '+AG[ed.ag].nom:'')+(isOff(c)?' · inactive':'');
+  l.className='ecl'+(c&&!o?' bad':'');l.textContent=!c?'':!o?'Code inconnu : choisis-le dans la liste':o.abs?'Absence':(o.lib||'')+(!canDo(ed.ag,c,ed.s)?' · non attribué à '+AG[ed.ag].nom:'')+(isOff(c)?' · inactive':'');
   const H=$('#eH'+i),on=!!o&&!o.abs;H.hidden=!on;if(on){const u=usual(c,ed.dj),v=[$('#eS'+i).value,$('#eF'+i).value];H.querySelector('[data-ehb]').hidden=(u?.[0]||'')===v[0]&&(u?.[1]||'')===v[1]}}
 /* une ligne change de code : elle reprend l'heure habituelle de ce code */
 function eHeure(i,h){const c=$('#eC'+i).value.trim(),t=h?h==='-'?['','']:h.split('-'):usual(c,ed.dj)||['',''];$('#eS'+i).value=t[0];$('#eF'+i).value=t[1];$('#eR'+i).dataset.c=c}
@@ -3357,6 +3423,7 @@ function eLieuNow(){const v=$('#eLieu').value;return v||(!$('#eX').checked&&ed.p
 function eWarn(){const p=$('#eWarn');if(!p)return;const R=[0,1,2,3].filter(i=>!$('#eR'+i).hidden).map(i=>({c:$('#eC'+i).value.trim(),s:$('#eS'+i).value,f:$('#eF'+i).value})).filter(r=>CODE[r.c]),l=eLieuNow();
   const T=[],fe=cgAg(AG[ed.ag],ed.s,ed.dj),bad=R.filter(r=>!fits(r.c,l)).map(r=>r.c),of=R.find(r=>offH(r.c,ed.dj)&&!r.s),S=R.filter(r=>r.s&&r.f&&r.s<r.f).sort((x,y)=>x.s.localeCompare(y.s)),k=S.findIndex((r,i)=>i&&r.s<S[i-1].f);
   if(fe&&[0,1,2,3].some(i=>!$('#eR'+i).hidden&&ABS[$('#eC'+i).value.trim()]))T.push(`Son opérateur lui donne congé (${fe}) : une absence n’est pas nécessaire, et un congé encodé compterait dans son solde.`);else if(fe&&R.length)T.push(`Son opérateur lui donne congé (${fe}). Enregistre seulement si cette personne travaille quand même.`);
+  {const k=hpAg(AG[ed.ag],ed.s);if(k&&R.length)T.push(`${hpT(AG[ed.ag],k)} : cette demi-journée est ${k==='av'?'avant son arrivée':'après son départ'}.`)}
   if(of)T.push(offTxt(of.c,ed.dj)+'. Si c’est une exception, écris l’heure de début et l’heure de fin.');if(bad.length)T.push(`Demi-journée ${l.toUpperCase()==='TAD'?'en télétravail':'à la CDM'} : ${misplTxt(bad,l)}.`);if(k>0)T.push(`${S[k-1].c} (${hTxt([S[k-1].s,S[k-1].f])}) et ${S[k].c} (${hTxt([S[k].s,S[k].f])}) se chevauchent.`);
   p.textContent=T.join(' ');p.hidden=!T.length}
 function eVis(){const n=[0,1,2,3].filter(i=>!$('#eR'+i).hidden).length;$('#eAdd').hidden=!canW||n>=4;[0,1,2,3].forEach(i=>{const b=document.querySelector(`[data-erm="${i}"]`);if(b)b.hidden=!canW||(n===1&&!$('#eC0').value&&!$('#eI0').value)})}
@@ -3367,7 +3434,7 @@ function openEd(ag,s,dj){
   const p=isWork(s)?pat(a,s,dj):'',pl=p&&p!=='I'?p:'';ed.pl=pl;
   $('#eHead').className='eh '+(dj==='M'?'ehm':'eha');$('#eIco').innerHTML=dji(dj,26);
   $('#eTitle').textContent=a.nom;$('#eDate').textContent=`${fmt(s,{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · ${dj==='M'?'matin':'après-midi'}${FER[s]?' · '+FER[s]:''}`;
-  $('#eSub').innerHTML=`<span class="ehpl">Lieu habituel : <b>${lieuIco(a.lieu)}${esc(a.lieu)}</b></span>`+(cgAg(a,s,ed.dj)?`<span class="ehpl">Congé donné par l’opérateur : <b>${esc(cgAg(a,s,ed.dj))}</b></span>`:'')+(d=>d?`<span class="ehpl">Dispense de service : <b>${esc(dsT(d))}</b></span>`:'')(dsAg(a,s,ed.dj))+(p?`<span class="ehpl">Horaire type : <b>${esc(p==='I'?INACT()+' (temps partiel)':p)}</b></span>`:'')+(canW?'':'<span class="ehpl">Lecture seule</span>');
+  $('#eSub').innerHTML=`<span class="ehpl">Lieu habituel : <b>${lieuIco(a.lieu)}${esc(a.lieu)}</b></span>`+(k=>k?`<span class="ehpl">Équipe : <b>${esc(hpT(a,k))}</b></span>`:'')(hpAg(a,s))+(cgAg(a,s,ed.dj)?`<span class="ehpl">Congé donné par l’opérateur : <b>${esc(cgAg(a,s,ed.dj))}</b></span>`:'')+(d=>d?`<span class="ehpl">Dispense de service : <b>${esc(dsT(d))}</b></span>`:'')(dsAg(a,s,ed.dj))+(p?`<span class="ehpl">Horaire type : <b>${esc(p==='I'?INACT()+' (temps partiel)':p)}</b></span>`:'')+(canW?'':'<span class="ehpl">Lecture seule</span>');
   const cur=c?.l||'',L=(cfg.lieux||[]).filter(l=>pl||l.nom!==a.lieu);
   const opt=(v,t,sw)=>`<label class="elp"><input type="radio" name="eLq" value="${esc(v)}" ${cur===v?'checked':''}><span>${sw?`<i style="background:${sw}"></i>`:''}${t}</span></label>`;
   $('#eLq').innerHTML=opt('',pl?`Selon l'horaire type <b>(${lieuIco(pl)}${esc(pl)})</b>`:`Lieu habituel <b>(${lieuIco(a.lieu)}${esc(a.lieu)})</b>`,'')+L.map(l=>opt(l.nom,lieuIco(l.nom)+esc(l.nom),lieuBg(l.nom))).join('');
@@ -3377,7 +3444,7 @@ function openEd(ag,s,dj){
   const x=c?.a||[];let n=1;x.forEach((r,i)=>{if(r&&(r[0]||r[1]))n=Math.max(n,i+1)});
   $('#eRows').innerHTML=[0,1,2,3].map(i=>eRowHtml(i,x[i]?.[0]||'',x[i]?.[1]||'',i<n)).join('');
   [0,1,2,3].forEach(i=>{eHeure(i,x[i]?.[2]);eLook(i)});
-  const F=canW?favCodes().filter(f=>canDo(ag,f)&&!offH(f,dj)).slice(0,12):[];
+  const F=canW?favCodes().filter(f=>canDo(ag,f,s)&&!offH(f,dj)).slice(0,12):[];
   $('#eFav').innerHTML=F.length?`<span class="efl">Favoris</span>${F.map(f=>`<button type="button" class="efc" data-efav="${esc(f)}" title="${esc(info(f)?.lib||'')}" style="--ec:${bg(f)}">${esc(f)}</button>`).join('')}`:'';
   $('#eErr').textContent='';['eSave','eClear'].forEach(b=>$('#'+b).disabled=!canW);
   $('#eForm').querySelectorAll('input,select,[data-ehb]').forEach(el=>el.disabled=!canW);eVis();eWarn();
@@ -3834,7 +3901,7 @@ const HART=[
  ["admin","Publier le planning","Agenda de l’équipe → « Publier » : trois choix, un clic (fin de la semaine affichée, semaine suivante ou tout). Aussi dans « Préparer la semaine » et dans À traiter → Publication pour une date précise. Les lecteurs voient la suite vide, avec un bandeau.","equipe"],
  ["admin","Planification assistée","Dis ce qu’il faut (activité répétée ou atelier en plusieurs séances), puis « Proposer un planning ». L’app ne propose que des personnes présentes, libres ou en back-office, à qui l’activité est attribuée, et là où elle peut se faire. Dispatching équilibré ou habitués d’abord. Rien n’est écrit avant « Inscrire », et tout s’annule.","planif"],
  ["admin","Se repérer dans les Paramètres","Des blocs de couleur qui se déplient d’un clic : Agents, Activités et catégories, Heures des activités, Lieux et absences, Année et jours fériés, Couverture des besoins, Règles des demandes, Rappels de l’équipe, Accès à l’application, Sauvegarde et import. La colonne de droite ouvre directement un bloc. Un bloc modifié porte l’étiquette orange « modifié » tant que tu n’as pas cliqué sur « Enregistrer les paramètres » (les accès, eux, sont enregistrés tout de suite).","parametres"],
- ["admin","Paramètres : les grandes règles","Ne supprime jamais un agent qui part : mets Actif = Non. L’horaire type s’applique à partir de sa date. Un code existant ne se renomme pas. Rien n’est appliqué avant « Enregistrer les paramètres ».","parametres"],
+ ["admin","Paramètres : les grandes règles","Ne supprime jamais un agent qui part : note son dernier jour dans sa fiche (ou mets Actif = Non). L’horaire type s’applique à partir de sa date. Un code existant ne se renomme pas. Rien n’est appliqué avant « Enregistrer les paramètres ».","parametres"],
  ["admin","Agents : horaire type et activités attribuées","Paramètres → Agents. Horaire type : pour chaque demi-journée, Normal, un autre lieu ou Inactivité (temps partiel), à partir d’une date, avec une semaine sur deux si besoin. Activités attribuées : coche ce que chacun peut recevoir, reprends les choix d’un collègue ou applique un modèle. Une activité non attribuée ne peut pas être encodée (case hachurée) et n’est jamais proposée. Le quota de congés et l’anniversaire se règlent au même endroit.","parametres"],
  ["admin","À la CDM ou en télétravail","Paramètres → Activités et catégories : « À la CDM » et « En TAD » disent où chaque activité peut se faire. Les remplaçants proposés et la planification assistée en tiennent compte. Encodée ailleurs à la main, elle reste possible mais elle est signalée. Quand un télétravail est accepté, les activités qui demandent d’être à la CDM passent dans « Activités à replacer ». En mode « Modifier », un petit bâtiment marque les activités réservées à la CDM.","parametres"],
  ["admin","Activité active ou inactive","Une activité inactive reste dans le planning déjà encodé et les bilans, mais disparaît des listes d’encodage. Remets « Oui » pour la réactiver.","parametres"],
@@ -3844,7 +3911,8 @@ const HART=[
  ["admin","Rappels et anniversaires","Paramètres → Rappels de l’équipe : anniversaires et dates pour des personnes hors planning (responsable, partenaires…), avec le moment du rappel et la règle des week-ends. Pour un collègue du planning, l’anniversaire se met dans sa fiche (Agents).","parametres"],
  ["admin","Qui valide les demandes","Paramètres → Accès à l’application : coche les administrateurs qui valident. Aucun coché = tous.","parametres"],
  ["admin","Donner un accès à un collègue","Crée le compte dans Supabase (Authentication → Add user) avec un mot de passe provisoire, puis ajoute le même e-mail et son rôle dans Paramètres → Accès à l’application. Communique le mot de passe de vive voix.","parametres"],
- ["admin","Opérateurs : collègues, congés, dispenses et activités","Paramètres → Opérateurs : chaque opérateur a sa fiche. « + Ajouter un opérateur », ou « Ajouter une liste… » pour en créer plusieurs d’un coup ; « Valable » permet de le limiter à une seule année. Dans la fiche : ses collègues ; les congés qu’il donne en plus des jours fériés (une date ou une période ; journée, matin ou après-midi), à copier vers d’autres opérateurs si besoin ; les dispenses de service, quand ses collègues travaillent mais peuvent terminer plus tôt (« Proposer les veilles de fête… » trouve les dates) ; le solde de congés par an ; et ses activités : « Toujours », « Jamais » ou « Par personne ». Les congés donnés par l’opérateur s’affichent « Congé, opérateur » : ils ne sont pas pris sur le solde, les demandes n’en tiennent pas compte et l’app ne propose pas ces collègues pour combler un trou. Une dispense de service s’affiche « fin −1 h » et ne change ni les activités, ni les besoins, ni les soldes. Les jours fériés, eux, sont les mêmes pour toute l’équipe.","parametres"],
+ ["admin","Un collègue arrive, part ou change d’opérateur en cours d’année","Paramètres → Agents → sa fiche → « Arrivée, départ et opérateur » → « Modifier » (ou clique sur son prénom dans la fiche de son opérateur). Note la date d’arrivée, le dernier jour, ou « + Ajouter un changement d’opérateur » avec la date et le nouvel opérateur. L’app applique ensuite, jour par jour, les congés, les dispenses et les activités du bon opérateur. Avant l’arrivée et après le départ, la personne n’apparaît plus dans les agendas de ces semaines-là, n’est pas proposée pour combler un trou et n’est pas comptée. Son planning déjà encodé reste. Pense à adapter son quota de congés si l’année n’est pas complète.","parametres"],
+ ["admin","Opérateurs : collègues, congés, dispenses et activités","Paramètres → Opérateurs : chaque opérateur a sa fiche. « + Ajouter un opérateur », ou « Ajouter une liste… » pour en créer plusieurs d’un coup ; « Années où cet opérateur existe » permet de le limiter à une seule année. Dans la fiche : ses collègues (clique sur un prénom pour noter une arrivée, un départ ou un changement d’opérateur) ; les congés qu’il donne en plus des jours fériés (une date ou une période ; journée, matin ou après-midi), à copier vers d’autres opérateurs si besoin ; les dispenses de service, quand ses collègues travaillent mais peuvent terminer plus tôt (« Proposer les veilles de fête… » trouve les dates) ; le solde de congés par an ; et ses activités : « Toujours », « Jamais » ou « Par personne ». Les congés donnés par l’opérateur s’affichent « Congé, opérateur » : ils ne sont pas pris sur le solde, les demandes n’en tiennent pas compte et l’app ne propose pas ces collègues pour combler un trou. Une dispense de service s’affiche « fin −1 h » et ne change ni les activités, ni les besoins, ni les soldes. Les jours fériés, eux, sont les mêmes pour toute l’équipe.","parametres"],
  ["admin","Compléter les jours fériés","Paramètres → Année et jours fériés → « Voir et compléter ». L’app compare ta liste aux dix jours fériés légaux belges de l’année du planning et de la suivante, et ajoute ceux qui manquent. Elle montre aussi les « Congé » encodés un jour férié, qui comptent dans les soldes : tu choisis lesquels effacer, puis tu confirmes. Les ponts, les fermetures et les jours de remplacement s’ajoutent à la main.","parametres"],
  ["admin","Sauvegarde, import et nouvelle année","Télécharge une sauvegarde chaque semaine (Paramètres → Sauvegarde et import Excel). L’import d’une sauvegarde remplace les paramètres et le planning de l’année ; un ancien planning ou le tableau des absences s’importent aussi. Nouvelle année : Paramètres → Année et jours fériés → « Passer à 2027… », après la sauvegarde. Les quotas et les objectifs sont mémorisés puis repris.","parametres"],
  ["admin","Effacer les encodages d’une période","Paramètres → Sauvegarde et import Excel : choisis la période, puis « Effacer… ». L’app compte les demi-journées concernées, propose une sauvegarde et demande de taper EFFACER. Seuls les encodages sont vidés ; chaque changement peut être rétabli dans l’Historique.","parametres"],
@@ -4067,7 +4135,7 @@ const PGT={
   majournee:()=>{const a=myAgent(),p=a?String(a.nom).split(/\s+/)[0]:'',s=ui.mj||defDay();return [!a?'Ma journée':s===TODAY||!ui.mj?(new Date().getHours()>=18?'Bonsoir ':'Bonjour ')+p:'Planning de '+p,'Planning d’équipe · Cité des Métiers de Charleroi']},
   aujourdhui:()=>[ui.day===TODAY?'Aujourd’hui':capF(fmt(ui.day,{weekday:'long',day:'numeric',month:'long'})),ui.day===TODAY?'Qui est là, où et sur quoi':'Qui est là, où et sur quoi'],
   accueil:()=>['Accueil · dispatch',capF(dLongT(ui.day))+' · à qui transférer, qui est disponible'],
-  equipe:()=>['Agenda de l’équipe',plur(shown().length,'collègue','collègues')],
+  equipe:()=>['Agenda de l’équipe',plur((D=>shown(D[0],D[D.length-1]))(eqDays()).length,'collègue','collègues')],
   agenda:()=>{const g=agState(),a=AG[g.id];return [a?.nom||'Agenda par agent',g.mode==='w'?capF(wkTxt(g.week)):`${MOIS[g.month-1]} ${cfg.annee}`]},
   tableau:()=>['Tableau de bord '+cfg.annee,canA?'Les chiffres de l’équipe':'Les chiffres de l’équipe et les tiens'],
   bilan:()=>[canA?'Bilan à la carte':'Bilan · équipe et moi','Période, contenu, agents : le tableau se recalcule'],
