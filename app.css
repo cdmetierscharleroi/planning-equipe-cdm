@@ -2000,3 +2000,13 @@ table[data-ptab=rappels] [data-k=type]{min-width:122px}table[data-ptab=rappels] 
 .flj small{opacity:.85;font-size:13px;white-space:nowrap}.flj em{font-style:normal;font-size:11.5px;font-weight:700;padding:1px 6px;border-radius:20px;background:#fdecc8;color:#6b4300;white-space:nowrap}.flj .no{font-weight:600}.flj .we{opacity:.75}
 .fldlg .wpck{display:flex!important;align-items:flex-start;gap:8px;margin:10px 0;line-height:1.45;cursor:pointer}.fldlg .wpck input{flex:none;width:18px;height:18px;min-height:0!important;margin:2px 0 0}.fldlg .wpck small{opacity:.85}
 .fldlg .dact{position:sticky;bottom:-20px;margin:12px -22px -20px;padding:12px 22px 16px;background:var(--panel);border-top:1px solid var(--line)}
+
+/* ---------- jours fériés selon l'employeur ---------- */
+.emql{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
+.emql li{display:grid;grid-template-columns:minmax(150px,220px) 1fr auto;gap:8px 14px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.emql input{width:100%;min-width:0}.emqn{font-size:13.5px;line-height:1.45;color:var(--mute)}.emqn b{color:var(--ink)}.emqb{display:flex;gap:6px}
+.emqw{margin:8px 0;padding:9px 12px;border-radius:10px;background:var(--soft);font-size:13.5px;line-height:1.45}
+.emqp{display:flex;flex-wrap:wrap;gap:6px}.emqp .fa-oui{padding:0 12px;white-space:nowrap}
+#empB{margin-bottom:6px}#empB>.btn{margin-top:8px}
+@media(max-width:760px){.emql li{grid-template-columns:1fr}.emqb .btn:first-child{flex:1}}
+.jhd .fep{display:block;margin:2px 0 0!important;white-space:normal;line-height:1.25;text-align:center}

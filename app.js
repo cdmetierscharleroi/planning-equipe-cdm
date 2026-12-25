@@ -32,17 +32,19 @@ const nf=n=>(Math.round(n*10)/10).toLocaleString('fr-BE');
 const TODAY=iso(new Date());
 
 let db=null,user=null,canW=true,canA=false,ready=false,cfgLoaded=false;
-let cfg=null,CODE={},ABS={},AG={},FER={},LIEU={},plan=new Map(),ENT=[],unsubPlan=null,planYear=null;
+let cfg=null,CODE={},ABS={},AG={},FER={},FERP={},LIEU={},plan=new Map(),ENT=[],unsubPlan=null,planYear=null;
 const ui={q:[]};
 
 /* ---------- index ---------- */
 function indexCfg(){
-  CODE={};ABS={};AG={};FER={};LIEU={};CRT={};
+  CODE={};ABS={};AG={};FER={};FERP={};LIEU={};CRT={};
   const fg={};(cfg.familles||[]).forEach(f=>fg[f.nom]=f.grp);
   (cfg.codes||[]).forEach(c=>CODE[c.code]={...c,grp:fg[c.fam]||'I'});
   (cfg.absences||[]).forEach(a=>ABS[a.nom]=a);
   (cfg.agents||[]).forEach(a=>AG[a.id]=a);
-  (cfg.feries||[]).forEach(f=>FER[f.date]=f.lib);
+  (cfg.feries||[]).forEach(f=>{if(!f.emp?.length)FER[f.date]=f.lib;else(FERP[f.date]=FERP[f.date]||[]).push({lib:String(f.lib||'').trim()||'Jour férié',emp:f.emp})});
+  /* férié pour tous les collègues actifs, employeur par employeur : la journée est fermée pour tout le monde */
+  {const T=(cfg.agents||[]).filter(a=>a.actif!==false);for(const d in FERP)if(!FER[d]&&T.length&&T.every(a=>FERP[d].some(f=>f.emp.includes(a.emp))))FER[d]=[...new Set(FERP[d].map(f=>f.lib))].join(' / ')}
   (cfg.lieux||[]).forEach(l=>LIEU[l.nom]=l);
   CB=[...ACT().map(c=>({v:c.code,l:c.lib,f:c.fam||'Autres'})),...(cfg.absences||[]).map(a=>({v:a.nom,l:'Absence',f:'Absences'}))];
 }
@@ -83,6 +85,12 @@ const isOff=c=>CODE[c]?.actif===false;
 const ACT=()=>(cfg.codes||[]).filter(c=>c.actif!==false);
 const canDo=(ag,c)=>{const i=info(c);if(!i||i.abs)return true;return !isOff(c)&&!(AG[ag]?.no||[]).includes(c)};
 const isWork=s=>{const w=pd(s).getDay();return w>0&&w<6&&!FER[s]};
+/* jour férié qui ne vaut que pour certains employeurs (cfg.employeurs, agent.emp, ferie.emp) : le libellé si ce collègue est concerné, sinon '' */
+const ferAg=(a,s)=>{const f=a?.emp&&FERP[s]?.find(x=>x.emp.includes(a.emp));return f&&isWork(s)?f.lib:''};
+const empNom=id=>(cfg?.employeurs||[]).find(x=>x.id===id)?.nom||'';
+const ferPart=s=>isWork(s)?(FERP[s]||[]).map(f=>f.lib+' ('+f.emp.map(empNom).filter(Boolean).join(', ')+')').join(' · '):'';
+/* demi-journée sans encodage et non prestée : jour férié de son employeur, ou temps partiel */
+const pIl=e=>e.fe?'Férié':INACT(),pIs=e=>e.fe?'background:#dbe3ec;color:#14233a':bgs(INACT()),pIt=e=>e.fe?'Jour férié : '+e.fe:'Horaire type : temps partiel';
 let YAG=null;/* année passée : agents ayant du planning cette année-là (actifs ou non) */
 const agents=(all)=>(cfg?.agents||[]).filter(a=>all||(YAG&&cfg&&+cfg.annee!==+(cfg.anneeBase||cfg.annee)?YAG.has(a.id):a.actif!==false));
 const shown=()=>agents().filter(a=>!ui.q.length||ui.q.includes(a.id));
@@ -99,10 +107,10 @@ const horB=(p,s)=>!!p?.alt&&Math.abs(horWk(p,s))%2===1;
 function horOf(a,s){let r=null;for(const h of (a?.hor||[]))if(h.du&&h.du<=s&&(!r||h.du>=r.du))r=h;return r?(horB(r,s)?(r.h2||{}):r.h):null}
 const pat=(a,s,dj)=>{const h=horOf(a,s);return h?h[pd(s).getDay()+dj]||'':''};
 function eff(agId,s,dj){
-  const a=AG[agId],c=getCell(agId,s,dj),x=acts(c,dj),p=a&&isWork(s)?pat(a,s,dj):'',ign=!!c?.x;
-  const pI=!ign&&p==='I'&&!x.length,pL=!ign&&p&&p!=='I'?p:'';
+  const a=AG[agId],c=getCell(agId,s,dj),x=acts(c,dj),p=a&&isWork(s)?pat(a,s,dj):'',ign=!!c?.x,fe=x.length?'':ferAg(a,s);
+  const pI=!!fe||!ign&&p==='I'&&!x.length,pL=!ign&&p&&p!=='I'?p:'';
   const ab=x[0]?!!info(x[0].code)?.abs:pI;
-  return {a,c,x,p,ign,pI,pL,lieu:ab?'':(c?.l||pL||a?.lieu||''),lieuV:!ab&&!c?.l&&!!pL,ab};
+  return {a,c,x,p,ign,fe,pI,pL,lieu:ab?'':(c?.l||pL||a?.lieu||''),lieuV:!ab&&!c?.l&&!!pL,ab};
 }
 function build(){
   PUBH=!canW&&cfg.publie?cfg.publie:null;ENT=[];YAG=new Set();for(const doc of plan.values())if(String(doc.mois).startsWith(String(cfg.annee))&&doc.cells&&Object.keys(doc.cells).length)YAG.add(doc.agent);
@@ -123,7 +131,7 @@ function build(){
   for(const ag of cfg.agents||[]){
     if(!(ag.hor||[]).length)continue;
     for(let s=y+'-01-01';s.startsWith(String(y));s=addD(s,1)){
-      if(!isWork(s))continue;
+      if(!isWork(s)||ferAg(ag,s))continue;
       for(const dj of ['M','A']){
         if(pat(ag,s,dj)!=='I')continue;
         const c=getCell(ag.id,s,dj);if(c?.x||acts(c).length)continue;
@@ -161,7 +169,7 @@ function grpX(x){const m=[];for(const a of x){const g=m.find(z=>z.code===a.code)
 const chipG=(g,cls='chip',extra='')=>`<span class="${cls}" data-code="${esc(g.code)}" style="${bgs(g.code)}" title="${esc(g.code+' — '+(info(g.code)?.lib||'Code inconnu')+(g.n>1?' ×'+g.n:'')+(g.hs?.length?' — '+[...new Set(g.hs)].join(' et '):'')+(g.infos.length?' — '+g.infos.join(' · '):''))}"${extra}>${cls==='c1'&&g.n>1?`<b class="xn">${g.n}×</b>`:''}${esc(g.code)}${cls!=='c1'&&g.n>1?`<b class="xn">×${g.n}</b>`:''}${cls!=='c1'&&g.sp?.length?`<small class="hh1">${[...new Set(g.sp)].join('<br>')}</small>`:''}</span>`;
 function chips(e,noL){
   let h=grpX(e.x).map(g=>chipG(g)).join('');
-  if(e.pI)h+=`<span class="chip virt" style="${bgs(INACT())}" title="Horaire type : temps partiel">${esc(INACT())}</span>`;
+  if(e.pI)h+=`<span class="chip virt" style="${pIs(e)}" title="${esc(pIt(e))}">${esc(pIl(e))}</span>`;
   if(!noL&&e.lieu&&e.lieu!==e.a.lieu)h+=` <span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}" title="${e.lieuV?'Horaire type':'Lieu encodé'}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`;
   const inf=e.x.filter(x=>x.info).map(x=>x.info).join(' · ');
   if(inf)h+=`<span class="inf">${esc(inf)}</span>`;
@@ -177,7 +185,7 @@ function legend(){
 ui.it=null;
 function itMatch(e){const it=ui.it;if(!it)return true;const v=it.v;
   if(it.k==='lieu')return !e.ab&&e.lieu===v;
-  if(it.k==='code')return e.x.some(x=>x.code===v)||(e.pI&&v===INACT());
+  if(it.k==='code')return e.x.some(x=>x.code===v)||(e.pI&&!e.fe&&v===INACT());
   if(it.k==='absany')return e.ab&&!e.pI&&!(e.x[0]&&isInact(e.x[0].code));
   if(it.k==='fam')return e.x.some(x=>info(x.code)?.fam===v)||(v==='Absences'&&e.ab);
   if(it.k==='grp')return e.x.some(x=>info(x.code)?.grp===v)||(v==='A'&&e.ab);
@@ -358,14 +366,14 @@ const gapAttr=(x,l)=>`data-gap="go" data-g="${esc(x.s+'|'+x.dj+'|'+x.k)}" data-g
 function gridEdit(s){ui.week=monday(s);ui.month=+s.slice(5,7);ui.day=s;ui.eq='w';if(route==='encoder')return render(true);location.hash='encoder'}
 
 /* ---------- Ma journée ---------- */
-const mjEt=(a,s,dj)=>{const e=eff(a.id,s,dj);if(!isWork(s))return {e,off:FER[s]||'Week-end'};if(e.ab||e.pI)return {e,abs:e.pI?INACT():e.x[0].code};return {e}};
+const mjEt=(a,s,dj)=>{const e=eff(a.id,s,dj);if(!isWork(s))return {e,off:FER[s]||'Week-end'};if(e.fe)return {e,off:e.fe};if(e.ab||e.pI)return {e,abs:e.pI?INACT():e.x[0].code};return {e}};
 function mjStat(s,dj,e){const now=new Date(),t=iso(now),h=pad(now.getHours())+':'+pad(now.getMinutes()),sp=hSpan(e,dj);
   if(s<t||s===t&&sp[1]<=h)return ['Terminé',''];if(s===t&&sp[0]<=h)return ['En cours · '+h,'on'];
   if(s===t){const m=mins(sp[0])-mins(h);return ['Dans '+(m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+pad(m%60):'')),'']}return ['À venir','']}
 function mjCard(a,s,dj){const {e,off,abs}=mjEt(a,s,dj),L=hSort(e.x,dj).map(o=>o.x),st=off||abs||!L.length?null:mjStat(s,dj,e),un=L[0],i=un&&info(un.code);
   const mates=off||abs?[]:agents().filter(o=>o.id!==a.id&&eff(o.id,s,dj).x.some(x=>L.some(y=>y.code===x.code)));
   const lieu=off||abs?'':`<span class="jl">${lieuIco(e.lieu)}${esc(lieuNom(e.lieu))}</span>`;
-  let c;if(off)c=`<div class="jt">${esc(off)}</div>`;
+  let c;if(off)c=`<div class="jt">${esc(off)}</div>${e.fe||FER[s]?`<div class="jx"><span class="muted">Jour férié${e.fe?' pour toi, d’autres collègues travaillent':''}</span></div>`:''}`;
   else if(abs)c=`<div class="jt">${esc(abs)}</div><div class="jx"><span class="chip" style="${bgs(abs)}">${esc(abs)}</span>${e.pI?'<span class="muted">jour non presté</span>':e.x[0]?.info?`<span class="muted">${esc(e.x[0].info)}</span>`:''}</div>`;
   else if(!L.length)c=`<div class="jt jv">Rien d’encodé</div><div class="jx">${lieu}</div>`;
   else if(L.length===1)c=`<div class="jt">${esc(i?.lib||un.code)}</div><div class="jx"><span class="chip" style="${bgs(un.code)}">${esc(un.code)}</span>${lieu}${un.info?`<span class="muted">${esc(un.info)}</span>`:''}</div>`;
@@ -399,7 +407,7 @@ function mjTeam(a,s){const O=agents().filter(o=>o.id!==a.id),E=O.map(o=>({o,M:ef
   const grp=(t,H,n)=>n?`<div class="jg"><div class="jgh"><span>${t}</span><b>${n}</b></div><div class="jgl">${H}</div></div>`:'';
   const half=(dj,t)=>{const L=E.filter(z=>sur(z[dj]));return grp(t+' · aussi à la Cité',L.map(z=>chip(z.o,'',z[dj].x.map(x=>x.code).join(' + '))).join(''),L.length)};
   const flag=(t,f,ti)=>{const L=E.filter(z=>f(z.M)||f(z.A));return grp(t,L.map(z=>chip(z.o,f(z.M)&&f(z.A)?'':f(z.M)?' · matin':' · après-midi',ti?[...new Set([z.M,z.A].filter(f).map(ti))].join(', '):'')).join(''),L.length)};
-  const h=half('M','Matin')+half('A','Après-midi')+flag('En télétravail',e=>!e.ab&&!e.pI&&e.lieu==='TAD')+flag('Ailleurs',e=>!e.ab&&!e.pI&&e.x.length&&e.lieu!=='TAD'&&!sur(e),e=>e.lieu)+flag('Absents',e=>(e.ab||e.pI),e=>e.pI?INACT():e.x[0]?.code||'');
+  const h=half('M','Matin')+half('A','Après-midi')+flag('En télétravail',e=>!e.ab&&!e.pI&&e.lieu==='TAD')+flag('Ailleurs',e=>!e.ab&&!e.pI&&e.x.length&&e.lieu!=='TAD'&&!sur(e),e=>e.lieu)+flag('Absents',e=>(e.ab||e.pI),e=>e.pI?pIl(e):e.x[0]?.code||'');
   return `<section class="jc jte"><div class="jch"><h2>Avec moi ${s===TODAY?'aujourd’hui':esc(fmt(s,{weekday:'long'}))}</h2><a class="btn sm" href="#accueil" data-mjdsp="${s}">Qui fait quoi</a></div>${h||'<p class="muted">Rien d’encodé pour tes collègues ce jour-là.</p>'}</section>`}
 function mjNx(a,s){const d=nextWork(s,1);if(!d.startsWith(String(cfg.annee)))return `<section class="jc"><h2>${esc(capF(fmt(d,{weekday:'long',day:'numeric',month:'long'})))}</h2><p class="muted">Le planning ${d.slice(0,4)} se consulte en changeant d’année dans le menu.</p></section>`;
   return `<section class="jc jnx"><h2>${esc(capF(fmt(d,{weekday:'long',day:'numeric',month:'long'})))}</h2>${['M','A'].map(dj=>{const {e,abs}=mjEt(a,d,dj),L=hSort(e.x,dj).map(o=>o.x),tad=!abs&&e.lieu==='TAD',l=dj==='M'?'Matin':'Après-midi';
@@ -461,7 +469,7 @@ document.addEventListener('input',e=>{if(e.target.matches?.('[data-preptxt]')&&P
 let PRT=null;
 function printOpen(o){PRT={w:o?.w||ui.week,ag:o?.ag||'',why:!!PRT?.why};printDraw()}
 function printTab(){const {w,ag,why}=PRT,D=[0,1,2,3,4].map(i=>addD(w,i)),L=ag?[AG[ag]]:agents();
-  const c=(a,d,dj)=>{if(!isWork(d))return FER[d]||'Férié';const e=eff(a.id,d,dj);if(e.pI||e.x[0]&&isInact(e.x[0].code))return '—';if(e.ab)return why?e.x[0].code:'Absent';
+  const c=(a,d,dj)=>{if(!isWork(d))return FER[d]||'Férié';const e=eff(a.id,d,dj);if(e.fe)return 'Férié';if(e.pI||e.x[0]&&isInact(e.x[0].code))return '—';if(e.ab)return why?e.x[0].code:'Absent';
     const t=hSort(e.x,dj).map(o=>o.x.code+(hSpec(o.x,dj)?' '+hCourt(hSpec(o.x,dj)):'')).join(' + ');return (t||'—')+(e.lieu==='TAD'?' (TAD)':'')};
   return `<h3>${ag?'Planning de '+esc(AG[ag]?.nom):'Planning d’équipe'} · ${esc(wkTxt(w))}</h3><table><thead><tr><th rowspan="2" aria-label="Agent"></th>${D.map(d=>`<th colspan="2">${esc(capF(fmt(d,{weekday:'short',day:'numeric',month:'short'})))}</th>`).join('')}</tr><tr>${D.map(()=>'<td>M</td><td>AM</td>').join('')}</tr></thead><tbody>${L.map(a=>`<tr><th>${esc(a.nom)}</th>${D.map(d=>`<td>${esc(c(a,d,'M'))}</td><td>${esc(c(a,d,'A'))}</td>`).join('')}</tr>`).join('')}</tbody></table><p>M : matin · AM : après-midi · TAD : télétravail</p>`}
 function printDraw(){dlg('printDlg','Aperçu avant impression',`<div class="ptv">${printTab()}</div><label class="ptc"><input type="checkbox" data-prtwhy ${PRT.why?'checked':''}> Indiquer le motif des absences (sinon « Absent »)</label><div class="mdf"><button type="button" class="btn" data-mdx>Fermer</button><button type="button" class="btn pri" data-prtgo>${svg(IC.print,17)} Imprimer</button></div>`,960)}
@@ -478,7 +486,7 @@ document.addEventListener('change',e=>{if(e.target.id==='mjDay'){ui.mj=e.target.
 const lieuN=l=>{const k=String(l||'').trim().toUpperCase();return k==='CDM'?'Cité des Métiers':k==='TAD'?'Télétravail':l||''};
 /* une demi-journée en ligne : pastille avec ses heures, intitulé, lieu inhabituel */
 function dayHalf(e,dj){
-  if(e.pI)return `<span class="chip virt" style="${bgs(INACT())}">${esc(INACT())}</span><span class="dtx">temps partiel</span>`;
+  if(e.pI)return `<span class="chip virt" style="${pIs(e)}">${esc(pIl(e))}</span><span class="dtx">${e.fe?esc(e.fe):'temps partiel'}</span>`;
   if(!e.x.length)return '<span class="dtx">Sans encodage</span>'+(e.lieu&&e.lieu!==e.a.lieu?lieuP(e):'');
   const G=grpX(e.x),un=G.length===1?G[0]:null,inf=e.x.filter(x=>x.info).map(x=>x.info).join(' · '),lib=un?info(un.code)?.lib:'';
   return G.map(g=>{const t=e.ab?'':[...new Set(e.x.filter(x=>x.code===g.code).map(x=>hOf({...x,dj})).filter(Boolean).map(hCourt))].join(' et ');
@@ -490,7 +498,7 @@ V.aujourdhui=()=>{
   const s=ui.day;const ags=shown();
   const n={pm:0,pa:0,ab:0,in:0,tad:0,ne:0};let tm=0,ta=0;const st={};
   ags.forEach(a=>{const m=eff(a.id,s,'M'),p=eff(a.id,s,'A');
-    const isI=e=>e.pI||(e.x[0]&&isInact(e.x[0].code)),isA=e=>e.ab&&!isI(e),isP=e=>e.x[0]&&!e.ab;
+    const isI=e=>e.pI&&!e.fe||(e.x[0]&&isInact(e.x[0].code)),isA=e=>e.ab&&!e.fe&&!isI(e),isP=e=>e.x[0]&&!e.ab;
     const isT=e=>!e.ab&&!e.pI&&e.lieu==='TAD';if(isT(m))tm++;if(isT(p))ta++;
     const k={pm:!!isP(m),pa:!!isP(p),ab:isA(m)||isA(p),in:isI(m)||isI(p),tad:isT(m)||isT(p),ne:!m.x.length&&!p.x.length&&!m.pI&&!p.pI};st[a.id]=k;
     for(const z in k)if(k[z])n[z]++;});
@@ -502,7 +510,7 @@ V.aujourdhui=()=>{
   const K=(k,t)=>`<button type="button" class="kpi kb${ui.af===k?' on':''}" data-af="${k}" aria-pressed="${ui.af===k}"><b>${n[k]}</b><span>${t}</span></button>`;
   return emptyNote()+sideL(`
   ${ui.af?`<div class="fbar">Affichés : <b>${AF[ui.af]}</b> (${n[ui.af]}) <button type="button" class="btn" data-af="">Tout afficher</button></div>`:''}
-  ${FER[s]?`<div class="note">Jour férié : ${esc(FER[s])}</div>`:''}
+  ${FER[s]?`<div class="note">Jour férié : ${esc(FER[s])}</div>`:ferPart(s)?`<div class="note">Jour férié pour une partie de l’équipe : ${esc(ferPart(s))}</div>`:''}
   <div class="wrap dayw"><table class="g wk"><thead><tr><th class="ag">${plur(rows?rows.split('<tr>').length-1:0,'collègue','collègues')}</th><th>${dji('M',17)} Matin</th><th>${dji('A',17)} Après-midi</th></tr></thead><tbody>${rows||`<tr><td colspan="3" class="muted">Aucun agent dans ce cas.</td></tr>`}</tbody></table></div>`,`<div class="kpis kv">${K('pm','<b>au travail le matin</b>télétravail compris')}${K('pa','<b>au travail l’après-midi</b>télétravail compris')}${K('tad',`<b>en télétravail</b>${tm} le matin · ${ta} l’après-midi`)}${K('ab','<b>absents</b>au moins une demi-journée')}${K('in','<b>en inactivité</b>temps partiel')}${K('ne','<b>sans encodage</b>')}</div><p class="muted ajh">${ui.af?'Touche à nouveau le chiffre ou « Tout afficher » pour revoir tout le monde.':'Touche un chiffre pour n\'afficher que ces agents.'}</p>`,'Chiffres du jour');
 };
 V.aujourdhui.ctl=()=>`  <div class="grp"><button class="btn" data-go="day:-1" aria-label="Jour précédent">‹</button>${dnb('day')}<button class="btn" data-go="day:1" aria-label="Jour suivant">›</button></div>
@@ -524,13 +532,13 @@ V.mois=()=>emptyNote()+`<div class="wrap">${moTable()}</div>`;
 function moTable(){
   const y=cfg.annee,m=ui.month,n=new Date(y,m,0).getDate();
   const ds=[...Array(n)].map((_,i)=>y+'-'+pad(m)+'-'+pad(i+1));
-  const head=ds.map(s=>isWork(s)?`<th colspan="2" class="thk" data-eqweek="${s}" title="Voir cette semaine">${JOURS[pd(s).getDay()]} ${+s.slice(8)}</th>`:`<th class="off n" rowspan="2" title="${esc(FER[s]||'Week-end')}">${+s.slice(8)}</th>`).join('');
+  const head=ds.map(s=>isWork(s)?`<th colspan="2" class="thk" data-eqweek="${s}" title="${ferPart(s)?esc('Jour férié : '+ferPart(s))+'. ':''}Voir cette semaine">${JOURS[pd(s).getDay()]} ${+s.slice(8)}</th>`:`<th class="off n" rowspan="2" title="${esc(FER[s]||'Week-end')}">${+s.slice(8)}</th>`).join('');
   const head2=ds.filter(isWork).map(()=>`<th title="Matin">${dji('M',13)}</th><th title="Après-midi">${dji('A',13)}</th>`).join('');
   const rows=shown().map(a=>`<tr><td class="ag"><span class="agn">${av(a.id,'s')}<button type="button" class="lnk" data-dag="${esc(a.id)}">${esc(a.nom)}</button>${cake(a,ds)}</span></td>${ds.map(s=>isWork(s)?['M','A'].map(dj=>{
       const e=eff(a.id,s,dj),x=e.x,unus=e.lieu&&e.lieu!==a.lieu;if(!x.length&&!e.pI&&!unus)return `<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}"></td>`;
-      const tip=x.map(z=>z.code+' — '+(info(z.code)?.lib||'?')+(z.info?' ('+z.info+')':'')).join('\n')+(e.pI?INACT()+' (horaire type)':'')+(unus?'\nLieu : '+e.lieu+(e.lieuV?' (horaire type)':''):'');
+      const tip=x.map(z=>z.code+' — '+(info(z.code)?.lib||'?')+(z.info?' ('+z.info+')':'')).join('\n')+(e.pI?e.fe?pIt(e):INACT()+' (horaire type)':'')+(unus?'\nLieu : '+e.lieu+(e.lieuV?' (horaire type)':''):'');
       const lb=unus?`<span class="lb${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}"></span>`:'';
-      const c1=x[0]?grpX(x).map(g=>chipG(g,'c1')).join(''):e.pI?`<span class="c1 virt" style="${bgs(INACT())}">${esc(INACT())}</span>`:'';
+      const c1=x[0]?grpX(x).map(g=>chipG(g,'c1')).join(''):e.pI?`<span class="c1 virt" style="${pIs(e)}">${esc(pIl(e))}</span>`:'';
       const inf=x.filter(z=>z.info).map(z=>z.info);
       return `<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}" title="${esc(tip)}">${lb}${c1}${inf.length?`<span class="mi">${esc(inf.join(' · '))}</span>`:''}</td>`;
     }).join(''):`<td class="off n"></td>`).join('')}</tr>`).join('');
@@ -612,7 +620,8 @@ function pzAlerts(){
   const days=pzDays().filter(isWork),ags=shown(),L=[];
   for(const s of days)for(const a of ags)for(const dj of ['M','A']){const e=eff(a.id,s,dj);if(e.ab)continue;
     const p=isWork(s)?pat(a,s,dj):'';
-    if(p==='I'&&!e.ign&&e.x.length)L.push({t:'inact',s,dj,a,msg:`activité encodée sur une demi-journée non prestée (temps partiel)`});
+    if(e.x.length&&ferAg(a,s))L.push({t:'fer',s,dj,a,msg:`activité encodée un jour férié pour cette personne (${ferAg(a,s)})`});
+    else if(p==='I'&&!e.ign&&e.x.length)L.push({t:'inact',s,dj,a,msg:`activité encodée sur une demi-journée non prestée (temps partiel)`});
     {const x=e.x.filter(z=>!fits(z.code,e.lieu));if(x.length)L.push({t:'tad',s,dj,a,msg:`${e.lieu==='TAD'?'en télétravail':'à la CDM'}, mais ${misplTxt(x.map(z=>z.code),e.lieu)}`})}
     {const h=e.x.map(z=>({z,t:hOf(z)})).filter(o=>o.t).sort((p,q)=>p.t[0].localeCompare(q.t[0])),k=h.findIndex((o,i)=>i&&o.t[0]<h[i-1].t[1]&&(hSpec(o.z)||hSpec(h[i-1].z))&&(o.z.h||h[i-1].z.h));if(k>0)L.push({t:'heure',s,dj,a,msg:`${h[k-1].z.code} (${hTxt(h[k-1].t)}) et ${h[k].z.code} (${hTxt(h[k].t)}) se chevauchent`})}
     if(e.x.length>4)L.push({t:'max',s,dj,a,msg:`plus de 4 activités`});
@@ -643,7 +652,7 @@ function dData(s,dj,list){const o={cdm:[],tad:[],aut:[],abs:[],ne:[],cats:{}};DC
     const L=e.lieu||a.lieu;x.tad=L==='TAD';(x.tad?o.tad:L===a.lieu||L==='CDM'?o.cdm:o.aut).push(x);
     for(const c of DCAT){const xs=e.x.filter(z=>c.m(z.code));if(xs.length)o.cats[c.k].push({...x,xs})}}
   return o}
-function dPres(s,M,A){const card=(k,t)=>{const m=M[k],a=A[k],ids=[...new Set([...m,...a].map(x=>x.a.id))],one=ids.map(id=>{const x=m.find(y=>y.a.id===id),z=a.find(y=>y.a.id===id),y=x||z,w=k==='abs'?(y.e.pI?'temps partiel':y.e.x[0]?.code||''):k==='aut'?y.e.lieu:'',h=x&&z?'':x?'matin':'après-midi',p=[w,h].filter(Boolean).join(', ');return `<button type="button" class="dn2" data-dag="${esc(id)}" title="Voir l'agenda de ${esc(AG[id].nom)}">${esc(AG[id].nom)}</button>${p?` <small>(${esc(p)})</small>`:''}`});
+function dPres(s,M,A){const card=(k,t)=>{const m=M[k],a=A[k],ids=[...new Set([...m,...a].map(x=>x.a.id))],one=ids.map(id=>{const x=m.find(y=>y.a.id===id),z=a.find(y=>y.a.id===id),y=x||z,w=k==='abs'?(y.e.pI?y.e.fe?'férié':'temps partiel':y.e.x[0]?.code||''):k==='aut'?y.e.lieu:'',h=x&&z?'':x?'matin':'après-midi',p=[w,h].filter(Boolean).join(', ');return `<button type="button" class="dn2" data-dag="${esc(id)}" title="Voir l'agenda de ${esc(AG[id].nom)}">${esc(AG[id].nom)}</button>${p?` <small>(${esc(p)})</small>`:''}`});
     return `<section class="dpc"><header><b>${t}</b><span>Matin <strong>${m.length}</strong> · après-midi <strong>${a.length}</strong></span></header><p>${one.join(', ')||'<span class="muted">Personne</span>'}</p></section>`};
   return `<div class="dpg4">${card('cdm','À la CDM')}${card('tad','En télétravail')}${card('aut','Ailleurs')}${card('abs','Absents')}</div>`}
 function dHalf(s,dj,D){const now=s===TODAY&&((new Date().getHours()<13)===(dj==='M')),C=covCount(s,dj),I=canW&&s>=TODAY;
@@ -680,7 +689,7 @@ function tvDraw(){const el=$('#tv');if(!el||!cfg)return;const day=isWork(TODAY)&
     <div class="tvd" role="group" aria-label="Demi-journée">${[['M','Matin'],['A','Après-midi']].map(([k,l])=>`<button type="button" data-tvd="${k}" aria-pressed="${dj===k}">${l}</button>`).join('')}</div><div class="tvc"><b>${hm}</b><span>${dj===cur&&jr?(dj==='M'?'ce matin':'cet après-midi'):dj==='M'?'matin':'après-midi'}</span></div></header>
    <div class="tvr a">${big('r','Le téléphone','transfère les appels à',ic('tel'),D.cats.tel,pl)}${big('r m','À l’accueil','sur place',ic('acc'),D.cats.acc,end)}</div>
    <div class="tvr b">${big('r s','MITI','conseil et courrier',ic('miti'),D.cats.miti,end,mo?nil('Pas le matin',mu?'dès '+h(mu[0]):''):'')}${big('b s','Les e-mails','back-office',ic('bo'),D.cats.bo,pl)}</div>
-   <div class="tvr c">${small('Ne pas déranger',IC.alert,D.cats.occ.map(x=>[x.a.nom,till(x)]))}${small('En télétravail',IC.home,D.tad.map(x=>[x.a.nom,[...new Set(x.e.x.map(z=>z.code))].join(', ')]))}${small('Absents',IC.cal,D.abs.map(x=>[x.a.nom,x.e.pI?INACT():x.e.x[0]?.code||'']))}</div>
+   <div class="tvr c">${small('Ne pas déranger',IC.alert,D.cats.occ.map(x=>[x.a.nom,till(x)]))}${small('En télétravail',IC.home,D.tad.map(x=>[x.a.nom,[...new Set(x.e.x.map(z=>z.code))].join(', ')]))}${small('Absents',IC.cal,D.abs.map(x=>[x.a.nom,x.e.pI?pIl(x.e):x.e.x[0]?.code||'']))}</div>
    ${nt?`<section class="tvn"><h2>${svg(IC.swap,24)} ${esc(nt)}</h2><span>${svg(ic('tel'),20)} ${esc(nn('tel'))}</span><span>${svg(ic('acc'),20)} ${esc(nn('acc'))}</span></section>`:''}</div>`;tvFit()}
 /* tout doit tenir à l'écran, du portable au téléviseur */
 function tvFit(){const el=$('#tv'),b=el?.firstElementChild;if(!b)return;b.style.zoom=1;b.style.minHeight='';if(innerWidth<900)return;let lo=.55,hi=Math.min(2.4,innerWidth/1180),z=lo;for(let i=0;i<7;i++){const m=(lo+hi)/2;b.style.zoom=m;if(b.scrollHeight*m<=innerHeight+1&&b.scrollWidth*m<=innerWidth+1){z=m;lo=m}else hi=m}b.style.zoom=z;b.style.minHeight=Math.floor(innerHeight/z)+'px'}
@@ -701,7 +710,7 @@ function covRow(days){const I=covIssues(days),K=covKeys();if(!K.length)return ''
     return `<th>${canW&&s>=TODAY?`<button type="button" class="pill ${c}" ${gapAttr(L[0],'grille')} title="${esc(t)}. Choisir quelqu’un" aria-label="${esc(t)}. Choisir quelqu’un">${L.length}</button>`:`<span class="pill ${c}" title="${esc(t)}">${L.length}</span>`}</th>`}).join('')).join('')}</tr>`}
 /* tableau d'un jour ou d'une semaine ; ed = mode « Modifier » */
 function eqTable(days,ed){const one=days.length===1,S=ui.sel,nx=canW||ed;
-  const head=days.map(s=>`<th colspan="2" class="jhd${isWork(s)?'':' off'}${s===TODAY?' td':''}" ${ed&&isWork(s)?`data-pday="${s}" title="Appliquer à toute l'équipe ce jour-là"`:''}>${esc(fmt(s,one?{weekday:'long',day:'numeric',month:'long'}:{weekday:'short',day:'numeric'}))}${FER[s]?` <small>${esc(FER[s])}</small>`:''}${rpIco(s)}</th>`).join('');
+  const head=days.map(s=>`<th colspan="2" class="jhd${isWork(s)?'':' off'}${s===TODAY?' td':''}" ${ed&&isWork(s)?`data-pday="${s}" title="Appliquer à toute l'équipe ce jour-là"`:''}>${esc(fmt(s,one?{weekday:'long',day:'numeric',month:'long'}:{weekday:'short',day:'numeric'}))}${FER[s]||ferPart(s)?` <small${FER[s]?'':` class="fep" title="${esc('Jour férié : '+ferPart(s))}"`}>${esc(FER[s]||ferPart(s))}</small>`:''}${rpIco(s)}</th>`).join('');
   const head2=days.map(s=>['M','A'].map(dj=>`<th class="${isWork(s)?'':'off'}" ${ed&&isWork(s)?`data-pcol="${s}|${dj}" title="Appliquer à toute l'équipe ce ${dj==='M'?'matin':'après-midi'}"`:`title="${dj==='M'?'Matin':'Après-midi'}"`}>${dji(dj,13)} ${one?(dj==='M'?'Matin':'Après-midi'):dj==='M'?'M':'AM'}</th>`).join('')).join('');
   const br=ed&&PZ.brush?.t==='code'?PZ.brush.code:'';
   const rows=shown().map(a=>`<tr><th class="ag${ed?' prow':''}" scope="row" ${ed?`data-prow="${a.id}" title="Appliquer à ${esc(a.nom)} sur toute la période"`:''}><span class="agn">${av(a.id,'s')}${ed?`<span>${esc(a.nom)}</span>`:`<button type="button" class="lnk" data-dag="${esc(a.id)}" title="Voir l'agenda de ${esc(a.nom)}">${esc(a.nom)}</button>`}${cake(a,days)}</span></th>${days.map(s=>['M','A'].map(dj=>{
@@ -719,8 +728,8 @@ const eqBtn=on=>`<button type="button" class="btn sm" data-eqdet aria-expanded="
 /* la case choisie, dans le panneau de droite (ou dans une fenêtre si le panneau est replié) */
 function eqSelH(){let S=ui.sel;if(!S||!AG[S.ag])return `<section class="esl vide"><p class="muted">Touche une case de la grille pour voir le détail : activités, heures, lieu et collègues.</p></section>`;
   const a=AG[S.ag],e=eff(S.ag,S.s,S.dj),L=hSort(e.x,S.dj).map(o=>o.x),ab=e.ab||e.pI,M=ab?[]:agents().filter(o=>o.id!==a.id&&eff(o.id,S.s,S.dj).x.some(x=>L.some(y=>y.code===x.code))),c=CHG.get(S.ag+'|'+S.s+'|'+S.dj);
-  return `<section class="esl"><header><small>${esc(capF(fmt(S.s,{weekday:'long',day:'numeric',month:'long'})))} · ${djT(S.dj)}</small><b>${esc(a.nom)}</b><span>${ab?'Absence':lieuIco(e.lieu)+esc(lieuNom(e.lieu))+(e.lieuV?' (horaire type)':'')}</span></header><div class="esb">
-   ${ab?`<div class="esa" style="${bgs(e.pI?INACT():L[0].code)}"><b>${esc(e.pI?INACT():L[0].code)}</b>${e.pI?'<small>horaire type</small>':L[0].info?`<small>${esc(L[0].info)}</small>`:''}</div>`:L.length?L.map(x=>{const i=info(x.code),t=hOf(x,S.dj);return `<div class="esa" style="${bgs(x.code)}"><small>${esc(x.code)}</small><b>${esc(i?.lib||x.code)}</b><small>${t?esc(hTxt(t)):'sans heure'}${x.info?' · '+esc(x.info):''}</small><button type="button" class="lnk" data-it="code|${esc(x.code)}">${ui.it?.k==='code'&&ui.it.v===x.code?'Tout afficher':'Voir où elle est prévue'}</button></div>`}).join(''):'<p class="muted">Rien d’encodé.</p>'}
+  return `<section class="esl"><header><small>${esc(capF(fmt(S.s,{weekday:'long',day:'numeric',month:'long'})))} · ${djT(S.dj)}</small><b>${esc(a.nom)}</b><span>${e.fe?'Jour férié':ab?'Absence':lieuIco(e.lieu)+esc(lieuNom(e.lieu))+(e.lieuV?' (horaire type)':'')}</span></header><div class="esb">
+   ${ab?`<div class="esa" style="${e.pI?pIs(e):bgs(L[0].code)}"><b>${esc(e.pI?pIl(e):L[0].code)}</b>${e.pI?`<small>${e.fe?esc(e.fe):'horaire type'}</small>`:L[0].info?`<small>${esc(L[0].info)}</small>`:''}</div>`:L.length?L.map(x=>{const i=info(x.code),t=hOf(x,S.dj);return `<div class="esa" style="${bgs(x.code)}"><small>${esc(x.code)}</small><b>${esc(i?.lib||x.code)}</b><small>${t?esc(hTxt(t)):'sans heure'}${x.info?' · '+esc(x.info):''}</small><button type="button" class="lnk" data-it="code|${esc(x.code)}">${ui.it?.k==='code'&&ui.it.v===x.code?'Tout afficher':'Voir où elle est prévue'}</button></div>`}).join(''):'<p class="muted">Rien d’encodé.</p>'}
    ${M.length?`<p class="esm"><small>Avec</small>${esc(etL(M.map(o=>o.nom)))}</p>`:''}
    ${c?`<p class="eslc"><i class="chgdot"></i>Modifié par ${esc(whoName(c.email))} · avant : ${esc(cellTxt(c.o)||'vide')}</p>`:''}
    ${canW?`<button type="button" class="btn pri" data-eqed>${svg(IC.edit,16)} Modifier cette case</button>${ab||!L.length?'':`<button type="button" class="btn" data-eqrem>${svg(IC.swap,16)} Remplaçant</button>`}`:''}</div></section>`}
@@ -769,7 +778,7 @@ function agSummary(ids,days,side){
   if(!canA){const mi=myAgent()?.id;if(!(ids.length===1&&ids[0]===mi)&&ids.length<agents().length)return ''}
   const fam={},lieux={};let ab=0,ina=0,cong=0,tot=0;
   for(const id of ids)for(const s of days){if(!isWork(s))continue;for(const dj of ['M','A']){const e=eff(id,s,dj);
-    if(e.pI||(e.x[0]&&isInact(e.x[0].code))){ina+=.5;continue}
+    if(e.fe)continue;if(e.pI||(e.x[0]&&isInact(e.x[0].code))){ina+=.5;continue}
     if(e.x[0]&&e.ab){ab+=.5;if(e.x[0].code==='Congé')cong+=.5;continue}
     if(e.lieu&&e.lieu!==e.a.lieu)lieux[e.lieu]=(lieux[e.lieu]||0)+.5;
     for(const x of e.x){const f=info(x.code)?.fam||'Autres';fam[f]=(fam[f]||0)+1;tot++}}}
@@ -796,6 +805,7 @@ function agHalf(id,s,dj){
   const e=eff(id,s,dj),lab=dj==='M'?'Matin':'Après-midi',un=e.lieu&&e.lieu!==e.a.lieu,B=(k,st,t,n)=>`<div class="agb" style="${st}"><small>${k}</small><b>${t}</b>${n?`<em>${n}</em>`:''}</div>`;
   const inf=x=>x.filter(z=>z.info).map(z=>esc(z.info)).join(' · ');let h;
   if(e.x[0]&&e.ab)h=B('Absence',bgs(e.x[0].code),esc(e.x[0].code),inf(e.x));
+  else if(e.fe)h=B('Jour férié',pIs(e),esc(e.fe),'');
   else if(e.pI)h=B('Horaire type',bgs(INACT()),esc(INACT()),'temps partiel');
   else h=grpX(e.x).map(g=>{const L=e.x.filter(x=>x.code===g.code),t=[...new Set(L.map(x=>hOf({...x,dj})).filter(Boolean).map(hCourt))].join(' et ');
     return B(`<span>${esc(g.code)}${g.n>1?' ×'+g.n:''}</span>${t?`<span>${t}</span>`:''}`,bgs(g.code),esc(info(g.code)?.lib||g.code),inf(L))}).join('')||'<p class="muted agn">Rien d’encodé</p>';
@@ -810,7 +820,7 @@ V.agenda=()=>{
   const y=cfg.annee,m=g.month,first=y+'-'+pad(m)+'-01',last=y+'-'+pad(m)+'-'+pad(new Date(y,m,0).getDate());
   const weeks=[];for(let w=monday(first);w<=last;w=addD(w,7))weeks.push(w);
   const all=[];weeks.forEach(w=>[0,1,2,3,4].forEach(i=>{const s=addD(w,i);if(s.slice(0,7)===first.slice(0,7))all.push(s)}));
-  const mini=(s,dj)=>{const e=eff(id,s,dj);const c=e.x[0]?grpX(e.x).map(g=>chipG(g)).join(''):e.pI?`<span class="chip virt" style="${bgs(INACT())}">${esc(INACT())}</span>`:'<span class="muted">·</span>';
+  const mini=(s,dj)=>{const e=eff(id,s,dj);const c=e.x[0]?grpX(e.x).map(g=>chipG(g)).join(''):e.pI?`<span class="chip virt" style="${pIs(e)}" title="${esc(pIt(e))}">${esc(pIl(e))}</span>`:'<span class="muted">·</span>';
     const l=!e.ab&&e.lieu&&e.lieu!==e.a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`:'';const inf=e.x.filter(z=>z.info).map(z=>z.info);return `<div class="mm"><span class="mk" title="${dj==='M'?'Matin':'Après-midi'}">${dji(dj,12)}</span>${c}${l}${inf.length?`<span class="mi">${esc(inf.join(' · '))}</span>`:''}</div>`};
   return emptyNote()+agSummary(id,all)+(`<div class="wrap"><table class="agm"><thead><tr>${['Lundi','Mardi','Mercredi','Jeudi','Vendredi'].map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${weeks.map(w=>`<tr>${[0,1,2,3,4].map(i=>{const s=addD(w,i),inm=s.slice(0,7)===first.slice(0,7);
     return `<td class="${inm?'':'out'}${s===TODAY?' today':''}${isWork(s)?'':' fer'}" ${inm?`data-agweek="${w}" data-agd="${s}" tabindex="0" title="Voir la semaine"`:''}><div class="dn">${+s.slice(8)}${inm?cake(AG[id],s):''}${FER[s]&&inm?` <small>${esc(FER[s])}</small>`:''}</div>${inm&&isWork(s)?mini(s,'M')+mini(s,'A'):''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="muted hint" style="margin-top:8px">Touche un jour pour voir sa semaine en détail.</p>`);
@@ -930,11 +940,11 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details.
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pgall]');if(!b)return;const o=b.dataset.pgall==='1';PZ.open=PZ.open||{};document.querySelectorAll('details.pgd').forEach(d=>{d.open=o;PZ.open[d.dataset.pgk]=o})});
 function pzGrid(){
   const days=pzDays(),ags=shown();if(PZ.scope!=='m')return eqTable(days,true);
-  const head=days.map(s=>`<th colspan="2" class="pdh${isWork(s)?'':' off'}" ${isWork(s)?`data-pday="${s}" title="Appliquer à toute l'équipe ce jour-là"`:''}>${esc(fmt(s,PZ.scope==='m'?{weekday:'short',day:'numeric'}:{weekday:'long',day:'numeric',month:'short'}))}${FER[s]?' · '+esc(FER[s]):''}</th>`).join('');
+  const head=days.map(s=>`<th colspan="2" class="pdh${isWork(s)?'':' off'}" ${isWork(s)?`data-pday="${s}" title="Appliquer à toute l'équipe ce jour-là"`:''}>${esc(fmt(s,PZ.scope==='m'?{weekday:'short',day:'numeric'}:{weekday:'long',day:'numeric',month:'short'}))}${FER[s]||ferPart(s)?' · '+esc(FER[s]||ferPart(s)):''}</th>`).join('');
   const head2=days.map(s=>['M','A'].map(dj=>`<th class="pdh2${isWork(s)?'':' off'}" ${isWork(s)?`data-pcol="${s}|${dj}" title="Appliquer à toute l'équipe ce ${dj==='M'?'matin':'après-midi'}"`:''}>${dji(dj,13)} ${PZ.scope==='m'?'':dj==='M'?'Matin':'Ap.-midi'}</th>`).join('')).join('');
   const rows=ags.map(a=>`<tr><th class="ag prow" data-prow="${a.id}" title="Appliquer à ${esc(a.nom)} sur toute la période">${esc(a.nom)}</th>${days.map(s=>['M','A'].map(dj=>{
     if(!isWork(s))return '<td class="pc off"></td>';
-    const e=eff(a.id,s,dj);return `<td class="pc${PZ.brush?.t==='code'&&!canDo(a.id,PZ.brush.code)?' na':''}" data-ag="${a.id}" data-d="${s}" data-dj="${dj}">${grpX(e.x).map(g=>chipG(g)).join('')}${e.pI?`<span class="chip virt" style="${bgs(INACT())}">${esc(INACT())}</span>`:''}${!e.ab&&e.lieu&&e.lieu!==a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`:''}</td>`}).join('')).join('')}</tr>`).join('');
+    const e=eff(a.id,s,dj);return `<td class="pc${PZ.brush?.t==='code'&&!canDo(a.id,PZ.brush.code)?' na':''}" data-ag="${a.id}" data-d="${s}" data-dj="${dj}">${grpX(e.x).map(g=>chipG(g)).join('')}${e.pI?`<span class="chip virt" style="${pIs(e)}" title="${esc(pIt(e))}">${esc(pIl(e))}</span>`:''}${!e.ab&&e.lieu&&e.lieu!==a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`:''}</td>`}).join('')).join('')}</tr>`).join('');
   return `<table class="g pzg ${PZ.scope}"><thead><tr><th class="ag">Agent</th>${head}</tr><tr><th class="ag"></th>${head2}</tr></thead><tbody>${rows}</tbody></table>`;
 }
 function pzTitle(){return PZ.scope==='d'?fmt(ui.day,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):PZ.scope==='w'?`Semaine du ${fmt(ui.week,{day:'numeric',month:'long'})} au ${fmt(addD(ui.week,4),{day:'numeric',month:'long'})}`:`${MOIS[ui.month-1]} ${cfg.annee}`}
@@ -978,22 +988,23 @@ function pzNext(c,a,dj){ // nouvelle valeur d'une demi-journée selon le pinceau
 async function pzApply(cells){
   if(!PZ.brush){const c=cells[0];if(cells.length===1&&isWork(c.s)){pzRefresh();return openEd(c.ag,c.s,c.dj)}pzRefresh();pzMsg('Choisis d’abord une activité, un lieu ou la gomme à droite.',true);return}
   if(PZ.busy)return;
-  const groups=new Map(),undo=[],na=new Set();let n=0,skip=0;
+  const groups=new Map(),undo=[],na=new Set(),fe=new Set(),feA=PZ.brush.t!=='erase'&&(cells.length>1||PZ.brush.t==='code'&&!!info(PZ.brush.code)?.abs);let n=0,skip=0;
   for(const {ag,s,dj} of cells){
     if(!isWork(s)||!AG[ag])continue;
+    if(feA&&ferAg(AG[ag],s)){fe.add(AG[ag].nom);continue}
     if(PZ.brush.t==='code'&&!canDo(ag,PZ.brush.code)){na.add(AG[ag].nom);continue}
     const c=getCell(ag,s,dj),nc=pzNext(c,AG[ag],dj);if(nc===undefined){skip++;continue}
     const ym=s.slice(0,7),id=docId(ag,ym),k=s.slice(8)+dj;
     if(!groups.has(id))groups.set(id,{ag,ym,p:{}});
     groups.get(id).p[k]=nc;undo.push({ag,ym,k,prev:c?{l:c.l||'',a:c.a||[],x:c.x?1:0}:null});n++;
   }
-  const naT=na.size?` ${PZ.brush.code} n'est pas attribué à : ${[...na].join(', ')}.`:'';
-  if(!n){pzMsg(na.size?'Rien d\'encodé.'+naT:skip?'Rien à changer : ces cases sont pleines (4 activités au maximum).':'Aucune demi-journée ouvrée sélectionnée.',!!na.size);return}
+  const naT=na.size?` ${PZ.brush.code} n'est pas attribué à : ${[...na].join(', ')}.`:'',feT=fe.size?` Jour férié, rien d’encodé pour : ${[...fe].join(', ')}.`:'';
+  if(!n){pzMsg(na.size?'Rien d\'encodé.'+naT+feT:fe.size?feT.trim()+(info(PZ.brush.code)?.abs?' Une absence n’est pas nécessaire ce jour-là.':' Si la personne travaille quand même, touche une seule case à la fois.'):skip?'Rien à changer : ces cases sont pleines (4 activités au maximum).':'Aucune demi-journée ouvrée sélectionnée.',!!na.size);return}
   PZ.busy=true;pzMsg(`Enregistrement de ${n} demi-journée(s)…`);
   try{for(const g of groups.values())await saveCells(g.ag,g.ym,g.p);
     PZ.undo.push(undo);if(PZ.undo.length>30)PZ.undo.shift();$('#pzUndo').disabled=false;
     if(PZ.brush.t==='code'){RECENT=[PZ.brush.code,...RECENT.filter(x=>x!==PZ.brush.code)].slice(0,10);try{localStorage.setItem('cdm-recent',JSON.stringify(RECENT))}catch{}}
-    pzMsg(`✓ ${n} demi-journée(s) enregistrée(s)${skip?` · ${skip} déjà pleine(s) (4 activités)`:''}.${naT}`);
+    pzMsg(`✓ ${n} demi-journée(s) enregistrée(s)${skip?` · ${skip} déjà pleine(s) (4 activités)`:''}.${naT}${feT}`);
   }catch{pzMsg('Une partie n\'a pas pu être enregistrée. Réessaie.',true)}
   PZ.busy=false;
 }
@@ -1088,7 +1099,7 @@ function dpDays(){
     let sel=false;
     if(rng){if(s===A){c.push('s');sel=true}else if(s===B){c.push('e');sel=true}else if(s>A&&s<B)c.push('in')}
     else if(A&&s===A){c.push('one');sel=true}
-    const tt=fmt(s,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(FER[s]?' — '+FER[s]:'')+(s===TODAY?' (aujourd\'hui)':'');
+    const tt=fmt(s,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(FER[s]||ferPart(s)?' — '+(FER[s]||ferPart(s)):'')+(s===TODAY?' (aujourd\'hui)':'');
     h+=`<button type="button" data-dpd="${s}" class="${c.join(' ')}" title="${esc(tt)}" aria-label="${esc(tt)}" aria-pressed="${sel}" ${dis?'disabled':''}><span>${+s.slice(8)}</span></button>`;
   }
   return h+'</div>';
@@ -1426,7 +1437,7 @@ const isBO=c=>info(c)?.fam==='Back-office & divers';
 const noRepl=c=>['Back-office & divers','Réunions','Formation & observation'].includes(info(c)?.fam);
 function remHalves(){const L=[];if(!REM.d1||!REM.d2)return L;
   for(let s=REM.d1;s<=REM.d2;s=addD(s,1)){if(!isWork(s))continue;for(const dj of ['M','A']){
-    if(s===REM.d1&&REM.m1==='A'&&dj==='M')continue;if(s===REM.d2&&REM.m2==='M'&&dj==='A')continue;L.push({s,dj})}}return L}
+    if(s===REM.d1&&REM.m1==='A'&&dj==='M')continue;if(s===REM.d2&&REM.m2==='M'&&dj==='A')continue;if(REM.ag&&eff(REM.ag,s,dj).fe)continue;L.push({s,dj})}}return L}
 let HAB=null;function habit(code,ag){if(!HAB){HAB={};for(const e of ENT){if(e.abs)continue;(HAB[e.code]=HAB[e.code]||{})[e.ag]=(HAB[e.code][e.ag]||0)+1}}return HAB[code]?.[ag]||0}
 function remCands(s,dj,code,load,cnt={}){const L=[];
   for(const a of agents()){if(a.id===REM.ag||!canDo(a.id,code))continue;const e=eff(a.id,s,dj);if(e.ab||e.pI)continue;
@@ -1773,7 +1784,7 @@ function cwPlan(){cwInit();
     for(const dj of ['M','A']){
       let c=getCell(ag,sd,dj);const isAb=c&&acts(c)[0]&&info(acts(c)[0].code)?.abs;if(isAb&&!CW.abs)c=null;
       const src=c&&(acts(c).length||c.l)?{l:c.l||'',a:(c.a||[]).filter(x=>x?.[0]),x:c.x?1:0}:null;
-      for(const w of weeks){const td=addD(w,k);if(td.slice(0,4)!==String(cfg.annee))continue;if(!isWork(td)){skipF++;continue}
+      for(const w of weeks){const td=addD(w,k);if(td.slice(0,4)!==String(cfg.annee))continue;if(!isWork(td)||ferAg(AG[ag],td)){skipF++;continue}
         const cur=getCell(ag,td,dj),curFull=cur&&(acts(cur).length||cur.l);
         if(CW.mode==='fill'){if(!src||curFull){if(src&&curFull)skipO++;continue}}
         else if(!src&&!curFull)continue;
@@ -2082,7 +2093,8 @@ const TB={
   lieux:{t:'Lieux',add:()=>({nom:'',coul:1}),cols:[['nom','Lieu','code'],['coul','Couleur','coul']]},
   absences:{t:'Absences',add:()=>({nom:'',coul:1}),cols:[['nom','Absence','code'],['coul','Couleur','coul']]},
   familles:{t:'Catégories et objectifs',add:()=>({nom:'',grp:'I',obj:null}),cols:[['nom','Catégorie','code'],['grp','Groupe','grp'],['obj','Objectif annuel équipe','num']],help:'Groupe : E = entretiens (violet), C = collectif (vert), P = accueil / permanences (rose), I = interne (beige), A = absences.'},
-  feries:{t:'Jours fériés et fermetures',add:()=>({date:'',lib:''}),cols:[['date','Date','date'],['lib','Libellé']]},
+  feries:{t:'Jours fériés et fermetures',add:()=>({date:'',lib:''}),cols:[['date','Date','date'],['lib','Libellé'],['emp','Pour qui','empq']]},
+  employeurs:{t:'Employeurs'},
   rappels:{t:'Rappels',add:()=>({type:'anniv',qui:'',md:'',date:'',we:'avant',avant:0,note:''}),cols:[['type','Type','rtype'],['qui','Pour qui / quoi'],['md','Date','rdate'],['we','Si week-end ou férié','rwe'],['avant','Rappel','ravant'],['note','Message (facultatif)']]}
 };
 function field(t,i,[k,,type],v,row){
@@ -2099,6 +2111,7 @@ function field(t,i,[k,,type],v,row){
   if(type==='cr'){const c=crOf(row,draft)?.id;return `<select ${a} aria-label="Heures de ${esc(row.code||'')}">${crens(draft).map(x=>`<option value="${esc(x.id)}" ${x.id===c?'selected':''}>${esc(x.nom||'Nouveau type')}</option>`).join('')}</select>`}
   if(type==='plage')return `<span class="plgh">${[0,1].map(j=>`<input type="time" data-plg="${i}|${k}|${j}" value="${esc(row[k]?.[j]||'')}" aria-label="${k==='M'?'Matin':'Après-midi'}, ${j?'fin':'début'}" ${canA?'':'disabled'}>`).join('<span>à</span>')}</span>`;
   if(type==='crn'){const L=(draft.codes||[]).filter(c=>c.actif!==false&&crOf(c,draft)?.id===row.id).map(c=>c.code);return `<span class="muted" style="font-size:12.5px" title="${esc(L.join(', '))}">${L.length?`${L.length} · ${esc(L.slice(0,4).join(', '))}${L.length>4?'…':''}`:'aucune'}</span>`}
+  if(type==='empq')return empPour(i);
   if(type==='bool')return `<select ${a}><option value="1" ${v!==false?'selected':''}>Oui</option><option value="0" ${v===false?'selected':''}>Non</option></select>`;
   if(type==='lieu')return `<select ${a}>${(draft.lieux||[]).map(l=>`<option ${l.nom===v?'selected':''}>${esc(l.nom)}</option>`).join('')}</select>`;
   if(type==='fam')return `<select ${a}><option value=""></option>${(draft.familles||[]).filter(f=>f.grp!=='A').map(f=>`<option ${f.nom===v?'selected':''}>${esc(f.nom)}</option>`).join('')}</select>`;
@@ -2167,7 +2180,7 @@ const ACT_INNER=()=>`<div class="actmod"><span class="actml">Modèle</span><sele
 `;
 function agBadges(a){const n=(a.no||[]).filter(c=>(draft.codes||[]).some(x=>x.code===c&&x.actif!==false)).length,T=(draft.codes||[]).filter(x=>x.actif!==false).length,md=modOf(a);
   const hs=horSum(a);
-  return `${hs!=='Aucun'?`<span class="fa-agb hor" title="Horaire type">${esc(hs)}</span>`:''}<span class="fa-agb" title="Activités attribuées">${md&&md.d===0?esc(md.m.nom):n?`${T-n}/${T} activités`:'Toutes activités'}</span>${!a.email?'<span class="fa-agb warn" title="Pas d\'e-mail de compte">sans compte</span>':''}`}
+  return `${hs!=='Aucun'?`<span class="fa-agb hor" title="Horaire type">${esc(hs)}</span>`:''}<span class="fa-agb" title="Activités attribuées">${md&&md.d===0?esc(md.m.nom):n?`${T-n}/${T} activités`:'Toutes activités'}</span>${!a.email?'<span class="fa-agb warn" title="Pas d\'e-mail de compte">sans compte</span>':''}${empL().length&&!empL().some(x=>x.id===a.emp)?'<span class="fa-agb warn" title="Ses jours fériés dépendent de son employeur">sans employeur</span>':''}`}
 function agList(){const L=(draft.agents||[]).map((a,i)=>({a,i})).filter(({a})=>(ui.agF==='tous'||(ui.agF==='actifs')===(a.actif!==false))&&(!ui.agQ||norm(a.nom+' '+(a.email||'')).includes(norm(ui.agQ))));
   return L.length?L.map(({a,i})=>`<button type="button" class="fa-agi${i===ui.agSel?' on':''}${a.actif===false?' off':''}" data-agsel="${i}"><span class="fa-agav" style="background:${lieuBg(a.lieu)}">${esc((a.nom||'?').slice(0,2).toUpperCase())}</span><span class="fa-agt"><b>${esc(a.nom||'Nouvel agent')}</b><span class="fa-agbs">${agBadges(a)}</span></span></button>`).join(''):'<p class="muted" style="padding:10px">Aucun agent.</p>'}
 function agPanel(){const i=Math.min(ui.agSel,(draft.agents||[]).length-1);ui.agSel=i;const a=draft.agents[i];if(!a)return '<div class="empty">Aucun agent. Clique sur « + Ajouter un agent ».</div>';actI=i;
@@ -2179,6 +2192,7 @@ function agPanel(){const i=Math.min(ui.agSel,(draft.agents||[]).length-1);ui.agS
    <label class="plf"><span>Nom complet (affiché sur son compte)</span><input data-t="agents" data-i="${i}" data-k="nc" value="${esc(a.nc||'')}" placeholder="ex. Nadina D'Arcangelo" maxlength="60" ${dis}></label>
    <label class="plf"><span>E-mail du compte (relie l'agent à son compte)</span><input type="email" data-t="agents" data-i="${i}" data-k="email" value="${esc(a.email||'')}" placeholder="prenom.nom@cdmetiers.be" ${dis}></label>
    <div class="plf"><span>Statut</span><label class="fa-sw2"><input type="checkbox" data-agact="${i}" ${a.actif!==false?'checked':''} ${dis}><i></i><b>${a.actif!==false?'Actif':'Inactif'}</b></label></div>
+   ${empL().length?`<label class="plf"><span>Employeur (ses jours fériés)</span><select data-t="agents" data-i="${i}" data-k="emp" ${dis}><option value="">À choisir</option>${empL().map(x=>`<option value="${esc(x.id)}" ${x.id===a.emp?'selected':''}>${esc(x.nom||'Nouvel employeur')}</option>`).join('')}</select></label>`:''}
    <div class="plf"><span>Quota de congés (jours)</span><span class="fa-stp"><button type="button" class="btn sm" data-agq="${i}|-1" aria-label="Moins" ${dis}>−</button><input type="number" data-t="agents" data-i="${i}" data-k="quota" value="${a.quota??''}" ${dis}><button type="button" class="btn sm" data-agq="${i}|1" aria-label="Plus" ${dis}>+</button></span></div></div></div>
   <div class="fa-agcard"><h5><span aria-hidden="true">${svg(IC.cake,16)}</span> Anniversaire <small class="muted">jour et mois seulement</small></h5>
    <div class="fa-bd"><label class="plf"><span>Jour</span><select data-agbd="${i}|d" ${dis}><option value="">—</option>${Array.from({length:31},(_,k)=>`<option ${a.anniv&&+a.anniv.slice(3)===k+1?'selected':''}>${k+1}</option>`).join('')}</select></label>
@@ -2211,7 +2225,7 @@ document.addEventListener('change',e=>{const t=e.target;if(route!=='parametres')
   if(t.dataset.agbdok!==undefined){const a=draft.agents[+t.dataset.agbdok];if(t.checked)delete a.annivOk;else a.annivOk=false;pDirtySoon();return}
   if(t.dataset.agbd){const i=+t.dataset.agbd.split('|')[0],a=draft.agents[i],d=document.querySelector(`[data-agbd="${i}|d"]`).value,m=document.querySelector(`[data-agbd="${i}|m"]`).value;
     if(d&&m){const max=[31,29,31,30,31,30,31,31,30,31,30,31][m-1];if(+d>max){flash(`${MOIS[m-1]} n'a que ${max} jours.`,true);t.value='';delete a.anniv;return}a.anniv=pad(m)+'-'+pad(d)}else delete a.anniv;pDirtySoon();return}
-  if(t.closest?.('#agP')&&t.dataset.t==='agents')setTimeout(()=>{if(t.dataset.k==='lieu'||t.dataset.k==='nom')agRepaint();else agRefreshList()},0);
+  if(t.closest?.('#agP')&&t.dataset.t==='agents')setTimeout(()=>{if(t.dataset.k==='lieu'||t.dataset.k==='nom')agRepaint();else agRefreshList();if(t.dataset.k==='emp')empMaj()},0);
   if(t.closest?.('#actBox'))setTimeout(agRefreshList,0)});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='agQ'){ui.agQ=t.value;agRefreshList()}if(t.id==='actQ'){AQ=t.value;actRender();const q=$('#actQ');if(q&&document.activeElement!==q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}});
 document.addEventListener('toggle',e=>{if(e.target.matches?.('details.actf')&&!AQ){ui.actOpen[e.target.dataset.actf]=e.target.open}},true);
@@ -2269,7 +2283,7 @@ document.addEventListener('keydown',e=>{if(e.target.id==='fvIn'&&e.key==='Enter'
 V.parametres=()=>{
   if(!draft){draft=JSON.parse(JSON.stringify(cfgW()))}
   if(!Array.isArray(draft.creneaux)||!draft.creneaux.length)draft.creneaux=JSON.parse(JSON.stringify(CREN0));
-  const tbl=(t,o={})=>{const d=TB[t],list=draft[t]||[];
+  const tbl=(t,o={})=>{const d=t==='feries'&&!empL().length?{...TB.feries,cols:TB.feries.cols.filter(c=>c[0]!=='emp')}:TB[t],list=draft[t]||[];
     return `<div class="psbar">${d.help&&!o.nohelp?`<p class="muted psh">${d.help}</p>`:'<span></span>'}<div class="psact">${t==='codes'?`<select data-pfa="codes" aria-label="Afficher"><option value="">Toutes</option><option value="1">Actives seulement</option><option value="0">Inactives seulement</option></select>`:''}${o.filter?`<label class="psf">${svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',15)}<input type="search" data-pf="${t}" placeholder="${o.filter}" aria-label="${o.filter}"></label>`:''}${canA?`<button class="btn sm" data-add="${t}">+ Ajouter</button>`:''}</div></div>
     <div class="wrap pswrap"><table class="t pt" data-ptab="${t}"><thead><tr>${d.cols.map(c=>`<th>${c[1]}</th>`).join('')}${(t==='feries'||t==='codes'||t==='rappels'||t==='creneaux')&&canA?'<th></th>':''}</tr></thead><tbody>${list.map((r,i)=>`<tr${r.actif===false?' class="roff"':''}>${d.cols.map(c=>`<td>${field(t,i,c,r[c[0]],r)}</td>`).join('')}${(t==='feries'||t==='rappels'||t==='codes'&&r._new||t==='creneaux'&&!['perm','autre'].includes(r.id))&&canA?`<td><button class="btn" data-del="${t}:${i}" aria-label="Supprimer">✕</button></td>`:(t==='codes'||t==='creneaux')&&canA?'<td></td>':''}</tr>`).join('')}</tbody></table></div>`};
   const sub=(t,x)=>`<h4 class="pssub">${t}</h4>${x}`;
@@ -2279,8 +2293,8 @@ V.parametres=()=>{
    {k:'activites',t:'Activités et catégories',c:'#a58cc4',i:'<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/>',d:'Codes, libellés, catégories, objectifs annuels, favoris de l\'équipe',n:`${(draft.codes||[]).filter(c=>c.actif!==false).length} actives${(draft.codes||[]).some(c=>c.actif===false)?` · ${(draft.codes||[]).filter(c=>c.actif===false).length} inactive(s)`:''}`,x:sub('Activités',`<div class="svbar"><span><b>Suivi (bilans)</b> : ${suivis(draft).filter(c=>(draft.codes||[]).some(x=>x.code===c)).length} code(s) suivi(s) sur ${(draft.codes||[]).length}. Les codes suivis sont ceux mis en avant dans le Bilan et le Tableau de bord ; tous restent disponibles pour l'encodage.</span>${canA?'<span class="svbtn"><button type="button" class="btn sm" data-svall="2026">Comme en 2026</button><button type="button" class="btn sm" data-svall="all">Tout cocher</button><button type="button" class="btn sm" data-svall="none">Tout décocher</button></span>':''}</div>`+tbl('codes',{filter:'Filtrer : code, libellé, catégorie'}))+sub('Catégories et objectifs',tbl('familles'))+`<div id="fvSec">${sub('Favoris de l\'équipe',favEditor())}</div>`},
    {k:'heures',t:'Heures des activités',c:'#e8c900',i:IC.clock,d:'L’heure habituelle de chaque type d’activité, le matin et l’après-midi',n:`${crens(draft).length} types`,x:`<p class="muted psh">Chaque activité suit l’heure de son type ; l’heure reste modifiable dans une demi-journée. <b>Heures vides</b> d’un côté : l’activité n’a pas lieu à ce moment-là. L’heure ne s’affiche dans les grilles que si elle sort de la demi-journée normale, celle des permanences. Le type de chaque activité se choisit dans « Activités et catégories », colonne « Heures ».</p>`+tbl('creneaux',{nohelp:1})},
    {k:'lieux',t:'Lieux et absences',c:'#5fc59e',i:'<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',d:'Lieux de travail, motifs d\'absence et leurs couleurs',n:`${(draft.lieux||[]).length} lieux · ${(draft.absences||[]).length} absences`,x:`<div class="ps2"><div>${sub('Lieux',tbl('lieux'))}</div><div>${sub('Absences',tbl('absences'))}</div></div>`+sub('Règle de télétravail (TAD)',`<div class="pstad"><label>Maximum par semaine<span><input type="number" min="0" max="5" step="0.5" data-tad="tadW" value="${draft.tadW??''}" style="width:90px" ${canA?'':'disabled'}> jours</span></label><label>Maximum par mois<span><input type="number" min="0" max="23" step="0.5" data-tad="tadM" value="${draft.tadM??''}" style="width:90px" ${canA?'':'disabled'}> jours</span></label><p class="muted">Laisse vide s'il n'y a pas de limite. Une demi-journée en TAD compte 0,5 jour ; le TAD prévu par l'horaire type est compté. Au-delà, « À vérifier » (agenda de l'équipe, « Modifier ») et le Bilan (Lieux) le signalent.</p></div>`)},
-   {k:'cal',t:'Année et jours fériés',c:'#f39008',i:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',d:'Année du planning, jours fériés et fermetures',n:`${draft.annee} · ${(draft.feries||[]).length} jours${(m=>m?` · ${m} à ajouter`:'')(canA?flEtat(draft.feries).manque.length:0)}`,x:`<div class="psyr"><label>Année du planning <input type="number" data-t="annee" value="${draft.annee}" style="width:110px" ${canA?'':'disabled'}></label><span class="muted">Année en cours pour toute l'équipe. Les années précédentes restent consultables (sélecteur d'année dans le menu).</span></div>
-  <div class="psyr2"><label class="svck"><input type="checkbox" data-nxo ${draft.nextOpen?'checked':''} ${canA?'':'disabled'}> <span>Ouvrir <b>${+draft.annee+1}</b> à l'avance (consultation et encodage), sans changer l'année en cours</span></label>${canA?`<button type="button" class="btn" data-nya>Passer à ${+draft.annee+1}…</button>`:''}</div>`+sub('Jours fériés et fermetures',flBloc()+tbl('feries',{nohelp:1}))},
+   {k:'cal',t:'Année et jours fériés',c:'#f39008',i:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',d:'Année du planning, jours fériés, fermetures et employeurs',n:`${draft.annee} · ${(draft.feries||[]).length} jours${(m=>m?` · ${m} à ajouter`:'')(canA?flEtat(draft.feries).manque.length:0)}`,x:`<div class="psyr"><label>Année du planning <input type="number" data-t="annee" value="${draft.annee}" style="width:110px" ${canA?'':'disabled'}></label><span class="muted">Année en cours pour toute l'équipe. Les années précédentes restent consultables (sélecteur d'année dans le menu).</span></div>
+  <div class="psyr2"><label class="svck"><input type="checkbox" data-nxo ${draft.nextOpen?'checked':''} ${canA?'':'disabled'}> <span>Ouvrir <b>${+draft.annee+1}</b> à l'avance (consultation et encodage), sans changer l'année en cours</span></label>${canA?`<button type="button" class="btn" data-nya>Passer à ${+draft.annee+1}…</button>`:''}</div>`+sub('Jours fériés différents selon l’employeur',`<div id="empB">${empBloc()}</div>`)+sub('Jours fériés et fermetures',flBloc()+tbl('feries',{nohelp:1}))},
    {k:'rappels',t:'Rappels de l\'équipe',c:'#d4508b',i:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',d:'Anniversaires et dates à ne pas oublier pour des personnes hors planning (responsable, partenaires…)',n:`${(draft.rappels||[]).length} rappel(s)`,x:tbl('rappels',{nohelp:1})+`<p class="muted psh" style="margin-top:8px">Le jour venu (ou quelques jours avant, selon le choix), un bandeau le rappelle à tous à la connexion, et le rappel apparaît dans « Ma journée ». Pour un anniversaire, seuls le jour et le mois sont gardés. Pour les agents du planning, l'anniversaire se met plutôt dans leur fiche (Agents).</p>`},
    {k:'regles',t:'Règles des demandes',c:'#f39008',i:'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>',d:'Maximum d\'absents, délai de prévenance et périodes bloquées pour les demandes d\'absence',n:(()=>{const g=draft.regles||{},n=[g.maxAbs&&'max '+g.maxAbs+' absent(s)',g.delai&&g.delai+' j de prévenance',(g.blocs||[]).length&&(g.blocs||[]).length+' période(s) bloquée(s)'].filter(Boolean);return n.join(' · ')||'aucune règle'})(),x:regEditor()},
    {k:'couv',t:'Couverture des besoins',c:'#e5484d',i:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>',d:'Minimum de personnes par activité, jour par jour (matin / après-midi)',n:`${covRules(draft).length} besoin(s)`,x:covEditor()},
@@ -2299,7 +2313,7 @@ V.parametres=()=>{
    <button class="btn pri" id="pSave" ${canA?'':'disabled'}>Enregistrer les paramètres</button><button class="btn" id="pReset" ${canA?'':'disabled'}>Annuler les changements</button><span id="pDirty" class="pdirty" hidden>● Modifications non enregistrées</span><span id="pRes" class="muted" aria-live="polite"></span></div>`,`<p class="sdlt">Aller à la section</p><nav class="psnav psv" aria-label="Sections des paramètres">${S.map(x=>`<button type="button" data-psgo="${x.k}" style="--pc:${x.c}"><span class="psdot"></span><span class="psvt">${x.t}${x.n?`<small>${esc(x.n)}</small>`:''}</span></button>`).join('')}</nav><div class="psvall"><button type="button" class="btn sm" data-psall="1">Tout déplier</button><button type="button" class="btn sm" data-psall="0">Tout replier</button></div>`,'Sections')}`;
 };
 /* aide à la navigation dans les paramètres */
-const PSK={heures:['creneaux'],regles:['regles'],acces:['valideur','valideurs'],agents:['agents','modeles'],activites:['codes','familles','favoris','suivis'],lieux:['lieux','absences','tadW','tadM'],cal:['annee','feries','nextOpen'],rappels:['rappels'],couv:['couv','couvJ']};
+const PSK={heures:['creneaux'],regles:['regles'],acces:['valideur','valideurs'],agents:['agents','modeles'],activites:['codes','familles','favoris','suivis'],lieux:['lieux','absences','tadW','tadM'],cal:['annee','feries','employeurs','nextOpen'],rappels:['rappels'],couv:['couv','couvJ']};
 function pDirtyUpd(){if(route!=='parametres'||!draft||!cfg)return;let any=false;
   for(const [k,keys] of Object.entries(PSK)){const d=keys.some(x=>x==='annee'?+draft.annee!==+yrBase():x==='couvJ'?JSON.stringify(covRules(draft))!==JSON.stringify(covRules(cfg)):x==='couv'?false:x==='creneaux'?JSON.stringify(crens(draft))!==JSON.stringify(crens(cfg)):JSON.stringify(draft[x]??null)!==JSON.stringify(cfg[x]??null));any=any||d;document.querySelector(`details.pset[data-ps="${k}"]`)?.classList.toggle('dirty',d)}
   const el=$('#pDirty');if(el)el.hidden=!any}
@@ -2340,6 +2354,36 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cvadd],[da
     if(b.dataset.cvl!==undefined)CJ.forEach(k=>set(k,r.v['1'+k[1]]));
     if(b.dataset.cvm!==undefined)['1','2','3','4','5'].forEach(d=>set(d+'A',r.v[d+'M']))}
   pDirtySoon();body()});
+/* ---------- jours fériés selon l'employeur : draft.employeurs=[{id,nom}], agent.emp=id, ferie.emp=[id,…] (absent : toute l'équipe) ---------- */
+const empL=()=>draft?.employeurs||[];
+const empAg=id=>(draft.agents||[]).filter(a=>a.actif!==false&&(id?a.emp===id:!empL().some(x=>x.id===a.emp)));
+function empBloc(){const E=empL(),dis=canA?'':'disabled',S=E.length?empAg(''):[];
+  return `<p class="muted psh">${E.length?'Plus bas, en face de chaque jour férié, choisis « Pour qui » il vaut.':'Tes collègues n’ont pas tous les mêmes jours fériés ? Ajoute leurs employeurs ici. Tu pourras ensuite choisir, pour chaque jour férié, « Pour qui » il vaut.'}</p>
+   ${E.length?`<ul class="emql">${E.map((x,i)=>{const L=empAg(x.id);return `<li><input data-t="employeurs" data-i="${i}" data-k="nom" value="${esc(x.nom||'')}" placeholder="Nom de l’employeur" aria-label="Nom de l’employeur" maxlength="40" ${dis}><span class="emqn">${L.length?`<b>${plur(L.length,'collègue','collègues')}</b> ${esc(L.map(a=>a.nom).join(', '))}`:'<b>Aucun collègue</b>'}</span>${canA?`<span class="emqb"><button type="button" class="btn sm" data-empc="${i}">Choisir les collègues</button><button type="button" class="btn sm" data-empd="${i}" aria-label="Supprimer ${esc(x.nom||'cet employeur')}">✕</button></span>`:''}</li>`}).join('')}</ul>`:''}
+   ${S.length?`<p class="emqw"><b>Sans employeur :</b> ${esc(S.map(a=>a.nom).join(', '))}. ${S.length>1?'Ces collègues n’ont':'Cette personne n’a'} que les jours fériés de toute l’équipe.</p>`:''}
+   ${canA?'<button type="button" class="btn sm" data-empadd>+ Ajouter un employeur</button>':''}`}
+function empPour(i){const r=draft.feries[i],S=r?.emp||[],dis=canA?'':'disabled',B=(id,on,l)=>`<button type="button" class="fa-oui${on?' on':''}" data-feq="${i}|${esc(id)}" aria-pressed="${on}" ${dis}>${esc(l)}</button>`;
+  return `<span class="emqp" data-fep="${i}" role="group" aria-label="Pour qui vaut ce jour férié">${B('',!S.length,'Toute l’équipe')}${empL().map(x=>B(x.id,S.includes(x.id),x.nom||'Nouvel employeur')).join('')}</span>`}
+/* après un changement : le bloc, les boutons « Pour qui » et la fiche agent, sans toucher au reste de la page */
+function empMaj(){const b=$('#empB');if(b)b.innerHTML=empBloc();document.querySelectorAll('[data-fep]').forEach(x=>x.outerHTML=empPour(+x.dataset.fep));pDirtySoon()}
+function empOpen(i){const x=empL()[i];if(!x||!canA)return;let d=$('#empDlg');if(!d){d=document.createElement('dialog');d.id='empDlg';d.className='hrdlg fldlg';document.body.append(d)}
+  const L=(draft.agents||[]).map((a,j)=>({a,j})).filter(({a})=>a.actif!==false).sort((p,q)=>String(p.a.nom).localeCompare(q.a.nom,'fr')),aut=a=>empL().find(z=>z.id===a.emp&&z!==x),libre=L.some(({a})=>!a.emp||a.emp!==x.id&&!aut(a));
+  d.innerHTML=`<h3>${x.nom?'Collègues de l’employeur « '+esc(x.nom)+' »':'Collègues de cet employeur'}</h3><p class="muted">Un collègue n’a qu’un seul employeur : si tu coches quelqu’un d’un autre groupe, il change de groupe.</p>
+   <ul class="flj">${L.map(({a,j})=>`<li><label><input type="checkbox" data-empa="${j}" ${a.emp===x.id?'checked':''}><span>${esc(a.nom)}${aut(a)?` <small>${esc(aut(a).nom||'autre employeur')}</small>`:''}</span></label></li>`).join('')}</ul>
+   <div class="dact"><button type="button" class="btn" id="empNo">Annuler</button>${libre?'<button type="button" class="btn" id="empSans">Cocher ceux sans employeur</button>':''}<button type="button" class="btn pri" id="empOk">Valider</button></div>`;
+  d.onclick=e=>{if(e.target.closest('#empNo'))return d.close();
+    if(e.target.closest('#empSans')){L.forEach(({a,j})=>{if(!a.emp||a.emp!==x.id&&!aut(a))d.querySelector(`[data-empa="${j}"]`).checked=true});return}
+    if(!e.target.closest('#empOk'))return;L.forEach(({a,j})=>{if(d.querySelector(`[data-empa="${j}"]`).checked)a.emp=x.id;else if(a.emp===x.id)delete a.emp});d.close();empMaj();agRepaint()};
+  d.showModal()}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-empadd],[data-empc],[data-empd],[data-feq]');if(!b||!draft||!canA)return;
+  if(b.dataset.empadd!==undefined){const un=!empL().length;let id;do id='e'+Math.random().toString(36).slice(2,9);while(empL().some(x=>x.id===id));(draft.employeurs=draft.employeurs||[]).push({id,nom:''});if(un)body();else{empMaj();agRepaint()}document.querySelector(`[data-t="employeurs"][data-i="${empL().length-1}"]`)?.focus();return}
+  if(b.dataset.empc!==undefined)return empOpen(+b.dataset.empc);
+  if(b.dataset.empd!==undefined){const x=empL()[+b.dataset.empd],n=(draft.feries||[]).filter(f=>f.emp?.length&&f.emp.every(id=>id===x.id)).length;
+    if(n)return flash(`${plur(n,'jour férié ne vaut','jours fériés ne valent')} que pour « ${x.nom||'cet employeur'} ». Change d’abord « Pour qui » ou supprime ${n>1?'ces jours':'ce jour'}.`,true);
+    draft.employeurs=empL().filter(z=>z!==x);(draft.agents||[]).forEach(a=>{if(a.emp===x.id)delete a.emp});(draft.feries||[]).forEach(f=>{if(f.emp){f.emp=f.emp.filter(id=>id!==x.id);if(!f.emp.length)delete f.emp}});return body()}
+  const [i,id]=b.dataset.feq.split('|'),r=draft.feries[+i];if(!id)delete r.emp;else{const S=new Set(r.emp||[]);S.has(id)?S.delete(id):S.add(id);if(S.size)r.emp=[...S];else delete r.emp}
+  const g=b.closest('[data-fep]');g.outerHTML=empPour(+i);document.querySelector(`[data-feq="${CSS.escape(i+'|'+id)}"]`)?.focus();pDirtySoon()});
+document.addEventListener('change',e=>{if(e.target.dataset?.t==='employeurs')setTimeout(()=>{document.querySelectorAll('[data-fep]').forEach(x=>x.outerHTML=empPour(+x.dataset.fep));agRepaint()},0)});
 /* ---------- jours fériés légaux (Belgique) : ce qui manque dans les Paramètres, et les « Congé » encodés ces jours-là ---------- */
 const FL_C='Congé';
 function flJours(y){const p=easter(y);return [[y+'-01-01','nouvelan'],[addD(p,1),'paques'],[y+'-05-01','mai'],[addD(p,39),'ascension'],[addD(p,50),'pentecote'],[y+'-07-21','nationale'],[y+'-08-15','ete'],[y+'-11-01','toussaint'],[y+'-11-11','armistice'],[y+'-12-25','noel']].map(([d,k])=>({d,nom:FETES[k][0],we:[0,6].includes(pd(d).getDay())}))}
@@ -2347,9 +2391,11 @@ const flDate=(d,an)=>fmt(d,{weekday:an?'long':'short',day:'numeric',month:'long'
 /* état : jours légaux de l'année du planning et de la suivante, plus le Noël d'avant s'il est récent ou à venir (l'app peut déjà être réglée sur l'année suivante) ; congés encodés sur un jour légal seulement (un pont ou une fermeture peut être pris sur le solde) */
 function flEtat(L){const b=+yrBase(),av=(b-1)+'-12-25'>=addD(TODAY,-60),F=new Set((L||cfg.feries||[]).filter(f=>f.date&&String(f.lib||'').trim()).map(f=>f.date)),J=[...(av?flJours(b-1).slice(-1):[]),...[b,b+1].flatMap(flJours)].map(j=>({...j,ok:F.has(j.d)})),
   G=new Map([b-1,b,b+1].flatMap(flJours).map(j=>[j.d,{...j,P:[],autres:0,X:new Map()}]));
-  for(const doc of plan.values())for(const k in doc.cells||{}){const g=G.get(doc.mois+'-'+k.slice(0,2)),A=g&&doc.cells[k]?acts(doc.cells[k]):[];if(!A.length)continue;
+  /* jours fériés d'une partie de l'équipe : seuls les collègues concernés comptent */
+  for(const d in FERP){if(FER[d]||!isWork(d)||+d.slice(0,4)<b-1||+d.slice(0,4)>b+1)continue;const g=G.get(d)||{d,nom:[...new Set(FERP[d].map(f=>f.lib))].join(' / '),we:false,P:[],autres:0,X:new Map()};g.emp=new Set(FERP[d].flatMap(f=>f.emp));G.set(d,g)}
+  for(const doc of plan.values())for(const k in doc.cells||{}){const g=G.get(doc.mois+'-'+k.slice(0,2)),A=g&&doc.cells[k]?acts(doc.cells[k]):[];if(!A.length||g.emp&&!g.emp.has(AG[doc.agent]?.emp))continue;
     if(A.some(x=>x.code===FL_C))g.P.push({ag:doc.agent,ym:doc.mois,k});const R=A.filter(x=>x.code!==FL_C);if(R.length)g.autres++;R.forEach(x=>g.X.set(x.code,(g.X.get(x.code)||0)+1))}
-  return {b,av,J,manque:J.filter(j=>!j.ok&&!j.we),we:J.filter(j=>!j.ok&&j.we),cong:[...G.values()].filter(g=>g.P.length).sort((x,y)=>x.d<y.d?-1:1),autres:[...G.values()].filter(g=>g.autres&&!g.we)}}
+  return {b,av,J,manque:J.filter(j=>!j.ok&&!j.we),we:J.filter(j=>!j.ok&&j.we),cong:[...G.values()].filter(g=>g.P.length).sort((x,y)=>x.d<y.d?-1:1),autres:[...G.values()].filter(g=>g.autres&&!g.we).sort((x,y)=>x.d<y.d?-1:1)}}
 const flNb=g=>g.reduce((t,x)=>t+x.P.length,0);
 function flBloc(){if(!canA)return '';const E=flEtat(draft?.feries),m=E.manque.length,n=ready?flNb(E.cong):0;
   return `<div class="flb${m||n?' todo':''}"><p>${m?`<b>${m===1?'Il manque 1 jour férié légal':`Il manque ${m} jours fériés légaux`}</b> ${E.av?`entre décembre ${E.b-1} et fin ${E.b+1}`:`pour ${E.b} et ${E.b+1}`}.`:`<b>✓ Les jours fériés légaux y sont, ${E.av?`de décembre ${E.b-1} à fin ${E.b+1}`:`pour ${E.b} et ${E.b+1}`}.</b>`}${n?` <b>${plur(n,'demi-journée','demi-journées')} de « ${FL_C} »</b> ${n>1?'tombent':'tombe'} un jour férié et ${n>1?'comptent':'compte'} dans les soldes.`:''}</p><button type="button" class="btn${m||n?' pri':''}" data-flo>${m||n?'Voir et compléter':'Voir la liste'}</button></div>`}
@@ -2358,7 +2404,7 @@ function flOpen(){if(!canA)return;if(!ready)return flash('Le planning n’est pa
   const noms=g=>{const N=new Map();g.P.forEach(x=>N.set(x.ag,(N.get(x.ag)||0)+1));return [...N].map(([a,n])=>esc(AG[a]?.nom||'(ancien agent)')+(n===1?' <small>(½ jour)</small>':'')).sort((a,b)=>a.localeCompare(b,'fr')).join(', ')};
   d.innerHTML=`<h3>Jours fériés légaux en Belgique</h3>
    ${[...(E.av?[E.b-1]:[]),E.b,E.b+1].map(y=>`<h4>${y<E.b?'Décembre '+y:y}</h4><ul class="flj">${E.J.filter(j=>j.d.startsWith(y)).map(j=>`${j.ok||j.we?`<li class="${j.ok?'ok':'we'}"><span aria-hidden="true">${j.ok?'✓':'–'}</span><span>${esc(j.nom)} <small>${esc(flDate(j.d))}${j.ok?'':' (week-end)'}</small></span></li>`:`<li class="no"><label><input type="checkbox" data-fla="${j.d}" checked><span>${esc(j.nom)} <small>${esc(flDate(j.d))}</small> <em>à ajouter</em></span></label></li>`}`).join('')}</ul>`).join('')}
-   ${E.cong.length?`<h4>« ${FL_C} » encodés un jour férié</h4><p class="muted">Ils comptent dans les soldes. Décoche un jour pour ne pas y toucher.</p>${E.cong.map(g=>`<label class="wpck"><input type="checkbox" data-flc="${g.d}" checked> <span>Effacer ceux du <b>${esc(flDate(g.d,1))}</b> (${esc(g.nom)}) : ${noms(g)}</span></label>`).join('')}`:''}
+   ${E.cong.length?`<h4>« ${FL_C} » encodés un jour férié</h4><p class="muted">Ils comptent dans les soldes. Décoche un jour pour ne pas y toucher.</p>${E.cong.map(g=>`<label class="wpck"><input type="checkbox" data-flc="${g.d}" checked> <span>Effacer ceux du <b>${esc(flDate(g.d,1))}</b> (${esc(g.nom)}${g.emp?', '+esc([...g.emp].map(empNom).filter(Boolean).join(', ')):''}) : ${noms(g)}</span></label>`).join('')}`:''}
    ${E.we.length?`<p class="muted">Un jour férié qui tombe un week-end est remplacé par un autre jour : ajoute ce jour de remplacement dans la liste dès qu’il est fixé.</p>`:''}
    ${E.autres.length?`<p class="muted">Autres encodages (activités, autres absences) laissés tels quels : ${E.autres.map(g=>esc(flDate(g.d,1))+` (${[...g.X].map(([c,n])=>esc(c)+' '+n).join(', ')})`).join(' ; ')}. Chiffres en demi-journées.</p>`:''}
    <p id="flMsg" class="muted" aria-live="polite"></p>
@@ -2395,7 +2441,7 @@ document.addEventListener('change',e=>{if(e.target.id==='nyOk')document.getEleme
 async function pSave(){
   const r=$('#pRes'),d=draft;
   const dup=(l,k)=>{const s=new Set();for(const x of l){const v=(x[k]||'').trim();if(!v)return 'vide';if(s.has(v))return v;s.add(v)}return null};
-  for(const [t,k] of [['agents','nom'],['codes','code'],['lieux','nom'],['absences','nom'],['familles','nom']]){const e=dup(d[t],k);if(e){r.textContent=`${TB[t].t} : ${e==='vide'?'une ligne est vide':'« '+e+' » existe deux fois'}.`;return}}
+  for(const [t,k] of [['agents','nom'],['codes','code'],['lieux','nom'],['absences','nom'],['familles','nom'],['employeurs','nom']]){const e=dup(d[t]||[],k);if(e){r.textContent=`${TB[t].t} : ${e==='vide'?'une ligne est vide':'« '+e+' » existe deux fois'}.`;return}}
   if(d.feries.some(f=>!f.date)){r.textContent='Un jour férié n\'a pas de date.';return}
   const rb=(d.rappels||[]).find(x=>!String(x.qui||'').trim()||(x.type==='event'?!x.date:!x.md));if(rb){r.textContent=`Rappel${rb.qui?' « '+rb.qui+' »':''} : indique ${!String(rb.qui||'').trim()?'pour qui ou quoi':'la date'}.`;return}
   const nd=d.agents.find(a=>(a.hor||[]).some(h=>!h.du));if(nd){r.textContent=`Horaire type de ${nd.nom} : une période n'a pas de date de début.`;return}
@@ -2405,6 +2451,7 @@ async function pSave(){
   if(Array.isArray(d.couvJ)){const bx=d.couvJ.find(r=>r.du!==undefined&&(!r.du||!r.au||r.au<r.du));if(bx){r.textContent=`Couverture : l'exception${bx.nom?' « '+bx.nom+' »':''} (${covLab(bx.cible||'code:?')}) a besoin d'une date de début et de fin.`;return}
     const dup=new Set();for(const x of d.couvJ){if(!x.cible){x._x=1;continue}const key=x.cible+'|'+(x.du||'')+'|'+(x.au||'');if(dup.has(key)){x._x=1;continue}dup.add(key)}d.couvJ=d.couvJ.filter(x=>!x._x)}
   const out=JSON.parse(JSON.stringify(d));out.codes.forEach(c=>{delete c._new;delete c._sv});out.codes.sort((a,b)=>String(a.code).localeCompare(String(b.code),'fr',{sensitivity:'base'}));if(cfg.besoins)out.besoins=cfg.besoins;out.annee=+out.annee;
+  {const E=new Set((out.employeurs||[]).map(x=>x.id));if(!E.size)delete out.employeurs;out.agents.forEach(a=>{if(!E.has(a.emp))delete a.emp})}
   out.agents.sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));out.feries.sort((a,b)=>a.date<b.date?-1:1);
   r.textContent='Enregistrement…';
   try{await db.doc('config/main').set(out);draft=null;body();flash('Paramètres enregistrés.')}catch(e){r.textContent='Échec de l\'enregistrement : '+(e?.message||e?.code||'erreur')}
@@ -2483,7 +2530,7 @@ async function xRead(file){
     /* ce que l'onglet « Données » ne montre pas (demi-journée avec un lieu seul, « ignorer l'horaire type ») vient de la copie exacte, à défaut du planning actuel */
     let ref=full?.docs,lx=full?.lx||{};
     if(!full){const cur=await db.collection('planning').where('mois','>=',annee+'-01').where('mois','<=',annee+'-12').get();ref=xDocs(cur.docs.map(d=>[d.id,d.data()]),annee);lx=xLx(ref)}
-    const fer=new Set(out.feries.map(f=>f.date)),known=new Set((base.agents||[]).map(a=>a.id)),sig=c=>JSON.stringify(acts(c).map(x=>[x.code,x.info,x.r]));let kept=0;
+    const fer=new Set(out.feries.filter(f=>!f.emp?.length).map(f=>f.date)),known=new Set((base.agents||[]).map(a=>a.id)),sig=c=>JSON.stringify(acts(c).map(x=>[x.code,x.info,x.r]));let kept=0;
     for(const [id,d] of docs){const a=byId[d.agent];for(const k in d.cells){const c=d.cells[k],o=ref[id]?.cells[k],l1=L1[id]?.[k]||'';
       if(o&&sig(o)===sig(c)&&l1===(lx[id]?.[k]||'')){d.cells[k]=o;continue}
       for(const x of c.a){const y=(o?.a||[]).find(z=>z?.[0]===x[0]&&z[2]);if(y)x[2]=y[2]}
@@ -2805,7 +2852,7 @@ const dPer=r=>r.d1===r.d2?`${fmt(r.d1,{weekday:'short',day:'numeric',month:'shor
 async function demLoad(){if(!sb||DEMO){DEMok=true;return}try{const r=await sb.from('demandes').select('*').order('d1');if(r.error)throw r.error;DEM=r.data||[];DEMok=true;DEMerr=''}catch(e){DEMok=true;DEMerr=/relation|does not exist|schema cache/i.test(e?.message||'')?'nosql':(e?.message||'erreur')}demBadge()}
 function demBadge(){try{atBadge()}catch{}}
 /* demi-journées ouvrées d'une demande */
-function demHalf(r){if(r.type==='echange')return [[r.d1,r.dj]];const L=[];for(let s=r.d1;s<=r.d2;s=addD(s,1)){if(!isWork(s))continue;for(const dj of ['M','A'])if(r.dj==='J'||r.dj===dj)L.push([s,dj])}return L}
+function demHalf(r){if(r.type==='echange')return [[r.d1,r.dj]];const L=[];for(let s=r.d1;s<=r.d2;s=addD(s,1)){if(!isWork(s)||ferAg(AG[r.agent],s))continue;for(const dj of ['M','A'])if(r.dj==='J'||r.dj===dj)L.push([s,dj])}return L}
 /* déjà dans le planning ? */
 function demDone(r){const T=DT[r.type];if(!T||T.k==='ech')return false;const H=demHalf(r);if(!H.length)return false;
   return H.every(([s,dj])=>{const v=eff(r.agent,s,dj);if(T.k==='a')return v.x[0]?.code===T.v();if(T.k==='c')return v.x.some(x=>x.code===T.v());if(T.k==='tad')return !v.ab&&v.lieu==='TAD';return v.pI||isInact(v.x[0]?.code)})}
@@ -2813,7 +2860,7 @@ function demDone(r){const T=DT[r.type];if(!T||T.k==='ech')return false;const H=d
 function demConf(r){const T=DT[r.type];if(!T||T.k==='tad'||T.k==='ech')return [];const own=T.k==='inact'?INACT():T.v(),L=[];for(const [s,dj] of demHalf(r)){const v=eff(r.agent,s,dj);for(const x of v.x)if(!info(x.code)?.abs&&x.code!==own)L.push({s,dj,code:x.code,info:x.info||''})}return L}
 /* jour habituel (TAD / inactivité) de la même semaine, pour un échange */
 function demHab(r){const a=AG[r.agent];if(!a)return [];const want=DT[r.type].k==='tad'?'TAD':'I',S=new Set(demHalf(r).map(x=>x[0])),L=[];
-  for(const s0 of new Set(demHalf(r).map(x=>monday(x[0])))){for(let i=0;i<5;i++){const s=addD(s0,i);if(!isWork(s)||S.has(s))continue;for(const dj of ['M','A'])if(pat(a,s,dj)===want&&(r.dj==='J'||r.dj===dj))L.push([s,dj])}}return L}
+  for(const s0 of new Set(demHalf(r).map(x=>monday(x[0])))){for(let i=0;i<5;i++){const s=addD(s0,i);if(!isWork(s)||ferAg(a,s)||S.has(s))continue;for(const dj of ['M','A'])if(pat(a,s,dj)===want&&(r.dj==='J'||r.dj===dj))L.push([s,dj])}}return L}
 function demWarn(r){const W=[...regWarn(r)],a=AG[r.agent],T=DT[r.type];if(!a||!T)return W;if(T.k==='ech')return echWarn(r);
   if(T.k==='tad'){const R=tadRule(),H=demHalf(r);const wk=new Set(H.map(x=>monday(x[0])));for(const m of wk){const add=H.filter(x=>monday(x[0])===m).length*.5;if(R.w&&tadWeek(a,m)+add>R.w)W.push(`dépasse le maximum de ${R.w} j de TAD la semaine du ${fmt(m,{day:'numeric',month:'short'})} (en cas d'ajout)`)}
     const ms=new Set(H.map(x=>x[0].slice(0,7)));for(const ym of ms){const add=H.filter(x=>x[0].startsWith(ym)).length*.5;if(R.m&&tadMonth(a,+ym.slice(0,4),+ym.slice(5))+add>R.m)W.push(`dépasse le maximum de ${R.m} j de TAD en ${fmt(ym+'-01',{month:'long'})} (en cas d'ajout)`)}}
@@ -2836,9 +2883,9 @@ async function demAccept(r,o){const T=DT[r.type],W=[],todo=[];if(T.k==='ech'){aw
   await demWrite(W);
   const dec={par:me.email,at:new Date().toISOString(),mode:o.swap?'echange':o.keep?'garder':'remplacer',swap:o.swap||null,todo};
   await demUpd(r,{statut:'acceptee',decision:dec});return todo}
-const demRuns=D=>{const L=[];for(const s of D.slice().sort()){const l=L[L.length-1];if(l){let g=addD(l[1],1);while(g<s&&!isWork(g))g=addD(g,1);if(g===s){l[1]=s;continue}}L.push([s,s])}return L};
+const demRuns=(D,ag)=>{const L=[];for(const s of D.slice().sort()){const l=L[L.length-1];if(l){let g=addD(l[1],1);while(g<s&&(!isWork(g)||ferAg(ag,g)))g=addD(g,1);if(g===s){l[1]=s;continue}}L.push([s,s])}return L};
 const newId=()=>crypto.randomUUID?crypto.randomUUID():'d'+Date.now()+Math.random().toString(36).slice(2);
-async function demSplit(r,S){const D=[...new Set(demHalf(r).map(x=>x[0]))],U=D.filter(s=>!S.includes(s)),RU=demRuns(U),RS=demRuns(S);
+async function demSplit(r,S){const D=[...new Set(demHalf(r).map(x=>x[0]))],U=D.filter(s=>!S.includes(s)),RU=demRuns(U,AG[r.agent]),RS=demRuns(S,AG[r.agent]);
   const base={agent:r.agent,email:r.email,type:r.type,dj:r.dj,note:r.note||'',source:r.source||'app',cree:r.cree};
   const ins=[...RU.slice(1).map(([a,b])=>({...base,id:newId(),d1:a,d2:b,statut:'attente'})),...RS.map(([a,b])=>({...base,id:newId(),d1:a,d2:b,statut:'attente'}))];
   if(ins.length){const x=await sb.from('demandes').insert(ins);if(x.error)throw x.error;DEM.push(...ins)}
@@ -2976,14 +3023,14 @@ function demCard(r){const a=AG[r.agent],T=DT[r.type]||{t:r.type,k:''},C=demConf(
    <div class="dref" hidden><input data-dqmot placeholder="Motif du refus (obligatoire)" maxlength="160"><button class="btn danger" data-dqno="${esc(r.id)}">Confirmer le refus</button></div></article>`}
 function demCal(){const y=cfg.annee,m=DQ.mois||(TODAY.startsWith(String(y))?TODAY.slice(0,7):y+'-01');const N=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),D=[];for(let i=1;i<=N;i++){const s=m+'-'+String(i).padStart(2,'0');if(pd(s).getDay()%6)D.push(s)}
   const P=DEM.filter(r=>r.statut==='attente');const pv=(ag,s,dj)=>P.find(r=>r.agent===ag&&r.d1<=s&&r.d2>=s&&(r.dj==='J'||r.dj===dj));
-  const lt=(a,s,dj)=>{if(!isWork(s))return['fer',''];const p=pv(a.id,s,dj);if(p)return['pen',DT[p.type]?.l||'?'];const v=eff(a.id,s,dj);if(v.pI||isInact(v.x[0]?.code))return['in','I'];if(v.ab){const n=norm(v.x[0]?.code||'');return['ab',n.startsWith('conge')?'C':n.startsWith('recup')?'R':n.startsWith('dispense')?'D':n.startsWith('maladie')?'M':(v.x[0]?.code||'?')[0]]}
+  const lt=(a,s,dj)=>{if(!isWork(s)||eff(a.id,s,dj).fe)return['fer',''];const p=pv(a.id,s,dj);if(p)return['pen',DT[p.type]?.l||'?'];const v=eff(a.id,s,dj);if(v.pI||isInact(v.x[0]?.code))return['in','I'];if(v.ab){const n=norm(v.x[0]?.code||'');return['ab',n.startsWith('conge')?'C':n.startsWith('recup')?'R':n.startsWith('dispense')?'D':n.startsWith('maladie')?'M':(v.x[0]?.code||'?')[0]]}
     if(v.x.some(x=>x.code==='FORM'))return['fo','F'];if(v.x.some(x=>x.code==='RDV MED'))return['fo','M'];if(v.lieu==='TAD')return['td','T'];return['','']};
   const prv=addD(m+'-01',-1).slice(0,7),nxt=addD(m+'-28',7).slice(0,7);
   return `<div class="sec"><h3>Calendrier des absences · ${esc(fmt(m+'-01',{month:'long',year:'numeric'}))}</h3><span><button class="btn sm" data-dqm="${prv}" aria-label="Mois précédent">‹</button> <button class="btn sm" data-dqm="${nxt}" aria-label="Mois suivant">›</button></span></div>
   <p class="muted dleg"><span class="qc qc-ab">C</span> congé · <span class="qc qc-ab">R</span> récup · <span class="qc qc-ab">D</span> dispense · <span class="qc qc-ab">M</span> maladie / médical · <span class="qc qc-fo">F</span> formation · <span class="qc qc-td">T</span> télétravail · <span class="qc qc-in">I</span> inactivité · <span class="qc qc-pen">C</span> demande en attente · ligne du haut = matin, du bas = après-midi</p>
   <div class="wrap dcalw"><table class="dcal"><thead><tr><th class="ag">Agent</th>${D.map(s=>`<th class="${isWork(s)?'':'fer'}">${esc(fmt(s,{weekday:'narrow'}))}<br>${+s.slice(8)}</th>`).join('')}</tr></thead><tbody>${agents().map(a=>`<tr><th class="ag">${esc(a.nom)}</th>${D.map(s=>{const [c1,l1]=lt(a,s,'M'),[c2,l2]=lt(a,s,'A');return `<td><span class="qc qc-${c1||'no'}">${l1}</span><span class="qc qc-${c2||'no'}">${l2}</span></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
 function demMonth(P){const y=cfg.annee;let m=DQ.mois;if(!m){const f=P.map(r=>r.d1).sort()[0];m=(TODAY.startsWith(String(y))?TODAY:f&&f.startsWith(String(y))?f:y+'-01-01').slice(0,7);DQ.mois=m}
-  const first=m+'-01',N=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),last=m+'-'+String(N).padStart(2,'0');const cov=s=>P.filter(r=>r.d1<=s&&r.d2>=s&&isWork(s));
+  const first=m+'-01',N=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),last=m+'-'+String(N).padStart(2,'0');const cov=s=>P.filter(r=>r.d1<=s&&r.d2>=s&&isWork(s)&&!ferAg(AG[r.agent],s));
   const cells=[];let s=monday(first);while(s<=last){for(let i=0;i<5;i++){const d=addD(s,i);cells.push(d)}s=addD(s,7)}
   const prv=addD(first,-1).slice(0,7),nxt=addD(last,1).slice(0,7),mc=x=>P.filter(r=>r.d1<=x+'-31'&&r.d2>=x+'-01').length;
   return `<div class="qmh"><button class="btn sm" data-dqm="${prv}" aria-label="Mois précédent">‹ ${esc(fmt(prv+'-01',{month:'short'}))}${mc(prv)?` (${mc(prv)})`:''}</button><h4>${esc(fmt(first,{month:'long',year:'numeric'}))}</h4><button class="btn sm" data-dqm="${nxt}" aria-label="Mois suivant">${esc(fmt(nxt+'-01',{month:'short'}))}${mc(nxt)?` (${mc(nxt)})`:''} ›</button></div>
@@ -3022,12 +3069,12 @@ async function aRead(file){const r=$('#aRes');r.textContent='Lecture du fichier�
       const DR=rows[hr+1]||[],dc=rows[hr].map((v,j)=>typeof v==='number'&&v>40000&&typeof DR[j]==='string'?ser(v):'');let cur=null,half=0,nc=-1;
       for(let i=hr+2;i<rows.length&&nc<0;i++)(rows[i]||[]).forEach((v,j)=>{if(nc<0&&typeof v==='string'&&v.trim().length>2&&!dc[j])nc=j});if(nc<0)continue;
       for(let i=hr+2;i<rows.length;i++){const R0=rows[i]||[],nm=String(R0[nc]??'').trim();if(nm){cur=agBy[N(nm)]||null;if(!cur)skip.add(nm);half=0}else if(cur)half++;else continue;if(!cur||half>1)continue;const dj=half?'A':'M';
-        dc.forEach((s,j)=>{if(!s||!isWork(s))return;const v=String(R0[j]??'').trim().toUpperCase();const t=AXC[v];if(!t)return;if(t==='tad'&&pat(cur,s,dj)==='TAD')return;if(t==='inact'&&pat(cur,s,dj)==='I')return;H.push({ag:cur.id,s,dj,t})})}}
+        dc.forEach((s,j)=>{if(!s||!isWork(s)||ferAg(cur,s))return;const v=String(R0[j]??'').trim().toUpperCase();const t=AXC[v];if(!t)return;if(t==='tad'&&pat(cur,s,dj)==='TAD')return;if(t==='inact'&&pat(cur,s,dj)==='I')return;H.push({ag:cur.id,s,dj,t})})}}
     /* regroupement : journées entières consécutives, sinon demi-journées */
     const by=new Map();for(const h of H){const k=h.ag+'|'+h.t;if(!by.has(k))by.set(k,new Map());const m=by.get(k);m.set(h.s,(m.get(h.s)||'')+h.dj)}
     const out=[];for(const [k,m] of by){const [ag,t]=k.split('|');const days=[...m.keys()].sort();let run=null;const flush=()=>{if(run){out.push(run);run=null}};
       for(const s of days){const v=m.get(s),full=v.includes('M')&&v.includes('A');
-        if(full){if(run&&run.dj==='J'){let g=addD(run.d2,1);while(g<s&&!isWork(g))g=addD(g,1);if(g===s){run.d2=s;continue}}flush();run={agent:ag,type:t,d1:s,d2:s,dj:'J'}}
+        if(full){if(run&&run.dj==='J'){let g=addD(run.d2,1);while(g<s&&(!isWork(g)||ferAg(AG[ag],g)))g=addD(g,1);if(g===s){run.d2=s;continue}}flush();run={agent:ag,type:t,d1:s,d2:s,dj:'J'}}
         else{flush();out.push({agent:ag,type:t,d1:s,d2:s,dj:v})}}flush()}
     const key=r=>[r.agent,r.type,r.d1,r.d2,r.dj].join('|'),ex=new Set(DEM.map(key));
     const rows=out.filter(r=>!ex.has(key(r))).map(r=>({...r,id:crypto.randomUUID?crypto.randomUUID():'d'+Date.now()+Math.random().toString(36).slice(2),email:(AG[r.agent]?.email||'').toLowerCase(),note:'',source:'import',cree:new Date().toISOString(),statut:demDone(r)?'acceptee':'attente'}));
@@ -3177,7 +3224,8 @@ function eLook(i){const r=$('#eR'+i);if(!r)return;const c=$('#eC'+i).value.trim(
 function eHeure(i,h){const c=$('#eC'+i).value.trim(),t=h?h==='-'?['','']:h.split('-'):usual(c,ed.dj)||['',''];$('#eS'+i).value=t[0];$('#eF'+i).value=t[1];$('#eR'+i).dataset.c=c}
 function eLieuNow(){const v=$('#eLieu').value;return v||(!$('#eX').checked&&ed.pl)||AG[ed.ag].lieu||''}
 function eWarn(){const p=$('#eWarn');if(!p)return;const R=[0,1,2,3].filter(i=>!$('#eR'+i).hidden).map(i=>({c:$('#eC'+i).value.trim(),s:$('#eS'+i).value,f:$('#eF'+i).value})).filter(r=>CODE[r.c]),l=eLieuNow();
-  const T=[],bad=R.filter(r=>!fits(r.c,l)).map(r=>r.c),of=R.find(r=>offH(r.c,ed.dj)&&!r.s),S=R.filter(r=>r.s&&r.f&&r.s<r.f).sort((x,y)=>x.s.localeCompare(y.s)),k=S.findIndex((r,i)=>i&&r.s<S[i-1].f);
+  const T=[],fe=ferAg(AG[ed.ag],ed.s),bad=R.filter(r=>!fits(r.c,l)).map(r=>r.c),of=R.find(r=>offH(r.c,ed.dj)&&!r.s),S=R.filter(r=>r.s&&r.f&&r.s<r.f).sort((x,y)=>x.s.localeCompare(y.s)),k=S.findIndex((r,i)=>i&&r.s<S[i-1].f);
+  if(fe&&[0,1,2,3].some(i=>!$('#eR'+i).hidden&&ABS[$('#eC'+i).value.trim()]))T.push(`C’est un jour férié pour cette personne (${fe}) : une absence n’est pas nécessaire, et un congé compterait dans son solde.`);else if(fe&&R.length)T.push(`C’est un jour férié pour cette personne (${fe}). Enregistre seulement si elle travaille quand même ce jour-là.`);
   if(of)T.push(offTxt(of.c,ed.dj)+'. Si c’est une exception, écris l’heure de début et l’heure de fin.');if(bad.length)T.push(`Demi-journée ${l.toUpperCase()==='TAD'?'en télétravail':'à la CDM'} : ${misplTxt(bad,l)}.`);if(k>0)T.push(`${S[k-1].c} (${hTxt([S[k-1].s,S[k-1].f])}) et ${S[k].c} (${hTxt([S[k].s,S[k].f])}) se chevauchent.`);
   p.textContent=T.join(' ');p.hidden=!T.length}
 function eVis(){const n=[0,1,2,3].filter(i=>!$('#eR'+i).hidden).length;$('#eAdd').hidden=!canW||n>=4;[0,1,2,3].forEach(i=>{const b=document.querySelector(`[data-erm="${i}"]`);if(b)b.hidden=!canW||(n===1&&!$('#eC0').value&&!$('#eI0').value)})}
@@ -3188,7 +3236,7 @@ function openEd(ag,s,dj){
   const p=isWork(s)?pat(a,s,dj):'',pl=p&&p!=='I'?p:'';ed.pl=pl;
   $('#eHead').className='eh '+(dj==='M'?'ehm':'eha');$('#eIco').innerHTML=dji(dj,26);
   $('#eTitle').textContent=a.nom;$('#eDate').textContent=`${fmt(s,{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · ${dj==='M'?'matin':'après-midi'}${FER[s]?' · '+FER[s]:''}`;
-  $('#eSub').innerHTML=`<span class="ehpl">Lieu habituel : <b>${lieuIco(a.lieu)}${esc(a.lieu)}</b></span>`+(p?`<span class="ehpl">Horaire type : <b>${esc(p==='I'?INACT()+' (temps partiel)':p)}</b></span>`:'')+(canW?'':'<span class="ehpl">Lecture seule</span>');
+  $('#eSub').innerHTML=`<span class="ehpl">Lieu habituel : <b>${lieuIco(a.lieu)}${esc(a.lieu)}</b></span>`+(ferAg(a,s)?`<span class="ehpl">Jour férié : <b>${esc(ferAg(a,s))}</b></span>`:'')+(p?`<span class="ehpl">Horaire type : <b>${esc(p==='I'?INACT()+' (temps partiel)':p)}</b></span>`:'')+(canW?'':'<span class="ehpl">Lecture seule</span>');
   const cur=c?.l||'',L=(cfg.lieux||[]).filter(l=>pl||l.nom!==a.lieu);
   const opt=(v,t,sw)=>`<label class="elp"><input type="radio" name="eLq" value="${esc(v)}" ${cur===v?'checked':''}><span>${sw?`<i style="background:${sw}"></i>`:''}${t}</span></label>`;
   $('#eLq').innerHTML=opt('',pl?`Selon l'horaire type <b>(${lieuIco(pl)}${esc(pl)})</b>`:`Lieu habituel <b>(${lieuIco(a.lieu)}${esc(a.lieu)})</b>`,'')+L.map(l=>opt(l.nom,lieuIco(l.nom)+esc(l.nom),lieuBg(l.nom))).join('');
@@ -3665,6 +3713,7 @@ const HART=[
  ["admin","Rappels et anniversaires","Paramètres → Rappels de l’équipe : anniversaires et dates pour des personnes hors planning (responsable, partenaires…), avec le moment du rappel et la règle des week-ends. Pour un collègue du planning, l’anniversaire se met dans sa fiche (Agents).","parametres"],
  ["admin","Qui valide les demandes","Paramètres → Accès à l’application : coche les administrateurs qui valident. Aucun coché = tous.","parametres"],
  ["admin","Donner un accès à un collègue","Crée le compte dans Supabase (Authentication → Add user) avec un mot de passe provisoire, puis ajoute le même e-mail et son rôle dans Paramètres → Accès à l’application. Communique le mot de passe de vive voix.","parametres"],
+ ["admin","Jours fériés selon l’employeur","Quand tes collègues n’ont pas tous les mêmes jours fériés : Paramètres → Année et jours fériés → « + Ajouter un employeur », puis « Choisir les collègues ». En face de chaque jour férié, « Pour qui » indique s’il vaut pour toute l’équipe ou seulement pour certains employeurs. Ce jour-là, les collègues concernés sont notés « Férié », leurs demandes et leur solde n’en tiennent pas compte, et l’app ne les propose pas pour combler un trou. Les autres restent encodables comme d’habitude. L’employeur se choisit aussi dans la fiche de chaque agent.","parametres"],
  ["admin","Compléter les jours fériés","Paramètres → Année et jours fériés → « Voir et compléter ». L’app compare ta liste aux dix jours fériés légaux belges de l’année du planning et de la suivante, et ajoute ceux qui manquent. Elle montre aussi les « Congé » encodés un jour férié, qui comptent dans les soldes : tu choisis lesquels effacer, puis tu confirmes. Les ponts, les fermetures et les jours de remplacement s’ajoutent à la main.","parametres"],
  ["admin","Sauvegarde, import et nouvelle année","Télécharge une sauvegarde chaque semaine (Paramètres → Sauvegarde et import Excel). L’import d’une sauvegarde remplace les paramètres et le planning de l’année ; un ancien planning ou le tableau des absences s’importent aussi. Nouvelle année : Paramètres → Année et jours fériés → « Passer à 2027… », après la sauvegarde. Les quotas et les objectifs sont mémorisés puis repris.","parametres"],
  ["admin","Effacer les encodages d’une période","Paramètres → Sauvegarde et import Excel : choisis la période, puis « Effacer… ». L’app compte les demi-journées concernées, propose une sauvegarde et demande de taper EFFACER. Seuls les encodages sont vidés ; chaque changement peut être rétabli dans l’Historique.","parametres"],
@@ -3867,7 +3916,7 @@ function citeMaj(){if(!CT.ouverte)return;const C=$('#cite'),m=ctMoment(),ouvre=c
   /* les fenêtres s'allument une à une, de gauche à droite, quand le trait a fini le bâtiment ; elles sont réparties sur les étages, comme dans la réalité */
   const lit=W.map((w,i)=>i).sort((x,y)=>(x%k)-(y%k)||(x/k|0)*7%15-(y/k|0)*7%15).slice(0,n);
   W.forEach((w,i)=>{const on=lit.includes(i);if(w.classList.contains('on')!==on)w.classList.toggle('on',on);w.style.animationDelay=(CT.intro?(+window.CITE_DESSIN.allume+.11*ordre(i)).toFixed(2):0)+'s'});
-  let act='rien de prévu';if(a&&su){const e=eff(a.id,s,dj);act=e.pI?'jour non presté':e.x.length?(info(e.x[0].code)?.lib||e.x[0].code):e.lieu?'à '+(e.lieu==='CDM'?'la CDM':e.lieu):act}
+  let act='rien de prévu';if(a&&su){const e=eff(a.id,s,dj);act=e.fe?'jour férié ('+e.fe+')':e.pI?'jour non presté':e.x.length?(info(e.x[0].code)?.lib||e.x[0].code):e.lieu?'à '+(e.lieu==='CDM'?'la CDM':e.lieu):act}
   const nt=nPend(),P={journee:a||!cfg?['Ma journée','majournee',su&&a?`${quand} : ${act}`:'ta journée']:['Aujourd’hui','aujourdhui','qui est là'],demandes:!cfg||a?['Mes demandes','demandes','congé, télétravail']:null,
     traiter:nt?['À traiter',visR('atraiter')?'atraiter':'validation',nt+' en attente']:null,chiffres:['Chiffres','tableau','tableau de bord, bilan'],
     equipe:['L’équipe',a||!cfg?'aujourdhui':'equipe',soir||!su?'qui est là, semaine':n+' à la CDM '+quand],aide:['Aide','aide','mode d’emploi']};
