@@ -453,7 +453,7 @@ async function gapPut(id){const G=GAP,{s,dj,code}=G;if(G.busy)return;G.busy=true
   if(!isBO(code)&&c.a.every(x=>isBO(x[0])))c.a=[];if(c.a.length>=4){G.busy=false;return flash('Cette demi-journée a déjà 4 activités.',true)}
   c.a.push([code,'']);gapDraw();
   try{await saveCells(id,ym,{[key]:c});G.done=`${code} confié à ${AG[id].nom}.`;G.who=pren(AG[id]);G.all=false;G.undo={id,ym,key,old:old?JSON.parse(JSON.stringify(old)):null,now:JSON.stringify(c.a)};
-    const moi=pren(myAgent());G.note=`Bonjour ${G.who}, petit changement : ${covWord(G.k)} le ${fmt(s,{weekday:'long',day:'numeric',month:'long'})} ${djT(dj)}${usual(code,dj)?' ('+hTxt(usual(code,dj))+')':''}, c’est pour toi. Merci !${moi?' '+moi:''}`}catch{}
+    G.note=msgTexte(G.who,`petit changement : ${covWord(G.k)} le ${fmt(s,{weekday:'long',day:'numeric',month:'long'})} ${djT(dj)}${usual(code,dj)?' ('+hTxt(usual(code,dj))+')':''}, c’est pour toi. Merci !`)}catch{}
   G.busy=false;if(dlgOn('gapDlg'))gapDraw()}
 async function gapUndo(){const G=GAP,u=G?.undo;if(!u||G.busy)return;if(JSON.stringify(plan.get(docId(u.id,u.ym))?.cells?.[u.key]?.a||[])!==u.now)return flash('Cette demi-journée a changé entre-temps : corrige-la dans la grille.',true);
   G.busy=true;try{await saveCells(u.id,u.ym,{[u.key]:u.old});G.done='';G.note='';G.undo=null}catch{}G.busy=false;if(dlgOn('gapDlg'))gapDraw()}
@@ -550,7 +550,7 @@ function prepOpen(){if(!canA)return;const w=addD(monday(TODAY),7);PREP={w,src:ad
 function prepDraw(){const P=PREP;if(!P)return;const D=[0,1,2,3,4].map(i=>addD(P.w,i)).filter(d=>isWork(d)),fri=addD(P.w,4),eqW=agents(false,P.w,fri),plan1=weekPlan(P.src,P.w,1,eqW,'vide');P.plan=plan1;
   const pend=isVal()?DEM.filter(r=>r.statut==='attente'&&demHalf(r).some(([s])=>D.includes(s))):[];
   const away=eqW.map(a=>{const L=D.filter(d=>['M','A'].some(dj=>{const e=eff(a.id,d,dj);return e.ab&&!e.pI&&!isInact(e.x[0]?.code||'')}));return L.length?`${a.nom} (${L.length===D.length?'toute la semaine':L.map(d=>fmt(d,{weekday:'short',day:'numeric'})).join(', ')})`:''}).filter(Boolean);
-  const G=gapSort(covIssues(D));GL.prep=G;const pub=!cfg.publie||cfg.publie>=fri;const moi=pren(myAgent()),def=`Bonjour à tous, le planning de la ${wkNom(P.w)} est prêt. Pensez à regarder vos journées.${moi?' '+moi:''}`;P.def=def;
+  const G=gapSort(covIssues(D));GL.prep=G;const pub=!cfg.publie||cfg.publie>=fri;const def=msgTexte('à tous',`le planning de la ${wkNom(P.w)} est prêt. Pensez à regarder vos journées.`);P.def=def;
   const st=(n,ok,t,x,btn,plus)=>`<div class="pps"><span class="pill ${ok?'ok':'mid'}" aria-label="${ok?'Fait':'À faire'}">${ok?'✓':'!'}</span><span class="gpt"><b>${n}. ${t}</b><small>${esc(x)}</small>${plus||''}</span>${ok?'':btn}</div>`,dis=P.busy?'disabled':'';
   const W=[];for(let i=1;i<=9;i++){const s=addD(P.w,-7*i);if(s>=calMin())W.push(s)}if(!W.includes(P.src))P.src=W[0]||P.src;
   dlg('prepDlg','Préparer la semaine prochaine',`<p class="muted">Pour la ${esc(wkNom(P.w))}. Fais les étapes dans l’ordre, elles se cochent toutes seules.</p>
@@ -559,7 +559,7 @@ function prepDraw(){const P=PREP;if(!P)return;const D=[0,1,2,3,4].map(i=>addD(P.
    ${st(3,!G.length,'Combler les trous',G.length?plur(G.length,'besoin non couvert','besoins non couverts')+'.':covKeys().length?'Tous les besoins sont couverts.':'Aucun besoin n’est réglé (Paramètres → Couverture des besoins).',`<button type="button" class="btn sm pri" data-prep="trous" ${dis}>Combler un par un</button>`)}
    ${st(4,pub,'Publier',pub?'La semaine est visible par toute l’équipe.':'Les lecteurs ne la voient pas encore.',`<button type="button" class="btn sm pri" data-prep="pub" ${dis}>Publier</button>`)}
    ${P.msg?`<div class="msg ok" role="status">${svg(IC.check,16)}<span>${esc(P.msg)}</span></div>`:''}
-   <label class="ppt"><b>Message à envoyer à l’équipe (tu peux le modifier)</b><textarea rows="3" data-preptxt>${esc(P.txt??def)}</textarea></label>
+   <label class="ppt"><b>Message à envoyer à l’équipe (tu peux le modifier)</b><textarea rows="7" data-preptxt>${esc(P.txt??def)}</textarea></label>
    <div class="mdf"><button type="button" class="btn" data-prep="msg">Copier le message</button><button type="button" class="btn" data-prep="print">${svg(IC.print,16)} Imprimer la semaine</button><button type="button" class="btn" data-mdx>Fermer</button></div>`,640)}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-prep]');if(!b||!PREP)return;const k=b.dataset.prep,P=PREP;
   if(k==='msg')return copier(P.txt??P.def);if(k==='print'){document.getElementById('prepDlg').close();return printOpen({w:P.w})}
@@ -1448,7 +1448,7 @@ V.historique=()=>{if(DEMO)return '<div class="empty">L\'historique n\'est pas te
   if(!rows.length)return `<div class="empty">Aucune modification ${F.ag||F.who?'pour ce filtre ':''}sur les ${JR.days} derniers jours.</div>`;
   let h='',day='';
   for(const r of rows.slice(0,300)){const d=r.at.slice(0,10);if(d!==day){day=d;h+=`<h4 class="hid">${esc(capF(new Date(r.at).toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long'})))}${canW?` <button type="button" class="hsday" data-hsday="${d}">Sélectionner ce jour</button>`:''}</h4>`}
-    const K=Object.keys(r.changes||{}).sort();const a=AG[r.agent];
+    const K=Object.keys(r.changes||{}).sort(djOrd);const a=AG[r.agent];
     h+=`<div class="hie${HS.has(String(r.id))?' hsel':''}"><div class="hih">${canW?`<input type="checkbox" class="hsc" data-hsel="${r.id}" data-hday="${d}" ${HS.has(String(r.id))?'checked':''} aria-label="Sélectionner cette modification">`:''}<span class="hit2">${esc(new Date(r.at).toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit'}))}</span>${a?av(a.id):''}<span class="hiw">${r.email===me.email?'<b>Tu</b> as modifié':`<b>${esc(whoName(r.email))}</b> a modifié`} le planning de <b>${esc(a?.nom||r.agent)}</b> <span class="muted">(${K.length} demi-journée${K.length>1?'s':''})</span></span>${canW?`<span class="hibt"><button type="button" class="btn sm" data-hrest="${r.id}" title="Remettre ces demi-journées comme avant ce changement">${svg(IC.undo,15)} Rétablir</button>${a&&a.id!==myAgent()?.id?`<button type="button" class="btn sm" data-htell="${r.id}" title="Préparer un message pour cette personne">${svg(IC.mail,15)} Prévenir</button>`:''}</span>`:''}</div>
     <ul>${K.slice(0,8).map(k=>{const c=r.changes[k],s=r.mois+'-'+k.slice(0,2);return `<li><span class="hidt">${esc(fmt(s,{weekday:'short',day:'numeric',month:'short'}))} ${k[2]==='M'?'matin':'après-midi'}</span><span class="chgo">${cellChips(c.o)}</span><span class="muted">→</span>${cellChips(c.n)}</li>`}).join('')}${K.length>8?`<li class="muted">… et ${K.length-8} autre(s)</li>`:''}</ul></div>`}
   const shown=rows.slice(0,300).map(r=>String(r.id)),nSel=shown.filter(i=>HS.has(i)).length;
@@ -1474,7 +1474,7 @@ document.addEventListener('click',async e=>{
 });
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-htell]');if(!b||!canW)return;const r=JR.rows.find(x=>String(x.id)===b.dataset.htell);if(!r)return;
-  msgOpen(r.agent,`${plur(Object.keys(r.changes||{}).length,'demi-journée modifiée','demi-journées modifiées')}.`,'ton planning a changé : '+Object.keys(r.changes||{}).sort().map(k=>`${fmt(r.mois+'-'+k.slice(0,2),{weekday:'short',day:'numeric',month:'short'})} ${djT(k[2])} : ${cellTxt(r.changes[k].o)||'vide'} → ${cellTxt(r.changes[k].n)||'vide'}`).join(' ; ')+'.')});
+  msgOpen(r.agent,`${plur(Object.keys(r.changes||{}).length,'demi-journée modifiée','demi-journées modifiées')}.`,'ton planning a changé :\n\n'+msgChg(r))});
 /* Historique : sélection multiple et rétablissement groupé */
 const HS=new Set();
 function hsRows(){const F=ui.hi;return JR.rows.filter(r=>(!F.ag||r.agent===F.ag)&&(!F.who||r.email===F.who)).slice(0,300)}
@@ -3393,8 +3393,25 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-tdok
   try{for(const r of new Set(P.map(o=>o.r))){const Q=P.filter(o=>o.r===r),fait=[];try{for(const o of Q){await todoPut(o);fait.push(o.i);n++}}finally{if(fait.length)await demUpd(r,{decision:{...r.decision,todo:r.decision.todo.filter((_,j)=>!fait.includes(j))}})}}flash(`${plur(n,'activité replacée','activités replacées')}.`)}
   catch(x){flash(`Arrêt après ${plur(n,'activité replacée','activités replacées')} : ${x?.message||x}`,true)}DQ.todoOpen=null;render(true)});
 /* message prêt à copier pour la personne concernée */
-function msgOpen(id,fait,corps,intro=''){const a=AG[id],moi=pren(myAgent());if(!a)return;const t=`Bonjour ${pren(a)}, ${intro}${corps}${moi?' '+moi:''}`;
-  dlg('msgDlg',`Prévenir ${a.nom}`,`<div class="msg ok" role="status">${svg(IC.check,16)}<span>${esc(fait)}</span></div><label class="msg"><span>Message prêt à envoyer (Teams, e-mail)</span><textarea rows="4" id="msgT">${esc(t)}</textarea></label><div class="mdf"><button type="button" class="btn" data-mdx>Fermer</button><button type="button" class="btn pri" data-msgc>${svg(IC.copy,16)} Copier le message</button></div>`,460)}
+/* message prêt à envoyer : salutation, texte et signature (le prénom de celui qui l'envoie), chacun sur sa ligne */
+function msgTexte(qui,corps){const moi=pren(myAgent());return `Bonjour ${qui},\n\n${capF(corps)}${moi?`\n\nÀ bientôt,\n${moi}`:''}`}
+/* une demi-journée en toutes lettres : [« PERM (salle 3) », « à la CDM »] */
+function msgCase(a,s,dj,c){const x=acts(c),ab=!!info(x[0]?.code)?.abs;if(!x.length&&!c?.l)return ['',''];
+  const l=ab?'':c?.l||(!c?.x&&isWork(s)&&(p=>p!=='I'&&p)(pat(a,s,dj)))||a?.lieu||'',u=l.trim().toUpperCase();
+  return [x.map(z=>{const d=[z.h&&z.h!=='-'?hCourt(z.h.split('-')):'',z.info].filter(Boolean);return z.code+(d.length?` (${d.join(', ')})`:'')}).join(' + '),u==='CDM'?'à la CDM':u==='TAD'?'en télétravail':l]}
+const djOrd=(x,y)=>x.slice(0,2)-y.slice(0,2)||(x[2]==='M'?-1:1);/* clés « 14M » : par date, le matin d'abord */
+/* les changements d'un collègue, regroupés : journée entière, puis jours qui se suivent */
+function msgChg(r){const a=AG[r.agent],D=new Map(),L=[],der={};
+  for(const k of Object.keys(r.changes||{}).sort(djOrd)){const s=r.mois+'-'+k.slice(0,2),dj=k[2],c=r.changes[k],mt=z=>z.filter(Boolean).join(', '),N=msgCase(a,s,dj,c.n),O=msgCase(a,s,dj,c.o),n=mt(N)||(isWork(s)&&!hpAg(a,s)&&!cgAg(a,s,dj)&&pat(a,s,dj)==='I'?INACT():'plus rien de prévu'),o=mt(O);
+    /* une activité qui laisse la place à une absence : « avant » n'apprend rien au collègue */
+    const abs=y=>!!info(acts(y)[0]?.code)?.abs,/* et ce qui ne change pas (l'activité ou le lieu) n'est pas répété */
+      av=!o||o===n||abs(c.n)&&!abs(c.o)?'':` (avant : ${O[0]&&O[1]===N[1]?O[0]:O[1]&&O[0]===N[0]?O[1]:o})`,t=(o===n?n+' (mis à jour)':n)+av;if(!D.has(s))D.set(s,{});D.get(s)[dj]=t}
+  for(const [s,d] of D)for(const [q,t] of d.M&&d.M===d.A?[['J',d.M]]:Object.entries(d)){const p=der[q];let g=p&&addD(p.au,1);while(g&&g<s&&!isWork(g))g=addD(g,1);
+    if(p&&p.t===t&&g===s){p.au=s;p.n++}else L.push(der[q]={q,t,du:s,au:s,n:1})}
+  const an=+r.mois.slice(0,4)!==yNow()?{year:'numeric'}:{},j=(s,o)=>fmt(s,{weekday:'long',day:'numeric',...o}).replace(/ 1(?= |$)/,' 1er'),m={month:'long',...an};
+  return L.map(x=>`• ${x.n<2?capF(j(x.du,m)):x.n<3?`${capF(j(x.du,{}))} et ${j(x.au,m)}`:`Du ${j(x.du,{})} au ${j(x.au,m)}`}${x.q==='J'?x.n<2?', toute la journée':'':x.q==='M'?x.n<2?', matin':', le matin':x.n<2?', après-midi':', l’après-midi'} : ${x.t}`).join('\n')}
+function msgOpen(id,fait,corps,intro=''){const a=AG[id];if(!a)return;const t=msgTexte(pren(a),intro+corps);
+  dlg('msgDlg',`Prévenir ${a.nom}`,`<div class="msg ok" role="status">${svg(IC.check,16)}<span>${esc(fait)}</span></div><label class="msg"><span>Message prêt à envoyer (Teams, e-mail)</span><textarea rows="4" id="msgT">${esc(t)}</textarea></label><p class="msgn">${myAgent()?'Le message est signé de ton prénom. ':''}Tu peux le modifier avant de le copier.</p><div class="mdf"><button type="button" class="btn" data-mdx>Fermer</button><button type="button" class="btn pri" data-msgc>${svg(IC.copy,16)} Copier le message</button></div>`,560);const x=$('#msgT');x.style.height=Math.min(x.scrollHeight+4,Math.max(160,innerHeight*.5))+'px';x.scrollTop=0}
 document.addEventListener('click',e=>{if(e.target.closest('[data-msgc]'))copier($('#msgT').value)});
 /* listes de trous : « Combler un par un » */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gll]');if(b)gapOpen((GL[b.dataset.gll]||[])[0],GL[b.dataset.gll])});

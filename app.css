@@ -1719,6 +1719,7 @@ body.tvon{overflow:hidden}body.tvon>*:not(#tv):not(dialog):not(.toast):not(#toas
 .dwok{align-self:flex-start;display:inline-block;padding:4px 10px;border-radius:8px;background:var(--ok-b);color:var(--ok-t);font-size:12.5px;font-weight:800}
 .dcard .ava{flex:none}
 .dtt{display:flex;align-items:center;gap:10px}.dtt .chip{margin:0;flex:none}.dtt small{display:block;color:var(--mute);font-weight:600}.dta select{min-width:190px;max-width:320px}.drmh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.drmh h4{margin:0}
+#msgDlg .msgn{margin:6px 0 0;font-size:13px;color:var(--mute)}.gpm p{white-space:pre-line}
 #msgDlg .msg{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:0;margin-top:10px}#msgDlg textarea{width:100%;box-sizing:border-box;font:inherit;font-weight:600;line-height:1.5;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;resize:vertical;background:var(--panel);color:var(--ink)}
 /* onglets entiers, sans rognure */
 @media(min-width:821px){.ptabs{overflow:visible}}
