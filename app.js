@@ -323,7 +323,7 @@ const agPick=(k,cap='Agents',w=200)=>`<div class="mp" data-mp="${k}"><span class
 const search=()=>agPick('q','Agents');
 /* garde le menu ouvert dans l'écran (téléphone) */
 function mpCale(p){p.style.translate='';const r=p.getBoundingClientRect(),L=document.documentElement.clientWidth-12,G=Math.max(12,(p.closest('dialog')||$('#view'))?.getBoundingClientRect().left||0),d=r.left<G?G-r.left:r.right>L?L-r.right:0;if(d)p.style.translate=Math.round(d)+'px 0';
-  const l=p.querySelector('.mpl2,.agxi');if(!l||p.closest('dialog'))return;const y=l.scrollTop;l.style.maxHeight='';const nb=$('#bnav')?.offsetHeight||0,t=p.getBoundingClientRect().bottom-(innerHeight-nb-10);if(t>0)l.style.maxHeight=Math.max(150,l.clientHeight-t)+'px';l.scrollTop=y;const o=p.getBoundingClientRect().bottom-(innerHeight-nb-10);if(o>1)scrollBy(0,o)}
+  const l=p.querySelector('.mpl2');if(!l||p.closest('dialog'))return;const y=l.scrollTop;l.style.maxHeight='';const nb=$('#bnav')?.offsetHeight||0,t=p.getBoundingClientRect().bottom-(innerHeight-nb-10);if(t>0)l.style.maxHeight=Math.max(150,l.clientHeight-t)+'px';l.scrollTop=y;const o=p.getBoundingClientRect().bottom-(innerHeight-nb-10);if(o>1)scrollBy(0,o)}
 function mpAll(box){const n=box.querySelectorAll('.mpl2 input').length,c=box.querySelectorAll('.mpl2 input:checked').length,t=box.querySelector('[data-mpall]');if(t){t.checked=c===n&&n>0;t.indeterminate=c>0&&c<n}const s=box.querySelector('.mpn');if(s)s.textContent=c===n?n:`${c} sur ${n}`}
 function mpSync(box){mpAll(box);const k=box.dataset.mp,v=[...box.querySelectorAll('.mpl2 input:checked')].map(i=>i.value);MP[k].set(v.length===box.querySelectorAll('.mpl2 input').length&&k!=='fa'?[]:v);box.querySelector('.mpl').textContent=mpLabel(k)}
 document.addEventListener('click',e=>{
@@ -878,9 +878,9 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- agenda d'un agent ---------- */
-/* ids : les personnes affichées ; écrire id n'en garde qu'une */
-ui.ag={ids:[],get id(){return this.ids[0]||null},set id(v){this.ids=v?[v]:[]},mode:'w',week:null,month:null};
-function agState(){const g=ui.ag;if(!g.ids.length||g.ids.some(x=>!AG[x])){g.ids=g.ids.filter(x=>AG[x]);if(!g.ids.length)g.id=(myAgent()||agents()[0]||{}).id}if(!g.week)g.week=monday(ui.day||defDay());if(!g.month||!g.mY)mSet(g,ui.day||defDay());return g}
+/* ids : les personnes affichées ; écrire id n'en garde qu'une. ch : les prénoms à toucher sont montrés */
+ui.ag={ids:[],ch:false,get id(){return this.ids[0]||null},set id(v){this.ids=v?[v]:[];this.ch=false},mode:'w',week:null,month:null};
+function agState(){const g=ui.ag;if(!g.ids.length||g.ids.some(x=>!AG[x])){g.ids=g.ids.filter(x=>AG[x]);if(!g.ids.length){const m=(myAgent()||agents()[0]||{}).id;g.ids=m?[m]:[]}}if(!g.week)g.week=monday(ui.day||defDay());if(!g.month||!g.mY)mSet(g,ui.day||defDay());return g}
 const pin=svg('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',14);
 function agSummary(ids,days,side){
   if(!Array.isArray(ids))ids=[ids];const team=ids.length>1;
@@ -923,7 +923,7 @@ function agHalf(id,s,dj){
   return `<div class="agh${un?' agun':''}" data-agc="${id}|${s}|${dj}" tabindex="0" role="button" aria-label="${esc((ui.ag.ids.length>1?AG[id].nom+' — ':'')+lab+' — '+fmt(s))}"${un?` style="--lc:${lieuBg(e.lieu)}"`:''}><div class="agk"><span>${lab}</span>${e.ab||e.pI?'':`<small>${un?lieuIco(e.lieu):''}${esc(ui.ag.ids.length>1?e.lieu:lieuN(e.lieu))}</small>`}</div>${h}</div>`;
 }
 V.agenda=()=>{
-  const g=agState(),id=g.id,ids=g.ids,pl=ids.length>1;if(!id)return '<div class="empty">Aucun agent.</div>';
+  const g=agState(),id=g.id,ids=g.ids,pl=ids.length>1;queueMicrotask(agxCoche);if(!id)return '<div class="empty">Aucun agent.</div>';
   if(g.mode==='w'){
     const days=[0,1,2,3,4].map(i=>addD(g.week,i));if(pl)return emptyNote()+agSummary(ids,days)+agxSem(ids,days);
     return emptyNote()+agSummary(id,days)+(`<div class="agw">${days.map(s=>`<section class="agd${s===TODAY?' today':''}${isWork(s)?'':' off'}"><h4>${esc(capF(fmt(s,{weekday:'long',day:'numeric'})))}${cake(AG[id],s)}</h4>${isWork(s)?agHalf(id,s,'M')+agHalf(id,s,'A'):`<div class="agh"><div class="agb agf"><small>${FER[s]?'Férié':'Fermé'}</small><b>${esc(FER[s]||'Jour non ouvré')}</b></div></div>`}</section>`).join('')}</div>`);
@@ -940,30 +940,32 @@ V.agenda=()=>{
 function agxSem(ids,days){const n=ids.length;
   return `<div class="agx" style="--n:${n}"><section class="agxn" aria-label="Personnes affichées"><span></span>${ids.map(id=>`<div class="agxw">${av(id,'s')}<button type="button" class="lnk" data-agone="${esc(id)}" title="Voir seulement ${esc(AG[id].nom)}">${esc(AG[id].nom)}</button><button type="button" class="agxr" data-agoff="${esc(id)}" aria-label="Ne plus afficher ${esc(AG[id].nom)}" title="Ne plus afficher">✕</button></div>`).join('')}</section>
   ${days.map(s=>`<section class="agd${s===TODAY?' today':''}${isWork(s)?'':' off'}"><h4>${esc(capF(fmt(s,{weekday:'long',day:'numeric'})))}</h4>${isWork(s)?ids.map(id=>`<div class="agxc"><b class="agxl">${av(id,'s')}<span>${esc(AG[id].nom)}</span></b>${bdOn(AG[id],s)?`<p class="agxb">${cake(AG[id],s)} Anniversaire</p>`:''}${agHalf(id,s,'M')}${agHalf(id,s,'A')}</div>`).join(''):`<div class="agh agxf"><div class="agb agf"><small>${FER[s]?'Férié':'Fermé'}</small><b>${esc(FER[s]||'Jour non ouvré')}</b></div></div>`}</section>`).join('')}</div>`}
-/* menu des personnes : un nom montre cette personne seule, les cases en ajoutent */
-const agxTous=()=>{const g=ui.ag;return (cfg.agents||[]).filter(x=>g.ids.includes(x.id)||agYr(x,+cfg.annee))};
-const agxNom=()=>{const L=ui.ag.ids;return L.length===1?AG[L[0]]?.nom||'?':`${L.length} agents`};
-function agxMenu(){const g=ui.ag;
-  return `<div class="mp agxs"><button type="button" class="mpb" id="agSel" aria-haspopup="true" aria-expanded="false" aria-label="Choisir un ou plusieurs agents : ${esc(agxNom())}" title="Choisir un ou plusieurs agents">${svg(IC.equipe,16)}<span class="mpl">${esc(agxNom())}</span>${svg('<path d="M6 9l6 6 6-6"/>',16)}</button>
-  <div class="mpp" hidden role="group" aria-label="Agents affichés"><p class="agxh">Touche un nom pour voir cette personne seule. Coche les cases pour en voir plusieurs.</p>
-  <label class="mpall"><input type="checkbox" data-agall><span>Tous les agents</span><small class="mpn"></small></label>
-  <div class="agxi">${agxTous().map(a=>`<div><label><input type="checkbox" data-agadd="${esc(a.id)}" aria-label="Afficher aussi ${esc(a.nom)}"></label><button type="button" data-agone="${esc(a.id)}">${av(a.id,'s')}<span>${esc(a.nom)}</span></button></div>`).join('')}</div>
-  <button type="button" class="btn pri mpok" data-mpok>Valider</button></div></div>`}
-function agxCoche(){const b=$('.agxs'),g=ui.ag;if(!b)return;const I=[...b.querySelectorAll('[data-agadd]')],n=g.ids.length;
-  I.forEach(i=>{i.checked=g.ids.includes(i.dataset.agadd);i.closest('div').classList.toggle('on',i.checked)});const t=b.querySelector('[data-agall]');t.checked=n===I.length;t.indeterminate=n<I.length;b.querySelector('.mpn').textContent=n===I.length?n:`${n} sur ${I.length}`;
-  const s=$('#agSel'),l=agxNom();s.querySelector('.mpl').textContent=l;s.setAttribute('aria-label','Choisir un ou plusieurs agents : '+l);
+/* prénoms à toucher : allumé = affiché. Le bouton, comme l'onglet, les montre puis remet mon agenda seul */
+const agxMoi=()=>myAgent()?.id;
+const agxOuv=()=>{const g=ui.ag,m=agxMoi();return !m||g.ch||g.ids.length!==1||g.ids[0]!==m};
+function agxTous(){const g=ui.ag,m=agxMoi(),L=(cfg.agents||[]).filter(x=>x.id===m||g.ids.includes(x.id)||agYr(x,+cfg.annee));return m?[...L.filter(x=>x.id===m),...L.filter(x=>x.id!==m)]:L}
+const AGXC='<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+const agxNoms=()=>`<span class="agxl0">Touche les prénoms à afficher :</span><button type="button" class="agxk tous" data-agall aria-pressed="false">Tous les agents</button>${agxTous().map(a=>`<button type="button" class="agxk" data-agadd="${esc(a.id)}" aria-pressed="false"><span class="agxv">${av(a.id,'s')}${svg(AGXC,14)}</span>${a.id===agxMoi()?'Moi':esc(a.nom)}</button>`).join('')}`;
+const agxBtn=()=>agxMoi()?`<button type="button" class="btn agxs" id="agSel" aria-controls="agxR"></button>`:'';
+function agxCoche(){const b=$('#agxR'),g=ui.ag;if(!b||!cfg)return;const o=agxOuv(),n=g.ids.length,L=agxTous(),k=L.map(a=>a.id).join();
+  if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=agxNoms()}b.hidden=!o;
+  b.querySelectorAll('[data-agadd]').forEach(x=>x.setAttribute('aria-pressed',g.ids.includes(x.dataset.agadd)));b.querySelector('[data-agall]').setAttribute('aria-pressed',n===L.length);
+  const s=$('#agSel'),t=$('#phead .ptabs a[href="#agenda"]'),d=o?'Revenir à mon agenda seul':'Afficher un ou plusieurs autres agents';
+  if(s&&s.dataset.o!==String(o)){s.dataset.o=o;s.innerHTML=o?svg('<path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>',16)+' Mon agenda':svg(IC.equipe,16)+' Autres agents';s.title=d;s.setAttribute('aria-expanded',o)}if(t&&agxMoi())t.title=d;
   document.querySelectorAll('#ctl [data-rem]').forEach(x=>x.dataset.rem=n>1?'':g.id);document.querySelectorAll('#ctl [data-ics]').forEach(x=>x.dataset.ics=agxIcs())}
+function agxBasc(){const g=ui.ag,m=agxMoi();if(!m)return;if(agxOuv())g.id=m;else g.ch=true;render()}
 /* Outlook : une personne à la fois, la sienne si elle est affichée */
 const agxIcs=()=>{const g=ui.ag,m=myAgent()?.id;return g.ids.includes(m)?m:g.id||''};
 /* les personnes gardent l'ordre de l'équipe */
-function agxMet(L){const g=ui.ag,S=new Set(L);g.ids=(cfg.agents||[]).map(a=>a.id).filter(x=>S.has(x));agxCoche();render();const p=$('.agxs .mpp');if(p&&!p.hidden)mpCale(p)}
+function agxMet(L){const g=ui.ag,S=new Set(L);g.ids=(cfg.agents||[]).map(a=>a.id).filter(x=>S.has(x));render()}
 V.agenda.ctl=()=>{const g=agState(),a=AG[g.id];
   return `
   <div class="grp"><button class="btn${g.mode==='w'?' pri':''}" data-agmode="w">Semaine</button><button class="btn${g.mode==='m'?' pri':''}" data-agmode="m">Mois</button></div>
   <div class="grp"><button class="btn" data-agnav="-1" aria-label="Précédent">‹</button>${dnb('ag')}<button class="btn" data-agnav="1" aria-label="Suivant">›</button></div>
-  ${agxMenu()}
+  ${agxBtn()}
   <button class="btn" id="agPrint" type="button">Imprimer</button>${canW?`<button type="button" class="btn rmb" data-rem="${esc(g.ids.length>1?'':g.id)}">${svg('<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',16)} Remplacements</button>`:''}
-  <button class="btn" type="button" data-ics="${esc(agxIcs())}" title="Télécharger ce planning pour Outlook">${svg('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',16)} Outlook</button>`};
+  <button class="btn" type="button" data-ics="${esc(agxIcs())}" title="Télécharger ce planning pour Outlook">${svg('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',16)} Outlook</button>
+  <div class="agxch" id="agxR" role="group" aria-label="Agents affichés" hidden></div>`};
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-agmode],[data-agnav],[data-agweek],[data-agc],#agPrint');if(!t)return;const g=ui.ag;
   if(t.dataset.agmode){g.mode=t.dataset.agmode;if(g.mode==='m')mSet(g,addD(g.week,2));return render(true)}
@@ -973,13 +975,13 @@ document.addEventListener('click',e=>{
   if(t.id==='agPrint'){try{window.print()}catch{}}
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('[data-agc],[data-agweek]')){e.preventDefault();e.target.click()}});
-document.addEventListener('click',e=>{if(route!=='agenda')return;const t=e.target.closest('[data-agone],[data-agoff]');if(t){const D=t.dataset,g=ui.ag;
-    if(D.agoff){agxMet(g.ids.filter(x=>x!==D.agoff));document.querySelector('.agxw .agxr')?.focus({preventScroll:true});return}
-    g.id=D.agone;render(true);$('#agSel')?.focus({preventScroll:true});return}
-  if(e.target.closest('#agSel'))agxCoche()});
-document.addEventListener('change',e=>{const t=e.target,g=ui.ag;if(route!=='agenda')return;
-  if(t.matches?.('[data-agall]')){const m=myAgent()?.id;return agxMet(t.checked?agxTous().map(a=>a.id):[g.ids.includes(m)?m:g.id])}
-  if(t.matches?.('[data-agadd]')){const id=t.dataset.agadd,L=t.checked?[...g.ids,id]:g.ids.filter(x=>x!==id);if(!L.length){t.checked=true;return flash('Garde au moins une personne affichée.',true)}agxMet(L)}});
+document.addEventListener('click',e=>{const o=e.target.closest('.ptabs a[href="#agenda"]');if(o){if(route!=='agenda'){ui.ag.ch=true;return}if(!agxMoi()||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();return agxBasc()}
+  if(route!=='agenda')return;const g=ui.ag,m=agxMoi(),t=e.target.closest('[data-agone],[data-agoff],[data-agadd],[data-agall],#agSel');if(!t)return;const D=t.dataset;
+  if(t.id==='agSel')return agxBasc();
+  if('agall' in D)return agxMet(t.getAttribute('aria-pressed')==='true'?[m||g.id]:agxTous().map(a=>a.id));
+  if(D.agone){g.id=D.agone;render();$('#agSel')?.focus({preventScroll:true});return}
+  const x=D.agoff||D.agadd,L=g.ids.includes(x)?g.ids.filter(i=>i!==x):[...g.ids,x];if(L.length)agxMet(L);else if(m&&x!==m)agxMet([m]);else flash('Il reste toujours au moins une personne affichée.');
+  if(D.agoff)document.querySelector('.agxw .agxr')?.focus({preventScroll:true})});
 
 /* ---------- encoder une période ---------- */
 const F=ui.f={ags:[],du:'',au:'',mom:'J',rep:'0',line:'1',code:'',info:'',lieu:'',mode:'keep'};
@@ -4622,7 +4624,7 @@ const HART=[
  ["lecteur","Ma journée","Les boutons « Que veux-tu faire ? » mènent droit au but. En dessous : où tu es et ce que tu fais, avec qui, ta semaine, ce qui arrive. Un encadré « Depuis ta dernière visite » montre les changements faits par les collègues.","majournee"],
  ["lecteur","Demander un congé, un télétravail ou un échange","« Mes demandes » : choisis ce que tu demandes, puis touche le premier et le dernier jour dans le calendrier (il montre déjà ton télétravail, tes absences, tes formations et les jours fériés). Le résumé « Ta demande » montre l’effet sur l’équipe, tes congés restants et ce qui pose problème, puis « Envoyer la demande ». La demande entre dans le planning quand elle est acceptée ; tant qu’elle est en attente, tu peux l’annuler. Ton télétravail et ton temps partiel habituels sont déjà prévus : ne demande que les changements. Pour un échange d’activité, prends le choix à part « Échange avec un collègue » : mettez-vous d’abord d’accord tous les deux.","demandes"],
  ["lecteur","Lire une case du planning","Une case = une personne, un jour, une demi-journée, jusqu’à 4 activités. La couleur donne la catégorie ; « ⌂ TAD » signale le télétravail. Une pastille en pointillé vient de l’horaire type. La petite ligne grise est l’info : salle, partenaire… Une absence affiche son motif, visible par toute l’équipe.","equipe"],
- ["lecteur","Les vues","Le menu regroupe les pages voisines, affichées en onglets en haut. L’équipe : Aujourd’hui (qui est là), Accueil · dispatch (à qui transférer, avec le « Grand écran » pour l’accueil), Agenda de l’équipe (semaine ou mois) et Agenda par agent (une ou plusieurs personnes, à choisir en haut de la page). Chiffres : Tableau de bord et Bilan.","aujourdhui"],
+ ["lecteur","Les vues","Le menu regroupe les pages voisines, affichées en onglets en haut. L’équipe : Aujourd’hui (qui est là), Accueil · dispatch (à qui transférer, avec le « Grand écran » pour l’accueil), Agenda de l’équipe (semaine ou mois) et Agenda par agent (le tien, ou celui d’une ou plusieurs personnes : touche leur prénom en haut de la page). Chiffres : Tableau de bord et Bilan.","aujourdhui"],
  ["lecteur","Changer de semaine, de mois ou d’année","Le planning ne s’arrête pas au 31 décembre : les flèches passent de décembre à janvier, et un clic sur la date ouvre le calendrier pour aller plus loin. L’app s’ouvre toujours sur aujourd’hui. Seuls les Chiffres (Tableau de bord et Bilan) se lisent par année : choisis-la en haut de la page. Un congé compte sur le solde de l’année de sa date.","equipe"],
  ["lecteur","Les heures des activités","Chaque activité reprend une heure habituelle. Les contributeurs peuvent la changer ou la vider pour un jour donné. Une activité réglée pour une seule demi-journée (EI-ORI2 le matin ; MITI et réunions l’après-midi) ne peut pas être encodée à l’autre moment. Dans les grilles, une heure n’apparaît que si elle sort de la demi-journée normale. Ce sont des heures prévues, pas un pointage.","equipe"],
  ["lecteur","Couverture des permanences","Une pastille indique s’il y a assez de monde : 2/2 assez, 1/2 sous le minimum, 0/2 personne. Dans l’agenda de l’équipe, la ligne « À couvrir » montre une coche ou le nombre de besoins non couverts.","accueil"],
@@ -4683,7 +4685,7 @@ const HOWTO={
  accueil:['Chaque bloc dit à qui transférer un appel ou un visiteur.',['Il manque quelqu’un ? « Choisir quelqu’un » apparaît dans le bloc.','« Tout déplier » montre le lieu et les heures de chacun.'],'« Grand écran » affiche la vue pour l’accueil.'],
  equipe:[['La ligne « À couvrir » montre ce qui manque. Touche un chiffre pour ajouter quelqu’un.','La ligne « À couvrir » montre ce qui manque, demi-journée par demi-journée.'],'Touche une case pour voir le détail.',['Pour changer le planning : « Modifier ». Rien ne change avant.','« Tous les agents » permet de ne voir que certaines personnes.']],
  encoder:['Choisis une activité : à droite de la grille, ou au-dessus sur téléphone.','Touche une case, ou glisse pour en remplir plusieurs. Une erreur ? « Annuler ».','Fini ? « Terminé ». Tout est enregistré immédiatement.'],
- agenda:['Touche le nom, en haut de la page, pour choisir une personne. Coche les cases pour en voir plusieurs ensemble.','Passe de la semaine au mois avec les deux boutons.','« Outlook » met ce planning dans ton agenda.'],
+ agenda:['Touche « Autres agents », puis les prénoms à afficher : une ou plusieurs personnes.','« Mon agenda », ou un nouveau clic sur l’onglet « Agenda par agent », remet ton agenda seul.','Passe de la semaine au mois avec les deux boutons ; « Outlook » met ce planning dans ton agenda.'],
  demandes:['Choisis ce que tu demandes.','Touche le premier et le dernier jour dans le calendrier.','Vérifie le résumé « Ta demande », puis « Envoyer la demande ». La réponse s’affiche dans « Mes demandes envoyées ».'],
  remplacements:['Touche la personne absente et le motif, puis le ou les jours dans le calendrier : ses activités y sont affichées.','Vérifie les remplaçants proposés : un clic suffit pour en changer.','« Enregistrer l’absence », puis préviens les collègues concernés.'],
  planif:['Ajoute ce qu’il faut planifier.','« Proposer un planning » : rien n’est encore écrit.','Garde ce qui te convient, puis inscris-le.'],
