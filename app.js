@@ -6,12 +6,12 @@ const GFG={E:'#4a2f7a',C:'#0f5a3e',P:'#8a1a22',I:'#0d4a68',A:'#2f3b50'};
 const MOIS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 const MC=['janv','févr','mars','avr','mai','juin','juil','août','sept','oct','nov','déc'];
 const JOURS=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
-const ROUTES=[['majournee','Ma journée'],['aujourdhui',"Aujourd'hui"],['equipe',"Agenda de l'équipe"],['agenda','Agenda par agent'],['accueil','Accueil · dispatch'],['tableau','Tableau de bord'],['bilan','Bilan'],['demandes','Mes demandes'],['encoder','Modifier le planning'],['remplacements','Remplacements'],['historique','Historique'],['validation','Demandes à valider'],['atraiter','À traiter'],['planif','Planification assistée'],['parametres','Paramètres'],['aide','Aide']];
+const ROUTES=[['majournee','Ma journée'],['aujourdhui',"Aujourd'hui"],['equipe',"Agenda de l'équipe"],['agenda','Agenda par agent'],['accueil','Accueil · dispatch'],['tableau','Tableau de bord'],['bilan','Bilan'],['demandes','Mes demandes'],['encoder','Modifier le planning'],['remplacements','Remplacements'],['historique','Historique'],['atraiter','À régler'],['planif','Planification assistée'],['parametres','Paramètres'],['aide','Aide']];
 const narrow=()=>matchMedia('(max-width:820px)').matches;
 const ICO={atraiter:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',demandes:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M12 13v5M9.5 15.5h5"/>',validation:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8.5 15l2.5 2.5 4.5-5"/>',remplacements:'<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',planif:'<path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8l1.4 1.4M17.8 6.2l1.4-1.4M12.2 6.2l-1.4-1.4M3 21l9-9"/>',historique:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',majournee:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',accueil:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M19 20a4 4 0 0 1-4 3h-2"/>',equipe:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.6-3.3 3-5 6-5s5.4 1.7 6 5M14.5 14.5c.8-.4 1.6-.5 2.5-.5 2.3 0 4 1.4 4.5 4"/>',agenda:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><circle cx="12" cy="14.5" r="2"/><path d="M8.5 19.5c.8-1.6 2-2.3 3.5-2.3s2.7.7 3.5 2.3"/>',aujourdhui:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',semaine:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 14h10"/>',mois:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h1M11 13h1M15 13h1M7 17h1M11 17h1M15 17h1"/>',encoder:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/>',tableau:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',bilan:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',parametres:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',aide:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>'};
 const IC={mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',pin:'<path d="M12 17v5M8 3h8l-1 6 3 4H6l3-4z"/>',alert:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',swap:'<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',calplus:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M12 12.5v6M9 15.5h6"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',check:'<path d="M20 6L9 17l-5-5"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',right:'<path d="M9 6l6 6-6 6"/>',left:'<path d="M15 6l-6 6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',cake:'<path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 16c2 1.5 3 1.5 4.6 0 1.6 1.5 3.2 1.500 4.800 0 1.600 1.500 2.600 1.500 4.600 0M12 12V8M12 5.500v.1"/>',equipe:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.5-3.800 3-6 6.500-6s6 2.200 6.500 6"/><path d="M16 5a3.300 3.300 0 0 1 0 6.300M18 14.400c2 .8 3.200 2.800 3.500 5.600"/>',play:'<path d="M8 5l11 7-11 7z"/>',print:'<path d="M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/>',eye:'<path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',moon:'<path d="M21 12.800A8.500 8.500 0 1 1 11.200 3a6.600 6.600 0 0 0 9.800 9.800z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',edit:'<path d="M12 20h9"/><path d="M16.500 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4z"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',screen:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'};
 /* menu court : huit rubriques ; les pages d'une rubrique sont des onglets en haut de page */
-const SECS=[['journee','Ma journée','toi, aujourd’hui',ICO.majournee,['majournee']],['traiter','À traiter','demandes, trous',IC.alert,['atraiter','validation']],['equipe','L’équipe','qui est là, semaine',IC.equipe,['aujourdhui','accueil','equipe','agenda']],['planifier','Planifier','remplacer, historique',IC.swap,['remplacements','planif','historique']],['demandes','Mes demandes','congé, télétravail',IC.calplus,['demandes']],['chiffres','Chiffres','tableau de bord, bilan',ICO.tableau,['tableau','bilan']],['reglages','Paramètres','agents, règles',ICO.parametres,['parametres']],['aide','Aide','mode d’emploi',ICO.aide,['aide']]];
+const SECS=[['journee','Ma journée','toi, aujourd’hui',ICO.majournee,['majournee']],['traiter','À régler','demandes, trous',IC.alert,['atraiter']],['equipe','L’équipe','qui est là, semaine',IC.equipe,['aujourdhui','accueil','equipe','agenda']],['planifier','Planifier','remplacer, historique',IC.swap,['remplacements','planif','historique']],['demandes','Mes demandes','congé, télétravail',IC.calplus,['demandes']],['chiffres','Chiffres','tableau de bord, bilan',ICO.tableau,['tableau','bilan']],['reglages','Paramètres','agents, règles',ICO.parametres,['parametres']],['aide','Aide','mode d’emploi',ICO.aide,['aide']]];
 const secOf=r=>SECS.find(s=>s[4].includes(r==='encoder'?'equipe':r))||SECS[0];
 const capF=s=>{s=String(s);return s.charAt(0).toUpperCase()+s.slice(1)};
 const DJP={M:'<path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 9V2M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M8 5l4-3 4 3"/>',A:'<path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 2v7M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M16 6l-4 3-4-3"/>'};
@@ -422,8 +422,8 @@ function gapCands(s,dj,k,code){const t=covTest(k),n=covNeed('cat:bo',s,dj),bo=!!
   if(!code||offH(code,dj))return L;
   for(const a of agAt(s)){if(!canDo(a.id,code,s))continue;const e=eff(a.id,s,dj);if(e.ab||e.pI||!fits(code,e.lieu)||e.x.some(x=>t(x.code)))continue;if(!e.x.every(x=>isBO(x.code)&&!isBO(code)))continue;
     let load=0;for(let i=0;i<5;i++)for(const j of ['M','A']){const v=eff(a.id,addD(mon,i),j);if(!v.ab)load+=v.x.filter(x=>!isBO(x.code)).length}
-    L.push({id:a.id,bo:e.x.length>0,trou:e.x.length>0&&bo,tad:e.lieu==='TAD',n:Q[a.id]||0,load,nom:a.nom})}
-  return L.sort((x,y)=>x.trou-y.trou||x.bo-y.bo||x.n-y.n||x.load-y.load||x.nom.localeCompare(y.nom,'fr'))}
+    L.push({id:a.id,z:slot(a.id,s,dj),dem:demAtt(a.id,s,dj),bo:e.x.length>0,trou:e.x.length>0&&bo,tad:e.lieu==='TAD',n:Q[a.id]||0,load,nom:a.nom})}
+  return L.sort((x,y)=>x.dem-y.dem||x.trou-y.trou||x.bo-y.bo||x.n-y.n||x.load-y.load||x.nom.localeCompare(y.nom,'fr'))}
 /* personne n'est libre : qui, déjà en permanence, pourrait prendre aussi celle-ci */
 function gapDouble(s,dj,k,code){if(!code||isBO(code)||isMiti(code)||offH(code,dj))return [];const t=covTest(k),Q=qCount(k,s);
   return agAt(s).map(a=>({a,e:eff(a.id,s,dj)})).filter(({a,e})=>canDo(a.id,code,s)&&!e.ab&&!e.pI&&fits(code,e.lieu)&&!e.x.some(x=>t(x.code))&&e.x.length&&e.x.length<4&&e.x.every(x=>isBO(x.code)||info(x.code)?.fam==='Accueil & permanences'&&!isMiti(x.code)))
@@ -444,21 +444,18 @@ function gapDraw(){const G=GAP;if(!G)return;const need=covNeed(G.k,G.s,G.dj),n=c
    ${short&&codes.length>1?`<label class="gpc">Activité à inscrire <select data-gapcode>${codes.map(c=>`<option value="${esc(c)}" ${c===code?'selected':''}>${esc(c)}${info(c)?.lib&&info(c).lib!==c?' · '+esc(info(c).lib):''}</option>`).join('')}</select></label>`:''}
    ${G.done?`<div class="msg ok" role="status">${svg(IC.check,16)}<span>${esc(G.done)}</span><button type="button" class="btn sm" data-gap="undo" ${G.busy?'disabled':''}>Annuler</button></div>`:''}
    ${G.note?`<div class="gpm"><b>Message pour ${esc(G.who)}</b><p>${esc(G.note)}</p><button type="button" class="btn sm" data-gap="copy">Copier le message</button></div>`:''}
-   ${L.length?`<div class="gpl">${(G.all?L:L.slice(0,3)).map((c,i)=>row(c,`${c.bo?c.trou?'quitte le back-office, qui serait alors à découvert':'quitte le back-office':'libre'}${c.tad?' · en télétravail':''} · ${c.n} × ${w} ce trimestre`,['Inscrire','pri','put'],i===0&&!c.trou?'best':'')).join('')}</div>`:''}
+   ${L.length?`<div class="gpl">${(G.all?L:L.slice(0,3)).map((c,i)=>row(c,`${c.bo?c.trou?'quitte le back-office, qui serait alors à découvert':'quitte le back-office':'libre'}${c.tad?' · en télétravail':''}${c.dem?' · a demandé une absence ce jour-là':''} · ${c.n} × ${w} ce trimestre`,['Inscrire','pri','put'],i===0&&!c.trou&&!c.dem?'best':'')).join('')}</div>`:''}
    ${L.length>3?`<button type="button" class="btn sm" data-gap="all">${G.all?'Montrer moins':`Voir les ${L.length} personnes disponibles`}</button>`:''}
    ${short&&!L.length?`<p class="gpx">${!code?'Aucune activité active ne répond à ce besoin (Paramètres → Activités).':offH(code,G.dj)?esc(offTxt(code,G.dj))+' : le besoin peut être retiré dans Paramètres → Couverture des besoins.':'Personne n’est libre sur ce créneau.'}</p>`:''}
    ${D.length?`<div class="gpl"><b class="gps">Déjà en permanence, pourraient prendre celle-ci en plus :</b>${D.map(c=>row(c,`déjà en ${c.codes}${c.tad?' · en télétravail':''} · ${c.n} × ${w} ce trimestre`,['Ajouter en plus','','plus'],'dbl')).join('')}</div>`:''}
    ${short&&!L.length&&!D.length&&code?`<div class="gpm"><p>Aucune piste automatique : il faut déplacer une activité.</p><button type="button" class="btn sm" data-gap="grid">Ouvrir la grille en mode « Modifier »</button></div>`:''}
    ${!rest.length&&G.list.length>1?'<p class="gpx">C’était le dernier trou de la liste.</p>':''}
    <div class="mdf"><button type="button" class="btn" data-mdx>Fermer</button>${rest.length?`<button type="button" class="btn" data-gap="next">${short?'Passer au suivant':'Trou suivant'} (${rest.length}) ${svg(IC.right,16)}</button>`:''}</div>`)}
-async function gapPut(id){const G=GAP,{s,dj,code}=G;if(G.busy)return;G.busy=true;const key=s.slice(8)+dj,ym=s.slice(0,7),old=getCell(id,s,dj),c=cellOf(id,s,dj);c.a=(c.a||[]).filter(x=>x?.[0]);
-  if(!isBO(code)&&c.a.every(x=>isBO(x[0])))c.a=[];if(c.a.length>=4){G.busy=false;return flash('Cette demi-journée a déjà 4 activités.',true)}
-  c.a.push([code,'']);gapDraw();
-  try{await saveCells(id,ym,{[key]:c});G.done=`${code} confié à ${AG[id].nom}.`;G.who=pren(AG[id]);G.all=false;G.undo={id,ym,key,old:old?JSON.parse(JSON.stringify(old)):null,now:JSON.stringify(c.a)};
-    G.note=msgTexte(G.who,`petit changement : ${covWord(G.k)} le ${fmt(s,{weekday:'long',day:'numeric',month:'long'})} ${djT(dj)}${usual(code,dj)?' ('+hTxt(usual(code,dj))+')':''}, c’est pour toi. Merci !`)}catch{}
-  G.busy=false;if(dlgOn('gapDlg'))gapDraw()}
-async function gapUndo(){const G=GAP,u=G?.undo;if(!u||G.busy)return;if(JSON.stringify(plan.get(docId(u.id,u.ym))?.cells?.[u.key]?.a||[])!==u.now)return flash('Cette demi-journée a changé entre-temps : corrige-la dans la grille.',true);
-  G.busy=true;try{await saveCells(u.id,u.ym,{[u.key]:u.old});G.done='';G.note='';G.undo=null}catch{}G.busy=false;if(dlgOn('gapDlg'))gapDraw()}
+async function gapPut(id){const G=GAP,{s,dj,code}=G;if(G.busy)return;G.busy=true;gapDraw();
+  try{const x=await rgDo({q:rgJr(s,dj),code,t:`confié à ${AG[id].nom}`,msg:[{ag:id,t:rgMsgT(s,dj,code)}]},()=>gapPose(id,s,dj,code));G.done=`${code} confié à ${AG[id].nom}.`;G.who=pren(AG[id]);G.all=false;G.undo=x.id;
+    G.note=msgTexte(G.who,`petit changement : ${covWord(G.k)} le ${fmt(s,{weekday:'long',day:'numeric',month:'long'})} ${djT(dj)}${usual(code,dj)?' ('+hTxt(usual(code,dj))+')':''}, c’est pour toi. Merci !`)}catch(e){flash(capF(e?.message||String(e))+'.',true)}
+  G.busy=false;if(dlgOn('gapDlg'))gapDraw();if(route==='atraiter')render(true)}
+async function gapUndo(){const G=GAP;if(!G?.undo||G.busy)return;G.busy=true;if(await rgAnnule(G.undo)){G.done='';G.note='';G.undo=null}G.busy=false;if(dlgOn('gapDlg'))gapDraw()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gap]');if(!b||!GAP&&b.dataset.gap!=='go')return;const k=b.dataset.gap;
   if(k==='go'){const [s,dj,...r]=b.dataset.g.split('|'),x={s,dj,k:r.join('|')},L=GL[b.dataset.gl]||[x];return gapOpen(x,L)}
   if(k==='put'||k==='plus')return gapPut(b.dataset.ag);if(k==='undo')return gapUndo();if(k==='copy')return copier(GAP.note);if(k==='all'){GAP.all=!GAP.all;return gapDraw()}
@@ -486,8 +483,8 @@ function mjCard(a,s,dj){const {e,off,abs}=mjEt(a,s,dj),L=hSort(e.x,dj).map(o=>o.
    ${mates.length?`<div class="jm"><span class="jav">${av(a.id)}${mates.slice(0,4).map(o=>av(o.id)).join('')}</span><span>avec ${esc(etL(mates.slice(0,4).map(pren).concat(mates.length>4?[mates.length-4+' autres']:[])))}</span></div>`:''}</section>`}
 setInterval(()=>{if(route!=='majournee')return;const a=myAgent();if(!a)return;document.querySelectorAll('[data-mjst]').forEach(p=>{const s=ui.mj||defDay(),dj=p.dataset.mjst,t=mjStat(s,dj,eff(a.id,s,dj));p.textContent=t[0];p.classList.toggle('on',!!t[1])})},30000);
 /* ce que je peux faire d'ici, selon mon rôle */
-function mjDo(){const nw=isVal()?nWait():0,nt=canA||isVal()?nTodo():0,G=canW?(GL.quinze=gapList()):[],P=n=>n?`<span class="pill ko">${n}</span>`:'';
-  return `<nav class="jc jdo" aria-label="Que veux-tu faire ?"><b>Que veux-tu faire ?</b>${isVal()?`<a class="btn" href="#validation">${svg(IC.check,17)} Valider les demandes${P(nw)}</a>`:''}${nt?`<a class="btn" href="#${isVal()?'validation':'remplacements'}">${svg(IC.cal,17)} Activités à replacer${P(nt)}</a>`:''}${canW?`<button type="button" class="btn" data-do="gaps" title="Les trous des trois prochaines semaines">${svg(IC.alert,17)} Combler les trous${P(G.length)}</button><button type="button" class="btn" data-rem="">${svg(IC.swap,17)} Quelqu’un est absent</button>`:''}${canA?`<button type="button" class="btn" data-do="prep">${svg(IC.cal,17)} Préparer la semaine</button>`:''}<a class="btn pri" href="#demandes">${svg(IC.calplus,17)} Demander un congé</a>${PREF.tour?.[me.role]?'':`<button type="button" class="btn sm jvis" data-tour>${svg(IC.play,13)} Première fois ? Visite d’une minute</button>`}</nav>`}
+function mjDo(){const nr=canA?nPend():0,G=canW&&!canA?(GL.quinze=gapList()):[],P=n=>n?`<span class="pill ko">${n}</span>`:'';
+  const x=phEx();return `<nav class="jc jdo" aria-label="Que veux-tu faire ?"><b>Que veux-tu faire ?</b>${x.length?`<button type="button" class="phf" data-ph="ouvre">${svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',18)}<span>${canW?'Écris ce qui change':'Pose ta question'} : <em>« ${esc(x[0][0])} »</em></span></button>`:''}${canA?`<a class="btn${nr?' pri':''}" href="#atraiter">${svg(IC.check,17)} À régler${P(nr)}</a>`:canW?`<button type="button" class="btn" data-do="gaps" title="Les trous des trois prochaines semaines">${svg(IC.alert,17)} Combler les trous${P(G.length)}</button>`:''}${canW?`<button type="button" class="btn" data-rem="">${svg(IC.swap,17)} Quelqu’un est absent</button>`:''}${canA?`<button type="button" class="btn" data-do="prep">${svg(IC.cal,17)} Préparer la semaine</button>`:''}<a class="btn${nr?'':' pri'}" href="#demandes">${svg(IC.calplus,17)} Demander un congé</a>${PREF.tour?.[me.role]?'':`<button type="button" class="btn sm jvis" data-tour>${svg(IC.play,13)} Première fois ? Visite d’une minute</button>`}</nav>`}
 function mjBan(a,s){const B=[],b=(cls,ico,h,btn)=>B.push(`<section class="jb ${cls}">${svg(ico,22)}<div>${h}</div>${btn||''}</section>`);
   const C=JR.ok?[...CHG.values()].filter(c=>c.ag===a.id).sort((x,y)=>x.s<y.s?-1:x.s>y.s?1:x.dj<y.dj?1:-1):[],o=JR.ok?CHG.size-C.length:0;
   const li=c=>`<p><button type="button" class="lnk" data-mjd="${c.s}">${esc(fmt(c.s,{weekday:'short',day:'numeric',month:'short'}))} ${djT(c.dj)}</button> : <s>${esc(cellTxt(c.o)||'vide')}</s> → ${esc(cellTxt(c.n)||'vide')} · par ${esc(whoName(c.email))}</p>`;
@@ -557,8 +554,8 @@ function prepDraw(){const P=PREP;if(!P)return;const D=[0,1,2,3,4].map(i=>addD(P.
   const W=[];for(let i=1;i<=9;i++){const s=addD(P.w,-7*i);if(s>=calMin())W.push(s)}if(!W.includes(P.src))P.src=W[0]||P.src;
   dlg('prepDlg','Préparer la semaine prochaine',`<p class="muted">Pour la ${esc(wkNom(P.w))}. Fais les étapes dans l’ordre, elles se cochent toutes seules.</p>
    ${st(1,!plan1.W.length,'Reprendre une semaine modèle',plan1.W.length?`${plur(plan1.W.length,'demi-journée vide','demi-journées vides')} à reprendre de la ${wkNom(P.src)}.`:`Plus rien à reprendre de la ${wkNom(P.src)}.`,`<button type="button" class="btn sm pri" data-prep="copie" ${dis}>Remplir les vides</button>`,`<label class="ppl">Semaine modèle <select data-prepsrc ${dis}>${W.map(w=>`<option value="${w}" ${w===P.src?'selected':''}>${esc(wkNom(w))}</option>`).join('')}</select></label>`)}
-   ${st(2,!pend.length,'Regarder les absences',(away.length?'Absences déjà notées : '+away.join(', ')+'.':'Aucune absence notée.')+(pend.length?` ${plur(pend.length,'demande attend','demandes attendent')} ta réponse.`:''),`<a class="btn sm pri" href="#validation" data-mdx>Voir les demandes (${pend.length})</a>`)}
-   ${st(3,!G.length,'Combler les trous',G.length?plur(G.length,'besoin non couvert','besoins non couverts')+'.':covKeys().length?'Tous les besoins sont couverts.':'Aucun besoin n’est réglé (Paramètres → Couverture des besoins).',`<button type="button" class="btn sm pri" data-prep="trous" ${dis}>Combler un par un</button>`)}
+   ${st(2,!pend.length,'Regarder les absences',(away.length?'Absences déjà notées : '+away.join(', ')+'.':'Aucune absence notée.')+(pend.length?` ${plur(pend.length,'demande attend','demandes attendent')} ta réponse.`:''),`<a class="btn sm pri" href="#atraiter" data-mdx>Voir les demandes (${pend.length})</a>`)}
+   ${st(3,!G.length,'Combler les trous',G.length?plur(G.length,'besoin non couvert','besoins non couverts')+'.':covKeys().length?'Tous les besoins sont couverts.':'Aucun besoin n’est réglé (Paramètres → Couverture des besoins).',`<button type="button" class="btn sm pri" data-sem="${P.w}" ${dis}>Voir la proposition</button><button type="button" class="btn sm" data-prep="trous" ${dis}>Un par un</button>`)}
    ${st(4,pub,'Publier',pub?'La semaine est visible par toute l’équipe.':'Les lecteurs ne la voient pas encore.',`<button type="button" class="btn sm pri" data-prep="pub" ${dis}>Publier</button>`)}
    ${P.msg?`<div class="msg ok" role="status">${svg(IC.check,16)}<span>${esc(P.msg)}</span></div>`:''}
    <label class="ppt"><b>Message à envoyer à l’équipe (tu peux le modifier)</b><textarea rows="7" data-preptxt>${esc(P.txt??def)}</textarea></label>
@@ -629,7 +626,7 @@ V.semaine=()=>{
     const s=days[ui.wday];
     const pick=`<div class="daypick" role="tablist">${days.map((d,i)=>`<button class="btn${i===ui.wday?' on':''}" data-go="wday:${i}" role="tab" aria-selected="${i===ui.wday}">${esc(fmt(d,{weekday:'short',day:'numeric'}))}</button>`).join('')}</div>`;
     if(!isWork(s))return emptyNote()+pick+`<div class="empty">${esc(fmt(s))} : ${esc(FER[s]||'jour non ouvré')}.</div>`;
-    const rows=shown(s).map(a=>`<tr><td class="ag">${esc(a.nom)}${cake(a,s)}</td>${['M','A'].map(dj=>`<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}">${chips(eff(a.id,s,dj))||'<span class="muted">—</span>'}</td>`).join('')}</tr>`).join('');
+    const rows=shown(s).map(a=>`<tr><td class="ag">${esc(a.nom)}${cake(a,s)}</td>${['M','A'].map(dj=>`<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}">${spCase(a,s,dj,eff(a.id,s,dj))||'<span class="muted">—</span>'}</td>`).join('')}</tr>`).join('');
     return emptyNote()+pick+legend()+`<div class="wrap"><table class="g wk" style="width:100%"><thead><tr><th class="ag">Agent</th><th style="width:45%">${dji('M')} Matin</th><th style="width:45%">${dji('A')} Après-midi</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
   return eqTable(days);
@@ -657,7 +654,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-itclr]')){ui.it=null;body();return}
   const ch=e.target.closest('.chip,.c1,.lieu');const host=ch&&ch.closest('[data-ag][data-d],.agh,[data-agweek]');
   $('#chipPop')?.remove();
-  if(!ch||!host||route==='equipe'&&!narrow()||route==='encoder')return;
+  if(!ch||!host||route==='equipe'&&!narrow()||route==='encoder'||ch.classList.contains('spn'))return;
   e.stopPropagation();e.preventDefault();
   const val=ch.dataset.code||ch.textContent.trim(),isL=ch.classList.contains('lieu'),it=isL?{k:'lieu',v:val}:{k:'code',v:val};
   const pop=document.createElement('div');pop.id='chipPop';pop.setAttribute('role','menu');
@@ -695,8 +692,9 @@ const covKeys=()=>[...new Set(covRules().map(r=>r.cible).filter(Boolean))];
 const covMatchK=k=>{if(k.startsWith('cat:')){const c=DCAT.find(z=>z.k===k.slice(4));return c?c.m:()=>false}const x=k.slice(5);return c=>c===x};
 function covRuleAt(k,s){const R=covRules();let r=null;for(const x of R)if(x.cible===k&&x.du&&x.au&&s>=x.du&&s<=x.au)r=x;return r||R.find(x=>x.cible===k&&!x.du)||null}
 const covNeed=(k,s,dj)=>{if(CGT.has(s+dj))return 0;const r=covRuleAt(k,s);return r?+(r.v||{})[pd(s).getDay()+dj]||0:0};
+/* SP.vu : la grille montre une proposition, elle compte comme si elle était acceptée */
 function covCount(s,dj){const K=covKeys(),n={},M={};K.forEach(k=>{n[k]=0;M[k]=covMatchK(k)});
-  for(const a of agAt(s)){const e=eff(a.id,s,dj);if(e.ab||e.pI)continue;for(const k of K)if(e.x.some(x=>M[k](x.code)))n[k]++}return n}
+  for(const a of agAt(s)){const p=SP.vu&&SP.M.get(spK(a.id,s,dj)),e=p?{x:[p]}:eff(a.id,s,dj);if(e.ab||e.pI)continue;for(const k of K)if(e.x.some(x=>M[k](x.code)))n[k]++}return n}
 const covSt=(n,m)=>!m?'':n>=m?'ok':n===0?'ko':'mid';
 const COVT={ok:'assez de monde',mid:'en dessous du minimum',ko:'personne'};
 function covBadge(c,s,dj){const k='cat:'+c,m=covNeed(k,s,dj);if(!m)return '';const n=covCount(s,dj)[k]||0,st=covSt(n,m);
@@ -822,7 +820,7 @@ function eqTable(days,ed){const one=days.length===1,S=ui.sel,nx=canW||ed;
   const br=ed&&PZ.brush?.t==='code'?PZ.brush.code:'';
   const rows=shown(days[0],days[days.length-1]).map(a=>`<tr><th class="ag${ed?' prow':''}" scope="row" ${ed?`data-prow="${a.id}" title="Appliquer à ${esc(a.nom)} sur toute la période"`:''}><span class="agn">${av(a.id,'s')}${ed?`<span>${esc(a.nom)}</span>`:`<button type="button" class="lnk" data-dag="${esc(a.id)}" title="Voir l'agenda de ${esc(a.nom)}">${esc(a.nom)}</button>`}${cake(a,days)}</span></th>${days.map(s=>['M','A'].map(dj=>{
     if(!isWork(s))return `<td class="${ed?'pc ':''}off"></td>`;const e=eff(a.id,s,dj),sel=!ed&&S&&S.ag===a.id&&S.s===s&&S.dj===dj;
-    return `<td class="${ed?'pc':'cell'}${s===TODAY?' td':''}${sel?' sel':''}${br&&!canDo(a.id,br,s)?' na':''}" data-ag="${a.id}" data-d="${s}" data-dj="${dj}" ${ed?'':'tabindex="0"'}>${chips(e)}${dsChip(a,s,dj)}</td>`}).join('')).join('')}</tr>`).join('');
+    return `<td class="${ed?'pc':'cell'}${s===TODAY?' td':''}${sel?' sel':''}${br&&!canDo(a.id,br,s)?' na':''}" data-ag="${a.id}" data-d="${s}" data-dj="${dj}" ${ed?'':'tabindex="0"'}>${spCase(a,s,dj,e)}${dsChip(a,s,dj)}</td>`}).join('')).join('')}</tr>`).join('');
   return `<table class="g eqg${one?' un':''}${ed?' pzg':''}"><thead><tr><th class="ag">Agent</th>${head}</tr><tr><th class="ag"></th>${head2}</tr>${covRow(days)}</thead><tbody>${rows}</tbody></table>`}
 const eqPill=days=>{if(!covKeys().length)return '';const I=covIssues(days),t=I.filter(x=>!x.n).length,j=I.length-t;return `<span class="pill ${t?'ko':j?'mid':'ok'}">${I.length?[t?plur(t,'trou','trous'):'',j?plur(j,'juste','justes'):''].filter(Boolean).join(' · '):'tout est couvert'}</span>`};
 const eqFill=days=>{if(!canW||!covKeys().length)return '';GL.grille=gapSort(covIssues(days));return GL.grille.length?`<button type="button" class="btn sm pri" data-do="gapg">Combler les trous</button>`:''};
@@ -833,7 +831,7 @@ function covDet(days){const wd=days.filter(isWork),K=covKeys().filter(k=>wd.some
   return `<div class="eqdt"><table class="cvt"><thead><tr><th></th>${wd.map(d=>`<th colspan="2">${esc(fmt(d,days.length>7?{day:'numeric'}:{weekday:'short',day:'numeric'}))}</th>`).join('')}</tr></thead><tbody>${K.map(k=>`<tr><th>${esc(covLab(k))}</th>${wd.map(d=>`<td>${cell(d,'M',k)}</td><td>${cell(d,'A',k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 const eqBtn=on=>`<button type="button" class="btn sm" data-eqdet aria-expanded="${!!on}">${svg(on?'<path d="M6 15l6-6 6 6"/>':IC.down,15)} Détail des besoins</button>`;
 /* la case choisie, dans le panneau de droite (ou dans une fenêtre si le panneau est replié) */
-function eqSelH(){let S=ui.sel;if(!S||!AG[S.ag])return `<section class="esl vide"><p class="muted">Touche une case de la grille pour voir le détail : activités, heures, lieu et collègues.</p></section>`;
+function eqSelH(){let S=ui.sel;const sp=S&&spOn()&&SP.M.get(spK(S.ag,S.s,S.dj));if(sp)return spSelH(S,sp);if(!S||!AG[S.ag])return `<section class="esl vide"><p class="muted">Touche une case de la grille pour voir le détail : activités, heures, lieu et collègues.</p></section>`;
   const a=AG[S.ag],e=eff(S.ag,S.s,S.dj),L=hSort(e.x,S.dj).map(o=>o.x),ab=e.ab||e.pI,M=ab?[]:agAt(S.s).filter(o=>o.id!==a.id&&eff(o.id,S.s,S.dj).x.some(x=>L.some(y=>y.code===x.code))),c=CHG.get(S.ag+'|'+S.s+'|'+S.dj);
   return `<section class="esl"><header><small>${esc(capF(fmt(S.s,{weekday:'long',day:'numeric',month:'long'})))} · ${djT(S.dj)}</small><b>${esc(a.nom)}</b><span>${e.cg?'Congé donné par l’opérateur':ab?'Absence':lieuIco(e.lieu)+esc(lieuNom(e.lieu))+(e.lieuV?' (horaire type)':'')}</span></header><div class="esb">
    ${ab?`<div class="esa" style="${e.pI?pIs(e):bgs(L[0].code)}"><b>${esc(e.pI?pIl(e):L[0].code)}</b>${e.pI?`<small>${e.cg?esc(e.cg):e.hp?esc(hpT(a,e.hp,e.hs)):'horaire type'}</small>`:L[0].info?`<small>${esc(L[0].info)}</small>`:''}</div>`:L.length?L.map(x=>{const i=info(x.code),t=hOf(x,S.dj);return `<div class="esa" style="${bgs(x.code)}"><small>${esc(x.code)}</small><b>${esc(i?.lib||x.code)}</b><small>${t?esc(hTxt(t)):'sans heure'}${x.info?' · '+esc(x.info):''}</small><button type="button" class="lnk" data-it="code|${esc(x.code)}">${ui.it?.k==='code'&&ui.it.v===x.code?'Tout afficher':'Voir où elle est prévue'}</button></div>`}).join(''):'<p class="muted">Rien d’encodé.</p>'}
@@ -841,8 +839,8 @@ function eqSelH(){let S=ui.sel;if(!S||!AG[S.ag])return `<section class="esl vide
    ${M.length?`<p class="esm"><small>Avec</small>${esc(etL(M.map(o=>o.nom)))}</p>`:''}
    ${c?`<p class="eslc"><i class="chgdot"></i>Modifié par ${esc(whoName(c.email))} · avant : ${esc(cellTxt(c.o)||'vide')}</p>`:''}
    ${canW?`<button type="button" class="btn pri" data-eqed>${svg(IC.edit,16)} Modifier cette case</button>${ab||!L.length?'':`<button type="button" class="btn" data-eqrem>${svg(IC.swap,16)} Remplaçant</button>`}`:''}</div></section>`}
-function eqPick(td){if(narrow())return false;ui.sel={ag:td.dataset.ag,s:td.dataset.d,dj:td.dataset.dj};document.querySelectorAll('.eqg td.sel,.mo td.sel').forEach(x=>x.classList.remove('sel'));td.classList.add('sel');
-  if(sideOn()&&innerWidth>1100&&$('#eqSel'))$('#eqSel').innerHTML=eqSelH();else dlg('selDlg','Détail',eqSelH(),380);return true}
+function eqPick(td){if(narrow()&&!(spOn()&&SP.M.has(spK(td.dataset.ag,td.dataset.d,td.dataset.dj))))return false;ui.sel={ag:td.dataset.ag,s:td.dataset.d,dj:td.dataset.dj};document.querySelectorAll('.eqg td.sel,.mo td.sel').forEach(x=>x.classList.remove('sel'));td.classList.add('sel');
+  if(sideOn()&&innerWidth>1100&&!narrow()&&$('#eqSel'))$('#eqSel').innerHTML=eqSelH();else dlg('selDlg','Détail',eqSelH(),380);return true}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-eqed],[data-eqrem],[data-eqdet],[data-pubo]');if(!b)return;const S=ui.sel;
   if(b.dataset.eqdet!==undefined){ui.cvOpen=!ui.cvOpen;return route==='encoder'?pzRefresh():body()}
   if(b.dataset.pubo!==undefined)return pubOpen();
@@ -859,12 +857,13 @@ document.addEventListener('click',e=>{if(e.target.closest('#pubDlg [data-pubq]')
 /* ---------- agenda de l'équipe (semaine / mois) ---------- */
 ui.eq='w';
 const eqNote=()=>{const m=halfH('M'),a=halfH('A');return `<p class="eqn">Une heure sous une activité : elle sort de la demi-journée normale (${hTxt(m)} et ${hTxt(a)}).${ui.eq==='m'?' Barre de couleur au-dessus d’une case : lieu inhabituel. Touche une date pour ouvrir sa semaine.':''}</p>`};
-V.equipe=()=>{const days=eqDays(),ids=shown(days[0],days[days.length-1]).map(a=>a.id);
-  if(narrow()){const h=ui.eq==='w'?V.semaine():V.mois(),lg=legend();return `${eqBar(days)}${h.replace(lg,'')}<details class="sda eqld"><summary>${svg('<path d="M9 6l6 6-6 6"/>',14)}<b>Résumé et légende</b></summary>${agSummary(ids,days)}${lg}</details>`}
+V.equipe=()=>{if(!spOn())return eqVue();spNet();SP.vu=true;try{return eqVue()}finally{SP.vu=false}};
+const eqVue=()=>{const days=eqDays(),ids=shown(days[0],days[days.length-1]).map(a=>a.id);
+  if(narrow()){const h=ui.eq==='w'?V.semaine():V.mois(),lg=legend();return `${spBar()}${eqBar(days)}${h.replace(lg,'')}<details class="sda eqld"><summary>${svg('<path d="M9 6l6 6-6 6"/>',14)}<b>Résumé et légende</b></summary>${agSummary(ids,days)}${lg}</details>`}
   if(ui.sel&&!days.includes(ui.sel.s))ui.sel=null;
-  if(!ui.sel){const m=myAgent();if(m&&days.includes(TODAY)&&isWork(TODAY)&&ids.includes(m.id))ui.sel={ag:m.id,s:TODAY,dj:new Date().getHours()<13?'M':'A'}}
-  return emptyNote()+sideL(`<div class="eqc">${eqBar(days)}<div class="wrap">${ui.eq==='w'?eqTable(days):moTable(days)}</div>${eqNote()}</div>`,`<div id="eqSel">${eqSelH()}</div>${sda('eqr','Résumé et légende',agSummary(ids,days,true)+legendSide(),false)}`,'Détail et légende')};
-function eqBar(days){return `<div class="eqbar">${agPick('q','Agents')}${covKeys().length?eqBtn(ui.cvOpen):''}<span class="eqp">${eqPill(days)}${eqFill(days)}</span></div>${ui.cvOpen&&covKeys().length?`<div class="eqd"><span class="cvleg"><span class="cvd cv-ok"></span>assez <span class="cvd cv-mid"></span>en dessous <span class="cvd cv-ko"></span>personne</span>${covDet(days)}</div>`:''}`}
+  if(!ui.sel&&!spOn()){const m=myAgent();if(m&&days.includes(TODAY)&&isWork(TODAY)&&ids.includes(m.id))ui.sel={ag:m.id,s:TODAY,dj:new Date().getHours()<13?'M':'A'}}
+  return emptyNote()+spBar()+sideL(`<div class="eqc">${eqBar(days)}<div class="wrap">${ui.eq==='w'?eqTable(days):moTable(days)}</div>${eqNote()}</div>`,`<div id="eqSel">${eqSelH()}</div>${sda('eqr','Résumé et légende',agSummary(ids,days,true)+legendSide(),false)}`,'Détail et légende')};
+function eqBar(days){return `<div class="eqbar">${agPick('q','Agents')}${covKeys().length?eqBtn(ui.cvOpen):''}<span class="eqp">${eqPill(days)}${ui.eq==='w'?spBtn():eqFill(days)}</span></div>${ui.cvOpen&&covKeys().length?`<div class="eqd"><span class="cvleg"><span class="cvd cv-ok"></span>assez <span class="cvd cv-mid"></span>en dessous <span class="cvd cv-ko"></span>personne</span>${covDet(days)}</div>`:''}`}
 const eqTools=ed=>`${ed||ui.eq!=='w'||narrow()?'':`<button type="button" class="btn ibt" data-print="" title="Imprimer la semaine" aria-label="Imprimer la semaine">${svg(IC.print,17)}</button>`}${canA?'<button type="button" class="btn" data-pubo>Publier</button>':''}${!canW?'':ed?`<a class="btn cy" href="#equipe">${svg(IC.check,17)} Terminé</a>`:`<a class="btn pri" href="#encoder">${svg(IC.edit,17)} Modifier</a>`}`;
 V.equipe.ctl=()=>{
   const nav=ui.eq==='w'?`<button class="btn" data-go="week:-7" aria-label="Semaine précédente">‹</button>${dnb('week')}<button class="btn" data-go="week:7" aria-label="Semaine suivante">›</button>`
@@ -1033,7 +1032,7 @@ function pzDays(){
   return moDays(ui).filter(s=>{const w=pd(s).getDay();return w>0&&w<6});
 }
 function brushHtml(){const b=PZ.brush;
-  if(!b)return `<span class="bz nul">${svg('<path d="M4 4l7 16 2.5-6.5L20 11z"/>',18)}</span><span class="bl"><b>Aucune activité choisie</b><span class="muted">Toucher une case l’ouvre en détail</span></span>`;
+  if(!b)return `<span class="bz nul">${svg('<path d="M4 4l7 16 2.5-6.5L20 11z"/>',18)}</span><span class="bl"><b>Aucune activité choisie</b><span class="muted">${matchMedia('(hover:hover) and (min-width:821px)').matches?'Écris dans une case':'Choisis-la ci-dessous'}</span></span>`;
   if(b.t==='erase')return `<span class="bz er">${svg('<path d="M20 20H8l-5-5 10-10 8 8-5 5"/><path d="M6 11l7 7"/>',18)} Gomme</span><span class="muted">vide les demi-journées</span>`;
   if(b.t==='lieu')return `<span class="lieu bz" style="background:${lieuBg(b.v)}">${lieuIco(b.v)}${esc(b.v)}</span><span class="muted">lieu de la demi-journée</span>`;
   const i=info(b.code);return `<span class="chip bz" style="${bgs(b.code)}">${esc(b.code)}</span><span class="bl">${esc(i?.lib||'')}${i?.abs?' <span class="muted">(absence)</span>':''}</span>`}
@@ -1088,7 +1087,7 @@ function pzGrid(){
   return `<table class="g pzg ${PZ.scope}"><thead><tr><th class="ag">Agent</th>${head}</tr><tr><th class="ag"></th>${head2}</tr></thead><tbody>${rows}</tbody></table>`;
 }
 function pzTitle(){return PZ.scope==='d'?fmt(ui.day,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):PZ.scope==='w'?capF(wkTxt(ui.week)):`${MOIS[ui.month-1]} ${ui.mY}`}
-const pzHint='Choisis une activité, puis touche les cases (glisse pour en remplir plusieurs). Un jour, « M », « AM » ou un nom remplit tout d’un coup. Sans activité choisie, toucher une case l’ouvre en détail.';
+const pzHint=()=>matchMedia('(hover:hover) and (min-width:821px)').matches?'Clique sur une case et écris, comme dans Excel : « tel », « perm », « cong »… Entrée descend, Tab va à droite, Ctrl C et Ctrl V copient. Ou choisis une activité à droite, puis touche les cases à remplir.':'Choisis une activité, puis touche les cases (glisse pour en remplir plusieurs). Un jour, « M », « AM » ou un nom remplit tout d’un coup. Sans activité choisie, toucher une case l’ouvre en détail.';
 const pzBar=()=>{const d=pzDays().filter(isWork);return `${agPick('q','Agents')}${covKeys().length?eqBtn(ui.cvOpen):''}<div id="pzAl">${pzAlertsHtml()}</div><span class="eqp">${eqPill(d)}<button type="button" class="btn sm" id="pzUndo" ${PZ.undo.length?'':'disabled'}>${svg(IC.undo,15)} Annuler</button>${eqFill(d)}</span>`};
 V.encoder=()=>{
   if(!canW)return roNote()+'<div class="empty">Seuls les contributeurs et les administrateurs peuvent modifier le planning.</div>';
@@ -1096,7 +1095,7 @@ V.encoder=()=>{
   <section class="pmain">
     <div class="eqc ed"><div class="eqbar" id="pzTb">${pzBar()}</div><div id="pzDet">${pzDet()}</div>
     <div class="wrap pwrap" id="pgrid" style="--bc:${PZ.brush?.t==='code'?bg(PZ.brush.code):PZ.brush?.t==='lieu'?lieuBg(PZ.brush.v):'#f39008'}">${pzGrid()}</div>
-    <div id="pzMsg" class="pmsg" aria-live="polite">${esc(PZ.msg)||pzHint}</div></div>
+    <div id="pzMsg" class="pmsg" aria-live="polite">${esc(PZ.msg)||pzHint()}</div></div>
     <details class="rep" id="cwBox" ${CW.open?'open':''}><summary>${svg(IC.copy,18)}&nbsp;Copier une semaine vers d'autres semaines</summary>${cwForm()}</details>
     <details class="rep"><summary>${svg('<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',18)}&nbsp;Encodage répétitif : une période, « chaque mardi »…</summary>${encForm()}</details>
   </section>
@@ -1155,8 +1154,8 @@ async function pzUndo(){
   PZ.busy=true;pzMsg('Annulation…');try{for(const g of groups.values())await saveCells(g.ag,g.ym,g.p);pzMsg(`↶ Dernière action annulée (${u.length} demi-journée(s)).`)}catch{pzMsg('Annulation impossible.',true)}
   PZ.busy=false;$('#pzUndo').disabled=!PZ.undo.length;
 }
-function pzMsg(t,bad){PZ.msg=t;const m=$('#pzMsg');if(m){m.textContent=t||pzHint;m.classList.toggle('bad',!!bad)}}
-function pzRefresh(){const tb=$('#pzTb');if(tb){tb.innerHTML=pzBar();$('#pzDet').innerHTML=pzDet()}const g=$('#pgrid');if(g){const sl=g.scrollLeft,st=g.scrollTop;g.innerHTML=pzGrid();g.scrollLeft=sl;g.scrollTop=st}}
+function pzMsg(t,bad){PZ.msg=t;const m=$('#pzMsg');if(m){m.textContent=t||pzHint();m.classList.toggle('bad',!!bad)}}
+function pzRefresh(){const tb=$('#pzTb');if(tb){tb.innerHTML=pzBar();$('#pzDet').innerHTML=pzDet()}const g=$('#pgrid');if(g){const sl=g.scrollLeft,st=g.scrollTop;g.innerHTML=pzGrid();g.scrollLeft=sl;g.scrollTop=st;xlVue()}}
 
 
 
@@ -1169,7 +1168,7 @@ new MutationObserver(stickSoon).observe(document.getElementById('body')||documen
 /* ---------- préférences mémorisées ---------- */
 const PREF=(()=>{try{return JSON.parse(localStorage.getItem('cdm-pref')||'{}')}catch{return {}}})();
 const savePref=()=>{try{localStorage.setItem('cdm-pref',JSON.stringify(PREF))}catch{}};
-const visR=k=>k==='atraiter'?!!(cfg&&canA):k==='demandes'?!!(cfg&&myAgent()):k==='validation'?!!(cfg&&isVal()):k==='parametres'||k==='planif'?canA:k==='encoder'||k==='historique'||k==='remplacements'?canW:true;
+const visR=k=>k==='atraiter'?!!(cfg&&canA):k==='demandes'?!!(cfg&&myAgent()):k==='parametres'||k==='planif'?canA:k==='encoder'||k==='historique'||k==='remplacements'?canW:true;
 let prefDone=false;
 function prefLoad(){if(prefDone||!cfg)return;prefDone=true;
   if(PREF.eq)ui.eq=PREF.eq;if(PREF.agMode)ui.ag.mode=PREF.agMode;if(PREF.agId&&AG[PREF.agId])ui.ag.id=PREF.agId;if(Array.isArray(PREF.agIds)&&PREF.agIds.some(x=>AG[x]))ui.ag.ids=PREF.agIds.filter(x=>AG[x]);
@@ -1187,6 +1186,189 @@ function qsDate(q){const t=norm(q).trim();let m;const an=(j,mo)=>{const P=[0,1,-
   if((m=t.match(/^(\d{1,2})\s+([a-z]{3,})(?:\s+(20\d\d))?/))){const i=MOISN.findIndex(x=>x.startsWith(m[2]));if(i>=0)return m[3]?`${m[3]}-${pad(i+1)}-${pad(+m[1])}`:an(+m[1],i+1)}
   const j=JOURSN.findIndex(x=>t.length>=3&&x.startsWith(t));if(j>=0){let d=TODAY;for(let k=0;k<7;k++){if(pd(d).getDay()===j)return d;d=addD(d,1)}}
   return null}
+/* ================= ÉCRIRE UNE PHRASE dans la recherche : « (prénom) malade demain », « qui est libre vendredi après-midi » ================= */
+const PH={p:null,rep:{},code:'',mot:'',fait:null,busy:false};
+const phMO='janvier|janv|jan|fevrier|fevr|fev|mars|avril|avr|mai|juin|juillet|juil|aout|septembre|sept|sep|octobre|oct|novembre|nov|decembre|dec',phJO='lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|lun|mer|jeu|ven';
+const phVide=new Set('le la les l un une de du des d a au aux en et est sera seront sont etre ont aura auront pour par sur dans avec son sa ses ce cet cette qu que il elle ils elles on y se s je j me moi suis serai ai mon ma mes faut mettre mets met mettra ajoute ajouter ajoutes inscris inscrire note noter encode encoder prend prendra prends prendre prennent fait fera faire fais font va vont bien svp stp te plait merci jour jours demi journee puis aussi ok toute tout ou qui peut pourrait n ne donc alors car lui leur leurs dit heure heures activite activites'.split(' '));
+const phNet=q=>(' '+norm(q)+' ').replace(/(\d)\s*:\s*(\d\d)\b/g,'$1h$2').replace(/['’`«»"!?;:()…]/g,' ').replace(/\.(?=\s)/g,' ').replace(/([a-z])[-–.](?=[a-z0-9])/g,'$1 ').replace(/(\d)[-–](?=[a-z])/g,'$1 ').replace(/,/g,' , ').replace(/\s+/g,' ');
+const phSep=t=>phNet(t).replace(/([a-z])(\d)/g,'$1 $2').replace(/(\d)([a-z])/g,'$1 $2').split(/[^a-z0-9]+/).filter(Boolean);
+/* deux mots de la même famille (téléphone, téléphonique) ; une faute de frappe dans un prénom */
+const phPro=(a,b)=>{if(a===b)return true;let i=0;while(i<a.length&&a[i]===b[i])i++;return i>=5&&i>=.6*Math.max(a.length,b.length)||a.length>3&&b.startsWith(a)};
+function phFaute(a,b){if(Math.abs(a.length-b.length)>1||a===b)return a===b;let i=0;while(i<a.length&&a[i]===b[i])i++;const x=a.slice(i),y=b.slice(i);return x.slice(1)===y.slice(1)||x.slice(1)===y||x===y.slice(1)||x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2)}
+/* l'activité dont on parle : son code, le début de son code, puis son nom ; les plus utilisées d'abord */
+function phCodes(M,dj){const W=M.flatMap(phSep),u=uCodes(dj||'M');if(!W.some(w=>w.length>1&&/[a-z]/.test(w)))return [];
+  return ACT().map(c=>{const T=phSep(c.code),N=phSep(c.lib||''),vu=new Set(),hit=new Set();let s=0;for(const w of W){let b=0,k=-1;T.forEach((x,i)=>{if(vu.has(i))return;const v=x===w?(/\d/.test(w)?30:100):x.length>2&&w.startsWith(x)?80:w.length>2&&x.startsWith(w)?70:0;if(v>b){b=v;k=i}});if(!b&&w.length>2&&N.some(x=>x.length>2&&phPro(w,x)))b=45;if(b){s+=b;hit.add(w);if(k>=0)vu.add(k)}}
+    return {c:c.code,s:s-Math.min(30,12*(T.length-vu.size)),hit,n:u[c.code]||0,ok:[...hit].some(w=>w.length>1&&!/\d|^(cdm|tad)$/.test(w))}}).filter(o=>o.ok&&o.s>=12).sort((a,b)=>b.s-a.s||b.n-a.n)}
+/* lire la phrase : qui, quoi, quand ; ce qui n'est pas compris est toujours dit. null : c'est une recherche ordinaire */
+function phLit(q){const sf=q.match(/^(.+?)[\s,]+(sauf|except[ée]|hormis)\s+(.*)$/i);if(sf)return phSauf(sf);
+  let t=phNet(q);if(t.trim().length<4)return null;const R=(re,f)=>{t=(' '+t.replace(re,f)+' ').replace(/\s+/g,' ')},D=[],WD=new Set(),P=[],A=agVenir(),nn=a=>phSep(a.nom).join(' '),mot=s=>new RegExp(`\\b${s}\\b`,'g');let doute=null,moi=false,tous=false,h='',inf='',ap='';
+  const jour=(s,w)=>{D.push(s);if(w)WD.add(D.length-1);return ` #${D.length-1} `},pose=a=>{let i=P.indexOf(a);if(i<0)i=P.push(a)-1;return ` @${i} `};
+  /* qui */
+  const G=new Map(),met=(k,a)=>{if(!G.has(k))G.set(k,[]);if(!G.get(k).includes(a))G.get(k).push(a)};for(const a of A){const n=nn(a);if(!n)continue;met(n,a)}const NE=[...G].sort((x,y)=>y[0].length-x[0].length);G.clear();for(const a of A)met(nn(a).split(' ')[0],a);
+  for(const [n,L] of [...NE,...G]){if(!n||!mot(n).test(t))continue;if(L.length===1)R(mot(n),()=>pose(L[0]));else if(!doute){doute={q:n,L};R(mot(n),' ')}}
+  R(/\b(tout le monde|toute (l )?equipe|tous les (agents|collegues))\b/g,()=>{tous=true;return ' '});if(/\b(je|j|moi)\b/.test(t)&&!P.length)moi=true;
+  /* à quelle heure, où */
+  const hh=(a,b)=>pad(+a)+':'+(b||'00');R(/\b(?:de |entre )?(\d{1,2}) ?h ?([0-5]\d)? ?(?:a |au |et |jusqu a )?(\d{1,2}) ?h ?([0-5]\d)?\b/g,(_,a,b,c,d)=>{const x=hh(a,b),y=hh(c,d);if(+a>23||+c>23||x>=y)return ' ';h=x+'-'+y;if(!/apres midi|aprem|\bmatin/.test(t))ap=+a<12?'M':'A';return ' '});
+  R(/\b(?:en |dans (?:la |le )?|a la |au )?(salle|local) ([a-z0-9]+)\b/g,(_,a,b)=>{inf=a+' '+(b.length<2?b.toUpperCase():b);return ' '});
+  /* quand : les moments, puis les dates */
+  R(/\bjusqu a midi\b/g,'jusqu a §M');R(/\b(la )?(demi journee|matinee|matinees|matins?)\b/g,(x,_,m)=>/^demi/.test(m)?' ':' §M ');R(/\b(apres midis?|aprems?|apm|pm|am)\b/g,' §A ');R(/\b(toute (la )?journee|journees? entieres?|journee complete)\b/g,' §J ');R(/\btoute (l )?(?=§)/g,'');
+  R(/\b1 ?er\b/g,'1');R(new RegExp(`\\b(?:${phJO}|mar|sam|dim) (?:le )?(?=\\d{1,2}(?: (?:${phMO})\\b|[/.]\\d))`,'g'),'');R(new RegExp(`\\b(\\d{1,2})-(\\d{1,2})(?= (?:${phMO})\\b)`,'g'),'$1 au $2');
+  for(let i=0;i<4;i++){R(new RegExp(`\\b(\\d{1,2})(?=(?: §.)? (?:au|a|et|,|jusqu au) (?:le )?\\d{1,2}(?: §.)? (${phMO})\\b( 20\\d\\d)?)`,'g'),(_,a,m,y)=>`${a} ${m}${y||''}`);R(/(^|[^\/\d])(\d{1,2})(?=(?: §.)? (?:au|a|et|,|jusqu au) (?:le )?\d{1,2}\/(\d{1,2})\b)/g,'$1$2/$3')}
+  const dt=(x,k)=>{const s=qsDate(k);return s&&!isNaN(pd(s))&&s.length===10?jour(s):x};R(/\b\d{1,2}[\/.]\d{1,2}(?:[\/.]\d{2,4})?\b|\b\d{1,2}-\d{1,2}-\d{2,4}\b/g,x=>dt(x,x));R(new RegExp(`\\b\\d{1,2} (?:${phMO})(?: 20\\d\\d)?\\b`,'g'),x=>dt(x,x));
+  const dom=n=>{for(let i=0;i<62;i++){const s=addD(TODAY,i);if(+s.slice(8)===+n)return s}return TODAY};R(new RegExp(`\\b(?:${phJO}|mar|sam|dim) (\\d{1,2})\\b(?! ?h)`,'g'),(x,n)=>+n&&+n<32?jour(dom(n)):x);R(/\b(le|du|au) (\d{1,2})\b(?! ?h)/g,(x,a,n)=>+n&&+n<32?`${a} ${jour(dom(n))}`:x);
+  R(/\bapres demain\b/g,()=>jour(addD(TODAY,2)));R(/\bavant hier\b/g,()=>jour(addD(TODAY,-2)));R(/\b(aujourd ?hui|auj|ce jour)\b/g,()=>jour(TODAY));R(/\bdemain\b/g,()=>jour(addD(TODAY,1)));R(/\bhier\b/g,()=>jour(addD(TODAY,-1)));R(/\bcet? (?=§)|\bcette (?=§)/g,()=>jour(TODAY));
+  const js=x=>JOURSN.findIndex(j=>j.startsWith(x)),lun=monday(TODAY),pro=x=>{const j=js(x);for(let i=0;i<7;i++)if(pd(addD(TODAY,i)).getDay()===j)return addD(TODAY,i)};
+  R(new RegExp(`\\b(${phJO})( §.)? (?:de )?(?:la )?semaine prochaine\\b`,'g'),(_,j,m)=>jour(addD(lun,7+(js(j)+6)%7))+(m||''));
+  R(/\b(?:de )?(?:la |toute la )?semaine prochaine\b/g,()=>`${jour(addD(lun,7))} au ${jour(addD(lun,11))}`);R(/\b(?:de )?(?:toute )?cette semaine\b/g,()=>`${jour(TODAY>addD(lun,4)?addD(lun,7):TODAY)} au ${jour(TODAY>addD(lun,4)?addD(lun,11):addD(lun,4))}`);
+  R(/\b(?:la )?semaine (?:du |de )?#(\d+)/g,(_,i)=>`${jour(monday(D[i]))} au ${jour(addD(monday(D[i]),4))}`);
+  const rept=new RegExp(`\\b(chaque|tous les (${phJO}|mar)s?|toutes les semaines|une semaine sur deux)\\b`).test(t);
+  R(new RegExp(`\\b(${phJO})( prochaine?| en huit)?\\b`,'g'),(_,j,p)=>{let s=pro(j);if(p===' en huit'||p&&(s===TODAY||monday(s)===lun))s=addD(s,7);return jour(s,!p)});
+  const nb=x=>({un:1,une:1,deux:2,trois:3,quatre:4,cinq:5})[x]||+x;R(/\bdans (\d{1,2}|une?|deux|trois|quatre) (jour|semaine)s?\b/g,(_,n,u)=>jour(addD(TODAY,nb(n)*(u==='jour'?1:7))));R(/\b(?:pendant |pour |durant )?(\d{1,2}|une?|deux|trois|quatre|cinq) (jour|semaine)s?\b/g,(_,n,u)=>` ~${nb(n)*(u==='jour'?1:5)} `);
+  R(/#(\d+) (?:a )?midi\b/g,'#$1M');R(/#(\d+) (?:(?:le|au|en|dans|la|l) )*§([MAJ])/g,'#$1$2');R(/§([MAJ]) (?:(?:du|de|d|le|ce) )*#(\d+)(?![\dMAJ])/g,'#$2$1');
+  const J=[],pl=(a,ma,b,mb)=>{let x=D[a],y=D[b];while(y<x&&WD.has(+b))y=addD(y,7);J.push(y<x?{a:x,b:x,ma,mb:ma,un:1}:{a:x,b:y,ma,mb});return ' '};
+  R(/\bentre (?:le )?#(\d+)([MAJ]?) et (?:le )?#(\d+)([MAJ]?)/g,(_,...m)=>pl(...m));R(/(?:\b(?:du|de|des|depuis|a partir du|a partir de) )?(?:le )?#(\d+)([MAJ]?) (?:jusqu au|jusqu a|jusque|au|a) (?:le )?#(\d+)([MAJ]?)/g,(_,...m)=>pl(...m));
+  R(/\bjusqu(?:e| au| a) (?:le )?#(\d+)([MAJ]?)/g,(_,b,m)=>{J.push({a:TODAY,b:D[b]<TODAY?TODAY:D[b],ma:'',mb:m});return ' '});
+  R(/~(\d+)((?: (?:a partir du|a partir de|des|depuis|le|du))*) #(\d+)([MAJ]?)/g,'#$3$4 ~$1');R(/#(\d+)([MAJ]?) ~(\d+)/g,(_,a,m,n)=>{const L=workFrom(D[a],Math.min(+n,60));J.push({a:L[0],b:L[L.length-1],ma:m,mb:''});return ' '});R(/~(\d+)/g,(_,n)=>{const L=workFrom(TODAY,Math.min(+n,60));J.push({a:L[0],b:L[L.length-1],ma:'',mb:''});return ' '});
+  const S=[];R(/#(\d+)([MAJ]?)/g,(_,a,m)=>{let s=D[a];const v=S[S.length-1]?.a;while(v&&s<v&&WD.has(+a))s=addD(s,7);const x={a:s,b:s,ma:m,mb:m,un:1};S.push(x);J.push(x);return ' '});let gm='';R(/§([MAJ])/g,(_,m)=>{gm=gm||m;return ' '});gm=gm||ap;const zm=S.length>1&&S[S.length-1].ma;if(zm&&zm!=='J')for(const x of S)if(!x.ma)x.ma=x.mb=zm;
+  const ex=J.length>0;if(!J.length){const s=isWork(TODAY)?TODAY:workFrom(TODAY,1)[0];J.push({a:s,b:s,ma:'',mb:'',un:1})}
+  const HM=new Map(),fer=new Set();let long=false,mo=!!(gm&&gm!=='J');for(const j of J){if(j.b>addD(j.a,70)){long=true;j.b=addD(j.a,70)}if(j.ma==='M'||j.ma==='A')mo=true;for(let s=j.a;s<=j.b;s=addD(s,1)){if(!isWork(s)){if(j.a===j.b)fer.add(s);continue}for(const dj of ['M','A']){if(j.a===j.b?(j.ma==='M'||j.ma==='A')&&dj!==j.ma:s===j.a&&j.ma==='A'&&dj==='M'||s===j.b&&j.mb==='M'&&dj==='A')continue;if(gm&&gm!=='J'&&!(j.a===j.b&&j.ma)&&dj!==gm)continue;HM.set(s+dj,[s,dj])}}}
+  const H=[...HM.values()].sort((x,y)=>x[0]<y[0]?-1:x[0]>y[0]?1:x[1]<y[1]?1:-1);
+  /* quoi */
+  let k='',motif=null,l='',sub='',codes=[];const va=(re,f)=>{let v=false;R(re,(...m)=>{v=true;return f?f(...m):' '});return v};
+  va(/\ben plus\b/g);R(/\b(?:n |ne )?(?:est |sera |vient |viendra |travaille |travaillera |peut )?pas (?:la|present|presente|dispo|disponible|venir|travailler)\b|\b(?:ne |n )(?:vient|viendra|travaille|travaillera) pas\b/g,' absent ');
+  const neg=va(/\b(annule[rsz]?|supprime[rsz]?|retire[rsz]?|enleve[rsz]?|efface[rsz]?|vide[rsz]?|libere[rsz]?|plus|pas)\b/g),ech=va(/\b(echang\w*|permut\w*|interverti\w*|invers\w*|switch\w*)\b/g),rin=/\bremplacee?s? par\b/.test(t),rem=va(/\b(remplac\w*|a la place|prend la place)\b/g);
+  const qui=/\bqui\b|\blibres?\b|\bdispos?\b|\bdisponibles?\b/.test(t),lib=va(/\b(libres?|dispos?|disponibles?)\b/g),peut=/\b(peut|pourrait|prendre)\b/.test(t),voir=va(/\b(que fait|fait quoi|ou est|ou sera|planning|agenda|horaire|quoi|programme|prevu)\b/g);
+  R(/\b(malades?|maladies?|grippes?|souffrante?)\b/g,()=>{motif=DT.medical.v();return ' '});R(/\b(conges?|vacances)\b/g,()=>{motif=motif||DT.conge.v();return ' '});R(/\brecup\w*\b/g,()=>{motif=motif||RECUP();return ' '});R(/\bdispenses?\b/g,()=>{motif=motif||DT.dispense.v();return ' '});R(/\binacti\w*\b/g,()=>{motif=motif||INACT();return ' '});
+  for(const x of [...remAbs()].sort((a,b)=>b.nom.length-a.nom.length)){const n=phSep(x.nom).join(' ');if(n&&!motif)R(mot(n),()=>{motif=x.nom;return ' '})}
+  const abst=va(/\b(absente?s?|absences?|sera absent)\b/g);if(abst&&motif===null)motif='';
+  va(/\b(tad|teletrav\w*|a distance|a (la |sa )?maison|a domicile|chez (lui|elle|moi|eux|soi))\b/g,()=>{l='TAD';return ' '});
+  const reste=()=>t.split(' ').filter(w=>w&&!/^@\d|^[,&+\/-]+$/.test(w)&&!phVide.has(w));
+  if(motif===null){codes=phCodes(reste(),H[0]?.[1]);if(codes.length){const V=codes[0].hit;R(/[a-z0-9]+/g,(w,o)=>t[o-1]!=='@'&&phSep(w).every(x=>V.has(x))?' ':w);if(codes.length>1)codes=codes.filter(c=>c.s>=codes[0].s-40).slice(0,8)}}
+  if(!l)va(/\b(a la cdm|cdm|a la cite( des metiers)?|cite( des metiers)?|sur place|(en )?presentiel)\b/g,()=>{l='CDM';return ' '});for(const x of cfg.lieux||[]){const n=phSep(x.nom).join(' ');if(!l&&n&&!/^(tad|cdm)$/.test(n))R(mot(n),()=>{l=x.nom;return ' '})}
+  let non=reste();
+  /* un prénom mal écrit ou raccourci : seulement s'il n'y a qu'une possibilité */
+  if(!P.length&&!doute&&!tous&&!moi)for(const w of non){if(w.length<4)continue;const L=[...G].filter(([n])=>n.startsWith(w)||n.length>3&&phFaute(w,n)).flatMap(x=>x[1]);if(L.length===1){R(mot(w),()=>pose(L[0]));non=non.filter(x=>x!==w);break}if(L.length>1){doute={q:w,L};non=non.filter(x=>x!==w);break}}
+  const ord=(t.match(/@\d+/g)||[]).map(x=>P[+x.slice(1)]);let Q=[...new Set(ord)];if(moi&&!Q.length&&myAgent()){Q=[myAgent()]}
+  const o={P:Q,H,ex,mo,fer:[...fer],long,code:codes[0]?.c||'',codes:codes.map(c=>c.c),mot:motif,l,h,inf,non,doute,tous,moi,q},r=(k,x={})=>({...o,k,...x});
+  if(rept&&(Q.length||tous)&&(motif!==null||codes.length||l))return canW?r('rep'):null;
+  if(qui&&!Q.length&&!doute){if(non.length>1)return null;if(motif!==null)return r('qui',{sub:'abs'});if(l&&!codes.length)return r('qui',{sub:'lieu'});if(codes.length)return r('qui',{sub:lib||peut?'peut':'fait'});return lib||peut?r('qui',{sub:'libre'}):ex||/\b(la|present|travaille)/.test(t)?r('qui',{sub:'la'}):null}
+  const voi=()=>Q.length&&(ex||voir)&&non.length<1?r('voir'):null;
+  /* sa propre absence : une demande, sauf pour la personne qui les valide */
+  if((moi||!canW&&(!Q.length||Q.length===1&&Q[0]===myAgent()))&&!isVal()&&!neg&&!ech&&!rem&&(motif||l==='TAD'||codes.some(c=>phForm(c.c)))&&myAgent()&&(ex||moi)){const ty=motif?Object.keys(DT).find(x=>DT[x].k==='a'&&DT[x].v()===motif):l==='TAD'?'tad':'formation';return ty&&!non.length?r('dem',{ty,P:[myAgent()]}):null}
+  if(!canW)return Q.length&&(motif!==null||codes.length||l||ech||rem||neg)?r('voir',{lect:1}):voi();
+  if(ech&&(Q.length===2||ex))return r('ech');if(rem&&Q.length===2)return r('rem',{P:rin?[Q[1],Q[0]]:Q});if(rem&&(Q.length===1||doute))motif=motif===null?'':motif;
+  const a1=Q.length||doute||tous;if(neg&&a1&&(ex||motif!==null||codes.length))return r('ret',{mot:motif});
+  if(motif!==null&&(a1||ex&&non.length===1&&non[0].length>2))return r('abs',{mot:motif});
+  if(codes.length){if(a1)return phForm(codes[0].c)&&!tous?r('abs',{mot:codes[0].c,act:1}):r('act');return ex&&!non.length?r('qui',{sub:'peut'}):null}
+  if(l&&a1)return r('lieu');return doute&&ex?r('voir'):voi()}
+/* « du 4 au 15 sauf mercredi », « demain sauf le matin » */
+function phSauf([,av,mo,ap]){const o=phLit(av),a=agVenir()[0],b=o&&a&&phLit(`${a.nom} absent ${ap}`);if(!o)return null;if(!b||b.non.length||!b.ex&&!b.mo)return {...o,non:[...o.non,mo+' '+ap]};
+  const jr=!b.ex,wd=!/\d/.test(ap)&&new RegExp(`\\b(${phJO})\\b`).test(norm(ap)),S=new Set(b.H.map(([s,dj])=>(jr?'':wd?pd(s).getDay():s)+dj));return {...o,mo:true,H:o.H.filter(([s,dj])=>!S.has((jr?'':wd?pd(s).getDay():s)+dj))}}
+/* les jours, en toutes lettres */
+function phQd(H){const J=new Map();for(const [s,dj] of H)J.set(s,(J.get(s)||'')+dj);const L=[...J],m=x=>x==='M'?'matin':x==='A'?'après-midi':'toute la journée',c={weekday:'long',day:'numeric'},l={...c,month:'long'},d=(s,o)=>jUn(fmt(s,o));if(!L.length)return '';const a=L[0],z=L[L.length-1];
+  if(L.length===1)return `${capF(d(a[0],l))} · ${m(a[1])}`;const de=d(a[0],a[0].slice(0,7)===z[0].slice(0,7)?c:l),au=d(z[0],l),su=L.every(([s],i)=>!i||workFrom(addD(L[i-1][0],1),1)[0]===s);
+  if(su&&L.every(x=>x[1]===a[1]))return `Du ${de} au ${au}${a[1].length>1?` · ${plur(L.length,'jour','jours')}`:a[1]==='M'?' · le matin':' · l’après-midi'}`;
+  if(su&&L.slice(1,-1).every(x=>x[1].length>1)&&a[1]!=='M'&&z[1]!=='A')return `Du ${de}${a[1]==='A'?' après-midi':''} au ${au}${z[1]==='M'?' à midi':''}`;
+  return capF(etL(L.map(([s,x])=>d(s,{weekday:'short',day:'numeric',month:'short'})+(x.length>1?'':' '+m(x)))))}
+/* ce qui sera écrit : lignes à montrer, cases, remarques, messages pour les collègues */
+function phPlan(p){const X={L:[],W:[],msg:[],no:[],btn:'',dit:'',bloc:'',q:phQd(p.H)},C=new Map(),{k,P,H}=p,nn=etL(P.map(a=>a.nom)),dire=x=>{if(!X.no.includes(x))X.no.push(x)};
+  const cel=(ag,s,dj)=>{const z=slot(ag,s,dj);if(!C.has(z)){const c=getCell(ag,s,dj),v={l:c?.l||'',a:(c?.a||[]).filter(x=>x?.[0]).map(cpA),x:c?.x?1:0};C.set(z,{ag,s,dj,cell:v,av:JSON.stringify(v)})}return C.get(z)};
+  const recoit=(ag,s,dj,code,i,h)=>{const w=cel(ag,s,dj),c=w.cell;if(c.a.some(x=>x[0]===code))return true;if(!isBO(code)&&c.a.length&&c.a.every(x=>isBO(x[0])))c.a=[];if(c.a.length>3){dire(`${AG[ag].nom} a déjà 4 activités ${rgJr(s,dj)}`);return false}c.a.push(mkA(code,i,h));return true};
+  const ko=(a,s,dj,e)=>{if(e.hp){dire(`${a.nom} n’est pas dans l’équipe ${H.length>2?'à certaines de ces dates':'à cette date'}`);return true}if(e.cg&&!e.x.length){dire(`${a.nom} a déjà congé ${rgJr(s,dj)} (donné par son opérateur)`);return true}return false};
+  if(!H.length){X.bloc=p.fer.length?`${capF(etL(p.fer.map(s=>jUn(fmt(s,{weekday:'long',day:'numeric',month:'long'})))))} : ${p.fer.every(s=>FER[s])?'jour férié':'pas un jour de travail'}.`:'Aucun jour de travail à ces dates.';return X}
+  if(H[H.length-1][0]>calMax()){X.bloc='Cette date est trop loin : le planning ne va pas encore jusque-là.';return X}if(p.long)dire('Période limitée à dix semaines à la fois');
+  if(!p.ex&&k!=='abs'&&k!=='voir'&&k!=='qui'){X.quand=true;return X}if(!p.ex&&k==='abs')dire('Sans date, c’est aujourd’hui : ajoute « demain », « jeudi matin » ou « du 4 au 8 janvier » pour changer');
+  if(k==='abs'){const mt=PH.mot||p.mot;if(!mt){X.motif=true;return X}const abs=new Set(P.flatMap(a=>H.map(([s,dj])=>slot(a.id,s,dj)))),pris=new Set(),plus={};let n=0;for(const [z,v] of Object.entries(PH.rep))if(v&&v!=='-'){const [,s,dj]=z.split('|');pris.add(slot(v,s,dj))}
+    for(const a of P){let deja=0,fait=0;for(const [s,dj] of H){const e=eff(a.id,s,dj);if(ko(a,s,dj,e))continue;if(e.x[0]?.code===mt){deja++;continue}if(e.ab&&e.x.length)dire(`${a.nom} : déjà noté « ${e.x[0].code} » ${rgJr(s,dj)}, « ${mt} » prend la place`);
+        const w=cel(a.id,s,dj),pr=e.ab?'':grpX(e.x).map(g=>g.code+(g.n>1?' ×'+g.n:'')).join(', ');fait++;
+        if(!e.ab)for(const x of e.x){const z=[a.id,s,dj,x.code].join('|'),no=noRepl(x.code),kc='code:'+x.code,L=no||s<TODAY?[]:gapRang(gapCands(s,dj,kc,x.code).filter(c=>!abs.has(c.z)&&(!pris.has(c.z)||PH.rep[z]===c.id)),kc,new Set(),plus),rep=PH.rep[z]!==undefined?PH.rep[z]:no?'-':L[0]?.id||'';
+          if(rep&&rep!=='-'){pris.add(slot(rep,s,dj));const q=plus[kc]=plus[kc]||{};q[rep]=(q[rep]||0)+1;if(recoit(rep,s,dj,x.code,(x.info?x.info+' · ':'')+'remplace '+a.nom,x.h)){n++;X.msg.push({ag:rep,t:rgMsgT(s,dj,x.code,a.id)})}}
+          X.L.push({z,a,s,dj,code:x.code,no,L,rep})}
+        w.cell={l:'',a:[p.act?mkA(mt,p.inf,p.h):[mt,pr?'Prévu : '+pr:'']],x:w.cell.x}}
+      if(deja&&!fait)dire(`${a.nom} : c’est déjà noté dans le planning`);
+      if(mt===DT.conge.v())for(const y of new Set(H.map(h=>yOf(h[0])))){const o=cgSolde(a,y),v=H.filter(h=>yOf(h[0])===y&&!eff(a.id,h[0],h[1]).cg&&eff(a.id,h[0],h[1]).x[0]?.code!==mt).length/2;if(o.q)dire(`Congés ${y} de ${a.nom} : ${nf(o.rest)} → ${nf(o.rest-v)} j${o.rest-v<0?', solde dépassé':''}`)}
+      if(DEM.some(r=>r.statut==='attente'&&r.agent===a.id&&['a','c'].includes(DT[r.type]?.k)&&r.d1<=H[H.length-1][0]&&r.d2>=H[0][0]))dire(`${a.nom} a une demande en attente à ces dates : elle est aussi dans « À régler »`)}
+    for(const [s,dj] of H){if(s<TODAY)continue;const nb=covCount(s,dj);for(const c of covKeys()){const m=covNeed(c,s,dj),T=covTest(c),pe=m?X.L.filter(x=>x.s===s&&x.dj===dj&&T(x.code)&&!x.no&&!x.rep).length:0;if(pe&&nb[c]-pe<m)dire(`Il manquera ${covWord(c)} ${rgJr(s,dj)}`)}}
+    X.btn=n?`Enregistrer l’absence et ${n>1?`les ${n} remplacements`:'le remplacement'}`:'Enregistrer l’absence';if(p.act)X.btn=X.btn.replace('l’absence',`« ${mt} »`);X.dit=`${nn} : ${mt}${n?`, ${plur(n,'activité confiée','activités confiées')}`:''}`}
+  if(k==='act'){const code=PH.code||p.code;let n=0;const T=p.tous?agAt(H[0][0]):P;p.P=T;for(const a of T)for(const [s,dj] of H){const e=eff(a.id,s,dj),x={a,s,dj,av:e.ab?[]:e.x.map(y=>y.code),code};
+      if(offH(code,dj)){if(p.mo||H.every(z=>offH(code,z[1])))dire(offTxt(code,dj));continue}if(ko(a,s,dj,e))continue;if(e.ab||e.pI){dire(`${a.nom} : ${(e.x[0]?.code||pIl(e)).toLowerCase()} ${rgJr(s,dj)}, activité pas inscrite`);continue}
+      if(e.x.some(y=>y.code===code)){dire(`${a.nom} a déjà ${code} ${rgJr(s,dj)}`);continue}if(!canDo(a.id,code,s)){dire(`${code} n’est pas attribué à ${a.nom}`);continue}
+      if(!recoit(a.id,s,dj,code,p.inf,p.h))continue;const w=cel(a.id,s,dj);if(p.l)w.cell.l=p.l===a.lieu&&!pat(a,s,dj)?'':p.l;const li=p.l||e.lieu;if(!fits(code,li))dire(`${misplTxt([code],li)}, et ${a.nom} est ${String(li).toUpperCase()==='TAD'?'en télétravail':'à la CDM'} ${rgJr(s,dj)}`);x.ap=w.cell.a.map(y=>y[0]);n++;X.L.push(x);X.msg.push({ag:a.id,t:rgMsgT(s,dj,code)+(p.inf?`, ${p.inf}`:'')})}
+    X.btn=T.length>1?`Inscrire ${code} pour ${plur(new Set(X.L.map(x=>x.a.id)).size,'collègue','collègues')}`:n>1?`Inscrire ${code} (${plur(n,'demi-journée','demi-journées')})`:`Inscrire ${code}`;X.dit=`${p.tous?'Toute l’équipe':nn} : ${code}`}
+  if(k==='lieu'){const T=p.tous?agAt(H[0][0]):P;p.P=T;for(const a of T)for(const [s,dj] of H){const e=eff(a.id,s,dj);if(ko(a,s,dj,e))continue;if(e.ab||e.pI){dire(`${a.nom} : ${(e.x[0]?.code||pIl(e)).toLowerCase()} ${rgJr(s,dj)}`);continue}if(String(e.lieu)===p.l){dire(`${a.nom} est déjà ${p.l==='TAD'?'en télétravail':p.l==='CDM'?'à la CDM':'à '+p.l} ${rgJr(s,dj)}`);continue}
+      const w=cel(a.id,s,dj),bad=e.x.filter(y=>!fits(y.code,p.l)).map(y=>y.code);w.cell.l=p.l===a.lieu&&!pat(a,s,dj)?'':p.l;if(bad.length)dire(`${misplTxt(bad,p.l)} : prévu ${rgJr(s,dj)}`);X.L.push({a,s,dj,av:e.x.map(y=>y.code),l:p.l});X.msg.push({ag:a.id,t:`${rgJr(s,dj,1)} : ${p.l==='TAD'?'en télétravail':lieuNom(p.l)}`})}
+    const R=tadRule();if(p.l==='TAD'&&R.w)for(const a of T)for(const m of new Set(X.L.filter(x=>x.a===a).map(x=>monday(x.s)))){const v=tadWeek(a,m)+X.L.filter(x=>x.a===a&&monday(x.s)===m).length/2;if(v>R.w)dire(`${a.nom} aurait ${nf(v)} j de télétravail la ${wkNom(m)} (maximum ${nf(R.w)})`)}
+    X.btn=p.l==='TAD'?'Noter le télétravail':`Noter le lieu : ${p.l}`;X.dit=`${p.tous?'Toute l’équipe':nn} : ${p.l==='TAD'?'télétravail':p.l==='CDM'?'à la CDM':p.l}`}
+  if(k==='ret'){const code=p.mot===null?PH.code||p.code:'';for(const a of P)for(const [s,dj] of H){const w=cel(a.id,s,dj),c=w.cell,O=c.a.filter(x=>p.mot?x[0]===p.mot:p.mot===''?info(x[0])?.abs:code?x[0]===code||p.codes.includes(x[0]):p.l?false:true);if(p.l&&!code&&c.l===p.l){c.l='';X.L.push({a,s,dj,ote:[p.l]});continue}if(!O.length)continue;c.a=c.a.filter(x=>!O.includes(x));X.L.push({a,s,dj,ote:O.map(x=>x[0]),inf:O[0][1]||''});X.msg.push({ag:a.id,t:`${rgJr(s,dj,1)} : ${O.map(x=>x[0]).join(' + ')}, c’est annulé`})}
+    if(!X.L.length)X.bloc=`Rien à retirer : ${p.mot?`« ${p.mot} »`:code||'aucune activité'} n’est pas au planning de ${nn} à ce moment-là.`;X.btn='Retirer du planning';X.dit=`${nn} : ${[...new Set(X.L.flatMap(x=>x.ote))].join(' + ')} retiré`}
+  if(k==='ech'){if(P.length!==2){X.bloc='Écris les deux prénoms : « … et … échangent lundi matin ».';return X}const [a,b]=P;for(const [s,dj] of H){const u=eff(a.id,s,dj),v=eff(b.id,s,dj);if(ko(a,s,dj,u)||ko(b,s,dj,v))continue;const z=u.ab||u.pI?[a,u]:v.ab||v.pI?[b,v]:null;if(z){dire(`${z[0].nom} : ${(z[1].x[0]?.code||pIl(z[1])).toLowerCase()} ${rgJr(s,dj)}, rien à échanger`);continue}if(!u.x.length&&!v.x.length)continue;
+      const no=[...u.x.filter(x=>!canDo(b.id,x.code,s)).map(x=>`${x.code} n’est pas attribué à ${b.nom}`),...v.x.filter(x=>!canDo(a.id,x.code,s)).map(x=>`${x.code} n’est pas attribué à ${a.nom}`)];if(no.length){no.forEach(dire);continue}
+      for(const [x,q,e] of [...u.x.map(x=>[x,b,v]),...v.x.map(x=>[x,a,u])])if(!fits(x.code,e.lieu))dire(`${misplTxt([x.code],e.lieu)}, et ${q.nom} est ${e.lieu==='TAD'?'en télétravail':'à la CDM'} ${rgJr(s,dj)}`);
+      const w=cel(a.id,s,dj),y=cel(b.id,s,dj),t=w.cell.a;w.cell.a=y.cell.a;y.cell.a=t;const ca=u.x.map(x=>x.code),cb=v.x.map(x=>x.code),T=(q,r,de)=>X.msg.push({ag:q.id,t:`${rgJr(s,dj,1)} : ${r.length?etL(r):'rien'} au lieu de ${de.length?etL(de):'rien'}, échange avec ${pren(q===a?b:a)}`});X.L.push({a,s,dj,av:ca,ap:cb,cx:b});T(a,cb,ca);T(b,ca,cb)}
+    if(!X.L.length&&!X.no.length)X.bloc=`${nn} n’ont aucune activité à ce moment-là.`;X.btn='Enregistrer l’échange';X.dit=`${nn} échangent leurs activités`}
+  if(k==='rem'){const [q,a]=P;for(const [s,dj] of H){const e=eff(a.id,s,dj),v=eff(q.id,s,dj);if(e.ab||!e.x.length)continue;if(ko(q,s,dj,v))continue;if(v.ab||v.pI){dire(`${q.nom} : ${(v.x[0]?.code||pIl(v)).toLowerCase()} ${rgJr(s,dj)}`);continue}
+      for(const x of e.x){if(p.code&&x.code!==p.code&&p.codes.length&&!p.codes.includes(x.code))continue;if(!canDo(q.id,x.code,s)){dire(`${x.code} n’est pas attribué à ${q.nom}`);continue}if(!fits(x.code,v.lieu))dire(`${misplTxt([x.code],v.lieu)}, et ${q.nom} est ${v.lieu==='TAD'?'en télétravail':'à la CDM'} ${rgJr(s,dj)}`);if(!recoit(q.id,s,dj,x.code,(x.info?x.info+' · ':'')+'remplace '+a.nom,x.h))continue;
+        const w=cel(a.id,s,dj);w.cell.a=w.cell.a.filter(y=>y[0]!==x.code);X.L.push({a:q,s,dj,code:x.code,de:a});X.msg.push({ag:q.id,t:rgMsgT(s,dj,x.code,a.id)},{ag:a.id,t:`${rgJr(s,dj,1)} : ${x.code} est repris par ${pren(q)}`})}}
+    if(!X.L.length&&!X.no.length)X.bloc=`${a.nom} n’a aucune activité à ce moment-là.`;X.btn='Enregistrer le remplacement';X.dit=`${q.nom} remplace ${a.nom}`}
+  X.W=[...C.values()].filter(w=>JSON.stringify(w.cell)!==w.av).map(w=>({ag:w.ag,s:w.s,dj:w.dj,cell:w.cell.a.length||w.cell.l||w.cell.x?w.cell:null}));return X}
+/* une formation prend la place de ce qui était prévu, comme une absence */
+const phForm=c=>c===DT.formation.v()||info(c)?.fam==='Formation & observation';
+/* une question : la réponse, tout de suite */
+function phRep(p){const G=[],{H,sub,code}=p,K=H.slice(0,10);for(const [s,dj] of K){if(PUBH&&s>PUBH){G.push({s,dj,L:[],v:'Le planning n’est pas encore publié à cette date.'});continue}
+    const E=agAt(s).map(a=>({a,e:eff(a.id,s,dj)})).filter(x=>!x.e.hp),on=x=>!x.e.ab&&!x.e.pI,t=x=>x.e.lieu==='TAD'?'TAD':'';let L=[],v='';
+    if(sub==='libre'){L=E.filter(x=>on(x)&&!x.e.x.length).map(x=>[x.a,t(x)]);const B=E.filter(x=>on(x)&&x.e.x.length&&x.e.x.every(y=>isBO(y.code)));v='Personne n’est libre.';if(B.length){G.push({s,dj,L,v,B:B.map(x=>[x.a,t(x)])});continue}}
+    if(sub==='peut'){const c=PH.code||code;if(offH(c,dj)){if(H.length<2||p.mo)G.push({s,dj,L:[],v:offTxt(c,dj)+'.'});continue}L=gapCands(s,dj,'code:'+c,c).map(x=>[AG[x.id],[x.bo?'en back-office':'libre',x.tad?'TAD':'',x.dem?'absence demandée':''].filter(Boolean).join(', '),canW?`${AG[x.id].nom} ${c} ${fmt(s,{day:'numeric',month:'numeric',year:'numeric'})} ${dj==='M'?'matin':'après-midi'}`:'']);v='Personne de libre qui peut la faire.'}
+    if(sub==='fait'){L=E.filter(x=>x.e.x.some(y=>y.code===code)).map(x=>[x.a,t(x)]);v='Personne.'}
+    if(sub==='abs'){L=E.filter(x=>x.e.ab||x.e.pI).map(x=>[x.a,x.e.x[0]?.code||pIl(x.e)]).filter(x=>!p.mot||x[1]===p.mot);v='Personne.'}
+    if(sub==='lieu'){L=E.filter(x=>on(x)&&String(x.e.lieu)===p.l).map(x=>[x.a,'']);v='Personne.'}
+    if(sub==='la'){L=E.filter(on).map(x=>[x.a,t(x)]);v='Personne.'}
+    G.push({s,dj,L,v})}
+  return G}
+const phTi=p=>({libre:'Qui est libre',peut:`Qui peut faire ${PH.code||p.code}`,fait:`Qui fait ${p.code}`,abs:p.mot?`${p.mot} : qui`:'Qui est absent',lieu:p.l==='TAD'?'Qui est en télétravail':p.l==='CDM'?'Qui est à la CDM':`Qui est à ${p.l}`,la:'Qui est là'})[p.sub];
+/* des exemples avec les prénoms de l'équipe : les toucher les écrit */
+function phEx(){const me=myAgent(),D=workFrom(addD(TODAY,1),3),L=agAt(D[0]||TODAY).filter(a=>a!==me).map(pren),n=i=>L[i%L.length],c=covKeys().map(k=>gapCodes(k,'M')[0]).find(Boolean)||'',jr=i=>D[i]===addD(TODAY,1)?'demain':D[i]?fmt(D[i],{weekday:'long'}):'demain';if(L.length<4)return [];
+  return canW?[[`Untel malade ${jr(0)}`,'note l’absence et propose qui reprend'],...(c?[[`${n(2)} ${c} ${jr(1)} matin`,'inscrit l’activité']]:[]),[`qui est libre ${jr(2)} après-midi`,'donne les noms'],[`${n(0)} et ${n(3)} échangent ${jr(1)}`,'prépare l’échange']]:[[`qui est là ${jr(0)}`,'donne les noms'],...(c?[[`qui fait ${c} ${jr(1)}`,'donne les noms']]:[]),[`${n(1)} ${jr(1)}`,'montre ses activités'],...(me?[[`congé ${jr(2)}`,'prépare ta demande']]:[])]}
+const phExH=(t='Écris ce qui change, comme tu le dirais')=>{const E=phEx();return E.length?`<div class="phe"><h4>${t}</h4>${E.map(([x,s])=>`<button type="button" data-phx="${esc(x)}">« ${esc(x)} »<small>${s}</small></button>`).join('')}</div>`:''};
+const phCh=(c,i)=>info(c)?`<span class="chip${i||''}" style="${bgs(c)}">${esc(c)}</span>`:`<span class="lieu" style="background:${lieuBg(c)}">${lieuIco(c)}${esc(c)}</span>`;
+function phHtml(p){const F=PH.fait,B=(k,t,c='',x='')=>`<button type="button" class="btn ${c}" data-ph="${k}" ${x}>${t}</button>`;
+  if(F){const m=rgMsgs(F.id).length;return `<div class="rxh ok" role="status">${svg(IC.check,22)}<p><b>C’est enregistré</b><span>${esc(F.t)} · ${esc(F.q)}</span></p></div><div class="phb">${m?B('prev',m>1?`Prévenir ${m} collègues`:'Prévenir '+esc(pren(AG[rgMsgs(F.id)[0].ag])),'pri'):''}${B('autre','Écrire autre chose',m?'':'pri')}${B('annule',svg(IC.undo,16)+' Annuler')}</div>`}
+  const P=p.P,moment=(s,dj,un)=>`<span class="drq">${dji(dj,15)}<span>${un?'':esc(capF(rgJr(s,'')))+' '}<small>${capF(djT(dj))}</small></span></span>`,un=new Set(p.H.map(h=>h[0])).size<2;
+  if(p.k==='rep')return `<h4>J’ai compris</h4><p class="phw">Tu voudrais une répétition. Une phrase inscrit des jours précis ; pour une activité ou un lieu qui revient, passe par la semaine type ou la copie de semaine.</p><div class="phb">${B('sem','Ouvrir la grille','pri')}</div>`;
+  if(p.doute)return `<h4>${esc(capF(p.doute.q))} : de qui s’agit-il ?</h4><div class="phc">${p.doute.L.map(a=>B('nom',av(a.id,'s')+esc(a.nom),'sm',`data-n="${esc(p.doute.q)}" data-v="${esc(a.nom)}"`)).join('')}</div>`;
+  const X=p.k==='voir'||p.k==='qui'||p.k==='dem'?null:phPlan(p);
+  if(X&&!p.P.length&&!p.tous&&p.k==='abs')return `<h4>${p.non[0]==='untel'?'Qui ?':`Je ne reconnais pas « ${esc(p.non[0])} » : qui est-ce ?`}</h4><div class="phc">${agAt(p.H[0]?.[0]||TODAY).map(a=>B('nom',av(a.id,'s')+esc(a.nom),'sm',`data-n="${esc(p.non[0])}" data-v="${esc(a.nom)}"`)).join('')}</div>`;
+  /* ce qui est compris */
+  const mt=PH.mot||p.mot,co=PH.code||p.code,qd=phQd(p.H),quoi=p.k==='abs'?mt?`<span><i style="${bgs(mt)}"></i>${esc(mt)}</span>`:'':p.k==='act'||p.k==='ret'&&co&&p.mot===null||p.k==='qui'&&p.sub==='peut'?p.codes.length>1?`<label>${p.k==='ret'?'Retirer ':''}<select data-phs="code" aria-label="Activité">${p.codes.map(c=>`<option value="${esc(c)}" ${c===co?'selected':''}>${esc(c)}${info(c)?.lib&&info(c).lib!==c?' · '+esc(info(c).lib):''}</option>`).join('')}</select></label>`:`<span>${p.k==='ret'?'Retirer ':''}${phCh(co)}</span>`:p.k==='ret'?`<span>Retirer ${esc(p.mot||(p.mot===''?'l’absence':p.l||'les activités'))}</span>`:p.k==='lieu'?`<span>${phCh(p.l)}</span>`:p.k==='ech'?'<span>Échange</span>':p.k==='rem'?'<span>Remplacement</span>':p.k==='dem'?`<span>${esc(dqNom(p.ty))}</span>`:p.k==='qui'?`<span>${esc(phTi(p))}</span>`:'';
+  const qui=p.tous&&p.k!=='qui'?`<span>Toute l’équipe</span>`:P.length>4?`<span>${plur(P.length,'collègue','collègues')}</span>`:P.map(a=>`<span>${av(a.id,'s')}${esc(a.nom)}</span>`).join('');
+  let o=`<h4>J’ai compris</h4><div class="phu">${qui}${quoi}${p.l&&p.k==='act'?`<span>${phCh(p.l)}</span>`:''}${p.h?`<span>${esc(hTxt(p.h.split('-')))}</span>`:''}${p.inf?`<span>${esc(p.inf)}</span>`:''}${X?.quand||!qd?'':`<span>${esc(qd)}</span>`}</div>`;
+  if(p.non.length)o+=`<p class="phw wa">${svg(IC.alert,16)}<span>Pas compris : ${p.non.map(x=>`« ${esc(x)} »`).join(', ')}. Vérifie que la suite correspond à ce que tu veux.</span></p>`;
+  if(p.k==='dem')return o+(p.H.length?`<div class="phb">${B('dem','Préparer ma demande','pri')}<span class="muted">Tu la relis avant de l’envoyer.</span></div>`:`<p class="phw">Aucun jour de travail à ces dates.</p>`);
+  if(p.k==='qui'){if(!p.H.length)return o+'<p class="phw">Aucun jour de travail à ces dates.</p>';const G=phRep(p);const pn=([a,s,x])=>x?`<button type="button" class="phn" data-phx="${esc(x)}" title="Lui confier">${av(a.id,'s')}<b>${esc(a.nom)}</b>${s?`<small>${esc(s)}</small>`:''}</button>`:`<span class="phn">${av(a.id,'s')}<b>${esc(a.nom)}</b>${s?`<small>${esc(s)}</small>`:''}</span>`;return o+`<ul class="phl phq">${G.map(g=>`<li>${moment(g.s,g.dj,un)}<div>${g.L.map(pn).join('')||`<em>${esc(g.v||'')}</em>`}${g.B?`<span class="phcx"><small>En back-office :</small>${g.B.map(pn).join('')}</span>`:''}</div></li>`).join('')}</ul>${p.H.length>10?'<p class="phw">Seuls les cinq premiers jours sont affichés.</p>':''}${p.sub==='peut'&&canW&&G.some(g=>g.L.length)?'<p class="phw">Touche un prénom pour lui confier l’activité : tu confirmes à l’étape suivante.</p>':''}<div class="phb">${B('jour','Voir l’équipe ce jour-là')}</div>`}
+  if(p.k==='voir'){const K=p.H.slice(0,10);return o+(p.lect?'<p class="phw">Tu peux consulter le planning des collègues, pas le modifier.</p>':'')+(K.length?`<ul class="phl">${P.flatMap(a=>K.map(([s,dj])=>{const e=eff(a.id,s,dj);return `<li>${moment(s,dj,un)}<div>${P.length>1?`<b>${esc(a.nom)}</b>`:''}${PUBH&&s>PUBH?'<em>pas encore publié</em>':e.x.length?hSort(e.x,dj).map(y=>phCh(y.x?.code||y.code)).join(''):`<em>${esc(e.pI?pIl(e):'rien d’encodé')}</em>`}${!e.ab&&e.lieu==='TAD'?phCh('TAD'):''}</div></li>`})).join('')}</ul>`:'<p class="phw">Aucun jour de travail à ces dates.</p>')+`<div class="phb">${P.length===1?B('agenda',`Ouvrir l’agenda de ${esc(pren(P[0]))}`):B('jour','Voir l’équipe ce jour-là')}</div>`}
+  if(X.quand){const D=workFrom(TODAY,5);return o+`<h4>Quand ?</h4><div class="phc">${D.map(s=>B('fin',esc(s===TODAY?'Aujourd’hui':s===addD(TODAY,1)?'Demain':capF(fmt(s,{weekday:'long',day:'numeric'}))),'sm',`data-v="${esc(s===TODAY?'aujourd’hui':s===addD(TODAY,1)?'demain':'le '+jUn(fmt(s,{day:'numeric',month:'long'})))}"`)).join('')}</div><p class="phw">Ou continue ta phrase : « jeudi matin », « le 12 janvier », « du 4 au 8 janvier ».</p>`}
+  if(X.motif)return o+`<h4>Quel motif ?</h4><div class="phc">${remAbs().map(x=>B('mot',`<i style="${bgs(x.nom)}"></i>${esc(x.nom)}`,'sm',`data-v="${esc(x.nom)}"`)).join('')}</div>`;
+  if(X.bloc)return o+`<p class="phw wa">${svg(IC.alert,16)}<span>${esc(X.bloc)}</span></p>`;
+  const N=X.L.length,V=p.k==='abs'?X.L:X.L.slice(0,14),ch=L=>L.length?L.map(c=>phCh(c)).join(''):'<em>rien</em>',nom=x=>p.P.length>1||p.tous?`<b>${esc(x.a.nom)}</b>`:'';
+  if(p.k==='abs'){if(N)o+=`<h4>${P.length>1?'Leurs':'Ses'} activités, et qui peut les reprendre</h4><ul class="drep phr">${V.map(x=>`<li>${moment(x.s,x.dj,un)}<span>${nom(x)}${phCh(x.code)}</span>${x.s<TODAY&&!x.rep?'<em>déjà passé</em>':`<select data-phs="${esc(x.z)}" aria-label="${esc(`Qui reprend ${x.code} ${rgJr(x.s,x.dj,1)} ?`)}">${repOpt({s:x.s,dj:x.dj,code:x.code},x.L,x.rep,x.no,x.a.id)}</select>`}</li>`).join('')}</ul>`;else if(X.W.length)o+=`<p class="phw">${svg(IC.check,16)}<span>Aucune activité prévue à ce moment-là : rien à remplacer.</span></p>`}
+  else if(N)o+=`<ul class="phl">${V.map(x=>`<li>${moment(x.s,x.dj,un)}<div>${x.ote?`${nom(x)}<s>${ch(x.ote)}</s>${/^Prévu : /.test(x.inf||'')?`<small>${esc(x.inf.toLowerCase().replace('prévu : ','avant : ').replace(/^avant : .*/,'avant : '+x.inf.slice(8)))}</small>`:''}`:x.de?`${phCh(x.code)}<small>de ${esc(x.de.nom)} à ${esc(x.a.nom)}</small>`:x.l?`${nom(x)}${ch(x.av)}<small>en</small>${phCh(x.l)}`:x.cx?`<span class="phcx"><b>${esc(x.a.nom)}</b><small>prend</small>${ch(x.ap)}</span><span class="phcx"><b>${esc(x.cx.nom)}</b><small>prend</small>${ch(x.av)}</span>`:`${nom(x)}${x.ap.filter(c=>c!==x.code).map(c=>phCh(c)).join('')}${phCh(x.code,' phnv')}${x.av.length&&x.ap.length===1?`<small>à la place de ${esc(x.av.join(' + '))}</small>`:''}`}</div></li>`).join('')}</ul>${N>14?`<p class="phw">… et ${plur(N-14,'autre ligne','autres lignes')}.</p>`:''}`;
+  o+=X.no.slice(0,6).map(w=>`<p class="phw no">${esc(capF(w))}.</p>`).join('')+(X.no.length>6?`<p class="phw no">… et ${plur(X.no.length-6,'autre remarque','autres remarques')}.</p>`:'');
+  return o+(X.W.length?`<div class="phb">${B('ok',PH.busy?'Enregistrement…':esc(X.btn),'pri',PH.busy?'disabled':'')}<span class="muted phk">ou touche <kbd>Entrée</kbd></span></div>`:X.no.length?'':'<p class="phw">Rien à changer.</p>')}
+function phDraw(){const b=$('#phBox'),d=$('#qsDlg');if(!b)return;const p=PH.p,f=b.contains(document.activeElement)?document.activeElement:null,k=f&&(f.dataset.phs?`[data-phs="${CSS.escape(f.dataset.phs)}"]`:f.dataset.ph?`[data-ph="${f.dataset.ph}"]`:'');b.innerHTML=PH.fait||p?phHtml(p):'';b.hidden=!b.innerHTML;d.classList.toggle('phs',!b.hidden);if(k)b.querySelector(k)?.focus({preventScroll:true});$('.qsh').innerHTML=b.hidden?'<span class="qshk">↑ ↓ pour choisir · Entrée pour ouvrir</span>':PH.fait?'Tu peux encore annuler.':['qui','voir'].includes(p.k)?'':'Rien n’est enregistré avant ta confirmation.'}
+/* relire la phrase à chaque frappe ; les choix faits à la main repartent de zéro */
+function phMaj(q){PH.fait=null;PH.rep={};PH.code=PH.mot='';try{PH.p=q.trim()?phLit(q):null}catch(e){PH.p=null;console.error(e)}try{phDraw()}catch(e){PH.p=null;phDraw();console.error(e)}return !!PH.p}
+function phEcrit(v){const i=$('#qsIn');i.value=v;qsI=0;qsRender();i.focus()}
+async function phOk(){const p=PH.p,X=p&&!PH.fait&&!PH.busy?phPlan(p):null;if(!X||X.bloc||X.quand||X.motif||!X.W.length)return;PH.busy=true;phDraw();
+  try{const x=await rgDo({q:X.q,t:X.dit,msg:X.msg},()=>demWrite(X.W));PH.fait={id:x.id,t:X.dit,q:X.q}}catch(e){flash('Pas enregistré : '+(e?.message||e),true)}
+  PH.busy=false;phDraw();if(route==='atraiter')render(true);$('#phBox .btn.pri')?.focus()}
+document.addEventListener('click',async e=>{const x=e.target.closest('[data-phx]');if(x)return phEcrit(x.dataset.phx);const b=e.target.closest('[data-ph]');if(!b)return;const k=b.dataset.ph,p=PH.p,F=PH.fait,d=$('#qsDlg'),v=b.dataset.v||'';
+  if(k==='ouvre')return qsOpen();if(k==='ok')return phOk();if(k==='autre')return phEcrit('');if(k==='prev'){d.close();return rgPrev(F.id)}if(k==='annule'){if(await rgAnnule(F.id)){PH.fait=null;phDraw();$('#qsIn').focus()}return}
+  if(k==='mot'){PH.mot=v;phDraw();return $('#phBox [data-ph="ok"]')?.focus()}if(k==='fin')return phEcrit($('#qsIn').value.trim()+' '+v);
+  if(k==='nom'){const q=$('#qsIn').value,W=q.split(/(\s+|’|'|-)/),i=W.findIndex(w=>phNet(w).trim()===b.dataset.n);if(i>=0)W[i]=v;return phEcrit(i>=0?W.join(''):v+' '+q)}
+  d.close();if(k==='dem'){const f=dqF(),H=p.H,J=new Set(H.map(h=>h[1]));Object.assign(f,{t:p.ty,d1:H[0][0],d2:H[H.length-1][0],dj:J.size>1?'J':[...J][0],p:0,m:H[0][0].slice(0,7)});location.hash='demandes';return render(true)}
+  if(k==='sem')return gridEdit(p.H[0]?.[0]||TODAY);if(k==='jour'){ui.day=p.H[0]?.[0]||TODAY;ui.af='';location.hash='aujourdhui';return render(true)}if(k==='agenda'){ui.ag.id=p.P[0].id;if(p.H[0])ui.day=p.H[0][0];location.hash='agenda';return render(true)}});
+document.addEventListener('change',e=>{const s=e.target.closest?.('[data-phs]');if(!s)return;if(s.dataset.phs==='code')PH.code=s.value;else PH.rep[s.dataset.phs]=s.value;phDraw()});
+document.addEventListener('keydown',e=>{if(e.repeat&&e.key==='Enter'&&e.target.closest?.('#phBox'))e.preventDefault()},true);
+
 function qsItems(q){const w=norm(q).split(/[^a-z0-9]+/).filter(Boolean),R=[];
   const hit=t=>w.length&&w.every(x=>norm(t).split(/[^a-z0-9]+/).some(y=>y.startsWith(x)));
   const d=qsDate(q);if(d&&!isNaN(pd(d))){R.push({ico:ICO.aujourdhui,t:fmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),s:'Voir le planning de ce jour',go:()=>{ui.day=d;ui.af='';location.hash='aujourdhui';render(true)}});
@@ -1199,15 +1381,15 @@ function qsItems(q){const w=norm(q).split(/[^a-z0-9]+/).filter(Boolean),R=[];
   for(const l of cfg.lieux||[])if(hit(l.nom+' lieu'))R.push({lieu:l.nom,t:'Lieu '+l.nom,s:'Qui y est cette semaine',go:()=>{ui.it={k:'lieu',v:l.nom};location.hash='equipe';render(true)}});
   return R.slice(0,14)}
 let QS=[],qsI=0;
-function qsRender(){const q=$('#qsIn').value;QS=qsItems(q);qsI=Math.min(qsI,Math.max(0,QS.length-1));
-  $('#qsRes').innerHTML=QS.length?QS.map((r,i)=>`<button type="button" class="qso${i===qsI?' on':''}" role="option" aria-selected="${i===qsI}" data-qs="${i}">${r.chip?`<span class="chip" style="${bgs(r.chip)}">${esc(r.chip)}</span>`:r.lieu?`<span class="lieu" style="background:${lieuBg(r.lieu)}">${lieuIco(r.lieu)}${esc(r.lieu)}</span>`:svg(r.ico,18)}<span class="qst"><b>${esc(r.t)}</b><small>${esc(r.s)}</small></span></button>`).join(''):`<p class="muted" style="padding:12px;margin:0">${q.trim()?'Aucun résultat.':'Écris ce que tu cherches : un geste, un nom, un code, un lieu ou une date.'}</p>`}
-function qsOpen(){if(!cfg||!loggedIn)return;const d=$('#qsDlg');if(d.open)return;$('#qsIn').value='';qsI=0;qsRender();d.showModal();$('#qsIn').focus()}
+function qsRender(){const q=$('#qsIn').value,ph=phMaj(q);QS=ph?[]:qsItems(q);qsI=Math.min(qsI,Math.max(0,QS.length-1));
+  $('#qsRes').innerHTML=ph?'':(q.trim()?'':phExH())+(QS.length?QS.map((r,i)=>`<button type="button" class="qso${i===qsI?' on':''}" role="option" aria-selected="${i===qsI}" data-qs="${i}">${r.chip?`<span class="chip" style="${bgs(r.chip)}">${esc(r.chip)}</span>`:r.lieu?`<span class="lieu" style="background:${lieuBg(r.lieu)}">${lieuIco(r.lieu)}${esc(r.lieu)}</span>`:svg(r.ico,18)}<span class="qst"><b>${esc(r.t)}</b><small>${esc(r.s)}</small></span></button>`).join(''):`<p class="muted" style="padding:12px;margin:0">${q.trim()?'Aucun résultat.':'Écris ce que tu cherches : un geste, un nom, un code, un lieu ou une date.'}</p>`+(q.trim()?phExH('Tu peux aussi écrire'):''))}
+function qsOpen(){if(!cfg||!loggedIn)return;const d=$('#qsDlg');if(d.open)return;$('#qsIn').value='';$('#qsIn').placeholder=narrow()?'Cherche, ou écris…':'Cherche, ou écris une phrase…';qsI=0;qsRender();d.showModal();$('#qsIn').focus()}
 function qsGo(i){const r=QS[i];if(!r)return;$('#qsDlg').close();r.go()}
 $('#qsBtn').addEventListener('click',qsOpen);
 $('#qsIn').addEventListener('input',()=>{qsI=0;qsRender()});
-$('#qsIn').addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();qsI=Math.min(QS.length-1,qsI+1);qsRender()}else if(e.key==='ArrowUp'){e.preventDefault();qsI=Math.max(0,qsI-1);qsRender()}else if(e.key==='Enter'){e.preventDefault();qsGo(qsI)}else if(e.key==='Escape'){e.preventDefault();$('#qsDlg').close()}});
+$('#qsIn').addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();qsI=Math.min(QS.length-1,qsI+1);qsRender()}else if(e.key==='ArrowUp'){e.preventDefault();qsI=Math.max(0,qsI-1);qsRender()}else if(e.key==='Enter'){e.preventDefault();if(!PH.p)return qsGo(qsI);const b=$('#phBox [data-ph="ok"]')||$('#phBox button,#phBox select');if(b){b.focus();const k=$('#phBox .phk');if(k&&b.dataset.ph==='ok')k.innerHTML='<b><kbd>Entrée</kbd> encore une fois pour confirmer</b>'}}else if(e.key==='Escape'){e.preventDefault();$('#qsDlg').close()}});
 $('#qsRes').addEventListener('click',e=>{const b=e.target.closest('[data-qs]');if(b)qsGo(+b.dataset.qs)});
-$('#qsDlg').addEventListener('click',e=>{if(e.target.id==='qsDlg')$('#qsDlg').close()});
+$('#qsDlg').addEventListener('click',e=>{if(e.target.id==='qsDlg'||e.target.closest('#qsX'))$('#qsDlg').close()});
 /* ---------- sélecteur de date (le même partout) ---------- */
 const DP={o:null,P:[]};
 const DPWD=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
@@ -1350,7 +1532,7 @@ function dnCfg(k){
 function dnb(k){
   const c=dnCfg(k);if(!c)return '';const a=c.mode==='w'?monday(c.a):c.a;
   /* l'année ne s'affiche que si ce n'est pas celle d'aujourd'hui */
-  const b=addD(a,4),an=s=>yOf(s)===yNow()?{}:{year:'numeric'},l=c.mode==='d'?fmt(a,{weekday:'short',day:'numeric',month:'short',...an(a)}):c.mode==='w'?(a.slice(5,7)===b.slice(5,7)?`${+a.slice(8)} – ${fmt(b,{day:'numeric',month:'short',...an(b)})}`:`${fmt(a,{day:'numeric',month:'short'})} – ${fmt(b,{day:'numeric',month:'short',...an(b)})}`):`${MOIS[+a.slice(5,7)-1]} ${a.slice(0,4)}`;
+  const b=addD(a,4),an=s=>yOf(s)===yNow()?{}:{year:'numeric'},l=c.mode==='d'?fmt(a,{weekday:'short',day:'numeric',month:'short',...an(a)}):c.mode==='w'?(a.slice(5,7)===b.slice(5,7)?`${+a.slice(8)} – ${fmt(b,{day:'numeric',month:'short',...an(b)})}`:`${fmt(a,{day:'numeric',month:'short'})} – ${fmt(b,{day:'numeric',month:'short',...(yOf(a)===yNow()?{}:an(b))})}`):`${MOIS[+a.slice(5,7)-1]} ${a.slice(0,4)}`;
   return `<button type="button" class="btn dnb" data-dnb="${k}" aria-haspopup="dialog" title="${c.mode==='w'?'Choisir une semaine':c.mode==='m'?'Choisir un mois':'Choisir une date'}">${svg(ICAL,16)}<span>${esc(l)}</span>${svg('<path d="M6 9l6 6 6-6"/>',14)}</button>`;
 }
 /* bouton « Aujourd'hui » à côté de chaque navigation ‹ [date] › */
@@ -1397,11 +1579,11 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-bmenu]'))$('#bu
 /* ---------- visite guidée ---------- */
 function tourSteps(){const S=[
   {sel:'#nav [data-sec="journee"],#bnav a[href="#majournee"]',t:'Ma journée',x:'Les boutons « Que veux-tu faire ? » mènent droit au but. En dessous : ta journée.'}];
-  if(isVal())S.push({sel:'#nav [data-sec="traiter"]',t:'À traiter',x:'Demandes à valider, trous dans le planning : tout ce qui t’attend est ici.'});
+  if(isVal())S.push({sel:'#nav [data-sec="traiter"]',t:'À régler',x:'Demandes, trous, remplaçants : une décision par ligne, avec une réponse déjà prête.'});
   S.push({sel:'#nav [data-sec="equipe"],#bnav a[href="#equipe"]',t:'L’équipe',x:'Qui est là, l’accueil, la semaine, chaque personne : des onglets en haut de la page.'});
   if(canW)S.push({sel:'#nav [data-sec="planifier"]',t:'Planifier',x:'Remplacer quelqu’un, laisser l’assistant proposer, relire les changements. Pour encoder : « L’équipe », puis « Modifier ».'});
   S.push({sel:'#nav [data-sec="demandes"]',t:'Mes demandes',x:'Congé, télétravail, échange : demande ici et suis la réponse.'},
-  {sel:'#qsBtn',t:'Recherche rapide',x:'Écris ce que tu veux faire : « congé », « Outlook », un nom, une date…'},
+  {sel:'#qsBtn',t:'Chercher ou écrire une phrase',x:canW?'Écris ce qui change, comme tu le dirais : « Untel malade demain ». L’app prépare tout, tu confirmes.':'Un nom, une date, ou une question : « qui est là demain ? »'},
   {sel:'#howBtn',t:'Comment faire ?',x:'Sur chaque page, trois gestes expliqués.'},
   {sel:'#aChip,#bnav [data-bmenu]',t:'Ton compte',x:'Affichage, Outlook, mot de passe'+(canW?', espace DEMO':'')+' et cette visite.'});
   return S}
@@ -2016,6 +2198,101 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.closest?.('#cwBox'
   if(t.id==='cwStep')CW.step=+t.value;if(t.name==='cwMode')CW.mode=t.value;if(t.id==='cwAbs')CW.abs=t.checked;
   cwPreview()});
 document.addEventListener('click',e=>{if(e.target.closest('#cwGo'))cwGo()});
+/* ================= ÉCRIRE DANS LA GRILLE, COMME DANS EXCEL (mode « Modifier », sans activité choisie, à la souris et au clavier) ================= */
+const XL={a:null,b:null,drag:null,box:null,L:[],i:0,clip:null,dit:''};
+const xlOn=()=>route==='encoder'&&canW&&!PZ.brush&&!!XL.b;
+const xlRows=()=>[...document.querySelectorAll('#pgrid tbody tr')].filter(r=>!r.hidden&&r.querySelector('td.pc[data-ag]'));
+const xlCols=()=>pzDays().filter(isWork).flatMap(s=>[[s,'M'],[s,'A']]);
+const xlTd=(R,C,r,c)=>R[r]?.querySelector(`td.pc[data-d="${C[c]?.[0]}"][data-dj="${C[c]?.[1]}"]`)||null;
+const xlAt=(p,R=xlRows(),C=xlCols())=>p?[R.findIndex(r=>r.querySelector('td.pc[data-ag]').dataset.ag===p.ag),C.findIndex(c=>c[0]===p.s&&c[1]===p.dj)]:[-1,-1];
+const xlP=(R,C,r,c)=>{const t=xlTd(R,C,r,c);return t?{ag:t.dataset.ag,s:t.dataset.d,dj:t.dataset.dj}:null};
+/* le rectangle choisi */
+function xlSel(){const R=xlRows(),C=xlCols(),[r1,c1]=xlAt(XL.a,R,C),[r2,c2]=xlAt(XL.b,R,C);if(r1<0||c1<0||r2<0||c2<0)return null;const a=Math.min(r1,r2),b=Math.max(r1,r2),c=Math.min(c1,c2),d=Math.max(c1,c2);
+  return {R,C,a,b,c,d,n:(b-a+1)*(d-c+1),L:[...Array(b-a+1)].map((_,i)=>[...Array(d-c+1)].map((_,j)=>xlP(R,C,a+i,c+j)))}}
+/* redessine la sélection : après un clic, une flèche ou un planning mis à jour */
+function xlVue(){const g=$('#pgrid');if(!g)return;g.classList.toggle('xlm',!PZ.brush);g.querySelectorAll('.xls,.xla').forEach(t=>t.classList.remove('xls','xla'));if(!xlOn())return xlFerme();const S=xlSel();if(!S){XL.a=XL.b=null;return xlFerme()}
+  for(const l of S.L)for(const p of l)if(S.n>1&&p)xlTdP(p)?.classList.add('xls');const t=xlTdP(XL.b);t?.classList.add('xla');if(XL.box)xlPlace(t)}
+const xlTdP=p=>document.querySelector(`#pgrid td.pc[data-ag="${CSS.escape(p.ag)}"][data-d="${p.s}"][data-dj="${p.dj}"]`);
+const xlCellT=c=>[...(c?.a||[]).filter(x=>x?.[0]).map(x=>x[0]),c?.l].filter(Boolean).join(' + ');
+function xlDit(t,bad){const S=xlSel();if(t)return pzMsg(t,bad);if(!S)return pzMsg('');const p=XL.b,v=xlCellT(getCell(p.ag,p.s,p.dj));pzMsg(S.n>1?`${S.n} demi-journées choisies : écris une activité pour les remplir, Suppr pour les vider, Ctrl C pour les copier.`:`${AG[p.ag].nom}, ${rgJr(p.s,p.dj)}${v?' : '+v:''}. Écris une activité, ou clique encore une fois pour ouvrir le détail.`)}
+function xlVa(p,etend){if(!p)return;if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();XL.b=p;if(!etend||!XL.a)XL.a=p;xlVue();const t=xlTdP(p);if(t){const w=$('#pgrid'),r=t.getBoundingClientRect(),q=w.getBoundingClientRect(),h=w.querySelector('th.ag')?.offsetWidth||0;if(r.left<q.left+h)w.scrollLeft-=q.left+h-r.left+4;else if(r.right>q.right)w.scrollLeft+=r.right-q.right+4;
+    const haut=Math.max(q.top,0)+(w.querySelector('thead')?.offsetHeight||0),bas=Math.min(q.bottom,innerHeight);if(r.top<haut||r.bottom>bas)t.scrollIntoView({block:'nearest'})}xlDit()}
+function xlBouge(dr,dc,etend,boucle){const R=xlRows(),C=xlCols(),[r,c]=xlAt(XL.b,R,C);if(r<0)return;let a=r+dr,b=c+dc;if(boucle){if(b>=C.length){b=0;a++}else if(b<0){b=C.length-1;a--}}if(a<0||a>=R.length||b<0||b>=C.length)return;xlVa(xlP(R,C,a,b),etend)}
+function xlFin(){XL.a=XL.b=null;xlFerme();xlVue();pzMsg('')}
+/* reconnaître ce qui est écrit : un code, une absence, un lieu ; « + » sépare plusieurs activités */
+const xlNet=t=>norm(t).replace(/[\s\u00a0]+/g,' ').trim();
+function xlCode(t){const q=xlNet(t);if(!q)return null;const c=CB.find(o=>xlNet(o.v)===q)||CB.find(o=>xlNet(o.v).replace(/[^a-z0-9]/g,'')===q.replace(/[^a-z0-9]/g,'')&&/[a-z0-9]/.test(q));if(c)return {k:'c',v:c.v};
+  const l=(cfg.lieux||[]).find(l=>xlNet(l.nom)===q);if(l)return {k:'l',v:l.nom};const n=(cfg.codes||[]).filter(c=>!isOff(c.code)&&xlNet(c.lib)===q);return n.length===1?{k:'c',v:n[0].code}:null}
+/* un texte entier (venu d'Excel, par exemple) : {a,l} ou les morceaux inconnus */
+function xlLit(t){const s=String(t||'').replace(/\u00a0/g,' ').trim();if(!s||/^[-–—]+$/.test(s))return {vide:true};const un=xlCode(s),P=un?[s]:s.split(/\s*[+;\n\r]+\s*|\s+\/\s+/).filter(Boolean),o={a:[],l:'',non:[]};
+  for(const p of P){const c=xlCode(p);if(!c)o.non.push(p);else if(c.k==='l')o.l=c.v;else if(!o.a.includes(c.v))o.a.push(c.v)}return o}
+/* propositions pendant la frappe : le code exact, puis ce qui commence pareil, puis le reste ; les plus utilisées d'abord */
+function xlCherche(q,ag,s,dj){const u=uCodes(dj),k=xlNet(q),W=k.split(/[^a-z0-9]+/).filter(Boolean);if(!W.length)return [];
+  const A=[...CB.map(o=>({v:o.v,l:o.f==='Absences'?'Absence':o.l,ab:o.f==='Absences'})),...(cfg.lieux||[]).map(l=>({v:l.nom,l:'Lieu',li:1}))];
+  return A.map(o=>{const v=xlNet(o.v),m=v.split(/[^a-z0-9]+/),n=xlNet(o.l).split(/[^a-z0-9]+/);const r=v===k?0:v.startsWith(k)?1:W.every(w=>m.some(x=>x.startsWith(w)))?2:!o.li&&!o.ab&&W.every(w=>[...m,...n].some(x=>x.startsWith(w)))?3:o.ab&&W.every(w=>'absence'.startsWith(w)&&w.length>2)?4:9;return {...o,r,n:u[o.v]||0,na:!o.ab&&!o.li&&(ag&&!canDo(ag,o.v,s)||offH(o.v,dj))}}).filter(o=>o.r<9).sort((x,y)=>x.na-y.na||x.r-y.r||y.n-x.n||x.v.localeCompare(y.v,'fr')).slice(0,8)}
+/* la petite case d'écriture, posée sur la grille */
+function xlOuvre(ch){const p=XL.b,t=p&&xlTdP(p);if(!t)return;let d=XL.box;if(!d){d=XL.box=document.createElement('div');d.id='xlBox';d.innerHTML='<input id="xlIn" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="xlPop"><div id="xlPop" role="listbox"></div>';document.body.append(d)}
+  const i=d.firstChild;i.setAttribute('aria-label',`${AG[p.ag].nom}, ${rgJr(p.s,p.dj,1)} : écris une activité, une absence ou un lieu`);i.value=ch||'';XL.i=0;xlPlace(t);i.focus();i.setSelectionRange(i.value.length,i.value.length);xlListe()}
+function xlPlace(t){const d=XL.box;if(!d||!t)return;const r=t.getBoundingClientRect(),w=Math.max(r.width,150),x=Math.min(r.left,innerWidth-w-8);d.style.left=x+'px';d.style.top=r.top+'px';d.style.setProperty('--h',r.height+'px');d.style.setProperty('--l',w+'px');const P=d.lastChild;P.classList.toggle('haut',innerHeight-r.bottom<290&&r.top>290);P.classList.toggle('dr',x+330>innerWidth)}
+const xlBout=v=>{const s=v.replace(/^\s*\+/,''),j=s.lastIndexOf('+');return [j<0?'':s.slice(0,j+1),j<0?s:s.slice(j+1)]};
+function xlListe(){const i=$('#xlIn'),P=$('#xlPop');if(!i||!P)return;const p=XL.b,S=xlSel(),[av,q]=xlBout(i.value),L=XL.L=xlCherche(q,S?.n>1?'':p.ag,p.s,p.dj),cur=xlCellT(getCell(p.ag,p.s,p.dj));XL.i=Math.max(0,Math.min(XL.i,L.length-1));
+  P.innerHTML=L.map((o,j)=>`<div class="o${j===XL.i?' on':''}${o.na?' na':''}" role="option" aria-selected="${j===XL.i}" data-xl="${j}"><span class="chip" style="${o.li?`background:${lieuBg(o.v)};color:#3a3000`:bgs(o.v)}">${esc(o.v)}</span><span>${esc(o.na?offH(o.v,p.dj)&&canDo(p.ag,o.v,p.s)?offTxt(o.v,p.dj):`pas attribuée à ${AG[p.ag].nom}`:o.l)}</span></div>`).join('')||(q.trim()?`<p>Aucune activité ne correspond à « ${esc(q.trim())} ».</p>`:'<p>Écris le début du nom : tel, perm, cong, tad…</p>');
+  P.insertAdjacentHTML('beforeend',`<footer>${S?.n>1?`<b>${S.n} demi-journées</b> seront remplies`:cur&&!/^\s*\+/.test(i.value)?`Remplace ${esc(cur)}. Commence par <kbd>+</kbd> pour ajouter`:'<kbd>Entrée</kbd> valide et descend · <kbd>Tab</kbd> va à droite'}</footer>`)}
+function xlFerme(){if(!XL.box)return;const b=XL.box;XL.box=null;b.remove()}
+/* valider ce qui est écrit */
+async function xlValide(dr,dc,boucle){const i=$('#xlIn');if(!i)return;const v=i.value.trim(),plus=/^\+/.test(v);if(!v){xlFerme();return}const [av,q]=xlBout(v),o=XL.L[XL.i],txt=xlCode(xlBout(v)[0]+q)?av+q:av+(q.trim()?(xlCode(q)?.v||o?.v||q):''),lu=xlLit(txt);
+  if(lu.vide)return xlFerme();if(lu.non.length){const l=$('#xlPop');l.classList.remove('non');void l.offsetWidth;l.classList.add('non');return}
+  const S=xlSel(),L=S.L.flat().filter(Boolean);xlFerme();xlPose(L.map(p=>({p,...lu})),{plus,seul:L.length===1});if(L.length===1&&(dr||dc))xlBouge(dr,dc,false,boucle)}
+/* écrire dans les cases : mêmes garde-fous que le pinceau. vide : vider la case */
+async function xlPose(L,o={}){const G=new Map(),undo=[],na=new Map(),fe=new Set(),ho=new Set(),off=new Set();let n=0,sk=0,occ=0;
+  for(const x of L){const {ag,s,dj}=x.p,a=AG[ag];if(!a||!isWork(s))continue;const c=getCell(ag,s,dj);let nc;
+    if(x.cell!==undefined)nc=x.cell;else if(x.vide)nc=null;else{const cur=o.plus?{l:c?.l||'',a:(c?.a||[]).map(cpA).filter(z=>z[0]),x:c?.x?1:0}:{l:x.a.length?'':c?.l||'',a:x.a.length?[]:(c?.a||[]).map(cpA).filter(z=>z[0]),x:c?.x?1:0};
+      const abs=x.a.find(k=>info(k)?.abs);if(abs){cur.a=[[abs,'']];cur.l=''}else{if(cur.a[0]&&info(cur.a[0][0])?.abs&&x.a.length)cur.a=[];for(const k of x.a){if(offH(k,dj)){off.add(k);continue}if(cur.a.length<4&&!cur.a.some(z=>z[0]===k))cur.a.push([k,''])}if(x.l)cur.l=x.l===a.lieu&&!pat(a,s,dj)?'':x.l;else if(!o.plus&&x.a.length&&c?.l&&c.l!==a.lieu)cur.l=c.l}nc=cur.a.length||cur.l||cur.x?cur:null;if(x.a.length&&!cur.a.length)continue}
+    if(nc){if(hpAg(a,s)){ho.add(a.nom);continue}if(cgAg(a,s,dj)&&!o.seul){fe.add(a.nom);continue}const no=(nc.a||[]).filter(z=>z[0]&&!info(z[0])?.abs&&!canDo(ag,z[0],s)&&!(c?.a||[]).some(y=>y[0]===z[0]));if(no.length){for(const z of no){if(!na.has(z[0]))na.set(z[0],new Set());na.get(z[0]).add(a.nom)}nc={...nc,a:nc.a.filter(z=>!no.includes(z))};if(!nc.a.length&&!nc.l)continue}}
+    if(JSON.stringify([nc?.l||'',nc?.a||[],nc?.x?1:0])===JSON.stringify([c?.l||'',c?.a||[],c?.x?1:0])){sk++;continue}
+    if((c?.a||[]).length||c?.l)occ++;const ym=s.slice(0,7),id=docId(ag,ym),k=s.slice(8)+dj;if(!G.has(id))G.set(id,{ag,ym,p:{}});G.get(id).p[k]=nc;undo.push({ag,ym,k,prev:c?{l:c.l||'',a:c.a||[],x:c.x?1:0}:null});n++;
+    const td=xlTdP(x.p);if(td){td.innerHTML=nc?(nc.a||[]).map(z=>rgCh(z[0])).join('')+(nc.l&&nc.l!==a.lieu?`<span class="lieu" style="background:${lieuBg(nc.l)}">${lieuIco(nc.l)}${esc(nc.l)}</span>`:''):'';td.classList.add('xlw')}}
+  const non=[...na].map(([k,S])=>`${k} n’est pas attribué à ${etL([...S])}`),W=[...non,...(off.size?[[...off].map(k=>offTxt(k,L[0].p.dj)).join(' ; ')]:[]),...(fe.size?[`congé donné par l’opérateur pour ${etL([...fe])}`]:[]),...(ho.size?[`${etL([...ho])} : pas dans l’équipe à cette date`]:[]),...(o.non?.length?[`pas reconnu : ${o.non.slice(0,6).map(x=>`« ${x} »`).join(', ')}${o.non.length>6?` et ${o.non.length-6} autres`:''}`]:[])],suite=W.length?' '+W.map(w=>capF(w)+'.').join(' '):'';
+  if(!n){pzMsg((suite||' Rien à changer.').trim(),!!W.length);return 0}
+  pzMsg(`Enregistrement de ${plur(n,'demi-journée','demi-journées')}…`);
+  try{await Promise.all([...G.values()].map(g=>saveCells(g.ag,g.ym,g.p)));PZ.undo.push(undo);if(PZ.undo.length>30)PZ.undo.shift();const u=$('#pzUndo');if(u)u.disabled=false;
+    const C=[...new Set(L.flatMap(x=>x.a||[]))];if(C.length){RECENT=[...C,...RECENT.filter(x=>!C.includes(x))].slice(0,10);try{localStorage.setItem('cdm-recent',JSON.stringify(RECENT))}catch{}}
+    pzMsg(`✓ ${o.fait?o.fait(n):plur(n,'demi-journée enregistrée','demi-journées enregistrées')}${o.dit&&occ?`, dont ${plur(occ,'remplacée','remplacées')}`:''}. Ctrl Z pour annuler.${suite}`,!!W.length)}
+  catch{pzMsg('Une partie n’a pas pu être enregistrée. Réessaie.',true);pzRefresh()}
+  return n}
+const xlVide=()=>{const S=xlSel();if(S)xlPose(S.L.flat().filter(Boolean).map(p=>({p,vide:true})),{fait:n=>plur(n,'demi-journée vidée','demi-journées vidées')})};
+/* copier, couper, coller : dans la grille, vers Excel et depuis Excel */
+const xlTsv=S=>S.L.map(l=>l.map(p=>p?xlCellT(getCell(p.ag,p.s,p.dj)):'').join('\t')).join('\n');
+function xlTab(t){const R=[[]];let c='',g=false;t=t.replace(/\r\n?/g,'\n').replace(/\n+$/,'');for(let i=0;i<t.length;i++){const x=t[i];if(g){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else g=false}else c+=x}else if(x==='"'&&!c)g=true;else if(x==='\t'){R[R.length-1].push(c);c=''}else if(x==='\n'){R[R.length-1].push(c);c='';R.push([])}else c+=x}R[R.length-1].push(c);return R}
+const xlLibre=e=>xlOn()&&!XL.box&&!document.querySelector('dialog[open]')&&!e.target.closest?.('input,textarea,select,[contenteditable]')&&!String(getSelection?.()||'').trim();
+for(const k of ['copy','cut'])document.addEventListener(k,e=>{if(!xlLibre(e))return;const S=xlSel();if(!S)return;const t=xlTsv(S);e.clipboardData.setData('text/plain',t);e.preventDefault();XL.clip={t,L:S.L.map(l=>l.map(p=>p?JSON.parse(JSON.stringify(getCell(p.ag,p.s,p.dj)||null)):null))};if(k==='cut')xlVide();else pzMsg(`${plur(S.n,'demi-journée copiée','demi-journées copiées')}. Va sur une autre case et fais Ctrl V.`)});
+document.addEventListener('paste',e=>{if(!xlLibre(e))return;const t=e.clipboardData.getData('text/plain').replace(/\r\n?/g,'\n').replace(/\n$/,'');if(!t.trim()&&!XL.clip)return;e.preventDefault();const S=xlSel();if(!S)return;
+  const int=XL.clip&&XL.clip.t.replace(/\n$/,'')===t,T=int?XL.clip.L:xlTab(t),h=T.length,w=Math.max(...T.map(l=>l.length)),H=S.b-S.a+1,B=S.d-S.c+1,rep=S.n>1&&H%h===0&&B%w===0,nh=rep?H:h,nw=rep?B:w,non=[],L=[];let bord=0;
+  for(let i=0;i<nh;i++)for(let j=0;j<nw;j++){const v=T[i%h]?.[j%w],p=xlP(S.R,S.C,S.a+i,S.c+j);if(!p){if(int?v:String(v||'').trim())bord++;continue}
+    if(int){if(v?.l&&v.l===AG[p.ag].lieu)v.l='';L.push(v?{p,cell:JSON.parse(JSON.stringify(v))}:{p,vide:true});continue}const lu=xlLit(v);if(lu.vide)continue;non.push(...lu.non);if(lu.a.length||lu.l)L.push({p,a:lu.a,l:lu.l})}
+  const uniq=[...new Set(non)];if(!L.length)return pzMsg(uniq.length?`Rien de collé : ${uniq.slice(0,6).map(x=>`« ${x} »`).join(', ')} ne correspond à aucune activité.`:'Rien à coller ici.',true);
+  xlPose(L,{non:uniq,dit:1,fait:n=>`${plur(n,'demi-journée collée','demi-journées collées')}${bord?` (${bord} hors de la grille)`:''}`});const z=xlP(S.R,S.C,Math.min(S.a+nh-1,S.R.length-1),Math.min(S.c+nw-1,S.C.length-1));if(z&&(nh>1||nw>1)){XL.a=xlP(S.R,S.C,S.a,S.c);XL.b=z;xlVue()}});
+/* souris : un clic choisit, un second clic ouvre le détail, glisser choisit un bloc */
+document.addEventListener('pointerdown',e=>{if(route!=='encoder'||PZ.brush||e.pointerType!=='mouse'||e.button>0||narrow())return;const td=e.target.closest('#pgrid td.pc[data-ag]');if(!td)return;e.preventDefault();e.stopImmediatePropagation();if(XL.box)xlValide(0,0);const p={ag:td.dataset.ag,s:td.dataset.d,dj:td.dataset.dj},meme=XL.b&&XL.a&&spK(XL.b.ag,XL.b.s,XL.b.dj)===spK(p.ag,p.s,p.dj)&&XL.a.ag===XL.b.ag&&XL.a.s===XL.b.s&&XL.a.dj===XL.b.dj;XL.drag={p,meme,bouge:false};xlVa(p,e.shiftKey)},true);
+document.addEventListener('pointermove',e=>{if(!XL.drag)return;const td=document.elementFromPoint(e.clientX,e.clientY)?.closest('#pgrid td.pc[data-ag]');if(!td)return;const p={ag:td.dataset.ag,s:td.dataset.d,dj:td.dataset.dj};if(XL.b&&p.ag===XL.b.ag&&p.s===XL.b.s&&p.dj===XL.b.dj)return;XL.drag.bouge=true;xlVa(p,true)});
+document.addEventListener('pointerup',()=>{const d=XL.drag;XL.drag=null;if(d&&d.meme&&!d.bouge)openEd(d.p.ag,d.p.s,d.p.dj)});
+document.addEventListener('pointerdown',e=>{if(XL.b&&!e.target.closest('#pgrid,#xlBox,.pal,dialog,#pzTb'))xlFin()});
+/* clavier : dans la petite case, puis sur la grille */
+document.addEventListener('keydown',e=>{if(e.target.id==='xlIn'){const k=e.key;if(k==='Enter'||k==='Tab'){e.preventDefault();e.stopPropagation();const s=e.shiftKey?-1:1;return void(k==='Enter'?xlValide(s,0):xlValide(0,s,true))}
+    if(k==='Escape'){e.preventDefault();e.stopPropagation();xlFerme();return xlVue()}if(k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();e.stopPropagation();if(XL.L.length){XL.i=(XL.i+(k==='ArrowDown'?1:-1)+XL.L.length)%XL.L.length;xlListe();$('#xlPop .on')?.scrollIntoView({block:'nearest'})}return}e.stopPropagation();return}
+  if(!xlOn()||XL.box||document.querySelector('dialog[open]')||!$('#tour').hidden||e.target.closest?.('input,textarea,select,button,a,summary,[contenteditable]'))return;const k=e.key,D={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[k],fin=()=>{e.preventDefault();e.stopPropagation()};
+  if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==='a'){fin();const R=xlRows(),C=xlCols();XL.a=xlP(R,C,0,0);XL.b=xlP(R,C,R.length-1,C.length-1);xlVue();return xlDit()}
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(D){fin();return xlBouge(D[0],D[1],e.shiftKey)}if(k==='Tab'){fin();return xlBouge(0,e.shiftKey?-1:1,false,true)}if(k==='Enter'){fin();return xlBouge(e.shiftKey?-1:1,0)}
+  if(k==='F2'){fin();return openEd(XL.b.ag,XL.b.s,XL.b.dj)}if(k==='Delete'||k==='Backspace'){fin();return xlVide()}if(k==='Escape'){fin();return xlFin()}
+  if(/^[1-9]$/.test(k)){fin();const c=favCodes()[+k-1];if(c)xlMet(c);return}
+  if(k.length===1&&/[\p{L}+&]/u.test(k)){fin();xlOuvre(k)}},true);
+const xlMet=c=>{const S=xlSel();if(S)xlPose(S.L.flat().filter(Boolean).map(p=>({p,a:[c],l:''})),{plus:PZ.mode==='add'&&!info(c)?.abs,seul:S.n===1})};
+document.addEventListener('input',e=>{if(e.target.id==='xlIn'){XL.i=0;xlListe()}});
+document.addEventListener('mousedown',e=>{const o=e.target.closest('[data-xl]');if(o){e.preventDefault();XL.i=+o.dataset.xl;xlValide(1,0)}});
+document.addEventListener('focusout',e=>{if(e.target.id==='xlIn')setTimeout(()=>{if(XL.box&&document.activeElement?.id!=='xlIn')xlFerme()},150)});
+addEventListener('scroll',()=>{if(XL.box&&XL.b)xlPlace(xlTdP(XL.b))},true);addEventListener('resize',()=>{if(XL.box&&XL.b)xlPlace(xlTdP(XL.b))});
+
 /* interactions */
 let pzDrag=null;
 document.addEventListener('pointerdown',e=>{const td=e.target.closest('#pgrid td.pc[data-ag]');if(!td||e.button>0)return;
@@ -2025,7 +2302,7 @@ document.addEventListener('pointerup',()=>{if(!pzDrag)return;const L=[...pzDrag.
 document.addEventListener('pointercancel',()=>{if(pzDrag){pzDrag.set.forEach(td=>td.classList.remove('sel'));pzDrag=null}});
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-pb],[data-pzm],[data-pzs],[data-pzn],[data-pday],[data-pcol],[data-prow],#pzUndo');if(!t||route!=='encoder')return;
-  if(t.dataset.pb!==undefined){const [k,...r]=t.dataset.pb.split('|'),v=r.join('|');pzSetBrush(k==='erase'?{t:'erase'}:k==='lieu'?{t:'lieu',v}:{t:'code',code:v});return}
+  if(t.dataset.pb!==undefined){const [k,...r]=t.dataset.pb.split('|'),v=r.join('|');if(xlOn()&&xlSel()){if(k==='erase')return xlVide();return k==='lieu'?void xlPose(xlSel().L.flat().filter(Boolean).map(p=>({p,a:[],l:v})),{plus:1}):xlMet(v)}pzSetBrush(k==='erase'?{t:'erase'}:k==='lieu'?{t:'lieu',v}:{t:'code',code:v});return}
   if(t.dataset.pzm){PZ.mode=t.dataset.pzm;document.querySelectorAll('[data-pzm]').forEach(b=>b.classList.toggle('on',b===t));return}
   if(t.dataset.pzs){PZ.scope=t.dataset.pzs;if(PZ.scope==='m')mSet(ui,addD(ui.week,2));if(PZ.scope==='d'&&monday(ui.day)!==ui.week)ui.day=workFrom(ui.week,1)[0]||ui.day;return render(true)}
   if(t.dataset.pzn!==undefined){const n=+t.dataset.pzn;
@@ -3453,27 +3730,219 @@ async function newsLoad(a){if(NW.loading||NW.for===a.id&&NW.list)return;NW.loadi
 const whoNm=e=>{e=String(e||'').toLowerCase();const a=(cfg?.agents||[]).find(x=>String(x.email||'').toLowerCase()===e);return a?a.nom:e.split('@')[0]||'?'};
 function newsDot(){const a=document.querySelector('#nav a[data-sec="journee"]');if(!a)return;a.querySelector('.dbadge')?.remove();const n=NW.list?.length||0;if(n){const b=document.createElement('span');b.className='dbadge nwdot';b.textContent=n;b.title=n+' nouveauté(s)';a.append(b)}}
 document.addEventListener('click',e=>{if(e.target.id!=='nwOk')return;try{localStorage.setItem(seenK(),new Date().toISOString())}catch{}NW.list=[];newsDot();render(true)});
-/* ================= À TRAITER (manager) ================= */
+/* ================= LA SEMAINE PROPOSÉE D'UN COUP : en pointillés dans la grille, rien n'est enregistré avant l'accord ================= */
+const SP={w:'',M:new Map(),seed:0,bo:false,busy:false,vu:false,fait:null,vide:0,reste:0};
+const spK=(ag,s,dj)=>ag+'|'+s+'|'+dj;
+const spOn=()=>!!SP.w&&route==='equipe'&&ui.eq==='w'&&ui.week===SP.w;
+const spJours=w=>[0,1,2,3,4].map(i=>addD(w,i)).filter(s=>s>=TODAY&&isWork(s));
+/* l'habitude : ce que la personne fait d'ordinaire à ce moment de la semaine, sur les huit dernières semaines */
+function spHab(a,s,dj,lieu,plein){const n={};let t=0;for(let i=1;i<=8;i++){const A=(getCell(a.id,addD(s,-7*i),dj)?.a||[]).map(x=>x?.[0]).filter(c=>c&&!info(c)?.abs);if(!A.length)continue;t++;for(const c of new Set(A))n[c]=(n[c]||0)+1}
+  const L=Object.entries(n).filter(([c,k])=>k>=2&&k*3>=t&&CODE[c]&&!isOff(c)&&canDo(a.id,c,s)&&fits(c,lieu)&&!offH(c,dj)&&!plein(c)).sort((x,y)=>y[1]-x[1]);return L.length?{code:L[0][0],n:L[0][1]}:null}
+function spCalc(){const M=SP.M=new Map(),D=spJours(SP.w),fin=D[D.length-1],pris=new Set(),L=canW?rgListe():[],T=L.filter(x=>x.t==='todo'&&x.rep);for(const x of T)pris.add(slot(x.rep,x.s,x.dj));
+  const G=!SP.seed&&fin<=RG.fin?L.flatMap(x=>x.t==='trou'&&monday(x.s)===SP.w?[x.x]:x.t==='sem'&&x.w===SP.w?x.X:[]):gapProp(D,pris,{},T.map(x=>({s:x.s,dj:x.dj,code:x.o.t.code})),SP.seed);
+  for(const g of G)if(g.rep){M.set(spK(g.rep,g.s,g.dj),{code:g.code,k:g.k,n:g.c?.q||0});pris.add(slot(g.rep,g.s,g.dj))}
+  const K=covKeys();SP.vide=0;for(const s of D)for(const dj of ['M','A']){const n=covCount(s,dj);for(const [z,p] of M){const [,d,j]=z.split('|');if(d===s&&j===dj)for(const k of K)if(covTest(k)(p.code))n[k]++}
+    const plein=c=>K.some(k=>covNeed(k,s,dj)&&covTest(k)(c)&&n[k]>=covNeed(k,s,dj));
+    for(const a of agAt(s)){const e=eff(a.id,s,dj);if(e.ab||e.pI||e.x.length||pris.has(slot(a.id,s,dj))||demAtt(a.id,s,dj))continue;const h=spHab(a,s,dj,e.lieu,plein);let p=h&&{code:h.code,h:h.n};
+      if(!p&&SP.bo){const C=gapCodes('cat:bo',dj).filter(c=>canDo(a.id,c,s)&&fits(c,e.lieu)),c=C.find(c=>/^back/i.test(c))||C[0];if(c)p={code:c,b:1}}
+      if(!p){SP.vide++;continue}M.set(spK(a.id,s,dj),p);for(const k of K)if(covTest(k)(p.code))n[k]++}}}
+/* le planning a bougé entre-temps : la proposition ne touche jamais à ce qui vient d'être encodé */
+function spNet(){for(const [z] of SP.M){const [ag,s,dj]=z.split('|'),e=AG[ag]&&eff(ag,s,dj);if(!e||e.ab||e.pI||!e.x.every(x=>isBO(x.code)))SP.M.delete(z)}}
+function semOpen(w,o={}){if(!canW)return;Object.assign(SP,{w,seed:0,bo:false,busy:false,fait:null});spCalc();document.getElementById('prepDlg')?.close();
+  if(!SP.M.size&&!SP.vide){SP.w='';return flash('Rien à proposer : cette semaine est déjà remplie.')}
+  ui.eq='w';ui.week=w;ui.wday=null;ui.sel=null;if(narrow()){const i=[0,1,2,3,4].find(i=>[...SP.M.keys()].some(z=>z.split('|')[1]===addD(w,i)));ui.wday=i??0}if(route==='equipe')render(true);else location.hash='equipe';scrollTo(0,0)}
+/* écrire plusieurs activités d'un coup, en un seul retour en arrière possible */
+async function spEcrit(L,e){const W=[],msg=[];for(const x of L){const v=AG[x.ag]&&eff(x.ag,x.s,x.dj);if(!v||v.ab||v.pI||!v.x.every(z=>isBO(z.code))||isBO(x.code)&&v.x.length)continue;const c=cellOf(x.ag,x.s,x.dj);c.a=isBO(x.code)?(c.a||[]).filter(z=>z?.[0]):[];c.a.push([x.code,'']);W.push({ag:x.ag,s:x.s,dj:x.dj,cell:c});msg.push({ag:x.ag,t:rgMsgT(x.s,x.dj,x.code)})}
+  if(!W.length)throw new Error('le planning a changé, il n’y a plus rien à remplir');return rgDo({q:'',...e,n:W.length,t:e.t(W.length),msg},()=>demWrite(W))}
+const spListe=()=>[...SP.M].map(([z,p])=>{const [ag,s,dj]=z.split('|');return {ag,s,dj,code:p.code}});
+const spCase=(a,s,dj,e)=>{const p=SP.vu&&SP.M.get(spK(a.id,s,dj));return p?`<span class="chip spn" style="${bgs(p.code)}" title="${esc(`Proposition : ${p.code}, ${info(p.code)?.lib||''}`)}">${esc(p.code)}</span>${chips({...e,x:[]})}`:chips(e)};
+/* le bandeau au-dessus de la grille */
+function spBar(){if(!spOn())return '';const F=SP.fait,n=SP.M.size,dis=SP.busy?'disabled':'';if(F)return `<section class="rgh spb" role="status"><span class="spi">${svg(IC.check,24)}</span><div><h2>C’est enregistré</h2><p>${plur(F.n,'demi-journée remplie','demi-journées remplies')} dans la ${esc(wkNom(SP.w))}.</p></div><span class="spa"><button type="button" class="btn n" data-sp="annule" ${dis}>Annuler</button><button type="button" class="btn n" data-rzm="${esc(F.id)}">Prévenir</button>${canA&&cfg.publie&&cfg.publie<addD(SP.w,4)?'<button type="button" class="btn n" data-pubo>Publier</button>':''}<button type="button" class="btn w" data-sp="fin">Terminé</button></span></section>`;
+  const I=covIssues(spJours(SP.w)),m=I.reduce((t,i)=>t+i.m-i.n,0),bo=SP.bo||SP.vide?`<label class="spk"><input type="checkbox" data-spbo ${SP.bo?'checked':''} ${dis}> ${SP.bo?'Le reste en back-office':`Mettre ${SP.vide>1?`les ${SP.vide} demi-journées restantes`:'la demi-journée restante'} en back-office`}</label>`:'';
+  return `<section class="rgh spb" aria-label="Proposition"><div><h2>Proposition pour la ${esc(wkNom(SP.w))}</h2><p>${n?`${plur(n,'demi-journée remplie','demi-journées remplies')}, en pointillés`:'Rien à remplir d’office'}${covKeys().length?` · ${m?`${plur(m,'besoin reste','besoins restent')} sans personne de libre`:'tous les besoins sont couverts'}`:''}. Rien n’est encore enregistré.<span class="spx"> Touche une case pour changer la personne.</span></p>${bo}</div>
+   <span class="spa"><button type="button" class="btn n" data-sp="fin" ${dis}>Fermer</button><button type="button" class="btn n" data-sp="autre" ${dis}>Autre proposition</button><button type="button" class="btn w" data-sp="tout" ${dis||!n?'disabled':''}>${SP.busy?'Enregistrement…':'Tout accepter'}</button></span></section>`}
+const spBtn=()=>{const w=ui.week;if(!canW||spOn()||addD(w,4)<TODAY||!spJours(w).length)return '';return covIssues(spJours(w)).length||rgVides(w)?`<button type="button" class="btn sm pri" data-sem="${w}">Proposer la semaine</button>`:''};
+/* une case proposée, dans le panneau de droite */
+function spSelH(S,p){const a=AG[S.ag],i=info(p.code),t=usual(p.code,S.dj),e=eff(S.ag,S.s,S.dj),pris=new Set([...SP.M.keys()].map(z=>z.replaceAll('|',''))),L=p.k?gapRang(gapCands(S.s,S.dj,p.k,p.code).filter(c=>c.id!==S.ag),p.k,pris,{}).slice(0,5):[];
+  return `<section class="esl"><header><small>${esc(capF(fmt(S.s,{weekday:'long',day:'numeric',month:'long'})))} · ${djT(S.dj)}</small><b>${esc(a.nom)}</b><span>Proposition, pas encore enregistrée</span></header><div class="esb"><div class="esa" style="${bgs(p.code)}"><small>${esc(p.code)}</small><b>${esc(i?.lib||p.code)}</b><small>${t?esc(hTxt(t)):'sans heure'}</small></div>
+   <p class="esm"><small>Pourquoi</small>${esc(p.h?`Son habitude : ${p.h} fois sur les 8 dernières semaines`:p.b?'Demi-journée sans autre activité':p.m?'Ton choix':`Besoin à couvrir (${covWord(p.k)}) : ${p.n?p.n+' fois ce trimestre':'pas encore ce trimestre'}`)}${e.x.length?`. Remplace ${esc(e.x.map(x=>x.code).join(' + '))}`:''}</p>
+   ${p.k?`<div class="spq"><small>Quelqu’un d’autre</small>${L.map(c=>`<button type="button" class="btn sm" data-sp="qui" data-ag="${esc(c.id)}">${av(c.id,'s')}<span>${esc(c.nom)}<small>${esc([c.bo?'en back-office':'libre',c.tad?'en télétravail':'',c.dem?'absence demandée':'',c.n+' × ce trimestre'].filter(Boolean).join(', '))}</small></span></button>`).join('')||'<p class="muted">Personne d’autre n’est libre à ce moment-là.</p>'}</div>`:''}
+   <button type="button" class="btn pri" data-sp="un">${svg(IC.check,16)} Accepter celle-ci</button><button type="button" class="btn" data-sp="non">Retirer de la proposition</button></div></section>`}
+document.addEventListener('click',async e=>{const q=e.target.closest('[data-sem]');if(q)return semOpen(q.dataset.sem);const b=e.target.closest('[data-sp]');if(!b||b.disabled||SP.busy)return;const k=b.dataset.sp,S=ui.sel,z=S&&spK(S.ag,S.s,S.dj),p=z&&SP.M.get(z),ferme=()=>document.getElementById('selDlg')?.close();
+  if(k==='fin'){SP.w='';SP.fait=null;ferme();return render(true)}
+  if(k==='autre'){SP.seed=(SP.seed+1)%4;const av=JSON.stringify(spListe());spCalc();ui.sel=null;render(true);return flash(JSON.stringify(spListe())===av?'Pas d’autre répartition possible cette semaine.':SP.seed?'Autre répartition des permanences.':'Retour à la première proposition.')}
+  if(k==='non'&&p){SP.M.delete(z);SP.vide++;ferme();return render(true)}
+  if(k==='qui'&&p){SP.M.delete(z);const n=spK(b.dataset.ag,S.s,S.dj),o=SP.M.get(n);SP.M.set(n,{...p,m:1});if(!o&&!eff(b.dataset.ag,S.s,S.dj).x.length)SP.vide--;if(!eff(S.ag,S.s,S.dj).x.length)SP.vide++;ui.sel={...S,ag:b.dataset.ag};ferme();render(true);return flash(`Proposition changée : ${AG[b.dataset.ag].nom}.`)}
+  SP.busy=true;try{
+    if(k==='un'&&p){ferme();await spEcrit([{ag:S.ag,s:S.s,dj:S.dj,code:p.code}],{q:rgJr(S.s,S.dj),code:p.code,t:()=>`confié à ${AG[S.ag].nom}`});SP.M.delete(z);flash('Enregistré.')}
+    if(k==='tout'){render(true);const x=await spEcrit(spListe(),{q:capF(wkNom(SP.w)),t:n=>`${plur(n,'demi-journée remplie','demi-journées remplies')} d’un coup`});SP.fait={id:x.id,n:x.n};SP.M=new Map();ui.sel=null}
+    if(k==='annule'&&SP.fait&&await rgAnnule(SP.fait.id)){SP.fait=null;SP.seed=0;build();spCalc()}
+  }catch(x){flash('Pas enregistré : '+(x?.message||x),true)}SP.busy=false;render(true)});
+document.addEventListener('change',e=>{if(e.target.matches?.('[data-spbo]')){SP.bo=e.target.checked;spCalc();render(true)}});
+
+/* ================= À RÉGLER : une décision par ligne, la réponse déjà prête ================= */
+const RG={v:0,done:[],busy:'',faire:'',L:[],ref:null,key:'',plus:new Set(),pct:0,dlg:null,vers:''};
+/* ce qui vient d'être écrit, retenu pour pouvoir l'annuler : les demi-journées (avant, après) et l'état des demandes */
+let REC=null;
+async function rgDo(e,fn){const R=REC={C:[],D:[],fixe:false};let err=null;try{await fn()}catch(x){err=x}finally{if(REC===R)REC=null}
+  if(R.C.length||R.D.length||!err){const x={...e,...R,id:'r'+Date.now()+Math.random().toString(36).slice(2,6)};if(err)x.t+=' (en partie)';RG.done.unshift(x);RG.v++;if(err)throw err;return x}
+  RG.v++;throw err}
+const rgCells=e=>{const M=new Map();for(const c of e.C){const k=docId(c.ag,c.ym)+c.k,o=M.get(k);if(o)o.now=c.now;else M.set(k,{...c})}return [...M.values()]};
+async function rgAnnule(id){const e=RG.done.find(x=>x.id===id);if(!e||RG.busy)return false;const C=rgCells(e),D=new Map();for(const d of e.D)if(!D.has(d.r))D.set(d.r,d.prev);
+  if(C.some(c=>JSON.stringify(plan.get(docId(c.ag,c.ym))?.cells?.[c.k]?.a||[])!==c.now)){flash('Le planning a changé entre-temps à cet endroit : corrige-le dans la grille.',true);return false}
+  RG.busy=id;try{for(const [r,p] of D)await demUpd(r,{statut:p.statut,motif:p.motif||'',decision:p.decision||{}});
+    const G=new Map();for(const c of C){const k=docId(c.ag,c.ym);if(!G.has(k))G.set(k,{ag:c.ag,ym:c.ym,p:{}});G.get(k).p[c.k]=c.prev}
+    for(const g of G.values())await saveCells(g.ag,g.ym,g.p);RG.done=RG.done.filter(x=>x!==e);flash('Annulé : tout est revenu comme avant.');return true}
+  catch(x){flash('Annulation impossible : '+(x?.message||x),true);return false}finally{RG.busy='';RG.v++;if(route==='atraiter')render(true)}}
+
+/* ---------- les propositions, calculées l'une après l'autre : personne deux fois au même moment, et les permanences bien partagées ---------- */
+const slot=(id,s,dj)=>id+s+dj;
+/* une absence demandée, pas encore acceptée : on ne compte pas sur cette personne si quelqu'un d'autre est libre */
+const demAtt=(id,s,dj)=>DEM.some(r=>r.statut==='attente'&&r.agent===id&&r.d1<=s&&s<=r.d2&&(r.dj==='J'||r.dj===dj)&&['a','inact','c'].includes(DT[r.type]?.k));
+/* d'abord les personnes disponibles, puis celle qui l'a le moins fait, propositions en cours comprises */
+function gapRang(L,k,pris,plus){const p=plus?.[k]||{};return L.filter(c=>!pris.has(c.z)).map(c=>({...c,q:c.n+(p[c.id]||0)})).sort((x,y)=>x.dem-y.dem||x.trou-y.trou||x.bo-y.bo||x.q-y.q||x.load-y.load||x.nom.localeCompare(y.nom,'fr'))}
+/* D = jours ; T = activités libérées qui vont être confiées : elles comblent déjà leur besoin */
+function gapProp(D,pris,plus,T=[],alt=0){const aj={},K=covKeys(),out=[],I=covIssues(D).sort((x,y)=>x.s<y.s?-1:x.s>y.s?1:x.dj!==y.dj?(x.dj==='M'?-1:1):y.k.startsWith('code:')-x.k.startsWith('code:'));
+  const add=(s,dj,c)=>{for(const k of K)if(covTest(k)(c))aj[s+dj+k]=(aj[s+dj+k]||0)+1};for(const t of T)add(t.s,t.dj,t.code);
+  for(const i of I){for(let u=i.n+(aj[i.s+i.dj+i.k]||0),g=0;u<i.m&&g<9;u=i.n+(aj[i.s+i.dj+i.k]||0),g++){
+      const C=gapCodes(i.k,i.dj);let code=C[0]||'',L=[];for(const c of C){const l=gapRang(gapCands(i.s,i.dj,i.k,c),i.k,pris,plus);if(l.length){code=c;L=l;break}}
+      const eg=L.filter(z=>z.dem===L[0].dem&&z.trou===L[0].trou&&z.bo===L[0].bo).length,c=L[alt?alt%Math.min(eg,4)||0:0]||null;out.push({...i,u:g,code,rep:c?.id||'',c,L});
+      if(!c){aj[i.s+i.dj+i.k]=(aj[i.s+i.dj+i.k]||0)+1;continue}
+      pris.add(c.z);const p=plus[i.k]=plus[i.k]||{};p[c.id]=(p[c.id]||0)+1;add(i.s,i.dj,code)}}
+  return out}
+/* ce qu'une demande acceptée libère, avec un remplaçant proposé */
+function rgLib(r,pris,plus){return demConf(r).map(t=>{const no=noRepl(t.code)||t.s<TODAY,k='code:'+t.code,L=no?[]:gapRang(gapCands(t.s,t.dj,k,t.code).filter(c=>c.id!==r.agent),k,pris,plus),c=L[0];
+  if(c){pris.add(c.z);const p=plus[k]=plus[k]||{};p[c.id]=(p[c.id]||0)+1}return {...t,no,rep:c?.id||'',L}})}
+/* télétravail demandé : si l'ajouter dépasse le maximum, l'échange avec le jour habituel de la même semaine */
+function rgOpt(r){const T=DT[r.type];if(T.k!=='tad')return {};const R=tadRule(),a=AG[r.agent],H=demHalf(r),W=[...new Set(H.map(x=>monday(x[0])))];
+  if(W.length!==1||!R.w||tadWeek(a,W[0])+H.length*.5<=R.w)return {};const by=new Map();for(const [s,dj] of demHab(r)){if(!by.has(s))by.set(s,[]);by.get(s).push([s,dj])}
+  const L=[...by].find(([,l])=>l.length===H.length);return L?{swap:L[1],sw:L[0]}:{}}
+/* l'ensemble : les activités libérées, puis les trous, puis les demandes comme si on les acceptait */
+function rgListe(){const key=[TODAY,RG.v,DEM.length].join();if(RG.busy||RG.faire||RG.ref===ENTY&&RG.key===key)return RG.L;const L=[],pris=new Set(),plus={},val=isVal();
+  const D=workFrom(TODAY,15),fin=D[D.length-1]||TODAY,T=val?todoPlan(pris):[],vieux=T.filter(o=>o.t.s<TODAY),sans=new Map();
+  if(vieux.length)L.push({g:'d',t:'vieux',id:'vieux',O:vieux,ok:true});
+  for(const o of T){if(o.t.s<TODAY)continue;if(noRepl(o.t.code)){if(!sans.has(o.r))sans.set(o.r,[]);sans.get(o.r).push(o);continue}L.push({g:o.t.s,t:'todo',id:'t|'+o.k,s:o.t.s,dj:o.t.dj,o,rep:o.rep,c:o.L.find(c=>c.id===o.rep),ok:!!o.rep})}
+  for(const [r,O] of sans)L.push({g:O[0].t.s,t:'sans',id:'s|'+r.id,s:O[0].t.s,dj:O[0].t.dj,r,O,ok:true});
+  const G=gapProp(D,pris,plus,T.filter(o=>o.t.s>=TODAY&&o.rep).map(o=>({s:o.t.s,dj:o.t.dj,code:o.t.code}))),wk=new Map();
+  for(const x of G){const w=x.s===TODAY?'':monday(x.s);if(!wk.has(w))wk.set(w,[]);wk.get(w).push(x)}
+  /* une semaine presque vide ne fait pas trente lignes : une seule, avec sa proposition complète */
+  for(const [w,X] of wk)if(w&&(w===monday(TODAY)?X.length>8:X.length>4))L.push({g:X[0].s,t:'sem',id:'w|'+w,s:X[0].s,dj:'M',w,X,ok:X.some(z=>z.rep)});else for(const x of X)L.push({g:x.s,t:'trou',id:['g',x.s,x.dj,x.k,x.u].join('|'),s:x.s,dj:x.dj,x,rep:x.rep,c:x.c,ok:!!x.rep});
+  if(val){const P=DEM.filter(r=>r.statut==='attente').sort((x,y)=>x.d1<y.d1?-1:x.d1>y.d1?1:0),deja=P.filter(demDone);
+    if(deja.length)L.push({g:'d',t:'deja',id:'deja',R:deja,ok:true});
+    for(const r of P){if(deja.includes(r))continue;const F=['a','inact','c'].includes(DT[r.type]?.k)?rgLib(r,pris,plus):[],o=rgOpt(r),man=F.filter(f=>!f.no&&!f.rep),W=demWarn(r,F,!!o.swap);
+      L.push({g:'d',t:'dem',id:'d|'+r.id,s:r.d1,r,F,o,man,W,ok:!man.length&&!W.length})}}
+  Object.assign(RG,{L,ref:ENTY,key,D,fin});return L}
+/* la même personne sur une ligne : pourquoi elle */
+const rgPq=(c,k)=>c?[c.bo?c.trou?'quitte le back-office, qui serait alors à découvert':'en back-office':'libre',c.tad?'en télétravail':'',c.dem?'a demandé une absence ce jour-là':'',c.q?`${c.q} fois ce trimestre`:'pas encore ce trimestre'].filter(Boolean).join(', '):'';
+const rgJr=(s,dj,l)=>`${jUn(fmt(s,l?{weekday:'long',day:'numeric',month:'long'}:{weekday:'short',day:'numeric',month:'short'}))}${dj?(l?', ':' ')+djT(dj):''}`;
+const DTQ={conge:'un congé',recup:'une récup',dispense:'une dispense',medical:'une absence pour maladie',formation:'une formation',tad:'un télétravail',inact:'une inactivité'};
+const rgQui=r=>AG[r.agent]?.nom||'?';
+const rgMsgT=(s,dj,code,de)=>`${rgJr(s,dj,1)} : ${covWord('code:'+code)}${info(code)?.lib&&info(code).lib!==code?` (${info(code).lib})`:''}${usual(code,dj)?', '+hTxt(usual(code,dj)):''}${de?`, à la place de ${pren(AG[de])}`:''}`;
+/* agir : chaque réponse est retenue dans « Déjà réglé », avec de quoi l'annuler et prévenir */
+async function gapPose(id,s,dj,code){const c=cellOf(id,s,dj);c.a=(c.a||[]).filter(x=>x?.[0]);if(!isBO(code)&&c.a.every(x=>isBO(x[0])))c.a=[];if(c.a.length>=4)throw new Error('cette demi-journée a déjà 4 activités');c.a.push([code,'']);await saveCells(id,s.slice(0,7),{[s.slice(8)+dj]:c})}
+async function rgFait(x){const enl=async(r,I)=>demUpd(r,{decision:{...r.decision,todo:(r.decision?.todo||[]).filter((_,j)=>!I.includes(j))}});
+  if(x.t==='trou'){const e=eff(x.rep,x.s,x.dj);if(e.ab||e.pI||!e.x.every(z=>isBO(z.code)))throw new Error(`${AG[x.rep]?.nom} n’est plus libre à ce moment-là`);
+    return rgDo({q:rgJr(x.s,x.dj),code:x.x.code,t:`confié à ${AG[x.rep].nom}`,msg:[{ag:x.rep,t:rgMsgT(x.s,x.dj,x.x.code)}]},()=>gapPose(x.rep,x.s,x.dj,x.x.code))}
+  if(x.t==='sem')return spEcrit(x.X.filter(z=>z.rep).map(z=>({ag:z.rep,s:z.s,dj:z.dj,code:z.code})),{q:capF(wkNom(x.w)),t:n=>plur(n,'besoin confié','besoins confiés')});
+  if(x.t==='todo'){const {r,i,t}=x.o;return rgDo({q:rgJr(t.s,t.dj),code:t.code,t:`confié à ${AG[x.rep].nom}`,msg:[{ag:x.rep,t:rgMsgT(t.s,t.dj,t.code,t.ag)}]},async()=>{await todoPut({...x.o,rep:x.rep});await enl(r,[i])})}
+  if(x.t==='sans'||x.t==='vieux')return rgDo({q:x.t==='sans'?rgJr(x.s):'',t:`${etL([...new Set(x.O.map(o=>o.t.code))])} : ${x.O.length>1?'retirées':'retirée'} de la liste`,msg:[]},async()=>{for(const r of new Set(x.O.map(o=>o.r)))await enl(r,x.O.filter(o=>o.r===r).map(o=>o.i))});
+  if(x.t==='deja')return rgDo({q:'',t:plur(x.R.length,'demande marquée acceptée','demandes marquées acceptées'),msg:[]},async()=>{for(const r of x.R)await demUpd(r,{statut:'acceptee',decision:{par:me.email,at:new Date().toISOString(),mode:'deja'}})});
+  if(x.t==='dem')return rgAcc(x.r,x.o,x.F)}
+/* accepter une demande et confier tout de suite ce qu'elle libère ; F = [{s,dj,code,rep,no}] */
+async function demConfie(r,todo,F){const reste=[],N=F.slice();for(const t of todo){const i=N.findIndex(f=>f.s===t.s&&f.dj===t.dj&&f.code===t.code),f=i<0?null:N.splice(i,1)[0];if(f?.rep)await demAddAct(f.rep,t.s,t.dj,t.code,t.info,t.h);else if(!f||!f.no)reste.push(t)}
+  await demUpd(r,{decision:{...r.decision,todo:reste}});return reste}
+const rgAccE=(r,F)=>({q:dPer(r),t:`${rgQui(r)} : ${dqNom(r.type).toLowerCase()} accepté${/^(conge|tad|echange)$/.test(r.type)?'':'e'}`.replace('maladie acceptée','maladie notée'),msg:[{ag:r.agent,t:`ta demande (${demNom(r)}) est acceptée.`,d:1},...(r.type==='echange'?[{ag:echOf(r).ag2,t:`l’échange avec ${pren(AG[r.agent])} est accepté : ${echMsg(r)}`,d:1}]:F.filter(f=>f.rep).map(f=>({ag:f.rep,t:rgMsgT(f.s,f.dj,f.code,r.agent)})))]});
+const echMsg=r=>{const e=echOf(r);return `${e.c1} ${rgJr(r.d1,r.dj)}${e.c2?` contre ${e.c2} ${rgJr(e.s2,e.dj2)}`:''}.`};
+const rgAcc=(r,o,F)=>rgDo(rgAccE(r,F),async()=>{const todo=await demAccept(r,o||{});if(todo.length)await demConfie(r,todo,F)});
+/* une seule fenêtre pour regarder une ligne de plus près */
+function rgVoir(id,ref){const x=rgListe().find(x=>x.id===id);if(!x)return;RG.dlg={id,ref};
+  if(x.t==='trou'){GL.reg=rgListe().filter(z=>z.t==='trou').map(z=>z.x);return gapOpen(x.x,GL.reg)}
+  if(x.t==='sem')return semOpen(x.w);rgDlgMaj()}
+function rgDlgMaj(){const d=RG.dlg;if(!d)return;const x=rgListe().find(x=>x.id===d.id);if(!x){document.getElementById('rgDlg')?.close();return}
+  if(x.t==='dem'){const c=dlg('rgDlg',`Demande de ${rgQui(x.r)}`,demCard(x.r,x.F,x.o),700);if(d.ref){d.ref=0;const f=c.querySelector('.dref');f.hidden=false;f.querySelector('input').focus()}return}
+  if(x.t==='todo')return dlg('rgDlg','Activité à confier',`<ul class="dtodos">${demTodoHtml(x.o)}</ul><p class="muted rgn">« Déplacer » la garde pour la même personne à un autre moment ; « Supprimer » veut dire qu’elle n’aura pas lieu.</p>`,640);
+  if(x.O)return dlg('rgDlg','Activités sans remplaçant',`<ul class="dtodos">${x.O.map(demTodoHtml).join('')}</ul>`,700);
+  if(x.R)dlg('rgDlg','Déjà dans le planning',`<p class="muted">Ces demandes attendent encore une réponse, mais l’absence est déjà encodée. Les marquer acceptées ne change rien au planning.</p><ul class="ddl">${x.R.map(r=>`<li><b>${esc(rgQui(r))}</b> · ${esc(dqNom(r.type))} · ${esc(dPer(r))}</li>`).join('')}</ul>`,560)}
+/* prévenir : un message par personne, qui reprend tout ce qui a été réglé pour elle */
+function rgMsgs(id){const M=new Map();for(const e of RG.done.slice().reverse())if(id?e.id===id:!e.dit)for(const m of e.msg||[]){if(!AG[m.ag]||AG[m.ag]===myAgent()&&!id)continue;if(!M.has(m.ag))M.set(m.ag,[]);M.get(m.ag).push(m)}
+  return [...M].map(([ag,L])=>{const A=L.filter(m=>m.d).map(m=>capF(m.t)),C=L.filter(m=>!m.d).map(m=>m.t);return {ag,t:msgTexte(pren(AG[ag]),[...A,C.length===1&&!A.length?`petit changement : ${C[0]}.`:C.length?`${A.length?'Il y a aussi':'voici'} ${C.length>1?'des changements':'un changement'} pour toi :\n${C.map(c=>'• '+capF(c)).join('\n')}`:''].filter(Boolean).join('\n\n')+(C.length?'\n\nMerci !':''))}})}
+function rgPrev(id){const L=rgMsgs(id);RG.mots=L;RG.motsDe=id||'';RG.copie=RG.copie||new Set();if(!L.length)return flash('Personne à prévenir.');
+  dlg('rgMsgDlg',L.length>1?`Prévenir ${L.length} collègues`:`Prévenir ${AG[L[0].ag].nom}`,`<p class="muted">${L.length>1?'Un message par personne, avec tout ce qui la concerne.':'Le message est prêt.'} Tu peux le modifier avant de le copier.</p>${L.map((m,i)=>`<section class="rgp">${av(m.ag)}<label><b>${esc(AG[m.ag].nom)}</b><textarea rows="${Math.min(12,m.t.split('\n').length+1)}" data-rzmt="${i}">${esc(m.t)}</textarea></label><button type="button" class="btn sm" data-rzmc="${i}">${svg(IC.copy,15)} Copier</button></section>`).join('')}<div class="mdf"><button type="button" class="btn" data-mdx>Fermer</button></div>`,620)}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-rzmc]');if(!b)return;const t=document.querySelector(`[data-rzmt="${b.dataset.rzmc}"]`);if(!await copier(t.value))return;b.innerHTML=svg(IC.check,15)+' Copié';b.classList.add('ok');
+  const ag=RG.mots[+b.dataset.rzmc].ag;RG.copie.add(ag);for(const x of RG.done)if((!RG.motsDe||x.id===RG.motsDe)&&(x.msg||[]).every(m=>RG.copie.has(m.ag)||!AG[m.ag]||AG[m.ag]===myAgent()))x.dit=true;if(route==='atraiter')body()});
+
+/* ---------- la page ---------- */
+const rgAcs=(id,L)=>`<span class="rgb">${L.filter(Boolean).map(([k,t,c,l])=>`<button type="button" class="btn ${c||''}" data-rz="${k}" data-id="${esc(id)}" ${RG.busy||RG.faire?'disabled':''}${l?` aria-label="${esc(l)}"`:''}>${esc(t)}</button>`).join('')}</span>`;
+const rgCh=c=>`<span class="chip" style="${bgs(c)}">${esc(c)}</span>`;
+function rgLigne(x){const auj=x.s===TODAY,q=x.t==='dem'||!x.s?'':x.t==='sem'?`<b>Semaine</b><small>du ${esc(jUn(fmt(x.w,{day:'numeric',month:'long'})))}</small>`:`<b>${auj?capF(djT(x.dj)):esc(capF(fmt(x.s,{weekday:'short',day:'numeric'})))}</b><small>${auj?esc(usual(x.x?.code||x.o?.t.code,x.dj)?hTxt(usual(x.x?.code||x.o?.t.code,x.dj)):''):x.t==='sans'&&x.O.length>1?esc(fmt(x.s,{month:'long'})):djT(x.dj)}</small>`;
+  let ic=x.dj&&x.t!=='sem'?dji(x.dj,18):svg(IC.cal,18),h='',s='',b=[],cl='';const w=x.x&&covWord(x.x.k),nom=x.rep&&AG[x.rep]?.nom;
+  if(x.t==='trou'){cl=x.x.n?'mid':'ko';h=`${x.x.code&&covWord(x.x.k)!==x.x.code?rgCh(x.x.code)+' ':''}${esc(capF(w))} : ${x.x.n||x.x.u?'il manque une personne':'personne de prévu'}`;s=nom?`<b>${esc(nom)}</b> : ${esc(rgPq(x.c,x.x.k))}`:'Personne n’est libre : à voir ensemble';
+    b=nom?[['ok','Confier à '+nom,'pri',`Confier ${w} à ${nom}, ${rgJr(x.s,x.dj,1)}`],['voir','Autre','',`Choisir quelqu’un d’autre pour ${w}, ${rgJr(x.s,x.dj,1)}`]]:[['voir','Chercher une solution','']]}
+  else if(x.t==='todo'){const t=x.o.t;cl='mid';h=`${rgCh(t.code)} à confier, prévu pour ${esc(AG[t.ag]?.nom||'?')}`;s=nom?`<b>${esc(nom)}</b> : ${esc(x.c?rgPq(x.c):'ton choix')}`:'Personne n’est libre : déplacer ou supprimer';
+    b=nom?[['ok','Confier à '+nom,'pri',`Confier ${t.code} à ${nom}, ${rgJr(t.s,t.dj,1)}`],['voir','Autre','',`Une autre solution pour ${t.code}, ${rgJr(t.s,t.dj,1)}`]]:[['voir','Chercher une solution','']]}
+  else if(x.t==='sans'){h=`${[...new Set(x.O.map(o=>o.t.code))].map(rgCh).join(' ')} ${x.O.length>1?'prévus':'prévu'} pour ${esc(AG[x.O[0].t.ag]?.nom||'?')}`;s='Pas de remplaçant nécessaire pour ce genre d’activité';b=[['ok','Ne pas remplacer','pri'],['voir','Voir','']]}
+  else if(x.t==='vieux'){h=`${plur(x.O.length,'activité à confier','activités à confier')}, mais la date est passée`;s=esc(x.O.slice(0,4).map(o=>`${o.t.code} ${rgJr(o.t.s,o.t.dj)}`).join(' · '))+(x.O.length>4?' …':'');b=[['ok','Retirer de la liste','pri'],['voir','Voir','']]}
+  else if(x.t==='sem'){cl='ko';const n=x.X.length,m=x.X.filter(z=>z.rep).length;h=`${n} besoins à couvrir`;s=m===n?'Une proposition complète est prête':m?`Une proposition est prête pour ${m} d’entre eux`:'Personne n’est libre : à voir ensemble';b=[['voir','Voir la proposition','pri'],m&&['ok',m===n?`Confier les ${n}`:`En confier ${m}`,'']]}
+  else if(x.t==='deja'){h=x.R.length>1?`${x.R.length} demandes sont déjà dans le planning`:`La demande de ${esc(rgQui(x.R[0]))} est déjà dans le planning`;s=esc(etL([...new Set(x.R.map(rgQui))].slice(0,6)));b=[['ok',x.R.length>1?'Les marquer acceptées':'La marquer acceptée','pri'],['voir','Voir','']]}
+  else{const r=x.r,F=x.F.filter(f=>f.rep),P=[...new Set(F.map(f=>AG[f.rep].nom))],no=x.F.filter(f=>f.no),ech=r.type==='echange';
+    ic=av(r.agent);cl=x.W.length||x.man.length?'mid':'';h=ech?`Échange entre ${esc(rgQui(r))} et ${esc(AG[echOf(r).ag2]?.nom||'?')}`:`${esc(rgQui(r))} demande ${DTQ[r.type]||esc(dqNom(r.type).toLowerCase())}`;
+    const S=[];if(ech)S.push(echTxt(r).replace(/<\/?b>/g,''));if(r.note)S.push(`« ${esc(r.note)} »`);if(x.o.swap)S.push(`à la place du ${esc(fmt(x.o.sw,{weekday:'long',day:'numeric'}))}, pour rester dans le maximum`);
+    if(F.length)S.push(F.length<3?F.map(f=>`${esc(f.code)} ${esc(rgJr(f.s,f.dj))} → <b>${esc(AG[f.rep].nom)}</b>`).join(', '):`${F.length} activités reprises par <b>${esc(etL(P))}</b>`);
+    if(no.length&&!F.length&&!x.man.length)S.push('rien à remplacer');if(!x.F.length&&!ech&&!x.W.length)S.push('aucun effet sur l’équipe');
+    s=S.join(' · ')+(x.man.length?`<em>Personne de libre pour ${esc(etL(x.man.slice(0,3).map(f=>`${f.code} ${rgJr(f.s,f.dj)}`)))}${x.man.length>3?` et ${plur(x.man.length-3,'autre','autres')}`:''}</em>`:'')+x.W.slice(0,2).map(w=>`<em>${esc(capF(w))}</em>`).join('')+(x.W.length>2?`<em>… et ${plur(x.W.length-2,'autre remarque','autres remarques')}</em>`:'');
+    b=[['ok',F.length?'Accepter et remplacer':'Accepter',x.ok?'pri':'',`Accepter la demande de ${rgQui(r)}`],['voir','Voir','',`Voir la demande de ${rgQui(r)}`],['non','Refuser','',`Refuser la demande de ${rgQui(r)}`]];
+    return `<li class="rgl dem ${cl}" data-l="${esc(x.id)}"><span class="rgq">${ic}<span><b>${esc(rgDate(r))}</b><small>${r.dj==='J'?(()=>{const n=demHalf(r).length/2;return plur(n,'jour','jours').replace('0,5','½')})():djT(r.dj)}</small></span></span><span class="rgt"><b>${h}</b><small>${s}</small></span>${rgAcs(x.id,b)}</li>`}
+  return `<li class="rgl ${x.t} ${cl}" data-l="${esc(x.id)}"><span class="rgq">${ic}<span>${q||'<b>Déjà fait</b>'}</span></span><span class="rgt"><b>${h}</b><small>${s}</small></span>${rgAcs(x.id,b)}</li>`}
+const rgDate=r=>{const o={day:'numeric',month:'short'};return r.d1===r.d2?capF(jUn(fmt(r.d1,{weekday:'short',...o}))):`${jUn(fmt(r.d1,r.d1.slice(0,7)===r.d2.slice(0,7)?{day:'numeric'}:o))} → ${jUn(fmt(r.d2,o))}`};
+const rgFini=e=>`<li class="rgl ok"><span class="rgq">${svg(IC.check,18)}<span><b>${esc(capF(e.q||'Réglé'))}</b></span></span><span class="rgt"><b>${e.code?rgCh(e.code)+' ':''}${esc(e.t)}</b>${e.dit?'<small>Message copié</small>':''}</span><span class="rgb">${(e.msg||[]).length?`<button type="button" class="btn" data-rzm="${esc(e.id)}">Prévenir</button>`:''}${e.fixe?'':`<button type="button" class="btn" data-rzu="${esc(e.id)}" ${RG.busy||RG.faire?'disabled':''}>Annuler</button>`}</span></li>`;
+/* la semaine en un coup d'œil : ce qui manque, demi-journée par demi-journée */
+function rgSem(w){const D=[0,1,2,3,4].map(i=>addD(w,i)),n=covKeys().length;if(!n)return `<p class="muted">Aucun besoin n’est réglé : Paramètres → Couverture des besoins.</p>`;const I=covIssues(D);
+  return `<div class="rgs"><span></span><span>Matin</span><span>Après-midi</span>${D.map(s=>`<span class="${s===TODAY?'auj':''}">${esc(fmt(s,{weekday:'short',day:'numeric'}))}</span>${!isWork(s)?`<i class="fer">${esc(FER[s]||'Fermé')}</i>`:['M','A'].map(dj=>{const L=I.filter(i=>i.s===s&&i.dj===dj),m=L.reduce((t,i)=>t+i.m-i.n,0),z=L.filter(i=>!i.n).length,t=L.map(i=>`${covLab(i.k)} ${i.n}/${i.m}`).join(', ');
+    return !m?`<i class="ok">complet</i>`:s<TODAY||!canW?`<i class="${z?'ko':'mid'}" title="${esc(t)}">manque ${m}</i>`:`<button type="button" class="${z?'ko':'mid'}" title="${esc(t)}" aria-label="${esc(`${rgJr(s,dj,1)} : il manque ${plur(m,'personne','personnes')} (${t})`)}" ${gapAttr(L.slice().sort((x,y)=>x.n-y.n)[0],'reg')}>manque ${m}</button>`}).join('')}`).join('')}</div>`}
+const rgVides=w=>[0,1,2,3,4].map(i=>addD(w,i)).filter(s=>s>=TODAY&&isWork(s)).reduce((n,s)=>n+['M','A'].reduce((m,dj)=>m+agAt(s).filter(a=>{const v=eff(a.id,s,dj);return !v.ab&&!v.pI&&!v.x.length}).length,0),0);
+/* pas des décisions, mais bon à savoir */
+function rgOeil(D){const R=tadRule(),y=yNow(),tad=[],cong=[y,y+1].flatMap(k=>agSur(k).map(a=>{const c=congOf(a.id,k),q=quotaOf(a,k)||0,rest=q-c.cp-c.cf;return {a,k,rest,st:rest<0?'dépassé':k===y&&q&&rest>10&&TODAY>y+'-10-01'?'à planifier':''}})).filter(x=>x.st);
+  if(R.w)for(const m of new Set(D.map(monday)))for(const a of agents(false,m,addD(m,4))){const n=tadWeek(a,m);if(n>R.w)tad.push(`<li><b>${esc(a.nom)}</b> : ${nf(n)} j de télétravail la ${esc(wkNom(m))} (maximum ${nf(R.w)})</li>`)}
+  const L=[...tad,...cong.map(x=>`<li><b>${esc(x.a.nom)}</b> : ${x.st==='dépassé'?`congés ${x.k} dépassés de ${nf(-x.rest)} j`:`encore ${nf(x.rest)} j de congé ${x.k} à planifier`}</li>`)];
+  return L.length?`<details class="atfull" data-atk="oeil" ${ATO.has('oeil')?'open':''}><summary><h3>À garder à l’œil</h3><span class="muted atsum">${plur(L.length,'point','points')}, rien d’urgent</span></summary><ul class="rgo">${L.join('')}</ul><a class="btn sm" href="#bilan">Ouvrir le bilan</a></details>`:''}
 V.atraiter=()=>{if(!canA)return '<div class="empty">Réservé aux administrateurs.</div>';if(!DEMok){demLoad().then(()=>render(true));return '<div class="empty">Chargement…</div>'}
-  const y=yNow(),days=workFrom(TODAY,15);
-  const P=DEM.filter(r=>r.statut==='attente'),TD=DEM.reduce((s,r)=>s+(r.decision?.todo||[]).length,0);
-  let CI=[];try{CI=covIssues(days)}catch{}
-  const R=tadRule(),c5=days.slice(0,5);
-  const sans=[];for(const s of c5)for(const dj of ['M','A'])for(const a of agAt(s)){const v=eff(a.id,s,dj);if(!v.ab&&!v.pI&&!v.x.length)sans.push({s,dj,a})}
-  /* cette année et la prochaine : un congé compte sur l'année de sa date */
-  const cong=[y,y+1].flatMap(k=>agSur(k).map(a=>{const c=congOf(a.id,k),q=quotaOf(a,k)||0,rest=q-c.cp-c.cf;return {a,k,rest,st:rest<0?'dépassé':k===y&&q&&rest>10&&TODAY>y+'-10-01'?'à planifier':''}})).filter(x=>x.st);
-  const tad=[];if(R.w)for(const m of new Set(days.map(monday)))for(const a of agents(false,m,addD(m,4))){const n=tadWeek(a,m);if(n>R.w)tad.push({a,m,n})}
-  const blk=(col,ti,n,body,link,lk,more='')=>`<section class="atb${n?' has':''}"><div class="ath"><i style="background:${n?col:'#5fc59e'}"></i><h3>${ti}</h3><span class="atn">${n}</span></div>${n?body:`<p class="muted">Rien à signaler ${svg(IC.check,13)}</p>`}${n&&(link||more)?`<div class="atf">${more}${link?`<a class="btn sm" href="${link}">${lk}</a>`:''}</div>`:''}</section>`;
-  GL.at=gapSort(CI);const td=isVal()?todoPlan():[];
-  const dd=(s,dj)=>`${esc(fmt(s,{weekday:'short',day:'numeric',month:'short'}))} ${djT(dj)}`;
-  return `<div class="atw"><div class="atmain"><h3 class="atsec">À surveiller</h3><p class="muted">Tout ce qui demande ton attention, sur les 15 prochains jours ouvrés (à partir du ${esc(fmt(days[0]||TODAY,{day:'numeric',month:'long'}))}).</p><div class="atg">
-  ${isVal()?blk('#f39008','Demandes en attente',P.length,`<ul>${P.slice(0,6).map(r=>`<li><b>${esc(AG[r.agent]?.nom||'?')}</b> · ${esc(DT[r.type]?.t.replace(/ \(.*$/,'').replace(/ en plus ou changée?$/,'')||r.type)} · ${esc(dPer(r))}</li>`).join('')}${P.length>6?`<li class="muted">… et ${P.length-6} autre(s)</li>`:''}</ul>`,'#validation','Traiter'):''}
-  ${blk('#f39008','Activités à replacer',TD,td.length?`<ul class="atgl">${td.slice(0,6).map(o=>`<li><span><b>${esc(o.t.code)}</b> · ${dd(o.t.s,o.t.dj)}<small>${o.rep?`proposé : ${esc(AG[o.rep]?.nom)}`:noRepl(o.t.code)?'pas de remplaçant nécessaire':'personne de libre'}</small></span>${o.rep?`<button type="button" class="btn sm" data-tdok="${esc(o.k)}">Confier</button>`:''}</li>`).join('')}${TD>6?`<li class="muted">… et ${TD-6} autre(s)</li>`:''}</ul>`:'<p>Des activités libérées par des demandes acceptées attendent un remplaçant, un autre jour ou une suppression.</p>','#remplacements','Voir tout',todoAll())}
-  ${blk('#c8101a','Besoins non couverts',CI.length,`<ul class="atgl">${CI.slice(0,8).map(i=>`<li><span>${esc(i.t)} · ${dd(i.s,i.dj)} : ${i.n}/${i.m}</span><button type="button" class="lnk" ${gapAttr(i,'at')}>Choisir ${svg(IC.right,13)}</button></li>`).join('')}${CI.length>8?`<li class="muted">… et ${CI.length-8} autre(s)</li>`:''}</ul>`,'','','<button type="button" class="btn sm pri" data-gll="at">Combler un par un</button>')}
-  ${blk('#f39008','Sans activité (5 jours)',sans.length,`<ul>${[...new Set(sans.map(x=>x.a.nom))].slice(0,10).map(n=>`<li><b>${esc(n)}</b> : ${sans.filter(x=>x.a.nom===n).slice(0,4).map(x=>dd(x.s,x.dj)).join(', ')}${sans.filter(x=>x.a.nom===n).length>4?'…':''}</li>`).join('')}</ul>`,'#encoder','Ouvrir la grille')}
-  ${blk('#a48bc4','Congés à surveiller',cong.length,`<ul>${cong.map(x=>`<li><b>${esc(x.a.nom)}</b> : ${x.st==='dépassé'?`<span class="pace p-late">dépassé en ${x.k} (${nf(x.rest)} j)</span>`:`<span class="pace p-low">${nf(x.rest)} j de ${x.k} à planifier</span>`}</li>`).join('')}</ul>`,'#bilan','Bilan')}
-  ${R.w?blk('#f39008','Télétravail au-delà du maximum',tad.length,`<ul>${tad.map(x=>`<li><b>${esc(x.a.nom)}</b> · semaine du ${esc(fmt(x.m,{day:'numeric',month:'short'}))} : ${nf(x.n)} j (max ${R.w})</li>`).join('')}</ul>`,'',''):''}
-  </div></div><aside class="atside"><button type="button" class="btn pri big atprep" data-do="prep">${svg(IC.cal,18)} Préparer la semaine prochaine</button><h3 class="atsec">Outils <small class="muted">(touche un titre pour l'ouvrir)</small></h3>${pubBox()}${eqBox()}${cpBox()}</aside></div>`};
+  const L=rgListe(),D=RG.D||[],N=L.filter(x=>x.ok),fait=RG.done.length,tot=L.length+fait,ven=addD(monday(TODAY),4),pc=tot?fait/tot:1,C=201,pas=L.length-N.length;
+  const G=[];const grp=(k,t,s,X)=>{if(X.length)G.push({k,t,s,X})};const dt=L.filter(x=>x.g!=='d').sort((x,y)=>x.s<y.s?-1:x.s>y.s?1:x.dj===y.dj?0:x.dj==='M'?-1:1);
+  grp('auj','Aujourd’hui',capF(rgJr(TODAY,'',1)),dt.filter(x=>x.s===TODAY));grp('sem','Cette semaine','',dt.filter(x=>x.s>TODAY&&x.s<=ven));
+  for(const w of new Set(dt.filter(x=>x.s>ven).map(x=>monday(x.s))))grp(w,capF(wkNom(w)),'',dt.filter(x=>x.s>ven&&monday(x.s)===w));
+  const dem=L.filter(x=>x.g==='d');grp('dem','Demandes de l’équipe',!valList(cfg).length&&isVal()?'Tous les administrateurs peuvent répondre':'',dem);
+  const ag=[...new Set(dem.filter(x=>x.r).map(x=>x.r.agent))],nx=(()=>{let w=addD(monday(TODAY),7),g=0;while(!workFrom(w,1)[0]||monday(workFrom(w,1)[0])!==w){w=addD(w,7);if(g++>5)break}return w})(),cw=isWork(TODAY)||workFrom(TODAY,1)[0]<=ven?monday(TODAY):nx,v=rgVides(nx),tn=covKeys().length?covIssues([0,1,2,3,4].map(i=>addD(nx,i))).reduce((n,i)=>n+i.m-i.n,0):0;
+  GL.reg=L.filter(x=>x.t==='trou').map(x=>x.x);const der=RG.pct;RG.pct=pc;if(der!==pc)requestAnimationFrame(()=>requestAnimationFrame(()=>{const c=$('#rgR');if(c)c.style.strokeDasharray=`${(pc*C).toFixed(1)} 999`}));
+  const msgs=rgMsgs().length,acc=(k,ti,sum,h)=>`<details class="atfull" data-atk="${k}" ${ATO.has(k)?'open':''}><summary><h3>${ti}</h3><span class="muted atsum">${sum}</span></summary>${ATO.has(k)?h():'<p class="muted">Chargement…</p>'}</details>`;
+  const lim=(g,X)=>{const n=g.k==='dem'?12:10,F=g.k==='dem'&&DQ.ag?X.filter(x=>x.r?.agent===DQ.ag):X,T=RG.plus.has(g.k)?F:F.slice(0,n);return `<ul class="rgu">${T.map(rgLigne).join('')}</ul>${F.length>T.length?`<button type="button" class="btn sm rgplus" data-rzplus="${esc(g.k)}">Voir les ${F.length-T.length} autres</button>`:''}`};
+  return `<div class="rgw"><div class="rgm"><section class="rgh${L.length?'':' fin'}" aria-label="Où en es-tu ?"><span class="rgr" aria-hidden="true"><svg viewBox="0 0 76 76" width="76" height="76"><circle cx="38" cy="38" r="32"/><circle cx="38" cy="38" r="32" id="rgR" transform="rotate(-90 38 38)" style="stroke-dasharray:${(der*C).toFixed(1)} 999"/></svg><b>${L.length?`${fait}/${tot}`:svg(IC.check,30)}</b></span>
+   <div><h2 id="rgT" tabindex="-1" role="status">${L.length?`${fait?'Encore ':''}${plur(L.length,'décision','décisions')}${fait?'':' à prendre'}`:'Tout est réglé'}</h2><p>${L.length?`${N.length?`${N.length>1?`${N.length} réponses sont prêtes`:'Une réponse est prête'}${pas?`, ${pas>1?pas+' demandent':'une demande'} ton choix`:''}.`:'Regarde-les une par une.'} Ensuite, le planning est en ordre jusqu’au ${esc(rgJr(RG.fin,'',1))}.`:`Le planning est en ordre jusqu’au ${esc(rgJr(RG.fin,'',1))}.`}</p></div>
+   ${N.length>1?`<button type="button" class="btn rgtout" data-rztout ${RG.busy||RG.faire?'disabled':''}>${RG.faire?esc(RG.faire):`Accepter les ${N.length} propositions`}</button>`:!L.length&&msgs?`<button type="button" class="btn rgtout" data-rzm="">Prévenir ${msgs>1?msgs+' collègues':'un collègue'}</button>`:''}</section>
+  ${DEMerr&&DEMerr!=='nosql'?`<p class="note">Les demandes n’ont pas pu être lues : ${esc(DEMerr)}.</p>`:''}
+  ${G.map(g=>`<section class="rgg" id="rg-${esc(g.k)}"><h3>${esc(g.t)}${g.s?` <small>${esc(g.s)}</small>`:''}${g.k==='dem'&&ag.length>3?`<select id="dqAg" aria-label="Montrer les demandes de"><option value="">Toute l’équipe</option>${ag.map(i=>AG[i]).filter(Boolean).sort((x,y)=>x.nom.localeCompare(y.nom,'fr')).map(a=>`<option value="${esc(a.id)}" ${DQ.ag===a.id?'selected':''}>${esc(a.nom)}</option>`).join('')}</select>`:''}</h3>${lim(g,g.X)}</section>`).join('')}
+  ${fait?`<section class="rgg" id="rg-fait"><h3>Déjà réglé${msgs&&L.length?` <button type="button" class="btn sm" data-rzm="">${svg(IC.mail,15)} Prévenir ${msgs>1?msgs+' collègues':'un collègue'}</button>`:''}</h3><ul class="rgu">${(RG.plus.has('fait')?RG.done:RG.done.slice(0,5)).map(rgFini).join('')}</ul>${fait>5&&!RG.plus.has('fait')?`<button type="button" class="btn sm rgplus" data-rzplus="fait">Voir les ${fait-5} autres</button>`:''}</section>`:''}
+  <div class="rgx">${rgOeil(D)}${acc('vabs','Calendrier des absences','qui est absent, mois par mois',demCal)}${isVal()?acc('vdone','Demandes traitées','les 60 dernières réponses',demFaites):''}</div></div>
+  <aside class="rga" aria-label="La semaine et les outils"><section class="crd rgc"><h3>${cw===monday(TODAY)?'Cette semaine':esc(capF(wkNom(cw)))}</h3>${rgSem(cw)}</section>
+   ${nx!==cw?`<section class="crd rgc"><h3>${esc(capF(wkNom(nx)))}</h3><p>${tn||v?`${tn?plur(tn,'besoin à couvrir','besoins à couvrir'):'Tous les besoins sont couverts'}${v?` · ${plur(v,'demi-journée vide','demi-journées vides')}`:''}`:'Tout est rempli et couvert.'}</p>${tn||v?`<button type="button" class="btn pri" data-sem="${nx}">${svg(ICO.equipe,17)} Voir la proposition</button>`:''}<button type="button" class="btn" data-do="prep">${svg(IC.cal,17)} Préparer et publier</button></section>`:''}
+   <section class="crd rgc"><h3>Un collègue est absent ?</h3><button type="button" class="btn" data-rem="">${svg(IC.swap,17)} Dire qui et quand</button></section>
+   <h3 class="atsec">Outils</h3>${pubBox()}${eqBox()}${cpBox()}</aside></div>`};
+const demFaites=()=>{const done=DEM.filter(r=>r.statut!=='attente').sort((x,y)=>(y.maj||'')<(x.maj||'')?-1:1).slice(0,60);return done.length?`<div class="wrap"><table class="t dlist"><thead><tr><th>Agent</th><th>Demande</th><th>Quand</th><th>Décision</th></tr></thead><tbody>${done.map(r=>`<tr><td>${esc(rgQui(r))}</td><td>${esc(DT[r.type]?.t||r.type)}</td><td>${esc(dPer(r))}</td><td><span class="dst ds-${r.statut}">${DST[r.statut]}</span>${r.decision?.mode==='echange'?' (échange)':''}${r.motif?` · ${esc(r.motif)}`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Aucune demande traitée pour l’instant.</p>'};
+/* après une réponse, le clavier continue sur la ligne suivante */
+const rgLi=()=>[...document.querySelectorAll('#body .rgg:not(#rg-fait) .rgl')];
+function rgOu(){const f=document.activeElement;if(f?.id==='rgT')return [-1];const l=f?.closest?.('#body .rgl'),i=l?rgLi().indexOf(l):-1;return i<0?null:[i,l.dataset.l,f.dataset.rz]}
+function rgSuite(i,id,k){const B=rgLi(),l=i<0?null:B.find(x=>x.dataset.l===id)||B[Math.min(i,B.length-1)];(l?.querySelector(`[data-rz="${k}"]`)||l?.querySelector('.rgb .btn')||$('#rgT'))?.focus({preventScroll:true})}
+const rgPlie=li=>new Promise(ok=>{if(!li||matchMedia('(prefers-reduced-motion:reduce)').matches)return ok();li.style.height=li.offsetHeight+'px';li.classList.add('part');requestAnimationFrame(()=>requestAnimationFrame(()=>{li.style.height='0px'}));setTimeout(ok,230)});
+async function rgOk(id,li){const x=rgListe().find(x=>x.id===id);if(!x||RG.busy||RG.faire)return;const i=rgLi().indexOf(li);RG.busy=id;li?.setAttribute('aria-busy','true');li?.querySelectorAll('.btn').forEach(b=>b.disabled=true);
+  let bon=false;try{await rgFait(x);bon=true}catch(e){flash('Pas enregistré : '+(e?.message||e),true)}if(bon)await rgPlie(li);RG.busy='';RG.v++;render(true);if(route==='atraiter')rgSuite(i)}
+/* tout accepter : ce qui sera fait est d'abord montré */
+async function rgTout(){const N=rgListe().filter(x=>x.ok);if(!N.length||RG.busy||RG.faire)return;const li=x=>x.t==='trou'?`${esc(x.x.code)} ${esc(rgJr(x.s,x.dj))} → <b>${esc(AG[x.rep].nom)}</b>`:x.t==='todo'?`${esc(x.o.t.code)} ${esc(rgJr(x.s,x.dj))} → <b>${esc(AG[x.rep].nom)}</b>`:x.t==='dem'?`<b>${esc(rgQui(x.r))}</b> : ${esc(dqNom(x.r.type).toLowerCase())} ${esc(dPer(x.r))}, à accepter`:x.t==='sem'?`${esc(capF(wkNom(x.w)))} : ${plur(x.X.filter(z=>z.rep).length,'besoin confié','besoins confiés')}`:x.t==='deja'?plur(x.R.length,'demande déjà dans le planning','demandes déjà dans le planning'):`${plur(x.O.length,'activité','activités')} sans remplaçant`;
+  if(!await askOk(`Accepter les ${N.length} propositions ?`,`<span class="rgli">${N.slice(0,14).map(x=>`<span>${li(x)}</span>`).join('')}${N.length>14?`<span class="muted">… et ${plur(N.length-14,'autre','autres')}</span>`:''}</span>Tu pourras annuler chaque réponse ensuite.`,'Tout accepter'))return;
+  let n=0;const rate=[];for(const x of N){RG.faire=`${n+rate.length+1} sur ${N.length}…`;const b=document.querySelector('[data-rztout]');if(b){b.disabled=true;b.textContent=RG.faire}try{await rgFait(x);n++}catch(e){rate.push(e?.message||String(e))}}
+  RG.faire='';RG.v++;render(true);if(rate.length)flash(`${plur(n,'réponse enregistrée','réponses enregistrées')}, ${rate.length} à revoir : ${rate[0]}.`,true);else flash(`${plur(n,'réponse enregistrée','réponses enregistrées')}.`);$('#rgT')?.focus({preventScroll:true})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rz],[data-rzu],[data-rzm],[data-rzplus],[data-rztout]');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.rztout!==undefined)return rgTout();if(d.rzplus){RG.plus.add(d.rzplus);return body()}if(d.rzm!==undefined)return rgPrev(d.rzm);if(d.rzu)return rgAnnule(d.rzu);
+  if(d.rz==='ok')return rgOk(d.id,b.closest('.rgl'));rgVoir(d.id,d.rz==='non')});
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.atk;if((k==='vabs'||k==='vdone')&&e.target.open&&/Chargement/.test(e.target.lastElementChild?.textContent||''))body()},true);
 V.atraiter.ctl=()=>'';
 /* --- planning publié jusqu'au… --- */
 const ATO=new Set(),ATC=new Set();document.addEventListener('toggle',e=>{const d=e.target,k=d.dataset?.atk;if(k){if(d.open){ATO.add(k);ATC.delete(k)}else{ATO.delete(k);ATC.add(k)}}},true);
@@ -3505,11 +3974,10 @@ const cpPlan=()=>{const src=monday($('#cpSrc').value||TODAY),dst=monday($('#cpDs
 document.addEventListener('click',async e=>{const b=e.target.closest('#cpPrev,#cpGo');if(!b)return;
   if(b.id==='cpPrev'){if(monday($('#cpSrc').value)===monday($('#cpDst').value)){$('#cpRes').textContent='Choisis une semaine de destination différente.';return}CP=cpPlan();$('#cpRes').innerHTML=`<b>${CP.W.length}</b> demi-journée(s) à recopier sur ${CP.n} semaine(s) · ${CP.skip} laissée(s) telle(s) quelle(s) (déjà remplie, absence, inactivité) · ${CP.same} déjà identique(s).`;$('#cpGo').disabled=!CP.W.length;return}
   if(!CP||!CP.W.length)return;if(!await askOk('Copier la semaine ?',`${CP.W.length} demi-journée(s) vont être écrites. Tu pourras revenir en arrière depuis l'Historique.`,'Copier'))return;b.disabled=true;try{await demWrite(CP.W);flash(CP.W.length+' demi-journée(s) recopiée(s).');CP=null;$('#cpRes').textContent='Copie terminée.'}catch(x){flash('Copie interrompue : '+(x?.message||x),true);b.disabled=false}});
-/* demandes en attente (si tu peux les valider) et activités à replacer */
-const nWait=()=>DEM.filter(r=>r.statut==='attente').length,nTodo=()=>DEM.reduce((s,r)=>s+(r.decision?.todo||[]).length,0);
-const nPend=()=>cfg?(isVal()?nWait():0)+(canA||isVal()?nTodo():0):0;
+/* le menu annonce le nombre de décisions de la page « À régler », ni plus ni moins */
+const nPend=()=>{if(!cfg||!canA||!ready)return 0;try{return rgListe().length}catch(e){return 0}};
 function badge(a,n,t){if(!a)return;a.querySelector('.dbadge')?.remove();if(!n)return;const b=document.createElement('span');b.className='dbadge';b.textContent=n;b.title=t;a.append(b)}
-function atBadge(){if(!cfg)return;const n=nPend();badge(document.querySelector('#nav a[data-sec="traiter"]'),n,n+' à traiter');badge(document.querySelector('#phead a[href="#validation"]'),n,n+' à traiter');if(route==='bienvenue')citeMaj()}
+function atBadge(){if(!cfg)return;const n=nPend();badge(document.querySelector('#nav a[data-sec="traiter"]'),n,plur(n,'décision à prendre','décisions à prendre'));if(route==='bienvenue')citeMaj()}
 /* ================= DEMANDES D'ABSENCE ET DE CHANGEMENT ================= */
 let DEM=[],DEMok=false,DEMerr='';const DQ={open:null,todoOpen:null,mois:null,view:'cal',day:null};
 const absN=(re,d)=>(cfg.absences||[]).find(a=>re.test(norm(String(a.nom))))?.nom||d;
@@ -3541,12 +4009,14 @@ const demAns=r=>{const M=new Map();for(const [s] of demHalf(r))M.set(yOf(s),(M.g
 const cgSolde=(a,y)=>{const c=congOf(a.id,y),q=quotaOf(a,y),pend=DEM.filter(r=>r.agent===a.id&&r.statut==='attente'&&r.type==='conge').reduce((s,r)=>s+(demAns(r).find(x=>x[0]===y)?.[1]||0),0);return {y,q,c,pend,rest:q-c.cp-c.cf-pend}};
 /* cette année, et la prochaine dès l'automne ou dès qu'il s'y passe quelque chose */
 const cgAns=a=>[yNow(),yNow()+1].map(y=>cgSolde(a,y)).filter(x=>x.y===yNow()||TODAY.slice(5)>='10-01'||+yrBase()>=x.y||x.c.cp+x.c.cf+x.pend>0);
-function demWarn(r){const W=[...regWarn(r)],a=AG[r.agent],T=DT[r.type];if(!a||!T)return W;if(T.k==='ech')return echWarn(r);
-  if(T.k==='tad'){const R=tadRule(),H=demHalf(r);const wk=new Set(H.map(x=>monday(x[0])));for(const m of wk){const add=H.filter(x=>monday(x[0])===m).length*.5;if(R.w&&tadWeek(a,m)+add>R.w)W.push(`dépasse le maximum de ${R.w} j de TAD la semaine du ${fmt(m,{day:'numeric',month:'short'})} (en cas d'ajout)`)}
-    const ms=new Set(H.map(x=>x[0].slice(0,7)));for(const ym of ms){const add=H.filter(x=>x[0].startsWith(ym)).length*.5;if(R.m&&tadMonth(a,+ym.slice(0,4),+ym.slice(5))+add>R.m)W.push(`dépasse le maximum de ${R.m} j de TAD en ${fmt(ym+'-01',{month:'long'})} (en cas d'ajout)`)}}
-  if(T.k!=='tad'){try{const K=covKeys();for(const [s,dj] of demHalf(r)){const v=eff(r.agent,s,dj);if(!K.some(k=>covNeed(k,s,dj)))continue;const n=covCount(s,dj);
-      for(const k of K){const m=covNeed(k,s,dj);if(!m)continue;const M=covMatchK(k);if(v.x.some(x=>{try{return M(x.code)}catch{return false}})&&n[k]-1<m)W.push(`Besoin « ${covLab(k)} » ${fmt(s,{weekday:'long',day:'numeric',month:'short'})} ${djT(dj)} : il ne resterait que ${n[k]-1} personne(s) sur ${m} nécessaire(s)`)}}}catch{}}
-  if(r.type==='conge')for(const [y,add] of demAns(r)){const c=congOf(r.agent,y),q=quotaOf(a,y),rest=q-c.cp-c.cf;if(q&&add>rest)W.push(`solde de congés ${y} insuffisant : ${nf(rest)} j restant(s) pour ${nf(add)} j demandé(s)`)}
+/* F = remplaçants prévus : un besoin repris n'est plus un problème ; sw = échange de jour : le maximum de télétravail ne bouge pas */
+function demWarn(r,F,sw){const W=[...regWarn(r)],a=AG[r.agent],T=DT[r.type];if(!a||!T)return W;if(T.k==='ech')return echWarn(r);
+  if(T.k==='tad')for(const c of new Set(demHalf(r).flatMap(([s,dj])=>eff(r.agent,s,dj).x.filter(x=>!info(x.code)?.abs&&!fits(x.code,'TAD')).map(x=>x.code))))W.push(`${misplTxt([c],'TAD')} : prévu ${etL(demHalf(r).filter(([s,dj])=>eff(r.agent,s,dj).x.some(x=>x.code===c)).slice(0,3).map(([s,dj])=>rgJr(s,dj)))}`);
+  if(T.k==='tad'&&!sw){const R=tadRule(),H=demHalf(r);const wk=new Set(H.map(x=>monday(x[0])));for(const m of wk){const add=H.filter(x=>monday(x[0])===m).length*.5;if(R.w&&tadWeek(a,m)+add>R.w)W.push(`dépasse le maximum de ${R.w} j de télétravail la ${wkNom(m)} si le jour habituel reste`)}
+    const ms=new Set(H.map(x=>x[0].slice(0,7)));for(const ym of ms){const add=H.filter(x=>x[0].startsWith(ym)).length*.5;if(R.m&&tadMonth(a,+ym.slice(0,4),+ym.slice(5))+add>R.m)W.push(`dépasse le maximum de ${R.m} j de télétravail en ${fmt(ym+'-01',{month:'long'})} si le jour habituel reste`)}}
+  if(T.k!=='tad'){try{const K=covKeys();for(const [s,dj] of demHalf(r)){const v=eff(r.agent,s,dj);if(s<TODAY||!K.some(k=>covNeed(k,s,dj)))continue;const n=covCount(s,dj);
+      for(const k of K){const m=covNeed(k,s,dj);if(!m)continue;const M=covTest(k);if(F&&v.x.filter(x=>M(x.code)).every(x=>F.some(f=>f.rep&&f.s===s&&f.dj===dj&&f.code===x.code)))continue;if(v.x.some(x=>M(x.code))&&n[k]-1<m)W.push(`Besoin « ${covLab(k)} » ${rgJr(s,dj)} : ${n[k]<2?'il ne resterait personne':n[k]===2?'il ne resterait qu’une personne':`il ne resterait que ${n[k]-1} personnes`} sur ${m}`)}}}catch{}}
+  if(r.type==='conge')for(const [y,add] of demAns(r)){const c=congOf(r.agent,y),q=quotaOf(a,y),rest=q-c.cp-c.cf;if(q&&add>rest)W.push(`solde de congés ${y} insuffisant : il reste ${nf(rest)} j, ${nf(add)} j demandés`)}
   return W}
 /* écrit une liste de cellules {ag,s,dj,cell} dans le planning */
 async function demWrite(L){const G=new Map();for(const x of L){const k=x.ag+'|'+x.s.slice(0,7);if(!G.has(k))G.set(k,{});G.get(k)[x.s.slice(8)+x.dj]=x.cell}
@@ -3568,9 +4038,10 @@ const newId=()=>crypto.randomUUID?crypto.randomUUID():'d'+Date.now()+Math.random
 async function demSplit(r,S){const D=[...new Set(demHalf(r).map(x=>x[0]))],U=D.filter(s=>!S.includes(s)),RU=demRuns(U,AG[r.agent]),RS=demRuns(S,AG[r.agent]);
   const base={agent:r.agent,email:r.email,type:r.type,dj:r.dj,note:r.note||'',source:r.source||'app',cree:r.cree};
   const ins=[...RU.slice(1).map(([a,b])=>({...base,id:newId(),d1:a,d2:b,statut:'attente'})),...RS.map(([a,b])=>({...base,id:newId(),d1:a,d2:b,statut:'attente'}))];
+  if(REC)REC.fixe=true;/* la demande est coupée en deux : le retour en arrière se fait depuis l'Historique */
   if(ins.length){const x=await sb.from('demandes').insert(ins);if(x.error)throw x.error;DEM.push(...ins)}
   await demUpd(r,{d1:RU[0][0],d2:RU[0][1]});return ins.slice(RU.length-1)}
-async function demUpd(r,p){p.maj=new Date().toISOString();p.par=me.email;const x=await sb.from('demandes').update(p).eq('id',r.id);if(x.error)throw x.error;Object.assign(r,p);demBadge()}
+async function demUpd(r,p){const R=REC,prev={statut:r.statut,motif:r.motif,decision:r.decision};p.maj=new Date().toISOString();p.par=me.email;const x=await sb.from('demandes').update(p).eq('id',r.id);if(x.error)throw x.error;Object.assign(r,p);RG.v++;if(R)R.D.push({r,prev});demBadge()}
 /* ---------- écran agent : ses congés, une demande en trois étapes, le résumé avant l'envoi, puis le suivi ---------- */
 const DQI={conge:[IC.sun,'compté sur ton solde'],recup:[IC.clock,'heures à récupérer'],dispense:['<path d="M6 3h9l4 4v14H6z"/><path d="M9 14l2 2 4-4"/>','de service'],formation:['<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.500v4.500c2.500 2.200 9.500 2.200 12 0v-4.500"/>','précise laquelle'],
   medical:['<path d="M12 20.500s-8-4.800-8-10.700A4.600 4.600 0 0 1 12 7a4.600 4.600 0 0 1 8 2.800c0 5.900-8 10.700-8 10.700z"/><path d="M12 10.500v4M10 12.500h4"/>','ou soins médicaux'],tad:[IC.home,'en plus ou changé'],echange:[IC.swap,'tu lui donnes une activité, tu peux reprendre une des siennes'],inact:['<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M9 15h6"/>','temps partiel changé']};
@@ -3722,7 +4193,7 @@ document.addEventListener('change',e=>{const k=e.target.id;if(!['dqT','dqD1','dq
 /* ---------- activités à replacer : un remplaçant est proposé ---------- */
 const TDL=()=>{const L=[];for(const r of DEM)(r.decision?.todo||[]).forEach((t,i)=>L.push({r,i,t,k:`${r.id}|${i}`}));return L};
 /* propositions calculées l'une après l'autre : personne n'est proposé deux fois au même moment */
-function todoPlan(){const pris=new Set(),P=DQ.pick=DQ.pick||{};return TDL().map(o=>{const {t}=o,L=noRepl(t.code)?[]:gapCands(t.s,t.dj,'code:'+t.code,t.code).filter(c=>c.id!==t.ag),z=c=>c.id+t.s+t.dj;
+function todoPlan(pris=new Set()){const P=DQ.pick=DQ.pick||{};return TDL().map(o=>{const {t}=o,L=noRepl(t.code)||t.s<TODAY?[]:gapCands(t.s,t.dj,'code:'+t.code,t.code).filter(c=>c.id!==t.ag),z=c=>c.id+t.s+t.dj;
   const rep=o.k in P?P[o.k]:L.find(c=>!pris.has(z(c)))?.id||'';if(rep)pris.add(rep+t.s+t.dj);return {...o,L,rep}})}
 function demTodoHtml(o){const {r,i,t,k,L,rep}=o,ag=AG[t.ag]?.nom||'',T=new Set(L.map(c=>c.id)),X=[];
   for(const a of agAt(t.s))if(a.id!==t.ag&&!T.has(a.id)){const v=eff(a.id,t.s,t.dj);if(v.ab||v.pI||v.x.length>=4||v.x.some(x=>x.code===t.code))continue;X.push([a,v.x.length?v.x.map(x=>x.code).join(' + '):'libre',canDo(a.id,t.code,t.s)?fits(t.code,v.lieu)?'':v.lieu==='TAD'?'en télétravail':'à la CDM':'activité non attribuée'])}
@@ -3736,11 +4207,11 @@ function demTodoHtml(o){const {r,i,t,k,L,rep}=o,ag=AG[t.ag]?.nom||'',T=new Set(L
 function demTodos(only){return todoPlan().filter(o=>!only||only===o.r.id).map(demTodoHtml)}
 const todoAll=only=>{const n=todoPlan().filter(o=>(!only||o.r.id===only)&&o.rep).length;return n>1?`<button type="button" class="btn pri" data-tdall="${esc(only||'')}">Confier les ${n} activités proposées</button>`:''};
 const todoPut=o=>demAddAct(o.rep,o.t.s,o.t.dj,o.t.code,o.t.info,o.t.h);
-document.addEventListener('change',e=>{const s=e.target;if(s.dataset?.tdrep===undefined)return;(DQ.pick=DQ.pick||{})[s.dataset.tdrep]=s.value;const b=s.closest('.dtodo')?.querySelector('[data-tdok]');if(b)b.disabled=!s.value});
+document.addEventListener('change',e=>{const s=e.target;if(s.dataset?.tdrep===undefined)return;(DQ.pick=DQ.pick||{})[s.dataset.tdrep]=s.value;RG.v++;const b=s.closest('.dtodo')?.querySelector('[data-tdok]');if(b)b.disabled=!s.value});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-tdok],[data-tdall]');if(!b||b.disabled)return;b.disabled=true;
-  if(b.dataset.tdok){const o=todoPlan().find(x=>x.k===b.dataset.tdok);if(o?.rep){DQ.pick={};await demTodoDone(o.k,()=>todoPut(o).then(()=>msgOpen(o.rep,`${o.t.code} confié à ${AG[o.rep].nom}.`,`${covWord('code:'+o.t.code)} le ${fmt(o.t.s,{weekday:'long',day:'numeric',month:'long'})} ${djT(o.t.dj)}, c’est pour toi (à la place de ${pren(AG[o.t.ag])||'ton collègue'}). Merci !`,'petit changement : ')))}return}
+  if(b.dataset.tdok){const o=todoPlan().find(x=>x.k===b.dataset.tdok);if(o?.rep){DQ.pick={};await demTodoDone(o.k,()=>todoPut(o),{q:rgJr(o.t.s,o.t.dj),code:o.t.code,t:`confié à ${AG[o.rep].nom}`,msg:[{ag:o.rep,t:rgMsgT(o.t.s,o.t.dj,o.t.code,o.t.ag)}]},()=>route!=='atraiter'&&msgOpen(o.rep,`${o.t.code} confié à ${AG[o.rep].nom}.`,`${covWord('code:'+o.t.code)} le ${fmt(o.t.s,{weekday:'long',day:'numeric',month:'long'})} ${djT(o.t.dj)}, c’est pour toi (à la place de ${pren(AG[o.t.ag])||'ton collègue'}). Merci !`,'petit changement : '))}return}
   const only=b.dataset.tdall,P=todoPlan().filter(o=>(!only||o.r.id===only)&&o.rep);let n=0;DQ.pick={};
-  try{for(const r of new Set(P.map(o=>o.r))){const Q=P.filter(o=>o.r===r),fait=[];try{for(const o of Q){await todoPut(o);fait.push(o.i);n++}}finally{if(fait.length)await demUpd(r,{decision:{...r.decision,todo:r.decision.todo.filter((_,j)=>!fait.includes(j))}})}}flash(`${plur(n,'activité replacée','activités replacées')}.`)}
+  try{await rgDo({q:'',t:plur(P.length,'activité replacée','activités replacées'),msg:P.map(o=>({ag:o.rep,t:rgMsgT(o.t.s,o.t.dj,o.t.code,o.t.ag)}))},async()=>{for(const r of new Set(P.map(o=>o.r))){const Q=P.filter(o=>o.r===r),fait=[];try{for(const o of Q){await todoPut(o);fait.push(o.i);n++}}finally{if(fait.length)await demUpd(r,{decision:{...r.decision,todo:r.decision.todo.filter((_,j)=>!fait.includes(j))}})}}});flash(`${plur(n,'activité replacée','activités replacées')}.`)}
   catch(x){flash(`Arrêt après ${plur(n,'activité replacée','activités replacées')} : ${x?.message||x}`,true)}DQ.todoOpen=null;render(true)});
 /* message prêt à copier pour la personne concernée */
 /* message prêt à envoyer : salutation, texte et signature (le prénom de celui qui l'envoie), chacun sur sa ligne */
@@ -3765,31 +4236,39 @@ function msgOpen(id,fait,corps,intro=''){const a=AG[id];if(!a)return;const t=msg
 document.addEventListener('click',e=>{if(e.target.closest('[data-msgc]'))copier($('#msgT').value)});
 /* listes de trous : « Combler un par un » */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gll]');if(b)gapOpen((GL[b.dataset.gll]||[])[0],GL[b.dataset.gll])});
-async function demTodoDone(k,f){const [id,i]=k.split('|');const r=DEM.find(x=>x.id===id);if(!r)return;const t=r.decision.todo[+i];try{await f(t);const dec={...r.decision,todo:r.decision.todo.filter((_,j)=>j!==+i)};await demUpd(r,{decision:dec});DQ.todoOpen=null;render(true)}catch(e){flash('Action impossible : '+(e?.message||e),true)}}
+async function demTodoDone(k,f,e,fin){const [id,i]=k.split('|');const r=DEM.find(x=>x.id===id);if(!r)return;const t=r.decision.todo[+i];try{await rgDo({q:rgJr(t.s,t.dj),code:t.code,msg:[],...e},async()=>{await f(t);await demUpd(r,{decision:{...r.decision,todo:r.decision.todo.filter((_,j)=>j!==+i)}})});DQ.todoOpen=null;DQ.pick={};render(true);rgDlgMaj();fin?.()}catch(e){flash('Action impossible : '+(e?.message||e),true)}}
+const rgDepl=(k,s,dj)=>{const [id,i]=k.split('|'),t=DEM.find(x=>x.id===id)?.decision?.todo?.[+i];if(t)demTodoDone(k,x=>demAddAct(x.ag,s,dj,x.code,x.info,x.h),{t:`déplacé au ${rgJr(s,dj)}`,msg:[{ag:t.ag,t:`${t.code} prévu ${rgJr(t.s,t.dj)} passe au ${rgJr(s,dj,1)}`}]})};
 async function demAddAct(ag,s,dj,code,inf,h){const c=cellOf(ag,s,dj);c.a=(c.a||[]).filter(x=>!info(x[0])?.abs);if(!isBO(code)&&c.a.every(x=>!x?.[0]||isBO(x[0])))c.a=[];if(c.a.length>=4)throw new Error('cette demi-journée a déjà 4 activités');c.a.push(mkA(code,inf,h));await demWrite([{ag,s,dj,cell:c}])}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-tdmv],[data-tddel],[data-tdgo],[data-tdgo2],[data-dqok],[data-dqno],[data-dqfold],[data-dqm]');if(!b)return;
-  if(b.dataset.tdmv){DQ.todoOpen=DQ.todoOpen===b.dataset.tdmv?null:b.dataset.tdmv;render(true);return}
-  if(b.dataset.tddel){if(!await askOk('Supprimer cette activité ?','Elle n\'aura pas lieu. Tu peux la rétablir depuis l\'Historique.','Supprimer',true))return;demTodoDone(b.dataset.tddel,async()=>{});return}
-  if(b.dataset.tdgo){const p=b.dataset.tdgo.split('|');demTodoDone(p[0]+'|'+p[1],t=>demAddAct(t.ag,p[2],p[3],t.code,t.info).then(()=>flash(`${t.code} déplacé au ${fmt(p[2],{day:'numeric',month:'short'})}.`)));return}
-  if(b.dataset.tdgo2){const k=b.dataset.tdgo2,d=document.querySelector(`[data-tdd="${CSS.escape(k)}"]`)?.value,j=document.querySelector(`[data-tdj="${CSS.escape(k)}"]`)?.value;if(!d||!isWork(d)){flash('Choisis un jour ouvré.',true);return}demTodoDone(k,t=>demAddAct(t.ag,d,j,t.code,t.info));return}
+  if(b.dataset.tdmv){DQ.todoOpen=DQ.todoOpen===b.dataset.tdmv?null:b.dataset.tdmv;if(b.closest('dialog'))rgDlgMaj();else render(true);return}
+  if(b.dataset.tddel){if(!await askOk('Supprimer cette activité ?','Elle n\'aura pas lieu. Tu peux la rétablir depuis l\'Historique.','Supprimer',true))return;demTodoDone(b.dataset.tddel,async()=>{},{t:'supprimé'});return}
+  if(b.dataset.tdgo){const p=b.dataset.tdgo.split('|');rgDepl(p[0]+'|'+p[1],p[2],p[3]);return}
+  if(b.dataset.tdgo2){const k=b.dataset.tdgo2,d=document.querySelector(`[data-tdd="${CSS.escape(k)}"]`)?.value,j=document.querySelector(`[data-tdj="${CSS.escape(k)}"]`)?.value;if(!d||!isWork(d)){flash('Choisis un jour ouvré.',true);return}rgDepl(k,d,j);return}
   if(b.dataset.dqm){DQ.mois=b.dataset.dqm;render(true);return}
-  const r=DEM.find(x=>x.id===(b.dataset.dqok||b.dataset.dqno));if(!r)return;const card=b.closest('.dcard');
-  if(b.dataset.dqno){const rf=card.querySelector('.dref');if(rf.hidden){rf.hidden=false;rf.querySelector('input').focus();return}const m=rf.querySelector('[data-dqmot]').value.trim();if(!m){rf.querySelector('input').focus();flash('Indique le motif du refus.',true);return}b.disabled=true;try{await demUpd(r,{statut:'refusee',motif:m,decision:{par:me.email,at:new Date().toISOString()}});render(true);msgOpen(r.agent,'Demande refusée.',`je ne peux pas accepter ta demande (${demNom(r)}) : ${m.replace(/[.\s]+$/,'')}. Parlons-en si tu veux.`)}catch(x){flash('Refus impossible : '+(x?.message||x),true);b.disabled=false}return}
+  const r=DEM.find(x=>x.id===(b.dataset.dqok||b.dataset.dqno));if(!r)return;const card=b.closest('.dcard'),fin=()=>{document.getElementById('rgDlg')?.close();render(true);if(route==='atraiter')$('#rgT')?.focus({preventScroll:true})};
+  if(b.dataset.dqno){const rf=card.querySelector('.dref');if(rf.hidden){rf.hidden=false;rf.querySelector('input').focus();return}const m=rf.querySelector('[data-dqmot]').value.trim();if(!m){rf.querySelector('input').focus();flash('Indique le motif du refus.',true);return}
+    b.disabled=true;try{await rgDo({q:dPer(r),t:`${rgQui(r)} : ${dqNom(r.type).toLowerCase()}, demande refusée`,msg:[{ag:r.agent,d:1,t:`je ne peux pas accepter ta demande (${demNom(r)}) : ${m.replace(/[.\s]+$/,'')}. Parlons-en si tu veux.`}]},()=>demUpd(r,{statut:'refusee',motif:m,decision:{...(r.decision?.ech?{ech:r.decision.ech}:{}),par:me.email,at:new Date().toISOString()}}));fin()}catch(x){flash('Refus impossible : '+(x?.message||x),true);b.disabled=false}return}
   const T=DT[r.type],o={};if(T.k==='tad'||T.k==='inact'){const v=card.querySelector('[data-dqx]')?.value;if(v&&v!=='add')o.swap=JSON.parse(v)}
   else if(T.k==='c'&&card.querySelector('[data-dqk]')?.value==='keep')o.keep=true;
-  const J=[...card.querySelectorAll('[data-dqj]')];if(J.length&&J.some(x=>!x.checked)){const S=J.filter(x=>x.checked).map(x=>x.dataset.dqj);if(!S.length){flash('Coche au moins un jour à accepter.',true);return}
-    b.disabled=true;try{const parts=await demSplit(r,S);let todo=[];for(const q of parts)todo=todo.concat(await demAccept(q,o));flash(`${S.length} jour(s) accepté(s) ; le reste est toujours en attente.${todo.length?' Activités à replacer ci-dessous.':''}`);render(true)}catch(x){flash('Acceptation impossible : '+(x?.message||x),true);b.disabled=false}return}
-  b.disabled=true;try{const todo=await demAccept(r,o);DQ.open=todo.length?r.id:null;render(true);msgOpen(r.agent,todo.length?`Demande acceptée. ${plur(todo.length,'activité','activités')} à replacer.`:'Demande acceptée et inscrite dans le planning.',`ta demande (${demNom(r)}) est acceptée.`)}catch(x){flash('Acceptation impossible : '+(x?.message||x),true);b.disabled=false}});
+  const F=o.keep?[]:[...card.querySelectorAll('[data-dqr]')].map(x=>{const [s,dj,...c]=x.dataset.dqr.split('|');return {s,dj,code:c.join('|'),rep:x.value==='-'?'':x.value,no:x.value==='-'}});
+  const J=[...card.querySelectorAll('[data-dqj]')],S=J.filter(x=>x.checked).map(x=>x.dataset.dqj),part=J.length&&S.length<J.length;if(part&&!S.length){flash('Coche au moins un jour à accepter.',true);return}
+  const X=F.filter(f=>!part||S.includes(f.s));b.disabled=true;
+  try{if(part)await rgDo({...rgAccE(r,X),q:`${plur(S.length,'jour','jours')} sur ${J.length}`,t:`${rgQui(r)} : ${dqNom(r.type).toLowerCase()}, demande acceptée en partie`,msg:[{ag:r.agent,d:1,t:`ta demande (${demNom(r)}) est acceptée pour ${etL(S.map(s=>rgJr(s,'')))}. Le reste attend encore une réponse.`},...X.filter(f=>f.rep).map(f=>({ag:f.rep,t:rgMsgT(f.s,f.dj,f.code,r.agent)}))]},async()=>{for(const q of await demSplit(r,S)){const todo=await demAccept(q,o);if(todo.length)await demConfie(q,todo,X)}});
+    else await rgAcc(r,o,X);fin()}catch(x){flash('Acceptation impossible : '+(x?.message||x),true);b.disabled=false;render(true)}});
 const demNom=r=>`${String(DT[r.type]?.t||r.type).replace(/ \(.*$/,'').replace(/ en plus ou changée?$/,'').toLowerCase()}, ${dPer(r)}`;
-function demCard(r){const a=AG[r.agent],T=DT[r.type]||{t:r.type,k:''},C=demConf(r),W=demWarn(r),H=T.k==='tad'||T.k==='inact'?demHab(r):[];
+/* les réponses possibles à « Qui reprend cette activité ? » */
+function repOpt(c,L,rep,no,ag){const V=new Set(L.map(z=>z.id)),X=agAt(c.s).filter(z=>z.id!==ag&&!V.has(z.id)).map(z=>[z,eff(z.id,c.s,c.dj)]).filter(([z,v])=>!v.ab&&!v.pI&&v.x.length<4&&!v.x.some(x=>x.code===c.code));
+  return `${no?'<option value="-">Pas de remplaçant nécessaire</option>':''}<option value="" ${!rep&&!no?'selected':''}>${no||L.length?'À confier plus tard':'Personne de libre : à confier plus tard'}</option>${L.length?`<optgroup label="Disponibles">${L.map(z=>`<option value="${esc(z.id)}" ${rep===z.id?'selected':''}>${esc(z.nom)} (${z.bo?'en back-office':'libre'}${z.tad?', en télétravail':''})</option>`).join('')}</optgroup>`:''}${X.length?`<optgroup label="Autres collègues">${X.map(([z,v])=>`<option value="${esc(z.id)}" ${rep===z.id?'selected':''}>${esc(z.nom)} (${esc([v.x.length?v.x.map(x=>x.code).join(' + '):'libre',canDo(z.id,c.code,c.s)?fits(c.code,v.lieu)?'':v.lieu==='TAD'?'en télétravail':'à la CDM':'activité non attribuée'].filter(Boolean).join(', '))})</option>`).join('')}</optgroup>`:''}`}
+function demCard(r,F=[],o={}){const a=AG[r.agent],T=DT[r.type]||{t:r.type,k:''},C=demConf(r),W=demWarn(r,F,!!o.swap),H=T.k==='tad'||T.k==='inact'?demHab(r):[];
   const habG=[];if(H.length){const by=new Map();H.forEach(([s,dj])=>{if(!by.has(s))by.set(s,[]);by.get(s).push([s,dj])});for(const [s,l] of by)habG.push([s,l])}
   const per=r.d1===r.d2?fmt(r.d1,{weekday:'short',day:'numeric',month:'short'}):`${fmt(r.d1,{day:'numeric',month:'short'})} → ${fmt(r.d2,{day:'numeric',month:'short'})}`;
-  const opt=T.k==='tad'||T.k==='inact'?`<label class="dsel">Inscrire comme <select data-dqx><option value="add">ajout (en plus du jour habituel)</option>${habG.map(([s,l])=>`<option value='${esc(JSON.stringify(l))}'>échange avec ${esc(fmt(s,{weekday:'long',day:'numeric'}))}</option>`).join('')}</select></label>`
+  const opt=T.k==='tad'||T.k==='inact'?`<label class="dsel">Inscrire comme <select data-dqx><option value="add">ajout (en plus du jour habituel)</option>${habG.map(([s,l])=>`<option value='${esc(JSON.stringify(l))}' ${o.sw===s?'selected':''}>échange avec ${esc(fmt(s,{weekday:'long',day:'numeric'}))}</option>`).join('')}</select></label>`
     :T.k==='c'&&C.length?`<label class="dsel">Activités prévues <select data-dqk><option value="rep">les remplacer</option><option value="keep">garder les deux</option></select></label>`:'';
   return `<article class="dcard dk-${esc(r.type)}">${av(r.agent)}<div class="dmain">
    <div class="dhd"><span class="dwho">${esc(a?.nom||'?')}</span><span class="dty">${esc(T.k==='ech'?'Échange':T.t.replace(/ \(.*$/,'').replace(' en plus ou changée','').replace(' en plus ou changé',''))}</span><b class="ddt">${esc(per)}</b><span class="dmo">${r.dj==='J'?(r.d1===r.d2?'journée entière':'journées entières'):r.dj==='M'?'matin seulement':'après-midi seulement'}</span>${r.source==='import'?'<span class="dsrc">Excel</span>':''}<span class="dwhen">demandé le ${esc(r.cree?new Date(r.cree).toLocaleDateString('fr-BE',{day:'numeric',month:'short',year:'numeric'}):'?')}${r.source==='import'?' (import)':''}</span></div>
    ${T.k==='ech'?`<div class="dech">${echTxt(r)}</div>`:''}${r.note?`<div class="dnt">« ${esc(r.note)} »</div>`:''}
-   ${C.length?(()=>{const G=new Map();for(const c of C){if(!G.has(c.s))G.set(c.s,{M:[],A:[]});G.get(c.s)[c.dj].push(c.code)}const ch=L=>L.map(x=>`<span class="chip" style="${bgs(x)}">${esc(x)}</span>`).join('')||'<span class="muted">—</span>';return `<div class="dplan"><b>Au planning ${G.size>1?'ces jours-là':'ce jour-là'}</b><table><thead><tr><th></th><th>Matin</th><th>Après-midi</th></tr></thead><tbody>${[...G].slice(0,8).map(([s,o])=>`<tr><th>${esc(capF(fmt(s,{weekday:'short',day:'numeric',month:'short'})))}</th><td>${ch(o.M)}</td><td>${ch(o.A)}</td></tr>`).join('')}</tbody></table>${G.size>8?`<p class="muted">… et ${G.size-8} autre(s) jour(s)</p>`:''}${T.k!=='c'?'<p class="muted">Si tu acceptes, ces activités sont retirées et tu choisis ensuite pour chacune : remplaçant, autre jour ou suppression.</p>':''}</div>`})():''}
+   ${C.length?`<div class="dplan"><b>${T.k==='c'?'Ses activités prévues, et qui les reprend':'Qui reprend ses activités ?'}</b><ul class="drep">${C.map((c,i)=>{const f=F.find(f=>f.s===c.s&&f.dj===c.dj&&f.code===c.code)||{L:[]},no=noRepl(c.code),L=f.L.filter(z=>z.id!==r.agent);
+     return `<li><span class="drq">${dji(c.dj,15)}<span>${esc(capF(rgJr(c.s,'')))} <small>${djT(c.dj)}</small></span></span><span class="chip" style="${bgs(c.code)}">${esc(c.code)}</span><select data-dqr="${esc([c.s,c.dj,c.code].join('|'))}" aria-label="${esc(`Qui reprend ${c.code} ${rgJr(c.s,c.dj,1)} ?`)}">${repOpt(c,L,f.rep,no,r.agent)}</select></li>`}).join('')}</ul></div>`:''}
    ${W.map(w=>`<div class="dwarn">${esc(capF(w))}</div>`).join('')}${C.length||W.length?'':'<div class="dwok">Aucun problème détecté</div>'}${opt}
    ${(()=>{const D=[...new Set(demHalf(r).map(x=>x[0]))];return D.length>1?`<details class="djours"><summary>Accepter seulement certains jours…</summary><div>${D.map(s=>`<label><input type="checkbox" data-dqj="${s}" checked> ${esc(fmt(s,{weekday:'short',day:'numeric',month:'short'}))}</label>`).join('')}</div><small class="muted">Décoche les jours à ne pas accepter maintenant : ils restent en attente comme une demande à part, que tu pourras refuser ensuite.</small></details>`:''})()}</div>
    <div class="dbtn"><button class="btn dok" data-dqok="${esc(r.id)}">${svg(IC.check,16)} Accepter</button><button class="btn dno" data-dqno="${esc(r.id)}">${svg(IC.x,16)} Refuser</button></div>
@@ -3802,34 +4281,7 @@ function demCal(){const m=DQ.mois||TODAY.slice(0,7);const N=new Date(+m.slice(0,
   return `<div class="sec"><h3>Calendrier des absences · ${esc(fmt(m+'-01',{month:'long',year:'numeric'}))}</h3><span><button class="btn sm" data-dqm="${prv}" aria-label="Mois précédent">‹</button> <button class="btn sm" data-dqm="${nxt}" aria-label="Mois suivant">›</button></span></div>
   <p class="muted dleg"><span class="qc qc-ab">C</span> congé · <span class="qc qc-ab">R</span> récup · <span class="qc qc-ab">D</span> dispense · <span class="qc qc-ab">M</span> maladie · ${(cfg.conges||[]).length?'<span class="qc qc-ab">E</span> congé donné par l’opérateur · ':''}<span class="qc qc-fo">F</span> formation · <span class="qc qc-td">T</span> télétravail · <span class="qc qc-in">I</span> inactivité · <span class="qc qc-pen">C</span> demande en attente · ligne du haut = matin, du bas = après-midi</p>
   <div class="wrap dcalw"><table class="dcal"><thead><tr><th class="ag">Agent</th>${D.map(s=>`<th class="${isWork(s)?'':'fer'}">${esc(fmt(s,{weekday:'narrow'}))}<br>${+s.slice(8)}</th>`).join('')}</tr></thead><tbody>${agents(false,D[0],D[D.length-1]).map(a=>`<tr><th class="ag">${esc(a.nom)}</th>${D.map(s=>{const [c1,l1]=lt(a,s,'M'),[c2,l2]=lt(a,s,'A');return `<td><span class="qc qc-${c1||'no'}">${l1}</span><span class="qc qc-${c2||'no'}">${l2}</span></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
-function demMonth(P){let m=DQ.mois;if(!m)m=DQ.mois=TODAY.slice(0,7);
-  const first=m+'-01',N=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),last=m+'-'+String(N).padStart(2,'0');const cov=s=>P.filter(r=>r.d1<=s&&r.d2>=s&&isWork(s)&&!cgAg(AG[r.agent],s,r.dj==='J'?'':r.dj));
-  const cells=[];let s=monday(first);while(s<=last){for(let i=0;i<5;i++){const d=addD(s,i);cells.push(d)}s=addD(s,7)}
-  const prv=addD(first,-1).slice(0,7),nxt=addD(last,1).slice(0,7),mc=x=>P.filter(r=>r.d1<=x+'-31'&&r.d2>=x+'-01').length;
-  return `<div class="qmh"><button class="btn sm" data-dqm="${prv}" aria-label="Mois précédent">‹ ${esc(fmt(prv+'-01',{month:'short'}))}${mc(prv)?` (${mc(prv)})`:''}</button><h4>${esc(fmt(first,{month:'long',year:'numeric'}))}</h4><button class="btn sm" data-dqm="${nxt}" aria-label="Mois suivant">${esc(fmt(nxt+'-01',{month:'short'}))}${mc(nxt)?` (${mc(nxt)})`:''} ›</button></div>
-  <div class="qmg">${['Lun','Mar','Mer','Jeu','Ven'].map(x=>`<div class="qmw">${x}</div>`).join('')}${cells.map(d=>{const L=cov(d),out=!d.startsWith(m),fer=!isWork(d);const nm=[...new Set(L.map(r=>AG[r.agent]?.nom).filter(Boolean))];
-    return `<button type="button" class="qmd${out?' out':''}${fer?' fer':''}${L.length?' has':''}${DQ.day===d?' on':''}" data-dqday="${d}" ${fer||!L.length?'disabled':''} aria-label="${esc(fmt(d,{weekday:'long',day:'numeric',month:'long'}))}${L.length?' : '+L.length+' demande(s) en attente':''}"><span class="qmn">${+d.slice(8)}</span>${L.length?`<span class="qmb">${L.length} att.</span><span class="qmp">${esc(nm.slice(0,3).join(', '))}${nm.length>3?'…':''}</span>`:''}</button>`}).join('')}</div>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-dqday],[data-dqv]');if(!b)return;if(b.dataset.dqv){DQ.view=b.dataset.dqv;render(true);return}DQ.day=DQ.day===b.dataset.dqday?null:b.dataset.dqday;DQ.view='cal';render(true);setTimeout(()=>document.getElementById('qmSel')?.scrollIntoView({behavior:'smooth',block:'start'}),60)});
-V.validation=()=>{if(!isVal())return '<div class="empty">Cet écran est réservé au valideur des demandes.</div>';
-  if(!DEMok){demLoad().then(()=>render(true));return '<div class="empty">Chargement…</div>'}
-  if(DEMerr==='nosql')return '<div class="note">La table « demandes » n\'existe pas encore dans Supabase : exécute le script SQL fourni (Supabase → SQL Editor), puis recharge la page.</div>';
-  const PA=DEM.filter(r=>r.statut==='attente').sort((x,y)=>x.d1<y.d1?-1:1),done0=PA.filter(demDone),P=DQ.ag?PA.filter(r=>r.agent===DQ.ag):PA,easy=P.filter(r=>{const k=DT[r.type]?.k;return (k==='a'||k==='c')&&!demConf(r).length&&!demWarn(r).length}),done=DEM.filter(r=>r.statut!=='attente').sort((x,y)=>(y.maj||'')<(x.maj||'')?-1:1).slice(0,60),T=demTodos();
-  const acc=(k,ti,sum,body,def)=>`<details class="atfull" data-atk="${k}" ${ATO.has(k)||def&&!ATC.has(k)?'open':''}><summary><h3>${ti}</h3><span class="muted atsum">${sum}</span></summary>${body}</details>`;
-  const agSel=`<select id="dqAg" aria-label="Filtrer par agent"><option value="">Tous les agents</option>${[...new Set(PA.map(r=>r.agent))].map(id=>AG[id]).filter(Boolean).sort((x,y)=>x.nom.localeCompare(y.nom,'fr')).map(a=>`<option value="${esc(a.id)}" ${DQ.ag===a.id?'selected':''}>${esc(a.nom)} (${PA.filter(r=>r.agent===a.id).length})</option>`).join('')}</select>`;
-  const dayL=DQ.day?P.filter(r=>r.d1<=DQ.day&&r.d2>=DQ.day):[];
-  return `<div class="atw dvw"><div class="atmain">${!valList(cfg).length?'<p class="note">Aucun valideur désigné : tous les administrateurs voient cet écran. Désigne-le dans Paramètres → Accès à l\'application.</p>':''}
-  <div class="sec"><h3>${svg(ICO.validation,20)} Demandes en attente <span class="dcount">${PA.length}</span></h3><div class="qvt" role="group" aria-label="Affichage"><button class="btn sm ${DQ.view==='cal'?'pri':''}" data-dqv="cal" aria-pressed="${DQ.view==='cal'}">Par jour</button><button class="btn sm ${DQ.view==='list'?'pri':''}" data-dqv="list" aria-pressed="${DQ.view==='list'}">Toutes</button></div></div>
-  ${done0.length?`<p class="note">${done0.length} demande(s) en attente sont <b>déjà dans le planning</b> (par exemple après l'import du planning de Gaëtan) :</p><ul class="ddl">${done0.slice(0,30).map(r=>`<li><b>${esc(AG[r.agent]?.nom||'?')}</b> · <span class="dtyl dk-${esc(r.type)}">${esc((DT[r.type]?.t||r.type).replace(/ \(.*$/,'').replace(/ en plus ou changée?$/,''))}</span> · ${esc(dPer(r))}</li>`).join('')}${done0.length>30?`<li>… et ${done0.length-30} autre(s)</li>`:''}</ul><p class="ddlb"><button class="btn sm pri" id="dqDone">Les marquer acceptées</button> <span class="muted">Rien ne change dans le planning : elles y sont déjà.</span></p>`:''}
-  ${DQ.view==='cal'?(DQ.day?`<div id="qmSel"><h4 class="pssub">${esc(capF(fmt(DQ.day,{weekday:'long',day:'numeric',month:'long'})))} · ${plur(dayL.length,'demande','demandes')}</h4>${dayL.map(demCard).join('')||'<p class="muted">Plus rien en attente ce jour-là.</p>'}</div>`:`<p class="dhint">Touche un jour marqué dans le <b>calendrier</b> pour voir qui a demandé quoi, puis accepter ou refuser.${P.length?'':' <br>Aucune demande en attente.'}</p>`)
-  :P.length?P.slice(0,40).map(demCard).join('')+(P.length>40?`<p class="muted">… et ${P.length-40} autre(s) : traite celles-ci d'abord, ou filtre par agent.</p>`:''):'<p class="muted">Aucune demande en attente.</p>'}
-  ${T.length?`<div class="sec"><h3>Activités à replacer <span class="dcount">${T.length}</span></h3>${todoAll()}</div><p class="muted dsm">Un remplaçant est proposé pour chaque activité libérée : <b>confie</b>-la, choisis quelqu’un d’autre, <b>déplace</b>-la à un autre jour ou <b>supprime</b>-la. Tu peux aussi le faire plus tard dans « Remplacements ».</p><ul class="dtodos">${T.join('')}</ul>`:''}
-  ${acc('vabs','Calendrier des absences','qui est absent, mois par mois',demCal(),false)}
-  ${acc('vdone','Demandes traitées',done.length+' dernière(s)',`<div class="wrap"><table class="t dlist"><thead><tr><th>Agent</th><th>Demande</th><th>Quand</th><th>Décision</th></tr></thead><tbody>${done.map(r=>`<tr><td>${esc(AG[r.agent]?.nom||'?')}</td><td>${esc(DT[r.type]?.t||r.type)}</td><td>${esc(dPer(r))}</td><td><span class="dst ds-${r.statut}">${DST[r.statut]}</span>${r.decision?.mode==='echange'?' (échange)':''}${r.motif?` · ${esc(r.motif)}`:''}</td></tr>`).join('')}</tbody></table></div>`,false)}
-  </div><aside class="atside"><h3 class="atsec">Outils <small class="muted">(touche un titre pour l'ouvrir)</small></h3>
-  ${acc('vcal','Calendrier des demandes',P.length+' en attente',demMonth(P),true)}
-  ${acc('vflt','Filtrer et accélérer',DQ.ag?esc(AG[DQ.ag]?.nom||''):'tous les agents',`<div class="atrow"><label>Agent ${agSel}</label>${easy.length?`<button class="btn" id="dqAll" title="Congés, récups, dispenses, maladies et formations sans conflit ni alerte">Accepter les ${easy.length} demandes sans conflit</button>`:'<p class="muted">Aucune demande sans conflit à accepter d\'un coup.</p>'}</div>`,true)}
-  </aside></div>`};
-V.demandes.ctl=()=>'';V.validation.ctl=()=>'';
+V.demandes.ctl=()=>'';
 /* ---------- import du fichier Absences (Excel) ---------- */
 const AXC={C:'conge',R:'recup',D:'dispense',M:'medical',F:'formation',T:'tad',I:'inact'};
 let aData=null;
@@ -3855,12 +4307,8 @@ async function aRead(file){const r=$('#aRes');r.textContent='Lecture du fichier�
     r.innerHTML=`${rows.length} demande(s) trouvée(s) : <b>${acc}</b> déjà dans le planning (marquées acceptées), <b>${rows.length-acc}</b> à valider par le valideur.${out.length>rows.length?` ${out.length-rows.length} déjà présente(s), ignorée(s).`:''}${skip.size?`<br>Noms non reconnus (ignorés) : ${esc([...skip].join(', '))}.`:''}<br>Le TAD et l'inactivité habituels (horaire type) ne sont pas repris.`;
     $('#aGo').disabled=!rows.length}catch(e){r.textContent='Lecture impossible : '+(e?.message||e)}}
 async function aGo(){if(!aData)return;const r=$('#aRes');$('#aGo').disabled=true;try{for(let i=0;i<aData.length;i+=200){const x=await sb.from('demandes').insert(aData.slice(i,i+200));if(x.error)throw x.error;r.textContent=`Import : ${Math.min(i+200,aData.length)} / ${aData.length}…`}
-  DEM.push(...aData);r.textContent=`Import terminé : ${aData.length} demande(s). Le valideur les retrouve dans « Demandes à valider ».`;aData=null;demBadge()}catch(e){r.textContent='Import interrompu : '+(e?.message||e);$('#aGo').disabled=false}}
+  DEM.push(...aData);r.textContent=`Import terminé : ${aData.length} demande(s). Le valideur les retrouve dans « À régler ».`;aData=null;demBadge()}catch(e){r.textContent='Import interrompu : '+(e?.message||e);$('#aGo').disabled=false}}
 document.addEventListener('change',e=>{if(e.target.id==='dqAg'){DQ.ag=e.target.value;render(true)}});
-document.addEventListener('click',async e=>{if(e.target.id!=='dqDone')return;const L=DEM.filter(r=>r.statut==='attente'&&demDone(r));e.target.disabled=true;let n=0;try{for(const r of L){await demUpd(r,{statut:'acceptee',decision:{par:me.email,at:new Date().toISOString(),mode:'deja'}});n++}flash(n+' demande(s) marquée(s) acceptée(s).')}catch(x){flash('Arrêt : '+(x?.message||x),true)}render(true)});
-document.addEventListener('click',async e=>{if(e.target.id!=='dqAll')return;const P=DEM.filter(r=>r.statut==='attente'&&(!DQ.ag||r.agent===DQ.ag)).filter(r=>{const k=DT[r.type]?.k;return (k==='a'||k==='c')&&!demConf(r).length&&!demWarn(r).length});
-  if(!await askOk(`Accepter ${P.length} demande(s) ?`,'Elles sont inscrites dans le planning. Aucune activité déjà prévue n\'est touchée (seules les demandes sans conflit sont concernées).','Tout accepter'))return;
-  e.target.disabled=true;let n=0;try{for(const r of P){await demAccept(r,{});n++}flash(n+' demande(s) acceptée(s).')}catch(x){flash(`Arrêt après ${n} : `+(x?.message||x),true)}render(true)});
 document.addEventListener('change',e=>{if(e.target.id==='aFile'&&e.target.files[0])aRead(e.target.files[0])});
 document.addEventListener('click',e=>{if(e.target.id==='aGo')aGo()});
 document.addEventListener('change',e=>{const c=e.target;if(c.dataset?.valck===undefined||!draft)return;const L=new Set(valList(draft)),m=c.dataset.valck.toLowerCase();c.checked?L.add(m):L.delete(m);draft.valideurs=[...L];delete draft.valideur;pDirtySoon()});
@@ -4114,11 +4562,12 @@ async function retry(fn){for(let k=0;;k++){try{return await fn()}catch(e){if(k>3
 /* ---------- writing ---------- */
 const pending=new Map();
 async function saveCells(ag,ym,patch){
-  const id=docId(ag,ym),ref=db.collection('planning').doc(id);
+  const id=docId(ag,ym),ref=db.collection('planning').doc(id),R=REC,av=R&&JSON.parse(JSON.stringify(Object.fromEntries(Object.keys(patch).map(k=>[k,plan.get(id)?.cells?.[k]||null]))));
   const prev=pending.get(id)||Promise.resolve();
   const job=prev.catch(()=>{}).then(()=>retry(()=>plan.has(id)?ref.update({cells:patch}):ref.set({agent:ag,mois:ym,cells:{...(plan.get(id)?.cells||{}),...patch}})));
   pending.set(id,job);
   try{await job}catch(e){flash('Modification non enregistrée : '+(e?.code==='invalid_argument'?'tu n\'as pas le droit de modifier':e?.message||'erreur'),true);if(e?.code==='invalid_argument'){canW=false;render(true)}throw e}
+  if(R)for(const k in patch)R.C.push({ag,ym,k,prev:av[k],now:JSON.stringify(patch[k]?.a||[])});
 }
 
 /* ---------- petite fenêtre de confirmation ---------- */
@@ -4642,17 +5091,17 @@ function vidOpen(k){const v=VIDS.find(x=>x.k===k);if(!v)return;let d=document.ge
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-vid]');if(b)vidOpen(b.dataset.vid)});
 /* ---------- aide : mode d'emploi par rôle ---------- */
 const HART=[
- ["admin","Voir ce qui t’attend : « À traiter »","Demandes en attente, activités à replacer, besoins non couverts des quinze prochains jours ouvrés, collègues sans activité, congés à surveiller et télétravail au-delà du maximum. Touche un besoin pour choisir quelqu’un. Plus bas : préparer la semaine, publier jusqu’à une date, voir la répartition des tâches, copier une semaine.","atraiter"],
- ["admin","Valider les demandes","À traiter → « Demandes à valider ». Chaque carte montre ce qui est prévu les jours demandés et ce qui coince : délai, trop d’absents, besoin découvert, télétravail. « Accepter » inscrit la demande dans le planning, en entier ou pour certains jours seulement ; « Refuser » demande un motif. Un message pour la personne est prêt à copier. Les activités libérées passent dans « Activités à replacer ».","validation"],
- ["admin","Préparer la semaine prochaine","Depuis Ma journée ou À traiter : une seule fenêtre, quatre étapes. Reprendre une semaine modèle (tu la choisis), regarder les absences, combler les trous, publier. Les étapes se cochent toutes seules. Le message pour l’équipe est prêt : modifie-le si tu veux, puis copie-le.","atraiter"],
- ["admin","Publier le planning","Agenda de l’équipe → « Publier » : trois choix, un clic (fin de la semaine affichée, semaine suivante ou tout). Aussi dans « Préparer la semaine » et dans À traiter → Publication pour une date précise. Les lecteurs voient la suite vide, avec un bandeau.","equipe"],
+ ["admin","Tout décider sur une page : « À régler »","Une décision par ligne, avec une réponse déjà prête : un besoin à couvrir (et la personne proposée), une demande de congé, une activité à confier. « Confier » ou « Accepter » suffit ; sinon, choisis quelqu’un d’autre ou regarde le détail. « Accepter les … propositions » montre d’abord la liste complète. Une semaine presque vide tient en une seule ligne : « Voir la proposition ». Ce que tu viens de régler reste affiché : « Annuler » remet tout comme avant, « Prévenir » prépare un seul message par collègue. À droite : la semaine en un coup d’œil, la préparation de la suivante, la publication, la répartition des tâches et la copie d’une semaine.","atraiter"],
+ ["admin","Répondre aux demandes","À régler → « Demandes de l’équipe ». La ligne dit ce que la demande change et qui reprend les activités. « Accepter et remplacer » fait les deux d’un coup. « Voir » montre le détail : ce qui coince (délai, trop d’absents, besoin découvert, télétravail), le choix des remplaçants et la possibilité d’accepter seulement certains jours. « Refuser » demande un motif. Une activité laissée « à confier plus tard » revient ensuite dans À régler.","atraiter"],
+ ["admin","Préparer la semaine prochaine","Depuis Ma journée ou À régler : une seule fenêtre, quatre étapes. Reprendre une semaine modèle (tu la choisis), regarder les absences, combler les trous, publier. Les étapes se cochent toutes seules. Le message pour l’équipe est prêt : modifie-le si tu veux, puis copie-le.","atraiter"],
+ ["admin","Publier le planning","Agenda de l’équipe → « Publier » : trois choix, un clic (fin de la semaine affichée, semaine suivante ou tout). Aussi dans « Préparer la semaine » et dans À régler → Publication pour une date précise. Les lecteurs voient la suite vide, avec un bandeau.","equipe"],
  ["admin","Planification assistée","Dis ce qu’il faut (activité répétée ou atelier en plusieurs séances), puis « Proposer un planning ». L’app ne propose que des personnes présentes, libres ou en back-office, à qui l’activité est attribuée, et là où elle peut se faire. Dispatching équilibré ou habitués d’abord. Rien n’est écrit avant « Inscrire », et tout s’annule.","planif"],
  ["admin","Se repérer dans les Paramètres","Des blocs de couleur qui se déplient d’un clic : Agents, Opérateurs, Activités, heures et catégories, Lieux et absences, Jours fériés et fermetures, Couverture des besoins, Règles des demandes, Rappels de l’équipe, Accès à l’application, Sauvegarde et import. La colonne de droite ouvre directement un bloc. Un bloc modifié porte l’étiquette orange « modifié » tant que tu n’as pas cliqué sur « Enregistrer les paramètres » (les accès, eux, sont enregistrés tout de suite).","parametres"],
  ["admin","Paramètres : les grandes règles","Un agent ne se supprime pas : note son dernier jour dans sa fiche. Il reste visible jusqu’à cette date, puis passe tout seul dans « Inactifs ». L’horaire type s’applique à partir de sa date. Un code existant ne se renomme pas. Rien n’est appliqué avant « Enregistrer les paramètres ».","parametres"],
  ["admin","Agents : horaire type et activités attribuées","Paramètres → Agents. Horaire type : pour chaque demi-journée, Normal, un autre lieu ou Inactivité (temps partiel), à partir d’une date, avec une semaine sur deux si besoin. Activités attribuées : coche ce que chacun peut recevoir, reprends les choix d’un collègue ou applique un modèle. Une activité non attribuée ne peut pas être encodée (case hachurée) et n’est jamais proposée. Le quota de congés et l’anniversaire se règlent au même endroit.","parametres"],
  ["admin","Régler une activité","Paramètres → Activités, heures et catégories. Choisis l’activité dans la liste, ou cherche-la : sa fiche s’ouvre avec sa catégorie, ses heures, où elle se fait, son objectif, et si elle est active et suivie. « Suivante » passe à la suivante. « Ranger » présente la liste par heures, par lieu ou par objectif : c’est pratique pour voir ce qui reste à régler. Les activités inactives ont leur propre liste.","parametres"],
  ["admin","Changer les heures des activités","Paramètres → Activités, heures et catégories → onglet « Heures ». Choisis des heures dans la liste : règle le matin et l’après-midi, puis coche les activités qui les suivent. « + D’autres heures » en ajoute, par exemple pour un atelier du mercredi. Un changement vaut pour toutes ces activités, aussi pour ce qui est déjà encodé, sauf les cases où l’heure a été changée à la main.","parametres"],
- ["admin","À la CDM ou en télétravail","Paramètres → Activités, heures et catégories. Dans la fiche de l’activité, « Où » dit si elle peut se faire à la CDM, en TAD ou les deux. Les remplaçants proposés et la planification assistée en tiennent compte. Encodée ailleurs à la main, elle reste possible mais elle est signalée. Quand un télétravail est accepté, les activités qui demandent d’être à la CDM passent dans « Activités à replacer ». En mode « Modifier », un petit bâtiment marque les activités réservées à la CDM.","parametres"],
+ ["admin","À la CDM ou en télétravail","Paramètres → Activités, heures et catégories. Dans la fiche de l’activité, « Où » dit si elle peut se faire à la CDM, en TAD ou les deux. Les remplaçants proposés et la planification assistée en tiennent compte. Encodée ailleurs à la main, elle reste possible mais elle est signalée. Quand un télétravail est accepté, les activités qui demandent d’être à la CDM sont à confier à quelqu’un d’autre : elles apparaissent dans « À régler ». En mode « Modifier », un petit bâtiment marque les activités réservées à la CDM.","parametres"],
  ["admin","Régler plusieurs activités à la fois","Paramètres → Activités, heures et catégories : coche les activités voulues, ou tout un groupe d’un coup. La fiche les règle alors ensemble : chaque choix (catégorie, heures, lieu, active, suivie) vaut tout de suite pour toutes. « Annuler », en bas, remet le dernier choix comme avant. Pour retrouver celles qui n’ont jamais été encodées, choisis « Ranger selon qu’elles sont encodées ou non ».","parametres"],
  ["admin","Activité « active » et activité « suivie »","Paramètres → Activités, heures et catégories, dans la fiche de l’activité. Active : elle est proposée quand on remplit le planning. Inactive, elle n’est plus proposée, mais ce qui est déjà encodé reste dans le planning et les bilans ; « Oui » la réactive. Suivie : elle a sa ligne dans le détail des chiffres (Tableau de bord, Bilan). Non suivie, elle s’encode normalement et compte toujours dans l’objectif de sa catégorie.","parametres"],
  ["admin","Favoris de l’équipe","Paramètres → Activités, heures et catégories → Favoris de l’équipe : choisis les activités montrées en tête de la palette et des listes de codes, et leur ordre. Sur ordinateur, les neuf premières ont un raccourci clavier.","parametres"],
@@ -4670,18 +5119,21 @@ const HART=[
  ["admin","Une nouvelle année commence","Rien à ouvrir : tu peux déjà encoder l’année suivante, avance simplement jusqu’à la bonne date. Le 1er janvier, les quotas de congés et les objectifs de l’année finie sont gardés pour ses bilans, et ceux de la nouvelle année prennent le relais tout seuls. À préparer avant, dans les Paramètres : les jours fériés, les quotas (fiche de l’agent) et les objectifs (Activités, heures et catégories), qui se notent pour les deux années ; sans chiffre, ceux de l’année en cours sont repris. Pense aussi aux congés et aux dispenses des opérateurs.","parametres"],
  ["admin","Effacer les encodages d’une période","Paramètres → Sauvegarde et import Excel : choisis la période, puis « Effacer… ». L’app compte les demi-journées concernées, propose une sauvegarde et demande de taper EFFACER. Seuls les encodages sont vidés ; chaque changement peut être rétabli dans l’Historique.","parametres"],
  ["admin","Voir l’app comme un autre rôle","Clique sur ton nom, en bas du menu, puis « Voir l’app comme » : Lecteur, Contributeur ou Admin. Un bandeau de la couleur du rôle rappelle que tu es en aperçu. Tes droits réels ne changent pas.",""],
+ ["encodeur","Écrire une phrase","« Rechercher », en haut de chaque page (Ctrl K sur ordinateur), ou le champ de Ma journée. Écris comme tu le dirais : « Untel malade demain », « Untel congé du 4 au 8 janvier », « Untel TEL jeudi matin », « Untel en télétravail mardi », « Untel et Untel échangent lundi », « Untel remplace Untel vendredi », « annule TEL d’Untel jeudi matin ». L’app montre ce qu’elle a compris, propose qui reprend les activités, et signale les mots qu’elle ne comprend pas. Rien n’est enregistré avant ta confirmation ; ensuite, « Annuler » et « Prévenir » sont sous la main. Sur téléphone, tu peux dicter la phrase avec le micro du clavier.",""],
+ ["encodeur","Une semaine proposée d’un coup","Agenda de l’équipe, en vue Semaine → « Proposer la semaine ». Les propositions apparaissent en pointillé dans la grille : d’abord les besoins à couvrir, avec les permanences bien partagées, puis les habitudes de chacun. Touche une proposition pour savoir pourquoi, choisir quelqu’un d’autre ou la retirer. « Autre proposition » répartit autrement. Une case à cocher met les demi-journées restantes en back-office. Rien n’est enregistré avant « Tout accepter », et tout s’annule d’un clic.","equipe"],
  ["encodeur","Encoder une demi-journée","Dans Aujourd’hui ou Agenda par agent, touche la case ; dans Agenda de l’équipe, touche la case puis « Modifier cette case ». Choisis l’activité (4 au maximum), ajoute une info, ajuste les heures si elles changent ce jour-là, change le lieu seulement s’il diffère du lieu habituel, puis Enregistrer. Une activité qui ne peut pas se faire à cet endroit est signalée.","aujourdhui"],
- ["encodeur","Encoder « au pinceau »","Agenda de l’équipe → « Modifier ». Choisis un code dans la palette, puis touche ou glisse sur les demi-journées. Une date, « M », « AM » ou un nom remplit d’un coup. Quand tu as fini : « Terminé ». Raccourcis sur ordinateur : 1 à 9 favoris, 0 ou G gomme, A / R ajouter ou remplacer, Ctrl Z annuler.","equipe"],
+ ["encodeur","Écrire dans la grille, comme dans Excel","Sur ordinateur : Agenda de l’équipe → « Modifier ». Clique sur une case et écris le début d’une activité, d’une absence ou d’un lieu : la liste complète. Entrée valide et descend, Tab va à droite, les flèches déplacent. Commence par « + » pour ajouter au lieu de remplacer. Glisse, ou garde Maj enfoncée, pour choisir plusieurs cases et les remplir ensemble ; Suppr les vide. Ctrl C, Ctrl X et Ctrl V marchent dans la grille, et aussi depuis Excel et vers Excel : un code inconnu est signalé et n’est pas collé, une case vide venue d’Excel n’efface rien. Un second clic sur la case ouvre le détail. Ctrl Z annule.","equipe"],
+ ["encodeur","Remplir avec une activité choisie","Agenda de l’équipe → « Modifier ». Choisis une activité (à droite, ou au-dessus sur téléphone), puis touche ou glisse sur les demi-journées. Une date, « M », « AM » ou un nom remplit d’un coup. Quand tu as fini : « Terminé ». Raccourcis sur ordinateur : 1 à 9 favoris, 0 ou G gomme, A / R ajouter ou remplacer, Ctrl Z annuler.","equipe"],
  ["encodeur","Encodage répétitif","Agenda de l’équipe → « Modifier » → « Encodage répétitif », par exemple pour chaque mardi : agents, dates, moment, ligne. Le nombre de demi-journées concernées s’affiche avant d’encoder ; week-ends et fériés sont sautés.","equipe"],
  ["encodeur","Copier une semaine","Agenda de l’équipe → « Modifier » → « Copier une semaine » : semaine modèle, période visée, agents. Par défaut, seules les demi-journées vides sont complétées, et les absences ne sont ni copiées ni écrasées.","equipe"],
- ["encodeur","Combler un trou","Depuis Ma journée, Aujourd’hui, Accueil · dispatch, Agenda de l’équipe ou À traiter : jusqu’à trois personnes disponibles là où l’activité peut se faire, les libres avant le back-office, puis qui l’a le moins fait. Si personne n’est libre, l’app propose d’ajouter la permanence à quelqu’un déjà en permanence. Après ton choix, un message est prêt à copier et « Annuler » revient en arrière.","equipe"],
+ ["encodeur","Combler un trou","Depuis Aujourd’hui, Accueil · dispatch, Agenda de l’équipe ou À régler (Ma journée pour les contributeurs) : jusqu’à trois personnes disponibles là où l’activité peut se faire, les libres avant le back-office, puis qui l’a le moins fait. Si personne n’est libre, l’app propose d’ajouter la permanence à quelqu’un déjà en permanence. Après ton choix, un message est prêt à copier et « Annuler » revient en arrière.","equipe"],
  ["encodeur","Remplacements","Planifier → « Remplacements » : touche la personne absente et le motif, puis le premier et le dernier jour dans le calendrier (ou « Aujourd’hui », « Demain »…). « La semaine prochaine » avance d’une semaine à chaque clic. Le calendrier montre les activités déjà prévues pour cette personne : le matin en haut, l’après-midi en bas. Un jour choisi par erreur ? « Effacer les dates », ou touche-le une seconde fois. Pour chaque activité, l’app propose jusqu’à trois collègues libres ou en back-office, là où l’activité peut se faire : garde la proposition ou choisis quelqu’un d’autre. « Enregistrer l’absence » écrit tout dans le planning, prépare un message pour chaque collègue qui reprend une activité et un récapitulatif à copier. « Tout annuler » remet le planning comme avant.","remplacements"],
- ["encodeur","Activités à replacer","Quand une demande acceptée libère des activités, elles attendent dans « Activités à replacer », sur Remplacements (ou Demandes à valider) : « Confier » à quelqu’un, « Déplacer » à un autre moment ou « Supprimer ». Le bouton qui confie toutes les activités proposées prépare aussi le message pour l’équipe.","remplacements"],
+ ["encodeur","Activités à replacer","Quand une demande acceptée libère des activités, elles attendent dans « Activités à replacer », sur Remplacements (et dans À régler pour les administrateurs) : « Confier » à quelqu’un, « Déplacer » à un autre moment ou « Supprimer ». Le bouton qui confie toutes les activités proposées prépare aussi le message pour l’équipe.","remplacements"],
  ["encodeur","Alertes « À vérifier »","Dans l’agenda de l’équipe, en mode « Modifier », « À vérifier » se déplie : permanences sous le minimum (avec « Choisir quelqu’un »), activité sur une demi-journée non prestée, au mauvais endroit (CDM ou télétravail), à la mauvaise heure ou non attribuée à la personne, et télétravail au-delà du maximum.","equipe"],
  ["encodeur","Historique","Chaque modification, d’où qu’elle vienne : qui, quand, avant → après. « Prévenir » copie un message pour la personne. « Rétablir » remet les demi-journées comme avant ; une confirmation signale celles modifiées depuis et permet d’en décocher.","historique"],
  ["encodeur","S’entraîner : l’espace DEMO","Clique sur ton nom, en bas du menu, puis « Espace DEMO ». Toute l’app sur un planning d’exemple : rien n’est enregistré dans le vrai planning. Un bandeau rayé orange le rappelle partout.",""],
  ["lecteur","Se connecter et s’installer","Entre ton e-mail et ton mot de passe. Change le mot de passe provisoire dès la première fois. L’app s’installe sur ordinateur et téléphone. Sans connexion, elle s’ouvre mais le planning n’est pas gardé sur l’appareil, par confidentialité.",""],
- ["lecteur","La page de bienvenue","Après la connexion, Charleroi se dessine d’un seul trait : chaque bâtiment est une porte vers une partie de l’app. À la Cité des Métiers (« L’équipe »), une fenêtre allumée = une personne présente. Les fenêtres sont jaunes le matin et orange l’après-midi ; le soir, elles sont toutes bleues, car la Cité est fermée. Un jour férié, et dès le dernier jour ouvrable avant, la page l’annonce et la ville prend un décor de fête : sapin et neige à Noël (à partir du 15 décembre), feux d’artifice au Nouvel An… Le responsable a une porte en plus : « À traiter ». L’animation se joue à la première ouverture du jour ; « Passer » ou un clic à côté du dessin la saute. Pour revoir la ville : le logo, en haut du menu. Pour quitter l’app depuis cette page : « Déconnexion », en haut à droite (sur téléphone, l’icône avec une flèche). Pour ouvrir directement Ma journée : clique sur ton nom, puis « À l’ouverture ».","bienvenue"],
+ ["lecteur","La page de bienvenue","Après la connexion, Charleroi se dessine d’un seul trait : chaque bâtiment est une porte vers une partie de l’app. À la Cité des Métiers (« L’équipe »), une fenêtre allumée = une personne présente. Les fenêtres sont jaunes le matin et orange l’après-midi ; le soir, elles sont toutes bleues, car la Cité est fermée. Un jour férié, et dès le dernier jour ouvrable avant, la page l’annonce et la ville prend un décor de fête : sapin et neige à Noël (à partir du 15 décembre), feux d’artifice au Nouvel An… Le responsable a une porte en plus : « À régler ». L’animation se joue à la première ouverture du jour ; « Passer » ou un clic à côté du dessin la saute. Pour revoir la ville : le logo, en haut du menu. Pour quitter l’app depuis cette page : « Déconnexion », en haut à droite (sur téléphone, l’icône avec une flèche). Pour ouvrir directement Ma journée : clique sur ton nom, puis « À l’ouverture ».","bienvenue"],
  ["lecteur","Ma journée","Les boutons « Que veux-tu faire ? » mènent droit au but. En dessous : où tu es et ce que tu fais, avec qui, ta semaine, ce qui arrive. Un encadré « Depuis ta dernière visite » montre les changements faits par les collègues.","majournee"],
  ["lecteur","Demander un congé, un télétravail ou un échange","« Mes demandes » : choisis ce que tu demandes, puis touche le premier et le dernier jour dans le calendrier (il montre déjà ton télétravail, tes absences, tes formations et les jours fériés). Le résumé « Ta demande » montre l’effet sur l’équipe, tes congés restants et ce qui pose problème, puis « Envoyer la demande ». La demande entre dans le planning quand elle est acceptée ; tant qu’elle est en attente, tu peux l’annuler. Ton télétravail et ton temps partiel habituels sont déjà prévus : ne demande que les changements. Pour un échange d’activité, prends le choix à part « Échange avec un collègue » : mettez-vous d’abord d’accord tous les deux.","demandes"],
  ["lecteur","Lire une case du planning","Une case = une personne, un jour, une demi-journée, jusqu’à 4 activités. La couleur donne la catégorie ; « ⌂ TAD » signale le télétravail. Une pastille en pointillé vient de l’horaire type. La petite ligne grise est l’info : salle, partenaire… Une absence affiche son motif, visible par toute l’équipe.","equipe"],
@@ -4689,11 +5141,12 @@ const HART=[
  ["lecteur","Changer de semaine, de mois ou d’année","Le planning ne s’arrête pas au 31 décembre : les flèches passent de décembre à janvier, et un clic sur la date ouvre le calendrier pour aller plus loin. L’app s’ouvre toujours sur aujourd’hui. Seuls les Chiffres (Tableau de bord et Bilan) se lisent par année : choisis-la en haut de la page. Un congé compte sur le solde de l’année de sa date.","equipe"],
  ["lecteur","Les heures des activités","Chaque activité reprend une heure habituelle. Les contributeurs peuvent la changer ou la vider pour un jour donné. Une activité réglée pour une seule demi-journée (EI-ORI2 le matin ; MITI et réunions l’après-midi) ne peut pas être encodée à l’autre moment. Dans les grilles, une heure n’apparaît que si elle sort de la demi-journée normale. Ce sont des heures prévues, pas un pointage.","equipe"],
  ["lecteur","Couverture des permanences","Une pastille indique s’il y a assez de monde : 2/2 assez, 1/2 sous le minimum, 0/2 personne. Dans l’agenda de l’équipe, la ligne « À couvrir » montre une coche ou le nombre de besoins non couverts.","accueil"],
- ["lecteur","Recherche et affichage","« Rechercher », en haut de chaque page, propose les gestes courants et trouve un nom, un code, un lieu ou une date. « Comment faire ? » explique la page en trois points. Clique sur ton nom, en bas du menu, pour régler la taille du texte, la densité, le thème et la page d’ouverture. Sur ordinateur seulement : Ctrl K pour chercher, ← → pour avancer ou reculer, T pour aujourd’hui, ? pour la liste.",""],
+ ["lecteur","Recherche et affichage","« Rechercher », en haut de chaque page, propose les gestes courants et trouve un nom, un code, un lieu ou une date. Tu peux aussi poser une question : « qui est là demain ? », « qui est libre jeudi après-midi ? », « qui fait TEL lundi ? », ou écrire « congé vendredi » pour préparer ta demande. « Comment faire ? » explique la page en trois points. Clique sur ton nom, en bas du menu, pour régler la taille du texte, la densité, le thème et la page d’ouverture. Sur ordinateur seulement : Ctrl K pour chercher, ← → pour avancer ou reculer, T pour aujourd’hui, ? pour la liste.",""],
  ["lecteur","Imprimer et exporter","Agenda de l’équipe → bouton imprimante : la semaine de toute l’équipe, avec ou sans le motif des absences. Agenda par agent → « Imprimer » : les personnes affichées à l’écran. Tableau de bord → « Rapport PDF ». Bilan → « Copier pour Excel », « PDF / Imprimer » ou « Rapport Excel ».","equipe"],
  ["lecteur","Ajouter mon planning dans Outlook","Bouton « Outlook » sur Ma journée ou Agenda par agent, ou clic sur ton nom, en bas du menu, puis « Mon planning dans Outlook » : choisis la période, les jours et le moment, puis télécharge le fichier .ics et importe-le dans un calendrier séparé. Il ne se met pas à jour tout seul.","agenda"],
  ["lecteur","Comprendre les chiffres","Une activité compte pour 1. Une demi-journée d’absence vaut 0,5 jour. Taux de présence = activités ÷ (activités + absences). Dans les tableaux, touche un nombre pour voir les dates qui le composent. Chacun voit les chiffres de l’équipe et les siens ; le détail par collègue est réservé aux administrateurs.","tableau"]];
 const HFAQ=[
+ ["Où sont passés « À traiter » et « Demandes à valider » ?","Tout est réuni dans « À régler » : les demandes sont sous « Demandes de l’équipe », les réponses déjà données sous « Demandes traitées »."],
  ["Je ne trouve plus « Encoder ».","L’encodage se fait dans l’Agenda de l’équipe : touche « Modifier », puis « Terminé » quand tu as fini."],
  ["Que sont devenues les « familles » d’activités ?","Elles s’appellent désormais « catégories »."],
  ["Je ne peux pas modifier les cases.","Ton rôle est « Lecteur ». Demande à un administrateur si tu dois encoder."],
@@ -4705,6 +5158,11 @@ const HFAQ=[
  ["Un code n’existe pas dans la liste.","Seuls les administrateurs peuvent créer un code (Paramètres → Activités, heures et catégories)."],
  ["Sur téléphone, la grille du mois est trop large.","Fais glisser le tableau, ou passe en Semaine, qui s’affiche jour par jour."]];
 const HNEWS=[
+ ["admin","« À traiter » devient « À régler » : une décision par ligne, la réponse est déjà prête, et tout s’annule."],
+ ["encodeur","La semaine proposée d’un coup : « Proposer la semaine », dans l’Agenda de l’équipe."],
+ ["encodeur","Sur ordinateur, écris directement dans la grille, copie et colle, même depuis Excel."],
+ ["encodeur","Écris une phrase : « Untel malade demain ». L’app prépare les remplacements, tu confirmes."],
+ ["lecteur","« Rechercher » répond aux questions : « qui est là demain ? », « qui est libre jeudi ? »"],
  ["lecteur","Une page de bienvenue : la Cité s’éveille."],
  ["lecteur","Menu plus court : les pages voisines sont des onglets."],
  ["lecteur","Ma journée : « Que veux-tu faire ? » mène droit au but."],
@@ -4729,7 +5187,7 @@ V.aide=()=>{
   const r=ui.hr||me.view||me.role||'lecteur',LV={lecteur:0,encodeur:1,admin:2},lvl=LV[r];
   const it=(ti,tx,to,k)=>`<details class="hsec"${k?` data-hk="${k}"`:''}><summary><h3>${esc(ti)}</h3><span class="hchev" aria-hidden="true">${svg(IC.down,18)}</span></summary><div class="hsb"><p>${esc(tx)}</p>${HPLUS[ti]?HPLUS[ti]():''}${to&&visR(to)?`<a class="btn sm" href="#${to}">Voir l’écran</a>`:''}</div></details>`;
   const grp=(k,t)=>`<div class="hgrp r-${k}"><h2 class="hgt2">${t}</h2><div class="hcol">${HART.filter(x=>x[0]===k).map(x=>it(x[1],x[2],x[3])).join('')}</div></div>`;
-  let nw=true;try{nw=localStorage.getItem('cdm-news')!=='0'}catch{}
+  let nw=true;try{nw=localStorage.getItem('cdm-news2')!=='0'}catch{}
   const h=`<div class="help hv2" style="--hc:${TAGC[r]}">
   <div class="hro"><div class="grp" role="group" aria-label="Aide pour le rôle">${Object.keys(LV).map(k=>`<button type="button" class="btn${k===r?' pri':''}" data-hr="${k}" aria-pressed="${k===r}"><i style="background:${TAGC[k]}"></i>${k==='admin'?'Administrateur':RLN[k]}${k===me.role?'<small> · ton rôle</small>':''}</button>`).join('')}</div><span class="muted">${{lecteur:'Consulter le planning.',encodeur:'Encoder et remplacer, plus tout ce que voient les lecteurs.',admin:'Paramétrer, gérer les accès et les sauvegardes, et tout le reste.'}[r]}</span></div>
   <details class="hnews" id="hNews" ${nw?'open':''}><summary><h2>Ce qui change avec la nouvelle version</h2><span class="hchev" aria-hidden="true">${svg(IC.down,18)}</span></summary><ul>${HNEWS.filter(x=>LV[x[0]]<=lvl).map(x=>`<li>${esc(x[1]).replace(/« /g,'« ').replace(/ ([»:?!])/g,' $1')}</li>`).join('')}</ul></details>
@@ -4737,22 +5195,21 @@ V.aide=()=>{
   ${lvl===2?grp('admin','Propre aux administrateurs'):''}${lvl>=1?grp('encodeur',lvl===2?'Commun aux contributeurs et aux administrateurs':'Pour les contributeurs'):''}${grp('lecteur','Pour tout le monde')}
   <div class="hgrp hfaq"><h2 class="hgt2">Questions fréquentes</h2><div class="hcol">${HFAQ.map(x=>it(x[0],x[1])).join('')}</div></div></div>`;
   return `<div class="hlay">${h}${vidBox(lvl)}</div>`};
-document.addEventListener('toggle',e=>{if(e.target.id==='hNews')try{localStorage.setItem('cdm-news',e.target.open?'1':'0')}catch{}},true);
+document.addEventListener('toggle',e=>{if(e.target.id==='hNews')try{localStorage.setItem('cdm-news2',e.target.open?'1':'0')}catch{}},true);
 
 /* ---------- « Comment faire ? » : trois gestes par écran ---------- */
 const HOWTO={
- majournee:['Les boutons « Que veux-tu faire ? » mènent droit au but.','Les cartes « Matin » et « Après-midi » disent ce que tu fais et avec qui.','Touche un jour de « Ma semaine » pour le voir en détail.'],
+ majournee:[['Écris ce qui change, ou choisis un bouton sous « Que veux-tu faire ? ».','Pose ta question, ou choisis un bouton sous « Que veux-tu faire ? ».'],'Les cartes « Matin » et « Après-midi » disent ce que tu fais et avec qui.','Touche un jour de « Ma semaine » pour le voir en détail.'],
  aujourdhui:['Une ligne par personne : le matin à gauche, l’après-midi à droite.',['Touche une case pour la modifier.','Touche une case pour voir le détail.'],'Touche un chiffre du résumé pour ne voir que ces personnes.'],
  accueil:['Chaque bloc dit à qui transférer un appel ou un visiteur.',['Il manque quelqu’un ? « Choisir quelqu’un » apparaît dans le bloc.','« Tout déplier » montre le lieu et les heures de chacun.'],'« Grand écran » affiche la vue pour l’accueil.'],
- equipe:[['La ligne « À couvrir » montre ce qui manque. Touche un chiffre pour ajouter quelqu’un.','La ligne « À couvrir » montre ce qui manque, demi-journée par demi-journée.'],'Touche une case pour voir le détail.',['Pour changer le planning : « Modifier ». Rien ne change avant.','« Tous les agents » permet de ne voir que certaines personnes.']],
- encoder:['Choisis une activité : à droite de la grille, ou au-dessus sur téléphone.','Touche une case, ou glisse pour en remplir plusieurs. Une erreur ? « Annuler ».','Fini ? « Terminé ». Tout est enregistré immédiatement.'],
+ equipe:[['« Proposer la semaine » remplit les cases vides en pointillé : tu gardes ce que tu veux.','La ligne « À couvrir » montre ce qui manque, demi-journée par demi-journée.'],['La ligne « À couvrir » montre ce qui manque. Touche un chiffre pour ajouter quelqu’un.','Touche une case pour voir le détail.'],['Pour changer le planning : « Modifier ». Rien ne change avant.','« Tous les agents » permet de ne voir que certaines personnes.']],
+ encoder:['Sur ordinateur, clique sur une case et écris : « tel », « cong »… Ctrl C et Ctrl V marchent aussi, même avec Excel.','Ou choisis une activité, puis touche les cases à remplir. Une erreur ? « Annuler ».','Fini ? « Terminé ». Tout est enregistré immédiatement.'],
  agenda:['Touche « Autres agents », puis les prénoms à afficher : une ou plusieurs personnes.','« Mon agenda », ou un nouveau clic sur l’onglet « Agenda par agent », remet ton agenda seul.','Passe de la semaine au mois avec les deux boutons ; « Outlook » met ce planning dans ton agenda.'],
  demandes:['Choisis ce que tu demandes.','Touche le premier et le dernier jour dans le calendrier.','Vérifie le résumé « Ta demande », puis « Envoyer la demande ». La réponse s’affiche dans « Mes demandes envoyées ».'],
  remplacements:['Touche la personne absente et le motif, puis le ou les jours dans le calendrier : ses activités y sont affichées.','Vérifie les remplaçants proposés : un clic suffit pour en changer.','« Enregistrer l’absence », puis préviens les collègues concernés.'],
  planif:['Ajoute ce qu’il faut planifier.','« Proposer un planning » : rien n’est encore écrit.','Garde ce qui te convient, puis inscris-le.'],
  historique:['Chaque changement : qui, quand, avant et après.',['« Rétablir » annule un changement, « Prévenir » prépare un message.','Filtre par agent, par personne ou par période.'],['Coche plusieurs lignes pour les annuler d’un coup.','Le plus récent est en haut.']],
- atraiter:['Commence par les blocs rouges et orange.','Touche un besoin non couvert pour choisir quelqu’un.','« Préparer la semaine prochaine » enchaîne les étapes.'],
- validation:['Chaque carte montre ce qui est prévu les jours demandés, et ce qui coince.','« Accepter » ou « Refuser » (avec un motif) : un message est prêt à copier.','Les activités libérées passent dans « Activités à replacer », avec un remplaçant proposé.'],
+ atraiter:['Une ligne = une décision, avec la réponse déjà prête : « Confier » ou « Accepter » suffit.','Une hésitation ? « Autre » ou « Voir ». Une erreur ? « Annuler », plus bas.','À la fin, « Prévenir » prépare un message par collègue.'],
  tableau:['Choisis la période et les personnes.','Les chiffres se recalculent tout seuls.','Touche un nombre dans un tableau : ses dates s’affichent.'],
  bilan:['Choisis la période, le contenu et les personnes.','Touche une ligne pour voir le détail mois par mois.','Exporte avec les boutons au-dessus du tableau.'],
  parametres:['Touche une rubrique pour l’ouvrir.','Rien n’est appliqué avant « Enregistrer les paramètres » (sauf les accès).','Pense à la sauvegarde avant un gros changement.'],
@@ -4767,9 +5224,11 @@ const QACT=[
  ['Demander un congé ou une absence','conge absence demander recup teletravail vacances dispense formation maladie',()=>{location.hash='demandes'},()=>visR('demandes'),IC.calplus],
  ['Quelqu’un est absent : le remplacer','remplacer remplacement malade maladie absent',()=>{location.hash='remplacements'},()=>canW,IC.swap],
  ['Modifier le planning','modifier encoder encodage pinceau planning copier semaine repetitif',()=>{location.hash='encoder'},()=>canW,ICO.encoder],
+ ['Tout ce qu’il y a à régler','regler decider decision traiter a faire',()=>{location.hash='atraiter'},()=>canA,IC.check],
+ ['Laisser l’app proposer la semaine','proposer semaine proposition automatique remplir',()=>semOpen(addD(monday(TODAY),7)),()=>canW,ICO.equipe],
  ['Combler les trous du planning','trous combler manque couvrir besoins',()=>{GL.quinze=gapList();gapOpen(GL.quinze[0],GL.quinze)},()=>canW&&covKeys().length,IC.alert],
  ['Préparer la semaine prochaine','preparer semaine prochaine publier publication copier',()=>prepOpen(),()=>canA,IC.cal],
- ['Valider les demandes','valider demandes accepter refuser',()=>{location.hash='validation'},()=>isVal(),IC.check],
+ ['Répondre aux demandes','valider demandes accepter refuser',()=>{location.hash='validation'},()=>isVal(),IC.check],
  ['Voir qui est là aujourd’hui','qui present aujourd hui equipe accueil',()=>{ui.day=defDay();ui.af='';location.hash='aujourdhui';render(true)},()=>true,ICO.aujourdhui]];
 V.aide.ctl=()=>'';
 const HLP={all:false};
@@ -4871,7 +5330,7 @@ function citeMaj(){if(!CT.ouverte)return;const C=$('#cite'),m=ctMoment(),ouvre=c
   W.forEach((w,i)=>{const on=lit.includes(i);if(w.classList.contains('on')!==on)w.classList.toggle('on',on);w.style.animationDelay=(CT.intro?(+window.CITE_DESSIN.allume+.11*ordre(i)).toFixed(2):0)+'s'});
   let act='rien de prévu';if(a&&su){const e=eff(a.id,s,dj);act=e.cg?'congé ('+e.cg+')':e.pI?'jour non presté':e.x.length?(info(e.x[0].code)?.lib||e.x[0].code):e.lieu?'à '+(e.lieu==='CDM'?'la CDM':e.lieu):act}
   const nt=nPend(),P={journee:a||!cfg?['Ma journée','majournee',su&&a?`${quand} : ${act}`:'ta journée']:['Aujourd’hui','aujourdhui','qui est là'],demandes:!cfg||a?['Mes demandes','demandes','congé, télétravail']:null,
-    traiter:nt?['À traiter',visR('atraiter')?'atraiter':'validation',nt+' en attente']:null,chiffres:['Chiffres','tableau','tableau de bord, bilan'],
+    traiter:nt?['À régler','atraiter',plur(nt,'décision','décisions')]:null,chiffres:['Chiffres','tableau','tableau de bord, bilan'],
     equipe:['L’équipe',a||!cfg?'aujourdhui':'equipe',soir||!su?'qui est là, semaine':n+' à la CDM '+quand],aide:['Aide','aide','mode d’emploi']};
   C.querySelectorAll('[data-ctp]').forEach(el=>{const p=P[el.dataset.ctp];el.hidden=!p;if(!p)return;el.setAttribute('href','#'+p[1]);el.setAttribute('aria-label',p[0]+' : '+p[2]+(el.dataset.ctp==='equipe'&&n?' ('+ici.map(o=>o.nom).join(', ')+')':''));if(el.dataset.ctp==='equipe'&&n)el.title=ici.map(o=>o.nom).join(', ');else el.removeAttribute('title');
     const h=esc(p[0])+(el.dataset.ctp==='traiter'?` <em>${nt}</em>`:''),b=el.querySelector('b'),t=el.querySelector('.enseigne>span');if(b.innerHTML!==h)b.innerHTML=h;if(t.textContent!==p[2])t.textContent=p[2]});
@@ -4882,7 +5341,7 @@ document.addEventListener('click',e=>{if(!CT.ouverte)return;
 setInterval(()=>{if(CT.ouverte&&!CT.intro)citeMaj()},60000);
 
 /* ---------- titres des pages, onglets ---------- */
-const TABN={atraiter:'À traiter',validation:'Demandes à valider',aujourdhui:'Aujourd’hui',accueil:'Accueil · dispatch',equipe:'Agenda de l’équipe',agenda:'Agenda par agent',remplacements:'Remplacements',planif:'Planification assistée',historique:'Historique',tableau:'Tableau de bord',bilan:'Bilan'};
+const TABN={atraiter:'À régler',aujourdhui:'Aujourd’hui',accueil:'Accueil · dispatch',equipe:'Agenda de l’équipe',agenda:'Agenda par agent',remplacements:'Remplacements',planif:'Planification assistée',historique:'Historique',tableau:'Tableau de bord',bilan:'Bilan'};
 const wkTxt=w=>{const z=addD(w,4),J=(s,o)=>fmt(s,{day:'numeric',...o}).replace(/^1\b/,'1er');return `semaine du ${J(w,w.slice(0,7)===z.slice(0,7)?{}:{month:'long',...(yOf(w)!==yOf(z)?{year:'numeric'}:{})})} au ${J(z,{month:'long',year:'numeric'})}`};
 const dLongT=s=>fmt(s,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const PGT={
@@ -4897,8 +5356,7 @@ const PGT={
   encoder:()=>['Agenda de l’équipe','Mode Modifier'],
   remplacements:()=>['Remplacements','Remplacer un collègue indisponible'],
   historique:()=>['Historique des modifications','Qui a changé quoi, avant et après'],
-  validation:()=>['Demandes à valider','Voir l’effet sur l’équipe avant de répondre'],
-  atraiter:()=>['À traiter','Demandes, trous et activités en attente'],
+  atraiter:()=>['À régler','Une décision par ligne, la réponse est déjà préparée'],
   planif:()=>['Planification assistée','Dire ce qu’il faut, laisser l’app proposer, garder la main'],
   parametres:()=>['Paramètres','Réservé aux administrateurs'],
   aide:()=>['Aide','Le mode d’emploi, par rôle']};
@@ -4908,7 +5366,7 @@ let route='',loggedIn=false;
 function render(full){
   if(!loggedIn){return}
   queueMicrotask(demBadge);queueMicrotask(newsDot);queueMicrotask(atBadge);
-  let r=(location.hash.slice(1)||homeRoute());if(r==='semaine'||r==='mois'){ui.eq=r==='mois'?'m':'w';r='equipe';history.replaceState(null,'','#equipe')}
+  let r=(location.hash.slice(1)||homeRoute());if(r==='validation'){r='atraiter';RG.vers='dem';history.replaceState(null,'','#atraiter')}/* ancienne page des demandes */if(r==='semaine'||r==='mois'){ui.eq=r==='mois'?'m':'w';r='equipe';history.replaceState(null,'','#equipe')}
   if(r==='ecran'&&cfg){prefLoad();route='ecran';citeClose();return tvOpen()}
   tvClose();const vis=visR;prefLoad();
   const rt=r==='bienvenue'||V[r]&&ROUTES.some(x=>x[0]===r)&&vis(r)?r:homeRoute();if(r!==rt&&location.hash)history.replaceState(null,'','#'+rt);
@@ -4916,22 +5374,26 @@ function render(full){
   yrCtx(rt);
   if(rt==='bienvenue'){route=rt;return citeOpen()}
   citeClose();
-  const sec=secOf(rt);
+  const sec=secOf(rt),fo=rt==='atraiter'&&route===rt?rgOu():null;/* le clavier garde sa ligne */
   $('#nav').innerHTML=SECS.map(([k,t,s,i,p])=>{const L=p.filter(vis);return L.length?`<a href="#${L[0]}" data-sec="${k}" title="${t} : ${s}" ${k===sec[0]?'aria-current="page"':''}>${svg(i,19)}<span class="lbl"><b>${t}</b><small>${s}</small></span></a>`:''}).join('');
   const tabs=sec[4].filter(vis),withTabs=tabs.length>1;
   document.body.classList.toggle('notabs',!withTabs);
   if(!cfg){$('#view').innerHTML=cfgLoaded?`<div class="empty">Le planning n'est pas encore configuré.${canA?'':' Demande à l\'administrateur de l\'initialiser.'}</div>`:'<div class="empty">Chargement…</div>';return}
-  if(rt==='encoder'&&route!=='encoder'){PZ.msg='';PZ.scope=ui.eq==='m'?'m':narrow()?'d':'w';if(PZ.scope==='d')ui.day=monday(ui.day)===ui.week&&isWork(ui.day)?ui.day:workFrom(ui.week,1)[0]||ui.day}
+  if(rt!=='encoder'&&XL.b){XL.a=XL.b=null;xlFerme()}if(rt==='encoder'&&route!=='encoder'){PZ.msg='';PZ.scope=ui.eq==='m'?'m':narrow()?'d':'w';if(PZ.scope==='d')ui.day=monday(ui.day)===ui.week&&isWork(ui.day)?ui.day:workFrom(ui.week,1)[0]||ui.day}
   if(rt!=='encoder'&&route==='encoder')ui.eq=PZ.scope==='m'?'m':'w';
+  /* une autre page s'ouvre en haut ; passer en « Modifier » garde l'endroit */
+  const haut=route&&rt!==route&&!['equipe','encoder'].every(x=>x===rt||x===route);
   if(rt!==route||full){route=rt;const [ti,su]=PGT[rt](),hd=`<div class="ctl" id="ctl"><div class="pgh"><h1 id="pgTitle">${esc(ti)}</h1>${su?`<p class="pgsub">${esc(su)}</p>`:''}</div>${V[rt].ctl()}</div>`;
     $('#phead').innerHTML=withTabs?`<nav class="ptabs" aria-label="Pages de cette rubrique">${tabs.map(k=>`<a href="#${k}" ${k===rt||k==='equipe'&&rt==='encoder'?'aria-current="page"':''}>${esc(TABN[k])}</a>`).join('')}</nav>`:hd;
     document.body.dataset.rt=rt;const tb=$('#phead .ptabs'),ton=tb?.querySelector('[aria-current]');if(ton&&tb.scrollWidth>tb.clientWidth)tb.scrollLeft=ton.offsetLeft-(tb.clientWidth-ton.offsetWidth)/2;
     $('#view').innerHTML=(withTabs?hd:'')+'<div id="body"></div>'}
   else if(rt==='encoder'||rt==='parametres'||rt==='remplacements'){if(rt==='encoder'){fPreview();pzRefresh()}return}
   else ptUpd();
-  $('#body').innerHTML=V[rt]();itApply();chgApply();
-  if(rt==='encoder')fPreview();
+  $('#body').innerHTML=V[rt]();if(fo)rgSuite(...fo);itApply();chgApply();
+  if(rt==='encoder'){fPreview();xlVue()}
   if(rt==='remplacements')remInit(true);
+  if(haut)scrollTo(0,0);
+  if(rt==='atraiter'&&RG.vers&&DEMok&&$('#body .rgw')){const g=$('#rg-'+RG.vers);RG.vers='';g?.scrollIntoView({block:'start'})}
   if(rt==='parametres'){loadAcc();pDirtySoon();agMount();favFocusGo()}
   bnav(rt);prefSave();
 }
@@ -4940,7 +5402,7 @@ const scGet=()=>SCK.map(s=>{const e=s?document.querySelector(s):document.scrolli
 const scSet=v=>SCK.forEach((s,i)=>{const e=s?document.querySelector(s):document.scrollingElement;if(e&&v[i])e.scrollTop=v[i]});
 /* le titre suit ce qui est affiché, sans redessiner l'en-tête */
 function ptUpd(){const [ti,su]=PGT[route]?.()||[],h=$('#pgTitle'),s=h?.parentElement.querySelector('.pgsub');if(h&&h.textContent!==ti)h.textContent=ti;if(s&&su&&s.textContent!==su)s.textContent=su}
-const body=()=>{if(route==='ecran')return tvDraw();if(cfg&&$('#body')){yrCtx();ptUpd();const keep=route==='parametres'&&!ui.favFocus?scGet():null;$('#body').innerHTML=V[route]();if(route==='parametres'){loadAcc();pDirtySoon();agMount();favFocusGo();if(keep){scSet(keep);requestAnimationFrame(()=>scSet(keep))}}itApply();chgApply()}};
+const body=()=>{if(route==='ecran')return tvDraw();if(cfg&&$('#body')){yrCtx();ptUpd();const keep=route==='parametres'&&!ui.favFocus?scGet():null,fo=route==='atraiter'?rgOu():null;$('#body').innerHTML=V[route]();if(fo)rgSuite(...fo);if(route==='parametres'){loadAcc();pDirtySoon();agMount();favFocusGo();if(keep){scSet(keep);requestAnimationFrame(()=>scSet(keep))}}itApply();chgApply()}};
 /* full : un planning vient d'arriver en entier, l'en-tête (titre, années, agents) suit aussi */
 const libre=()=>!['parametres','encoder','planif','remplacements'].includes(route);
 let rq=0,rqF=false;function schedule(full){rqF=rqF||!!full;cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{build();const f=rqF&&libre();rqF=false;render(f)})}

@@ -14,7 +14,7 @@
 <script src="vendor/supabase-2.119.2.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=a8b967edbc">
+<link rel="stylesheet" href="app.css?v=50c447b0fc">
 </head>
 <body class="boot">
 <a class="skip" href="#view" id="skipLink">Aller au contenu</a>
@@ -70,7 +70,7 @@
 <li><b>Outlook classique (Windows)</b> : Fichier → Ouvrir et exporter → <b>Importer/Exporter</b> → « Importer un fichier iCalendar (.ics) » → choisis le fichier → <b>Ouvrir en tant que nouveau calendrier</b> (conseillé) ou Importer.</li></ol>
 <p><b>Conseil :</b> importe-le dans un calendrier séparé « Planning CDM ». Le fichier est une photo du planning au moment du téléchargement : s'il change, supprime ce calendrier et importe un nouveau fichier.</p></details>
 <div class="dact"><span></span><button type="button" class="btn" id="icsCancel">Fermer</button><button type="button" class="btn pri" id="icsGo">Télécharger le fichier .ics</button></div></form></dialog>
-<dialog id="qsDlg" class="qsd" aria-label="Recherche rapide"><div class="qsw"><div class="qsi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="qsIn" type="search" placeholder="Que cherches-tu ? Un geste, un nom, un code, une date…" autocomplete="off" role="combobox" aria-controls="qsRes" aria-expanded="true"><kbd>Échap</kbd></div><div id="qsRes" class="qsr" role="listbox"></div><p class="qsh muted">↑ ↓ pour choisir · Entrée pour ouvrir</p></div></dialog>
+<dialog id="qsDlg" class="qsd" aria-label="Recherche rapide"><div class="qsw"><div class="qsi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="qsIn" type="search" placeholder="Cherche, ou écris une phrase…" aria-label="Chercher ou écrire une phrase" autocomplete="off" role="combobox" aria-controls="qsRes" aria-expanded="true"><button type="button" id="qsX" class="qsferme" aria-label="Fermer la recherche"><kbd>Échap</kbd><span>Fermer</span></button></div><div id="phBox" class="phx" hidden></div><div id="qsRes" class="qsr" role="listbox"></div><p class="qsh muted">↑ ↓ pour choisir · Entrée pour ouvrir</p></div></dialog>
 <dialog id="kbDlg" style="width:min(520px,96vw)"><div style="padding:18px"><h3 style="margin:0 0 10px">Raccourcis clavier</h3>
 <table class="kbt"><tbody>
 <tr><td><kbd>Ctrl</kbd> <kbd>K</kbd> ou <kbd>/</kbd></td><td>Recherche rapide</td></tr>
@@ -78,6 +78,10 @@
 <tr><td><kbd>T</kbd></td><td>Revenir à aujourd'hui</td></tr>
 <tr><td><kbd>?</kbd></td><td>Afficher cette aide</td></tr>
 <tr><th colspan="2">Dans l’agenda de l’équipe, en mode « Modifier »</th></tr>
+<tr><td>une lettre</td><td>Case choisie : écrire l’activité, l’absence ou le lieu ; <kbd>+</kbd> pour ajouter</td></tr>
+<tr><td><kbd>Entrée</kbd> <kbd>Tab</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>Case choisie : passer à la suivante (avec <kbd>Maj</kbd> et une flèche : en choisir plusieurs)</td></tr>
+<tr><td><kbd>Ctrl</kbd> <kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd></td><td>Copier, couper, coller, aussi depuis Excel et vers Excel</td></tr>
+<tr><td><kbd>Suppr</kbd> · <kbd>F2</kbd></td><td>Vider la case · ouvrir le détail</td></tr>
 <tr><td><kbd>1</kbd> … <kbd>9</kbd></td><td>Choisir une activité fréquente (dans l'ordre affiché)</td></tr>
 <tr><td><kbd>0</kbd> ou <kbd>G</kbd></td><td>Gomme</td></tr>
 <tr><td><kbd>A</kbd> / <kbd>R</kbd></td><td>Mode Ajouter / Remplacer</td></tr>
@@ -119,6 +123,6 @@
 </dialog>
 
 <script src="cite.js?v=4ff6ed0e2a"></script>
-<script src="app.js?v=ef38158c16"></script>
+<script src="app.js?v=f780390e10"></script>
 </body>
 </html>
