@@ -1602,7 +1602,7 @@ function tourSteps(){const S=[
   S.push({sel:'#nav [data-sec="demandes"]',t:'Mes demandes',x:'Congé, télétravail, échange : demande ici et suis la réponse.'},
   {sel:'#qsBtn',t:'Chercher ou écrire une phrase',x:canW?'Écris ce qui change, comme tu le dirais : « Untel malade demain ». L’app prépare tout, tu confirmes.':'Un nom, une date, ou une question : « qui est là demain ? »'},
   {sel:'#howBtn',t:'Comment faire ?',x:'Sur chaque page, trois gestes expliqués.'},
-  {sel:'#aChip,#bnav [data-bmenu]',t:'Ton compte',x:'Affichage, Outlook, mot de passe'+(canW?', espace DEMO':'')+' et cette visite.'});
+  {sel:'#aChip,#bnav [data-bmenu]',t:'Ton compte',x:'Affichage, Outlook, mot de passe, espace DEMO et cette visite.'});
   return S}
 let TS=[],ti=0;
 const tVis=el=>{if(!el)return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(el).visibility!=='hidden'};
@@ -4006,7 +4006,7 @@ const valList=c=>(Array.isArray(c?.valideurs)?c.valideurs:c?.valideur?[c.valideu
 const isVal=()=>{const L=valList(cfg);return canA&&(!L.length||L.includes(String(me.email||'').toLowerCase()))};
 const djT=dj=>dj==='M'?'matin':dj==='A'?'après-midi':'journée';
 const dPer=r=>r.d1===r.d2?`${fmt(r.d1,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}${r.dj!=='J'?' · '+djT(r.dj):''}`:`du ${fmt(r.d1,{day:'numeric',month:'short'})} au ${fmt(r.d2,{day:'numeric',month:'short',year:'numeric'})}${r.dj!=='J'?' · '+djT(r.dj)+'s':''}`;
-async function demLoad(){if(!sb||DEMO){DEMok=true;return}try{const r=await sb.from('demandes').select('*').order('d1');if(r.error)throw r.error;DEM=r.data||[];DEMok=true;DEMerr=''}catch(e){DEMok=true;DEMerr=/relation|does not exist|schema cache/i.test(e?.message||'')?'nosql':(e?.message||'erreur')}demBadge()}
+async function demLoad(){if(!sb){DEMok=true;return}if(DEMO){DEM=dGet(DKD())||[];DEMok=true;DEMerr='';demBadge();return}try{const r=await sb.from('demandes').select('*').order('d1');if(r.error)throw r.error;DEM=r.data||[];DEMok=true;DEMerr=''}catch(e){DEMok=true;DEMerr=/relation|does not exist|schema cache/i.test(e?.message||'')?'nosql':(e?.message||'erreur')}demBadge()}
 function demBadge(){try{atBadge()}catch{}}
 /* demi-journées ouvrées d'une demande, sans celles où l'opérateur donne déjà congé */
 /* demi-journées demandées où l'opérateur donne déjà congé : elles ne comptent pas dans la demande */
@@ -4056,9 +4056,9 @@ async function demSplit(r,S){const D=[...new Set(demHalf(r).map(x=>x[0]))],U=D.f
   const base={agent:r.agent,email:r.email,type:r.type,dj:r.dj,note:r.note||'',source:r.source||'app',cree:r.cree};
   const ins=[...RU.slice(1).map(([a,b])=>({...base,id:newId(),d1:a,d2:b,statut:'attente'})),...RS.map(([a,b])=>({...base,id:newId(),d1:a,d2:b,statut:'attente'}))];
   if(REC)REC.fixe=true;/* la demande est coupée en deux : le retour en arrière se fait depuis l'Historique */
-  if(ins.length){const x=await sb.from('demandes').insert(ins);if(x.error)throw x.error;DEM.push(...ins)}
+  if(ins.length){const x=await dbDem().insert(ins);if(x.error)throw x.error;DEM.push(...ins)}
   await demUpd(r,{d1:RU[0][0],d2:RU[0][1]});return ins.slice(RU.length-1)}
-async function demUpd(r,p){const R=REC,prev={statut:r.statut,motif:r.motif,decision:r.decision};p.maj=new Date().toISOString();p.par=me.email;const x=await sb.from('demandes').update(p).eq('id',r.id);if(x.error)throw x.error;Object.assign(r,p);RG.v++;if(R)R.D.push({r,prev});demBadge()}
+async function demUpd(r,p){const R=REC,prev={statut:r.statut,motif:r.motif,decision:r.decision};p.maj=new Date().toISOString();p.par=me.email;const x=await dbDem().update(p).eq('id',r.id);if(x.error)throw x.error;Object.assign(r,p);RG.v++;if(R)R.D.push({r,prev});demBadge()}
 /* ---------- écran agent : ses congés, une demande en trois étapes, le résumé avant l'envoi, puis le suivi ---------- */
 const DQI={conge:[IC.sun,'compté sur ton solde'],recup:[IC.clock,'heures à récupérer'],dispense:['<path d="M6 3h9l4 4v14H6z"/><path d="M9 14l2 2 4-4"/>','de service'],formation:['<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.500v4.500c2.500 2.200 9.500 2.200 12 0v-4.500"/>','précise laquelle'],
   medical:['<path d="M12 20.500s-8-4.800-8-10.700A4.600 4.600 0 0 1 12 7a4.600 4.600 0 0 1 8 2.800c0 5.900-8 10.700-8 10.700z"/><path d="M12 10.500v4M10 12.500h4"/>','ou soins médicaux'],tad:[IC.home,'en plus ou changé'],echange:[IC.swap,'tu lui donnes une activité, tu peux reprendre une des siennes'],inact:['<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M9 15h6"/>','temps partiel changé']};
@@ -4105,14 +4105,14 @@ V.demandes=()=>{const a=myAgent();if(!a)return '<div class="empty">Ton compte n\
    ${A.length+V1.length?`<ul class="mdl">${[...A,...V1].map(dqLi).join('')}</ul>`:`<p class="muted">${O.length?'Rien en cours.':'Aucune demande pour l’instant.'} Tu verras ici si ta demande est acceptée ou refusée.</p>`}
    ${O.length?`<details class="dqo" data-atk="dqo" ${ATO.has('dqo')?'open':''}><summary>${plur(O.length,'demande passée','demandes passées')}</summary><ul class="mdl">${O.map(dqLi).join('')}</ul></details>`:''}</section></div>`};
 document.addEventListener('click',async e=>{const b=e.target.closest('#dqGo,[data-dqdel]');if(!b)return;const a=myAgent();if(!a)return;
-  if(b.dataset.dqdel){if(!await askOk('Annuler la demande ?','La demande sera retirée.','Annuler la demande',true))return;const x=await sb.from('demandes').delete().eq('id',b.dataset.dqdel);if(x.error){flash('Annulation refusée : '+x.error.message,true);return}DEM=DEM.filter(r=>r.id!==b.dataset.dqdel);render(true);return}
+  if(b.dataset.dqdel){if(!await askOk('Annuler la demande ?','La demande sera retirée.','Annuler la demande',true))return;const x=await dbDem().delete().eq('id',b.dataset.dqdel);if(x.error){flash('Annulation refusée : '+x.error.message,true);return}DEM=DEM.filter(r=>r.id!==b.dataset.dqdel);render(true);return}
   const r={id:(crypto.randomUUID?crypto.randomUUID():'d'+Date.now()+Math.random().toString(36).slice(2)),agent:a.id,email:String(me.email||'').toLowerCase(),type:$('#dqT').value,d1:$('#dqD1').value,d2:$('#dqD2').value||$('#dqD1').value,dj:$('#dqJ').value,note:$('#dqN').value.trim(),statut:'attente',source:'app',cree:new Date().toISOString()};
   if(r.type==='echange'){r.d2=r.d1;if(r.dj==='J')r.dj='M';const c1=$('#eqC1')?.value,ag2=$('#eqAg')?.value;if(!c1||!ag2){$('#dqRes').textContent='Choisis l\'activité que tu donnes et le collègue.';return}
     r.decision={ech:{ag2,c1,c2:$('#eqC2')?.value||'',s2:$('#eqD2')?.value||r.d1,dj2:$('#eqJ2')?.value||'M',ok:!!$('#eqOk')?.checked}};if(!r.decision.ech.ok&&!await askOk('Accord du collègue','Tu n\'as pas coché « J’ai l’accord de ce collègue ». Parle-lui-en d\'abord : c\'est plus simple pour tout le monde.','Envoyer quand même'))return}
   const res=$('#dqRes');if(!r.d1||r.d2<r.d1){res.textContent='Choisis des dates valides (du … au …).';return}if(!demHalf(r).length){res.textContent=demCg(r).length?'Ton opérateur te donne déjà congé à ce moment-là : aucune demande n’est nécessaire.':'Aucun jour ouvré dans cette période (week-end ou jour férié).';return}
   if(DEM.some(x=>x.agent===r.agent&&x.statut!=='refusee'&&x.type===r.type&&x.d1===r.d1&&x.d2===r.d2&&x.dj===r.dj)){res.textContent='Tu as déjà fait cette demande.';return}
   const RW=regWarn(r,true);if(RW.length&&!await askOk('Ta demande ne respecte pas une règle de l\'équipe',RW.map(w=>'• '+esc(w.charAt(0).toUpperCase()+w.slice(1))).join('<br>')+'<br><br>Tu peux l\'envoyer quand même : le valideur décidera.','Envoyer quand même'))return;
-  b.disabled=true;const x=await sb.from('demandes').insert(r);b.disabled=false;if(x.error){res.textContent='Envoi refusé : '+x.error.message;return}DEM.push(r);DQ.f=null;DQ.neuf=r.id;flash('Demande envoyée.');render(true);document.querySelector('.dqv.neuf')?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+  b.disabled=true;const x=await dbDem().insert(r);b.disabled=false;if(x.error){res.textContent='Envoi refusé : '+x.error.message;return}DEM.push(r);DQ.f=null;DQ.neuf=r.id;flash('Demande envoyée.');render(true);document.querySelector('.dqv.neuf')?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 
 /* ---------- échange d'activité entre collègues ---------- */
 const echOf=r=>r.decision?.ech||{};
@@ -4323,7 +4323,7 @@ async function aRead(file){const r=$('#aRes');r.textContent='Lecture du fichier�
     aData=rows;const acc=rows.filter(r=>r.statut==='acceptee').length;
     r.innerHTML=`${rows.length} demande(s) trouvée(s) : <b>${acc}</b> déjà dans le planning (marquées acceptées), <b>${rows.length-acc}</b> à valider par le valideur.${out.length>rows.length?` ${out.length-rows.length} déjà présente(s), ignorée(s).`:''}${skip.size?`<br>Noms non reconnus (ignorés) : ${esc([...skip].join(', '))}.`:''}<br>Le TAD et l'inactivité habituels (horaire type) ne sont pas repris.`;
     $('#aGo').disabled=!rows.length}catch(e){r.textContent='Lecture impossible : '+(e?.message||e)}}
-async function aGo(){if(!aData)return;const r=$('#aRes');$('#aGo').disabled=true;try{for(let i=0;i<aData.length;i+=200){const x=await sb.from('demandes').insert(aData.slice(i,i+200));if(x.error)throw x.error;r.textContent=`Import : ${Math.min(i+200,aData.length)} / ${aData.length}…`}
+async function aGo(){if(!aData)return;const r=$('#aRes');$('#aGo').disabled=true;try{for(let i=0;i<aData.length;i+=200){const x=await dbDem().insert(aData.slice(i,i+200));if(x.error)throw x.error;r.textContent=`Import : ${Math.min(i+200,aData.length)} / ${aData.length}…`}
   DEM.push(...aData);r.textContent=`Import terminé : ${aData.length} demande(s). Le valideur les retrouve dans « À régler ».`;aData=null;demBadge()}catch(e){r.textContent='Import interrompu : '+(e?.message||e);$('#aGo').disabled=false}}
 document.addEventListener('change',e=>{if(e.target.id==='dqAg'){DQ.ag=e.target.value;render(true)}});
 document.addEventListener('change',e=>{if(e.target.id==='aFile'&&e.target.files[0])aRead(e.target.files[0])});
@@ -4537,7 +4537,7 @@ async function xRun(X,dem,r,pr){
       await retry(()=>doc?db.collection('planning').doc(id).set(doc):db.collection('planning').doc(id).delete());
       i++;pr.firstChild.style.width=(100*i/all.length)+'%';r.textContent=`Restauration : ${i} / ${all.length} mois d’agent…`;
     }
-    for(let j=0;j<dem.length;j+=200){const x=await sb.from('demandes').insert(dem.slice(j,j+200));if(x.error)throw x.error}
+    for(let j=0;j<dem.length;j+=200){const x=await dbDem().insert(dem.slice(j,j+200));if(x.error)throw x.error}
     if(dem.length)await demLoad();
     const msg=`Sauvegarde restaurée : planning ${y} et paramètres${dem.length?', '+plur(dem.length,'demande remise','demandes remises'):''}.`;draft=null;xData=null;render(true);flash(msg);const xr=$('#xRes');if(xr)xr.textContent=msg;return '';
   }catch(e){pr.hidden=true;return String(e?.message||e?.code||'erreur')}
@@ -4904,9 +4904,13 @@ function mkShim(){
 
 /* ---------- espace DEMO : tout reste dans ce navigateur, rien n'est écrit sur le serveur ---------- */
 let DEMO=false;try{DEMO=sessionStorage.getItem('cdm-demo')==='1'}catch{}
-const DKC=()=>'cdm-demo-cfg:'+(me.email||''),DKP=()=>'cdm-demo-plan:'+(me.email||'');
+const DKC=()=>'cdm-demo-cfg:'+(me.email||''),DKP=()=>'cdm-demo-plan:'+(me.email||''),DKD=()=>'cdm-demo-dem:'+(me.email||'');
 const dGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}};
 function dPut(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{flash('Démo : la mémoire du navigateur est pleine. Utilise « Recommencer la démo ».',true);return false}}
+/* les demandes d'essai restent, elles aussi, dans ce navigateur */
+const demoDem={mets(f){return Promise.resolve({error:dPut(DKD(),f(dGet(DKD())||[]))?null:{message:'mémoire pleine'}})},
+  insert:r=>demoDem.mets(L=>L.concat(r)),update:p=>({eq:(k,v)=>demoDem.mets(L=>L.map(r=>r[k]===v?{...r,...p}:r))}),delete:()=>({eq:(k,v)=>demoDem.mets(L=>L.filter(r=>r[k]!==v))})};
+const dbDem=()=>DEMO?demoDem:sb.from('demandes');
 /* planning d'exemple : activités tirées au sort parmi les favoris attribués, quelques congés */
 function demoSeed(c){const out={},fer=new Set((c.feries||[]).map(f=>f.date)),abs=new Set((c.absences||[]).map(a=>a.nom));
   const act=new Set((c.codes||[]).filter(x=>x.actif!==false).map(x=>x.code));const fav=(Array.isArray(c.favoris)&&c.favoris.length?c.favoris:FAV_DEF).filter(x=>act.has(x));
@@ -4942,7 +4946,7 @@ function demoGo(){history.replaceState(null,'',location.pathname+'#majournee');l
 function demoEnter(){if(cfg&&!dGet(DKC()))dPut(DKC(),cfg);try{sessionStorage.setItem('cdm-demo','1')}catch{}demoGo()}
 function demoLeave(){try{sessionStorage.removeItem('cdm-demo')}catch{}demoGo()}
 async function demoReset(){if(!await askOk('Recommencer la démo ?','Tous tes essais dans l\'espace DEMO seront effacés et remplacés par un planning d\'exemple neuf, avec les paramètres actuels du vrai planning. Le vrai planning n\'est pas touché.','Recommencer'))return;
-  try{localStorage.removeItem(DKP());localStorage.removeItem(DKC())}catch{}const r=await sb.from('config').select('data').eq('id','main').maybeSingle();if(r.data?.data)dPut(DKC(),r.data.data);location.reload()}
+  try{localStorage.removeItem(DKP());localStorage.removeItem(DKC());localStorage.removeItem(DKD())}catch{}const r=await sb.from('config').select('data').eq('id','main').maybeSingle();if(r.data?.data)dPut(DKC(),r.data.data);location.reload()}
 function demoBar(){if(!DEMO||$('#demoBar'))return;const b=document.createElement('div');b.id='demoBar';b.className='demobar';b.setAttribute('role','status');
   b.innerHTML=`<span class="dmt"><b>ESPACE DEMO</b><span class="dml"> · entraînement : rien n'est enregistré dans le vrai planning, les collègues ne voient pas tes essais.</span></span><span class="dma"><button type="button" class="btn sm" id="dmReset">Recommencer<span class="dml"> la démo</span></button><button type="button" class="btn sm pri" id="dmLeave">Quitter<span class="dml"> la démo</span></button></span>`;
   $('#phead').before(b);document.body.classList.add('isdemo');requestAnimationFrame(()=>scrollTo(0,0));
@@ -5148,8 +5152,8 @@ const HART=[
  ["encodeur","Activités à replacer","Quand une demande acceptée libère des activités, elles attendent dans « Activités à replacer », sur Remplacements (et dans À régler pour les administrateurs) : « Confier » à quelqu’un, « Déplacer » à un autre moment ou « Supprimer ». Le bouton qui confie toutes les activités proposées prépare aussi le message pour l’équipe.","remplacements"],
  ["encodeur","Alertes « À vérifier »","Dans l’agenda de l’équipe, en mode « Modifier », « À vérifier » se déplie : permanences sous le minimum (avec « Choisir quelqu’un »), activité sur une demi-journée non prestée, au mauvais endroit (CDM ou télétravail), à la mauvaise heure ou non attribuée à la personne, et télétravail au-delà du maximum.","equipe"],
  ["encodeur","Historique","Chaque modification, d’où qu’elle vienne : qui, quand, avant → après. « Prévenir » copie un message pour la personne. « Rétablir » remet les demi-journées comme avant ; une confirmation signale celles modifiées depuis et permet d’en décocher.","historique"],
- ["encodeur","S’entraîner : l’espace DEMO","Clique sur ton nom, en bas du menu, puis « Espace DEMO ». Toute l’app sur un planning d’exemple : rien n’est enregistré dans le vrai planning. Un bandeau rayé orange le rappelle partout.",""],
  ["lecteur","Se connecter et s’installer","Entre ton e-mail et ton mot de passe. Change le mot de passe provisoire dès la première fois. L’app s’installe sur ordinateur et téléphone. Sans connexion, elle s’ouvre mais le planning n’est pas gardé sur l’appareil, par confidentialité.",""],
+ ["lecteur","S’entraîner : l’espace DEMO","Clique sur ton nom, en bas du menu, puis « Espace DEMO ». Toute l’app sur un planning d’exemple : rien n’est enregistré dans le vrai planning, et les demandes que tu y envoies ne partent chez personne. Tu peux donc tout essayer, même modifier des cases. Un bandeau rayé orange le rappelle partout ; « Quitter la démo » revient au vrai planning.",""],
  ["lecteur","La page de bienvenue","Après la connexion, Charleroi se dessine d’un seul trait : chaque bâtiment est une porte vers une partie de l’app. À la Cité des Métiers (« L’équipe »), une fenêtre allumée = une personne présente. Les fenêtres sont jaunes le matin et orange l’après-midi ; le soir, elles sont toutes bleues, car la Cité est fermée. Un jour férié, et dès le dernier jour ouvrable avant, la page l’annonce et la ville prend un décor de fête : sapin et neige à Noël (à partir du 15 décembre), feux d’artifice au Nouvel An… Le responsable a une porte en plus : « À régler ». L’animation se joue à la première ouverture du jour ; « Passer » ou un clic à côté du dessin la saute. Pour revoir la ville : le logo, en haut du menu. Pour quitter l’app depuis cette page : « Déconnexion », en haut à droite (sur téléphone, l’icône avec une flèche). Pour ouvrir directement Ma journée : clique sur ton nom, puis « À l’ouverture ».","bienvenue"],
  ["lecteur","Ma journée","Les boutons « Que veux-tu faire ? » mènent droit au but. En dessous : où tu es et ce que tu fais, avec qui, ta semaine, ce qui arrive. Un encadré « Depuis ta dernière visite » montre les changements faits par les collègues.","majournee"],
  ["lecteur","Demander un congé, un télétravail ou un échange","« Mes demandes » : choisis ce que tu demandes, puis touche le premier et le dernier jour dans le calendrier (il montre déjà ton télétravail, tes absences, tes formations et les jours fériés). Le résumé « Ta demande » montre l’effet sur l’équipe, tes congés restants et ce qui pose problème, puis « Envoyer la demande ». La demande entre dans le planning quand elle est acceptée ; tant qu’elle est en attente, tu peux l’annuler. Ton télétravail et ton temps partiel habituels sont déjà prévus : ne demande que les changements. Pour un échange d’activité, prends le choix à part « Échange avec un collègue » : mettez-vous d’abord d’accord tous les deux.","demandes"],
