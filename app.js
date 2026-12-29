@@ -6,13 +6,13 @@ const GFG={E:'#4a2f7a',C:'#0f5a3e',P:'#8a1a22',I:'#0d4a68',A:'#2f3b50'};
 const MOIS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 const MC=['janv','févr','mars','avr','mai','juin','juil','août','sept','oct','nov','déc'];
 const JOURS=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
-const ROUTES=[['majournee','Ma journée'],['aujourdhui',"Aujourd'hui"],['equipe',"Agenda de l'équipe"],['agenda','Agenda par agent'],['accueil','Accueil · dispatch'],['tableau','Tableau de bord'],['bilan','Bilan'],['demandes','Mes demandes'],['encoder','Modifier le planning'],['remplacements','Remplacements'],['historique','Historique'],['atraiter','À régler'],['planif','Planification assistée'],['parametres','Paramètres'],['aide','Aide']];
+const ROUTES=[['majournee','Ma journée'],['aujourdhui',"Aujourd'hui"],['equipe',"Agenda de l'équipe"],['agenda','Agenda d’une ou plusieurs personnes'],['tableau','Tableau de bord'],['bilan','Bilan'],['demandes','Mes demandes'],['encoder','Modifier le planning'],['remplacements','Remplacements'],['historique','Historique'],['atraiter','À régler'],['planif','Planification assistée'],['parametres','Paramètres'],['aide','Aide']];
 const narrow=()=>matchMedia('(max-width:820px)').matches;
 const ICO={atraiter:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',demandes:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M12 13v5M9.5 15.5h5"/>',validation:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8.5 15l2.5 2.5 4.5-5"/>',remplacements:'<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',planif:'<path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8l1.4 1.4M17.8 6.2l1.4-1.4M12.2 6.2l-1.4-1.4M3 21l9-9"/>',historique:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',majournee:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',accueil:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M19 20a4 4 0 0 1-4 3h-2"/>',equipe:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.6-3.3 3-5 6-5s5.4 1.7 6 5M14.5 14.5c.8-.4 1.6-.5 2.5-.5 2.3 0 4 1.4 4.5 4"/>',agenda:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><circle cx="12" cy="14.5" r="2"/><path d="M8.5 19.5c.8-1.6 2-2.3 3.5-2.3s2.7.7 3.5 2.3"/>',aujourdhui:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',semaine:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 14h10"/>',mois:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h1M11 13h1M15 13h1M7 17h1M11 17h1M15 17h1"/>',encoder:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/>',tableau:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',bilan:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',parametres:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',aide:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>'};
 const IC={mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',pin:'<path d="M12 17v5M8 3h8l-1 6 3 4H6l3-4z"/>',alert:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',swap:'<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',calplus:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M12 12.5v6M9 15.5h6"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',check:'<path d="M20 6L9 17l-5-5"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',right:'<path d="M9 6l6 6-6 6"/>',left:'<path d="M15 6l-6 6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',cake:'<path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 16c2 1.5 3 1.5 4.6 0 1.6 1.5 3.2 1.500 4.800 0 1.600 1.500 2.600 1.500 4.600 0M12 12V8M12 5.500v.1"/>',equipe:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.5-3.800 3-6 6.500-6s6 2.200 6.500 6"/><path d="M16 5a3.300 3.300 0 0 1 0 6.300M18 14.400c2 .8 3.200 2.800 3.500 5.600"/>',play:'<path d="M8 5l11 7-11 7z"/>',print:'<path d="M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/>',eye:'<path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',moon:'<path d="M21 12.800A8.500 8.500 0 1 1 11.200 3a6.600 6.600 0 0 0 9.800 9.800z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',edit:'<path d="M12 20h9"/><path d="M16.500 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4z"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',screen:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'};
 /* menu court : huit rubriques ; les pages d'une rubrique sont des onglets en haut de page */
-const SECS=[['journee','Ma journée','toi, aujourd’hui',ICO.majournee,['majournee']],['traiter','À régler','demandes, trous',IC.alert,['atraiter']],['equipe','L’équipe','qui est là, semaine',IC.equipe,['aujourdhui','accueil','equipe','agenda']],['planifier','Planifier','remplacer, historique',IC.swap,['remplacements','planif','historique']],['demandes','Mes demandes','congé, télétravail',IC.calplus,['demandes']],['chiffres','Chiffres','tableau de bord, bilan',ICO.tableau,['tableau','bilan']],['reglages','Paramètres','agents, règles',ICO.parametres,['parametres']],['aide','Aide','mode d’emploi',ICO.aide,['aide']]];
-const secOf=r=>SECS.find(s=>s[4].includes(r==='encoder'?'equipe':r))||SECS[0];
+const SECS=[['journee','Ma journée','toi, aujourd’hui',ICO.majournee,['majournee']],['traiter','À régler','demandes, trous',IC.alert,['atraiter']],['equipe','L’équipe','qui est là, semaine',IC.equipe,['aujourdhui','equipe']],['planifier','Planifier','remplacer, historique',IC.swap,['remplacements','planif','historique']],['demandes','Mes demandes','congé, télétravail',IC.calplus,['demandes']],['chiffres','Chiffres','tableau de bord, bilan',ICO.tableau,['tableau','bilan']],['reglages','Paramètres','agents, règles',ICO.parametres,['parametres']],['aide','Aide','mode d’emploi',ICO.aide,['aide']]];
+const secOf=r=>SECS.find(s=>s[4].includes(r==='encoder'||r==='agenda'?'equipe':r))||SECS[0];
 const capF=s=>{s=String(s);return s.charAt(0).toUpperCase()+s.slice(1)};
 const DJP={M:'<path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 9V2M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M8 5l4-3 4 3"/>',A:'<path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 2v7M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M16 6l-4 3-4-3"/>'};
 const dji=(dj,w=15)=>`<svg class="dji dji-${dj}" viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DJP[dj]}</svg>`;
@@ -146,7 +146,9 @@ const agents=(all,s,t)=>{const L=cfg?.agents||[];if(all)return L;if(!s)return L.
 const agSur=(...Y)=>(cfg?.agents||[]).filter(a=>Y.some(y=>agYr(a,y))),agAt=s=>agSur(yOf(s));
 /* celles et ceux sur qui on peut encore compter, d'aujourd'hui à la fin de l'année prochaine */
 const agVenir=()=>{const Y=[];for(let y=yNow();y<=yrMax();y++)Y.push(y);return agSur(...Y).filter(a=>dansEq(a,TODAY,calMax()))};
-const shown=(s,t)=>agents(false,s,t).filter(a=>!ui.q.length||ui.q.includes(a.id));
+/* qui est affiché : l'agenda suit son propre choix (toute l'équipe, moi, des prénoms), Aujourd'hui son filtre */
+const quiF=()=>route==='equipe'||route==='encoder'?(ui.grf?ui.ag.ids:[]):route==='agenda'?[]:ui.q;
+const shown=(s,t)=>{const q=quiF();return agents(false,s,t).filter(a=>!q.length||q.includes(a.id))};
 const docId=(ag,ym)=>ym+'~'+ag;
 let PUBH=null;/* lecteurs : planning visible jusqu'à cette date */
 const getCell=(ag,s,dj)=>PUBH&&s>PUBH?null:plan.get(docId(ag,s.slice(0,7)))?.cells?.[s.slice(8)+dj]||null;
@@ -218,7 +220,7 @@ const dGo=(d,n)=>{if(!n)return defDay();const s=nextWork(d,n);return s>=calMin()
 function yrVu(r){const g=ui.ag;
   switch(r){
     case 'majournee':return yOf(ui.mj||defDay());
-    case 'aujourdhui':case 'accueil':return yOf(ui.day);
+    case 'aujourdhui':return yOf(ui.day);
     case 'equipe':return ui.eq==='w'?yOf(addD(ui.week,2)):ui.mY;
     case 'encoder':return PZ.scope==='d'?yOf(ui.day):PZ.scope==='w'?yOf(addD(ui.week,2)):ui.mY;
     case 'agenda':return g.mode==='m'?g.mY||yOf(ui.day):yOf(addD(g.week||monday(ui.day),2));
@@ -315,8 +317,8 @@ function itApply(){
 /* sélection de plusieurs agents */
 const MP={q:{get:()=>ui.q,set:v=>{ui.q=v;body()},all:'Tous les agents'},fa:{get:()=>F.ags,set:v=>{F.ags=v;fDone=false;fPreview()},all:"Toute l'équipe (agents actifs)"},tb:{get:()=>ui.tb.ags,set:v=>{ui.tb.ags=v;body()},all:'Tous les agents'}};
 const mpLabel=k=>{const v=MP[k].get();return !v.length?MP[k].all:v.length<=2?v.map(id=>AG[id]?.nom||'?').join(', '):`${v.length} agents`};
-/* q : l'équipe des jours affichés (une semaine peut toucher deux années) */
-const mpAg=k=>{if(k==='cw'&&CW.from&&CW.to)return agents(false,CW.from,addD(CW.to,4));if(k!=='q')return agents();const D=route==='encoder'?pzDays():route==='equipe'?eqDays():[ui.day];return agSur(yOf(D[0]),yOf(D[D.length-1]))};
+/* q : l'équipe du jour affiché */
+const mpAg=k=>{if(k==='cw'&&CW.from&&CW.to)return agents(false,CW.from,addD(CW.to,4));if(k!=='q')return agents();return agSur(yOf(ui.day),yOf(ui.day))};
 const agPick=(k,cap='Agents',w=200)=>`<div class="mp" data-mp="${k}"><span class="mpc">${cap}</span><button type="button" class="mpb" aria-haspopup="true" aria-expanded="false" style="min-width:${w}px"><span class="mpl">${esc(mpLabel(k))}</span>${svg('<path d="M6 9l6 6 6-6"/>',16)}</button>
  <div class="mpp" hidden role="group" aria-label="${cap}"><label class="mpall"><input type="checkbox" data-mpall ${(()=>{const v=MP[k].get();return !v.length||v.length===mpAg(k).length?'checked':''})()}> <span>${k==='fa'?'Toute l’équipe':'Tous les agents'}</span><small class="mpn"></small></label>
  <div class="mpl2">${mpAg(k).map(a=>`<label><input type="checkbox" value="${esc(a.id)}" ${!MP[k].get().length||MP[k].get().includes(a.id)?'checked':''}> ${esc(a.nom)}</label>`).join('')}</div><button type="button" class="btn pri mpok" data-mpok>Valider</button></div></div>`;
@@ -388,7 +390,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-sdt]'))return;
 /* ---------- views ---------- */
 const V={};
 ui.mj=null;
-function homeRoute(){const h=PREF.home||'cite';if(h==='cite')return 'bienvenue';if(h==='last'&&PREF.last&&V[PREF.last]&&visR(PREF.last)&&PREF.last!=='parametres')return PREF.last;return cfg&&myAgent()?'majournee':'aujourdhui'}
+function homeRoute(){const h=PREF.home||'cite';if(PREF.last==='accueil')PREF.last='aujourdhui';if(h==='cite')return 'bienvenue';if(h==='last'&&PREF.last&&V[PREF.last]&&visR(PREF.last)&&PREF.last!=='parametres')return PREF.last;return cfg&&myAgent()?'majournee':'aujourdhui'}
 const nextWork=(s,n)=>{let d=s,g=0;do{d=addD(d,n)}while(!isWork(d)&&g++<15);return d};
 /* ---------- avatars, fenêtres, copie d'un message ---------- */
 const AVC=['#fddfe1','#d7ecfa','#fdf0c2','#cdeedd','#e6dcf5','#fde3cc','#dfe5ee'];
@@ -464,7 +466,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gap]');if(
 document.addEventListener('change',e=>{if(e.target.matches?.('[data-gapcode]')){GAP.code=e.target.value;gapDraw()}});
 const GL={};/* listes de trous affichées à l'écran : « suivant » passe au trou suivant de la même liste */
 const gapAttr=(x,l)=>`data-gap="go" data-g="${esc(x.s+'|'+x.dj+'|'+x.k)}" data-gl="${l}"`;
-function gridEdit(s){ui.week=monday(s);mSet(ui,s);ui.day=s;ui.eq='w';if(route==='encoder')return render(true);location.hash='encoder'}
+function gridEdit(s){ui.week=monday(s);mSet(ui,s);ui.day=s;ui.eq='w';ui.grf=false;if(route==='encoder')return render(true);location.hash='encoder'}
 
 /* ---------- Ma journée ---------- */
 const mjEt=(a,s,dj)=>{const e=eff(a.id,s,dj);if(!isWork(s))return {e,off:FER[s]||'Week-end'};if(e.ab||e.pI)return {e,abs:e.pI?pIl(e):e.x[0].code};return {e}};
@@ -511,7 +513,7 @@ function mjTeam(a,s){const O=agents(false,s).filter(o=>o.id!==a.id),E=O.map(o=>(
   const half=(dj,t)=>{const L=E.filter(z=>sur(z[dj]));return grp(t+' · aussi à la Cité',L.map(z=>chip(z.o,'',z[dj].x.map(x=>x.code).join(' + '))).join(''),L.length)};
   const flag=(t,f,ti)=>{const L=E.filter(z=>f(z.M)||f(z.A));return grp(t,L.map(z=>chip(z.o,f(z.M)&&f(z.A)?'':f(z.M)?' · matin':' · après-midi',ti?[...new Set([z.M,z.A].filter(f).map(ti))].join(', '):'')).join(''),L.length)};
   const h=half('M','Matin')+half('A','Après-midi')+flag('En télétravail',e=>!e.ab&&!e.pI&&e.lieu==='TAD')+flag('Ailleurs',e=>!e.ab&&!e.pI&&e.x.length&&e.lieu!=='TAD'&&!sur(e),e=>e.lieu)+flag('Absents',e=>(e.ab||e.pI),e=>e.pI?pIl(e):e.x[0]?.code||'');
-  return `<section class="jc jte"><div class="jch"><h2>Avec moi ${s===TODAY?'aujourd’hui':esc(fmt(s,{weekday:'long'}))}</h2><a class="btn sm" href="#accueil" data-mjdsp="${s}">Qui fait quoi</a></div>${h||'<p class="muted">Rien d’encodé pour tes collègues ce jour-là.</p>'}</section>`}
+  return `<section class="jc jte"><div class="jch"><h2>Avec moi ${s===TODAY?'aujourd’hui':esc(fmt(s,{weekday:'long'}))}</h2><a class="btn sm" href="#aujourdhui" data-mjdsp="${s}">Qui fait quoi</a></div>${h||'<p class="muted">Rien d’encodé pour tes collègues ce jour-là.</p>'}</section>`}
 function mjNx(a,s){const d=nextWork(s,1);
   return `<section class="jc jnx"><h2>${esc(capF(fmt(d,{weekday:'long',day:'numeric',month:'long'})))}</h2>${['M','A'].map(dj=>{const {e,abs}=mjEt(a,d,dj),L=hSort(e.x,dj).map(o=>o.x),tad=!abs&&e.lieu==='TAD',l=dj==='M'?'Matin':'Après-midi';
     return `<div class="jnh${tad?' tad':abs?' hach':L.length?'':' vide'}" style="${tad||abs||!L.length?'':bgs(L[0].code)}"><small>${l}${abs?'':' · '+esc(lieuNom(e.lieu))}</small><b>${esc(abs||L.map(x=>x.code).join(' + ')||'Rien d’encodé')}</b>${abs||!L.length?'':`<small>${esc(hTxt(hSpan(e,dj)))}</small>${L.length===1&&info(L[0].code)?.lib!==L[0].code?`<span>${esc(info(L[0].code)?.lib||'')}</span>`:''}`}</div>`}).join('')}<button type="button" class="btn sm" data-mjd="${d}">Voir ce jour</button></section>`}
@@ -534,7 +536,7 @@ V.majournee=()=>{const a=myAgent();
   return `<div class="jw">${mjDo()}${mjBan(a,s)}<div class="jr jr1"><div class="jdate" role="img" aria-label="${esc(capF(dLongT(s)))}"><div data-m="${esc(fmt(s,{month:'long'}))}"><span>${esc(fmt(s,{weekday:'long'}))}</span><b>${+s.slice(8)}</b></div><span>${esc(fmt(s,{month:'long'}))}</span></div>${mjCard(a,s,'M')}${mjCard(a,s,'A')}</div>
    <div class="jr jr2">${mjWeek(a,s)}${mjTeam(a,s)}</div><div class="jr jr3">${mjNx(a,s)}${mjGaps(s)}${mjSoon(a,s)}${mjCg(a)}</div></div>`};
 V.majournee.ctl=()=>`<div class="grp"><button class="btn" data-mjn="-1" aria-label="Jour précédent">‹</button>${dnb('mj')}<button class="btn" data-mjn="1" aria-label="Jour suivant">›</button></div>${myAgent()?`<button type="button" class="btn" data-ics="${esc(myAgent().id)}">${svg(IC.cal,16)} Outlook</button>`:''}`;
-document.addEventListener('click',e=>{const p=e.target.closest('[data-mjdsp]');if(p)ui.day=p.dataset.mjdsp;const g=e.target.closest('[data-mjgrid]');if(g){ui.eq='w';ui.week=monday(g.dataset.mjgrid)}
+document.addEventListener('click',e=>{const p=e.target.closest('[data-mjdsp]');if(p){ui.day=p.dataset.mjdsp;ui.af=''}const g=e.target.closest('[data-mjgrid]');if(g){ui.eq='w';ui.week=monday(g.dataset.mjgrid)}
   const d=e.target.closest('[data-do]');if(!d)return;const k=d.dataset.do;if(k==='gaps'){GL.quinze=gapList();gapOpen(GL.quinze[0],GL.quinze)}if(k==='gapw')gapOpen(GL.sem[0],GL.sem);if(k==='gapg')gapOpen(GL.grille[0],GL.grille);if(k==='prep')prepOpen()});
 /* ---------- recopier une semaine modèle ---------- */
 function weekPlan(src,dst,n,L,mode){const W=[];let skip=0,same=0;
@@ -582,7 +584,7 @@ document.addEventListener('click',e=>{const o=e.target.closest('[data-print]');i
 document.addEventListener('click',e=>{
   const n=e.target.closest('[data-mjn]');if(n){const k=+n.dataset.mjn;ui.mj=k?nextWork(ui.mj||defDay(),k):null;return render(true)}
   const d=e.target.closest('[data-mjd]');if(d){ui.mj=d.dataset.mjd;return render(true)}
-  const g=e.target.closest('[data-mjag]');if(g){ui.ag.id=g.dataset.mjag}
+  const g=e.target.closest('[data-mjag]');if(g){ui.ag.id=g.dataset.mjag;agDate(ui.mj||defDay())}
 });
 document.addEventListener('change',e=>{if(e.target.id==='mjDay'){ui.mj=e.target.value||null;render(true)}});
 
@@ -590,34 +592,38 @@ const lieuN=l=>{const k=String(l||'').trim().toUpperCase();return k==='CDM'?'Cit
 /* une demi-journée en ligne : pastille avec ses heures, intitulé, lieu inhabituel */
 function dayHalf(e,dj){
   if(e.pI)return `${pIc(e)}<span class="dtx">${e.cg?esc(e.cg):e.hp?esc(hpT(e.a,e.hp,e.hs)):'temps partiel'}</span>`;
-  if(!e.x.length)return '<span class="dtx">Sans encodage</span>'+(e.lieu&&e.lieu!==e.a.lieu?lieuP(e):'');
+  if(!e.x.length)return '<span class="dtx">Rien d’encodé</span>'+(e.lieu&&e.lieu!==e.a.lieu?lieuP(e):'');
   const G=grpX(e.x),un=G.length===1?G[0]:null,inf=e.x.filter(x=>x.info).map(x=>x.info).join(' · '),lib=un?info(un.code)?.lib:'';
   return G.map(g=>{const t=e.ab?'':[...new Set(e.x.filter(x=>x.code===g.code).map(x=>hOf({...x,dj})).filter(Boolean).map(hCourt))].join(' et ');
     return `<span class="chip chd" data-code="${esc(g.code)}" style="${bgs(g.code)}" title="${esc(g.code+(info(g.code)?.lib?' — '+info(g.code).lib:''))}">${esc(g.code)}${g.n>1?`<b class="xn">×${g.n}</b>`:''}${t?`<small>${t}</small>`:''}</span>`}).join('')
     +(e.lieu&&e.lieu!==e.a.lieu?lieuP(e):'')+(lib&&lib!==un.code||inf?`<span class="dtx">${esc([lib&&lib!==un?.code?lib:'',inf].filter(Boolean).join(' · '))}</span>`:'')}
 const lieuP=e=>`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}" title="${e.lieuV?'Horaire type':'Lieu encodé'}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`;
 const dayPlace=(m,p)=>{const A=m.ab||m.pI?'':m.lieu,B=p.ab||p.pI?'':p.lieu;return A===B||!B?lieuN(A):!A?lieuN(B):String(A).toUpperCase()==='TAD'?'Télétravail le matin':String(B).toUpperCase()==='TAD'?'Télétravail l’après-midi':lieuN(A)+' puis '+lieuN(B)};
+/* les chiffres du jour, matin et après-midi : en toucher un ne garde que ces personnes */
+const AFL=[['tr','Au travail'],['cdm','À la CDM'],['tad','En télétravail'],['aut','Ailleurs'],['ab','Absents'],['in','Temps partiel'],['ne','Rien d’encodé']];
+function dayTri(a,s,dj){const e=eff(a.id,s,dj),i=!!(e.pI&&!e.cg||e.x[0]&&isInact(e.x[0].code)),ab=!i&&!!(e.ab||e.pI),la=!i&&!ab,x=la&&e.x.length>0,L=String(e.lieu||a.lieu||'').toUpperCase(),ici=L==='CDM'||L===String(a.lieu||'').toUpperCase();
+  return {tr:x,cdm:x&&L!=='TAD'&&ici,tad:la&&L==='TAD',aut:x&&L!=='TAD'&&!ici,ab,in:i,ne:la&&!x}}
 V.aujourdhui=()=>{
-  const s=ui.day;const ags=shown(s);
-  const n={pm:0,pa:0,ab:0,in:0,tad:0,ne:0};let tm=0,ta=0;const st={};
-  ags.forEach(a=>{const m=eff(a.id,s,'M'),p=eff(a.id,s,'A');
-    const isI=e=>e.pI&&!e.cg||(e.x[0]&&isInact(e.x[0].code)),isA=e=>e.ab&&!isI(e),isP=e=>e.x[0]&&!e.ab;
-    const isT=e=>!e.ab&&!e.pI&&e.lieu==='TAD';if(isT(m))tm++;if(isT(p))ta++;
-    const k={pm:!!isP(m),pa:!!isP(p),ab:isA(m)||isA(p),in:isI(m)||isI(p),tad:isT(m)||isT(p),ne:!m.x.length&&!p.x.length&&!m.pI&&!p.pI};st[a.id]=k;
-    for(const z in k)if(k[z])n[z]++;});
-  const AF={pm:'au travail le matin',pa:'au travail l’après-midi',ab:'absents',in:'en inactivité (temps partiel)',tad:'en TAD',ne:'sans encodage'};
+  const s=ui.day,W=isWork(s),ags=shown(s),H=Object.fromEntries(AFL.map(([k])=>[k,{M:0,A:0,n:0}])),st={};
+  for(const a of ags){const z=st[a.id]={};for(const dj of ['M','A']){const f=dayTri(a,s,dj);for(const k in f)if(f[k]){H[k][dj]++;z[k]=1}}for(const k in z)H[k].n++}
   const rows=ags.filter(a=>!ui.af||st[a.id][ui.af]).map(a=>{
     const m=eff(a.id,s,'M'),p=eff(a.id,s,'A');
-    return `<tr><td class="ag"><span class="dqui">${av(a.id)}<span><b>${esc(a.nom)}${cake(a,s)}</b><small>${esc(dayPlace(m,p))}</small></span></span></td>${[['M',m],['A',p]].map(([dj,e])=>`<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}"><span class="dhl">${dayHalf(e,dj)}${dsChip(a,s,dj)}</span></td>`).join('')}</tr>`;
-  }).join('');
-  const K=(k,t)=>`<button type="button" class="kpi kb${ui.af===k?' on':''}" data-af="${k}" aria-pressed="${ui.af===k}"><b>${n[k]}</b><span>${t}</span></button>`;
-  return emptyNote()+sideL(`
-  ${ui.af?`<div class="fbar">Affichés : <b>${AF[ui.af]}</b> (${n[ui.af]}) <button type="button" class="btn" data-af="">Tout afficher</button></div>`:''}
-  ${FER[s]?`<div class="note">Jour férié : ${esc(FER[s])}</div>`:cgPart(s)?`<div class="note">Congé pour une partie de l’équipe : ${esc(cgPart(s))}</div>`:''}${dsNote(s)}
-  <div class="wrap dayw"><table class="g wk"><thead><tr><th class="ag">${plur(rows?rows.split('<tr>').length-1:0,'collègue','collègues')}</th><th>${dji('M',17)} Matin</th><th>${dji('A',17)} Après-midi</th></tr></thead><tbody>${rows||`<tr><td colspan="3" class="muted">Aucun agent dans ce cas.</td></tr>`}</tbody></table></div>`,`<div class="kpis kv">${K('pm','<b>au travail le matin</b>télétravail compris')}${K('pa','<b>au travail l’après-midi</b>télétravail compris')}${K('tad',`<b>en télétravail</b>${tm} le matin · ${ta} l’après-midi`)}${K('ab','<b>absents</b>au moins une demi-journée')}${K('in','<b>en inactivité</b>temps partiel')}${K('ne','<b>sans encodage</b>')}</div><p class="muted ajh">${ui.af?'Touche à nouveau le chiffre ou « Tout afficher » pour revoir tout le monde.':'Touche un chiffre pour n\'afficher que ces agents.'}</p>`,'Chiffres du jour');
+    return `<tr><td class="ag"><span class="dqui">${av(a.id)}<span><button type="button" class="lnk" data-dag="${esc(a.id)}" title="Voir l’agenda de ${esc(a.nom)}">${esc(a.nom)}</button>${cake(a,s)}<small>${esc(dayPlace(m,p))}</small></span></span></td>${[['M',m],['A',p]].map(([dj,e])=>`<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}"><span class="dhl">${dayHalf(e,dj)}${dsChip(a,s,dj)}</span></td>`).join('')}</tr>`}).join('');
+  const K=AFL.filter(([k])=>k==='tr'||H[k].n||ui.af===k).map(([k,t])=>`<button type="button" class="afk${ui.af===k?' on':''}" data-af="${k}" aria-pressed="${ui.af===k}" aria-label="${t} : ${H[k].M} le matin, ${H[k].A} l’après-midi. ${ui.af===k?'Revoir tout le monde':'Ne voir que ces personnes'}" title="${ui.af===k?'Revoir tout le monde':'Ne voir que ces personnes'}"><b>${t}</b><span>${dji('M',14)}${H[k].M}</span><span>${dji('A',14)}${H[k].A}</span>${ui.af===k?svg(IC.x,13):''}</button>`).join('');
+  GL.disp=W&&s>=TODAY?gapSort(covIssues([s])):[];
+  return emptyNote()+(FER[s]?`<div class="note">Jour férié : ${esc(FER[s])}</div>`:cgPart(s)?`<div class="note">Congé pour une partie de l’équipe : ${esc(cgPart(s))}</div>`:'')+dsNote(s)
+   +(W?`<section class="tfr"><h2 class="dsh">À qui transférer ?</h2><div class="dgrid">${['M','A'].map(dj=>dHalf(s,dj,dData(s,dj,agents(false,s,s)))).join('')}</div></section>`:'')
+   +`<section class="dteam"><div class="dbar"><h2 class="dsh">Qui est là ?</h2>${search()}${W?`<div class="afs" role="group" aria-label="Ne voir que certaines personnes">${K}</div>`:''}</div>
+   <div class="wrap dayw"><table class="g wk"><thead><tr><th class="ag">${plur(rows?rows.split('<tr>').length-1:0,'collègue','collègues')}</th><th>${dji('M',17)} Matin</th><th>${dji('A',17)} Après-midi</th></tr></thead><tbody>${rows||`<tr><td colspan="3" class="muted">Personne dans ce cas.</td></tr>`}</tbody></table></div></section>`;
 };
-V.aujourdhui.ctl=()=>`  <div class="grp"><button class="btn" data-go="day:-1" aria-label="Jour précédent">‹</button>${dnb('day')}<button class="btn" data-go="day:1" aria-label="Jour suivant">›</button></div>
-  ${search()}${canW?`<button type="button" class="btn rmb" data-rem="">${svg('<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',16)} Remplacements</button>`:''}`;
+const REMI='<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>';
+V.aujourdhui.ctl=()=>`<div class="grp dnv"><button class="btn" data-go="day:-1" aria-label="Jour précédent">‹</button>${dnb('day')}<button class="btn" data-go="day:1" aria-label="Jour suivant">›</button></div>${plusM(`<a class="btn" href="#ecran">${svg(IC.screen,16)} Grand écran</a>${canW?`<button type="button" class="btn rmb" data-rem="">${svg(REMI,16)} Remplacements</button>`:''}`)}`;
+/* sur téléphone, les actions moins fréquentes se rangent derrière « ⋯ » ; sur ordinateur, elles restent visibles */
+const plusM=h=>!h.trim()?'':narrow()?`<span class="plus"><button type="button" class="btn ibt" data-plus aria-haspopup="true" aria-expanded="false" aria-label="Autres actions" title="Autres actions">${svg('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',20)}</button><span class="plusm" role="group" aria-label="Autres actions" hidden>${h}</span></span>`:h;
+function plusF(){const m=document.querySelector('.plusm:not([hidden])');if(!m)return false;m.hidden=true;m.previousElementSibling.setAttribute('aria-expanded',false);return true}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-plus]');const o=b&&b.nextElementSibling.hidden;plusF();if(o){b.nextElementSibling.hidden=false;b.setAttribute('aria-expanded',true)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&plusF())document.querySelector('[data-plus]')?.focus()});
+matchMedia('(max-width:820px)').addEventListener('change',()=>{if(cfg&&loggedIn&&route&&route!=='ecran'&&libre())render(true)});
 
 V.semaine=()=>{
   const days=[0,1,2,3,4].map(i=>addD(ui.week,i));
@@ -672,7 +678,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#chipPop')?.remove()});
 document.addEventListener('scroll',()=>$('#chipPop')?.remove(),true);
 
-/* ---------- accueil · dispatch (vue du jour) ---------- */
+/* ---------- à qui transférer (matin et après-midi) ---------- */
 const isTel=c=>String(c).toUpperCase().split(/[\s\-./]+/).includes('TEL');
 const isMiti=c=>/^MITI\b/i.test(String(c));
 const DCAT=[
@@ -707,12 +713,12 @@ function covIssues(days){const L=[],K=covKeys();
 function covStrip(days){const wd=days.filter(isWork);if(!wd.length)return '';
   const K=covKeys().filter(k=>wd.some(s=>covNeed(k,s,'M')||covNeed(k,s,'A')));if(!K.length)return '';
   const NC={};const cnt=(s,dj)=>NC[s+dj]||(NC[s+dj]=covCount(s,dj));
-  const cell=(s,dj,k)=>{const m=covNeed(k,s,dj);if(!m)return '<span class="cvd cv-na" title="pas de besoin"></span>';const n=cnt(s,dj)[k],st=covSt(n,m);return `<button type="button" class="cvd cv-${st}" data-day="${s}" data-dsp="1" title="${esc(fmt(s,{weekday:'long',day:'numeric',month:'long'}))} · ${dj==='M'?'matin':'après-midi'} — ${esc(covLab(k))} ${n}/${m} (${COVT[st]}). Ouvrir le dispatch."><span class="sr">${n}</span></button>`};
+  const cell=(s,dj,k)=>{const m=covNeed(k,s,dj);if(!m)return '<span class="cvd cv-na" title="pas de besoin"></span>';const n=cnt(s,dj)[k],st=covSt(n,m);return `<button type="button" class="cvd cv-${st}" data-day="${s}" data-dsp="1" title="${esc(fmt(s,{weekday:'long',day:'numeric',month:'long'}))} · ${dj==='M'?'matin':'après-midi'} — ${esc(covLab(k))} ${n}/${m} (${COVT[st]}). Voir ce jour."><span class="sr">${n}</span></button>`};
   return `<details class="cvs" ${ui.cvOpen?'open':''}><summary><b>Couverture des besoins</b> <span class="cvleg"><span class="cvd cv-ok"></span>assez <span class="cvd cv-mid"></span>en dessous <span class="cvd cv-ko"></span>personne</span>${(()=>{const I=covIssues(wd);return I.length?`<span class="cvn">${I.filter(x=>x.st==='ko').length} trou(s) · ${I.filter(x=>x.st==='mid').length} juste(s)</span>`:'<span class="cvn ok">tout est couvert</span>'})()}</summary>
   <div class="wrap"><table class="cvt"><thead><tr><th></th>${wd.map(d=>`<th colspan="2">${esc(fmt(d,days.length>7?{day:'numeric'}:{weekday:'short',day:'numeric'}))}</th>`).join('')}</tr><tr><th></th>${wd.map(()=>`<th>${dji('M',11)}</th><th>${dji('A',11)}</th>`).join('')}</tr></thead>
   <tbody>${K.map(k=>`<tr><th>${esc(covLab(k))}</th>${wd.map(d=>`<td>${cell(d,'M',k)}</td><td>${cell(d,'A',k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`}
 document.addEventListener('toggle',e=>{if(e.target.matches?.('details.cvs'))ui.cvOpen=e.target.open},true);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-dsp]');if(b){e.stopPropagation();ui.day=b.dataset.day;location.hash='accueil';render(true)}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dsp]');if(b){e.stopPropagation();ui.day=b.dataset.day;ui.af='';location.hash='aujourdhui';render(true)}},true);
 /* ---------- règle de télétravail ---------- */
 const tadRule=()=>({w:+cfg.tadW||0,m:+cfg.tadM||0});
 function tadHalf(a,s,dj){const v=eff(a.id,s,dj);return !v.ab&&v.lieu==='TAD'&&(v.x.length||v.c?.l||v.pL)?.5:0}
@@ -740,43 +746,33 @@ function pzAlerts(){
 function pzAlertsHtml(){const {L,C}=pzAlerts(),n=L.length+C.length;
   if(!n)return `<div class="pzal ok">${svg('<path d="M20 6L9 17l-5-5"/>',16)} Rien à signaler sur cette période.</div>`;
   const d=(s,dj)=>`${esc(fmt(s,{weekday:'short',day:'numeric',month:'short'}))} ${dji(dj,12)}`;
-  return `<details class="pzal" ${PZ.alOpen===true?'open':''}><summary>${svg('<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',16)} <b>À vérifier</b> <span class="dcn">${n}</span></summary><ul>
+  return `<details class="pzal" ${PZ.alOpen===true?'open':''}><summary>${svg('<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',16)} <b class="txl">À vérifier</b> <span class="dcn">${n}</span></summary><ul>
   ${C.slice(0,30).map(x=>`<li><span class="cv cv-${x.st}">${x.n}/${x.m}</span> ${d(x.s,x.dj)} · <b>${esc(x.t)}</b> : ${x.n?'en dessous du minimum':'personne n\'est prévu'}</li>`).join('')}
   ${L.slice(0,30).map(x=>`<li><span class="cv cv-mid">!</span> ${x.t==='tadw'||x.t==='tadm'?'':d(x.s,x.dj)+' ·'} <b>${esc(x.a.nom)}</b> : ${esc(x.msg)}</li>`).join('')}
   ${n>60?`<li class="muted">… et d'autres. Réduis la période ou les agents affichés.</li>`:''}</ul></details>`}
 document.addEventListener('toggle',e=>{if(e.target.matches?.('details.pzal'))PZ.alOpen=e.target.open},true);
-ui.dOpen={};
-document.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details[data-dk]'))ui.dOpen[d.dataset.dk]=d.open},true);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-dall]');if(!b)return;const o=b.dataset.dall==='1';document.querySelectorAll('details[data-dk]:not(.dvide)').forEach(d=>{d.open=o;ui.dOpen[d.dataset.dk]=o})});
-document.addEventListener('click',e=>{const s=e.target.closest('details.dvide>summary');if(s)e.preventDefault()});
-/* ---------- accueil · dispatch : les deux demi-journées côte à côte ---------- */
-const DROW=[['tel','Permanence téléphonique','#f7a8ae'],['miti','MITI','#f7a8ae'],['bo','Back-office · traite les e-mails','#68c8f1'],['acc','Accueil et permanences sur place','#f7a8ae'],['occ','Occupés : entretiens, ateliers, réunions','#55627a']];
-function dData(s,dj,list){const o={cdm:[],tad:[],aut:[],abs:[],ne:[],cats:{}};DCAT.forEach(c=>o.cats[c.k]=[]);
-  for(const a of list||shown(s)){const e=eff(a.id,s,dj),x={a,e};if(e.ab||e.pI){o.abs.push(x);continue}
-    if(!e.x.length){o.ne.push(x);continue}
-    const L=e.lieu||a.lieu;x.tad=L==='TAD';(x.tad?o.tad:L===a.lieu||L==='CDM'?o.cdm:o.aut).push(x);
+/* ---------- à qui transférer un appel ou un visiteur, le matin et l'après-midi ---------- */
+ui.dmi={};
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details[data-dmi]'))ui.dmi[d.dataset.dmi]=d.open},true);
+const DROW=[['tel','Permanence téléphonique','#f7a8ae'],['miti','MITI','#f7a8ae'],['bo','Back-office · traite les e‑mails','#68c8f1'],['acc','Accueil et permanences sur place','#f7a8ae']];
+function dData(s,dj,list){const all=list||shown(s),o={tad:[],abs:[],ne:[],cats:{},all};DCAT.forEach(c=>o.cats[c.k]=[]);
+  for(const a of all){const e=eff(a.id,s,dj),x={a,e};if(e.ab||e.pI){o.abs.push(x);continue}
+    x.tad=(e.lieu||a.lieu)==='TAD';if(!e.x.length){o.ne.push(x);continue}if(x.tad)o.tad.push(x);
     for(const c of DCAT){const xs=e.x.filter(z=>c.m(z.code));if(xs.length)o.cats[c.k].push({...x,xs})}}
   return o}
-function dPres(s,M,A){const card=(k,t)=>{const m=M[k],a=A[k],ids=[...new Set([...m,...a].map(x=>x.a.id))],one=ids.map(id=>{const x=m.find(y=>y.a.id===id),z=a.find(y=>y.a.id===id),y=x||z,w=k==='abs'?(y.e.pI?y.e.cg?'congé':y.e.hp?pIl(y.e).toLowerCase():'temps partiel':y.e.x[0]?.code||''):k==='aut'?y.e.lieu:'',h=x&&z?'':x?'matin':'après-midi',p=[w,h].filter(Boolean).join(', ');return `<button type="button" class="dn2" data-dag="${esc(id)}" title="Voir l'agenda de ${esc(AG[id].nom)}">${esc(AG[id].nom)}</button>${p?` <small>(${esc(p)})</small>`:''}`});
-    return `<section class="dpc"><header><b>${t}</b><span>Matin <strong>${m.length}</strong> · après-midi <strong>${a.length}</strong></span></header><p>${one.join(', ')||'<span class="muted">Personne</span>'}</p></section>`};
-  return `<div class="dpg4">${card('cdm','À la CDM')}${card('tad','En télétravail')}${card('aut','Ailleurs')}${card('abs','Absents')}</div>`}
-function dHalf(s,dj,D){const now=s===TODAY&&((new Date().getHours()<13)===(dj==='M')),C=covCount(s,dj),I=canW&&s>=TODAY;
-  const who=(x,t)=>`<span class="dwh">${av(x.a.id,'s')}<b>${esc(x.a.nom)}</b>${x.tad?`<i title="En télétravail">${lieuIco('TAD')}</i>`:''}${t?`<small>${esc(t)}</small>`:''}</span>`;
-  const badge=(k,n)=>{const m=covNeed(k,s,dj);if(!m)return `<span class="pill">${n}</span>`;const c=C[k]||0,st=covSt(c,m);return `<span class="pill ${st}" title="${esc(covLab(k))} : ${plur(c,'personne','personnes')}, minimum souhaité ${m} — ${COVT[st]}">${c}/${m}</span>`};
-  const fill=k=>{const m=covNeed(k,s,dj);return I&&m&&(C[k]||0)<m?`<button type="button" class="btn sm pri" ${gapAttr({s,dj,k},'disp')}>Choisir quelqu’un</button>`:''};
-  const row=(id,t,col,k,L,short,det)=>{const key=id+'|'+dj,op=L.length&&ui.dOpen[key];return `<details class="drw${L.length?'':' dvide'}" data-dk="${esc(key)}" ${op?'open':''}><summary ${L.length?'':'tabindex="-1"'}><span class="drt"><i style="background:${col}"></i>${t}</span>${k?badge(k,L.length):`<span class="pill">${L.length}</span>`}<span class="drl">${L.length?L.map(x=>who(x,short?short(x):'')).join(''):'<span class="muted">Personne</span>'}${k?fill(k):''}</span></summary>
-    ${L.length?`<div class="drd">${L.map(x=>`<div><button type="button" class="dn2" data-dag="${esc(x.a.id)}">${esc(x.a.nom)}</button><span class="lieu${x.e.lieuV?' virt':''}" style="background:${lieuBg(x.e.lieu||x.a.lieu)}">${lieuIco(x.e.lieu||x.a.lieu)}${esc(x.e.lieu||x.a.lieu)}</span>${det?hSort(x.xs,dj).map(({x:z})=>`<span class="drx"><span class="chip" style="${bgs(z.code)}">${esc(z.code)}</span> ${hOf(z,dj)?esc(hTxt(hOf(z,dj))):''}${z.info?` <small class="muted">${esc(z.info)}</small>`:''}</span>`).join(''):''}</div>`).join('')}</div>`:''}</details>`};
-  const codes=x=>[...new Set(x.xs.map(z=>z.code))].join(' + '),off=ACT().filter(c=>isMiti(c.code)),noM=dj==='M'&&off.length&&off.every(c=>offH(c.code,'M'))&&!D.cats.miti.length&&!covNeed('cat:miti',s,dj);
-  return `<section class="dhf${now?' now':''}"><h2>${dji(dj,20)} ${dj==='M'?'Matin':'Après-midi'}${now?' <span class="nowb">en ce moment</span>':''}</h2>
-   ${DROW.filter(r=>!(r[0]==='miti'&&noM)).map(([k,t,col])=>row(k,t,col,k==='occ'?'':'cat:'+k,D.cats[k].sort((x,y)=>(x.tad||0)-(y.tad||0)||x.a.nom.localeCompare(y.a.nom,'fr')),k==='occ'?codes:null,true)).join('')}
-   ${row('ne','Sans encodage','#aab4c4','',D.ne,null,false)}
-   ${covKeys().filter(k=>k.startsWith('code:')&&covNeed(k,s,dj)).map(k=>row('b:'+k,'Besoin : '+esc(covLab(k)),'#5fc59e',k,shown(s).map(a=>({a,e:eff(a.id,s,dj)})).filter(x=>!x.e.ab&&!x.e.pI&&x.e.x.some(z=>z.code===k.slice(5))).map(x=>({...x,tad:x.e.lieu==='TAD',xs:x.e.x.filter(z=>z.code===k.slice(5))})),null,true)).join('')}</section>`}
-V.accueil=()=>{const s=ui.day;
-  if(!isWork(s))return `<div class="empty">${esc(fmt(s))} : ${esc(FER[s]||'jour non ouvré')}.</div>`;
-  const M=dData(s,'M'),A=dData(s,'A');GL.disp=s>=TODAY?gapSort(covIssues([s])):[];
-  return emptyNote()+`<div class="dtb">${agPick('q','Agents')}<span class="dtr"><button type="button" class="btn sm" data-dall="1">Tout déplier</button><button type="button" class="btn sm" data-dall="0">Tout replier</button><a class="btn sm pri" href="#ecran">Grand écran</a></span></div>${dsNote(s)}${dPres(s,M,A)}<div class="dgrid">${dHalf(s,'M',M)}${dHalf(s,'A',A)}</div>`};
-V.accueil.ctl=()=>`<div class="grp"><button class="btn" data-go="day:-1" aria-label="Jour précédent">‹</button>${dnb('day')}<button class="btn" data-go="day:1" aria-label="Jour suivant">›</button></div>${canW?`<button type="button" class="btn rmb" data-rem="">${svg(IC.swap,17)} Remplacements</button>`:''}`;
-document.addEventListener('click',e=>{const b=e.target.closest('[data-dag]');if(!b)return;e.preventDefault();ui.ag.id=b.dataset.dag;ui.ag.mode='w';ui.ag.week=route==='equipe'?ui.week:monday(ui.day);location.hash='agenda'});
+function dHalf(s,dj,D){const now=s===TODAY&&(tvNow()===dj),C=covCount(s,dj),I=canW&&s>=TODAY;
+  const who=x=>{const t=[...new Set((x.xs||[]).map(z=>hSpec(z,dj)).filter(Boolean).map(hCourt))].join(' et ');return `<button type="button" class="dwh" data-dag="${esc(x.a.id)}" title="Voir l’agenda de ${esc(x.a.nom)}">${av(x.a.id,'s')}<b>${esc(x.a.nom)}</b>${x.tad?`<i title="En télétravail">${lieuIco('TAD')}</i>`:''}${t?`<small>${t}</small>`:''}</button>`};
+  const badge=(k,n)=>{const m=k&&covNeed(k,s,dj);if(!m)return `<span class="pill">${n}</span>`;const c=C[k]||0,st=covSt(c,m);return `<span class="pill ${st}" title="${esc(covLab(k))} : ${plur(c,'personne','personnes')}, minimum souhaité ${m} — ${COVT[st]}">${c}/${m}</span>`};
+  const fill=k=>{const m=k&&covNeed(k,s,dj);return I&&m&&(C[k]||0)<m?`<button type="button" class="btn sm pri" ${gapAttr({s,dj,k},'disp')}>Choisir quelqu’un</button>`:''};
+  const row=(t,col,k,L)=>`<div class="drw"><span class="drt"><i style="background:${col}"></i>${t}</span>${badge(k,L.length)}<span class="drl">${L.length?L.map(who).join(''):'<span class="muted">Personne</span>'}${fill(k)}</span></div>`;
+  const off=ACT().filter(c=>isMiti(c.code)),noM=dj==='M'&&off.length&&off.every(c=>offH(c.code,'M'))&&!D.cats.miti.length&&!covNeed('cat:miti',s,dj);
+  const R=DROW.filter(r=>!(r[0]==='miti'&&noM)).map(([k,t,col])=>row(t,col,'cat:'+k,D.cats[k].sort((x,y)=>(x.tad||0)-(y.tad||0)||x.a.nom.localeCompare(y.a.nom,'fr')))).join('')
+   +covKeys().filter(k=>k.startsWith('code:')&&covNeed(k,s,dj)).map(k=>row(esc(covLab(k)),'#5fc59e',k,D.all.map(a=>({a,e:eff(a.id,s,dj)})).filter(x=>!x.e.ab&&!x.e.pI&&x.e.x.some(z=>z.code===k.slice(5))).map(x=>({...x,tad:x.e.lieu==='TAD',xs:x.e.x.filter(z=>z.code===k.slice(5))})))).join('')
+   +(D.ne.length?row('Rien d’encodé','#aab4c4','',D.ne):'');
+  const h=`${dji(dj,20)} ${dj==='M'?'Matin':'Après-midi'}${now?' <span class="nowb">en ce moment</span>':''}`;
+  /* téléphone : la demi-journée en cours est ouverte, l'autre se déplie */
+  return narrow()?`<details class="dhf${now?' now':''}" data-dmi="${s+dj}" ${(ui.dmi[s+dj]??(s===TODAY?now:dj==='M'))?'open':''}><summary><h2>${h}</h2>${svg(IC.down,18)}</summary>${R}</details>`:`<section class="dhf${now?' now':''}"><h2>${h}</h2>${R}</section>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dag]');if(!b)return;e.preventDefault();ui.ag.id=b.dataset.dag;ui.eq='w';if(route!=='equipe')agDate(ui.day);location.hash='agenda'});
 
 /* ---------- grand écran de l'accueil (#ecran) : se met à jour tout seul ---------- */
 const TV={dj:'',man:0,t:0};
@@ -790,7 +786,7 @@ function tvDraw(){const el=$('#tv');if(!el||!cfg)return;yrCtx('ecran');const day
   const small=(t,ic,l)=>`<section class="tvs"><h2>${svg(ic,19)} ${t}</h2>${(l.length?l:[['Personne','']]).map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</section>`;
   const ic=k=>DCAT.find(c=>c.k===k).ico,mc=ACT().filter(c=>isMiti(c.code)),mo=dj==='M'&&mc.length&&mc.every(c=>offH(c.code,'M')),mu=mc.map(c=>usual(c.code,'A')).filter(Boolean)[0];
   const nd=dj==='M'?[day,'A']:[workFrom(addD(day,1),1)[0],'M'],N=nd[0]?dData(nd[0],nd[1],L):null,nn=k=>N&&N.cats[k].length?etL(N.cats[k].map(x=>x.a.nom)):'Personne',nt=dj==='M'?'Relève à '+h(halfH('A')[0]):nd[0]===addD(day,1)?'Demain matin':nd[0]?capF(fmt(nd[0],{weekday:'long'}))+' matin':'';
-  el.innerHTML=`<div class="tvin"><header class="tvh"><a href="#accueil" class="tvx" title="Quitter le grand écran" aria-label="Quitter le grand écran"><img src="${document.querySelector('.tlogo,.sbrand img')?.src||'icon-192.png'}" alt=""></a><div class="tvt"><h1>Qui fait quoi à la Cité ?</h1><p>${esc(capF(fmt(day,{weekday:'long',day:'numeric',month:'long'})))}${jr?'':' · prochain jour ouvré'} · écran de l’accueil</p></div>
+  el.innerHTML=`<div class="tvin"><header class="tvh"><a href="#aujourdhui" class="tvx" title="Quitter le grand écran" aria-label="Quitter le grand écran"><img src="${document.querySelector('.tlogo,.sbrand img')?.src||'icon-192.png'}" alt=""></a><div class="tvt"><h1>Qui fait quoi à la Cité ?</h1><p>${esc(capF(fmt(day,{weekday:'long',day:'numeric',month:'long'})))}${jr?'':' · prochain jour ouvré'} · écran de l’accueil</p></div>
     <div class="tvd" role="group" aria-label="Demi-journée">${[['M','Matin'],['A','Après-midi']].map(([k,l])=>`<button type="button" data-tvd="${k}" aria-pressed="${dj===k}">${l}</button>`).join('')}</div><div class="tvc"><b>${hm}</b><span>${dj===cur&&jr?(dj==='M'?'ce matin':'cet après-midi'):dj==='M'?'matin':'après-midi'}</span></div></header>
    <div class="tvr a">${big('r','Le téléphone','transfère les appels à',ic('tel'),D.cats.tel,pl)}${big('r m','À l’accueil','sur place',ic('acc'),D.cats.acc,end)}</div>
    <div class="tvr b">${big('r s','MITI','conseil et courrier',ic('miti'),D.cats.miti,end,mo?nil('Pas le matin',mu?'dès '+h(mu[0]):''):'')}${big('b s','Les e-mails','back-office',ic('bo'),D.cats.bo,pl)}</div>
@@ -801,7 +797,7 @@ function tvFit(){const el=$('#tv'),b=el?.firstElementChild;if(!b)return;b.style.
 function tvOpen(){let el=$('#tv');if(!el){el=document.createElement('div');el.id='tv';document.body.append(el)}document.body.classList.add('tvon');tvDraw();clearInterval(TV.t);TV.t=setInterval(()=>{if(iso(new Date())!==TODAY)location.reload();else tvDraw()},3e4)}
 function tvClose(){if(!document.body.classList.contains('tvon'))return;document.body.classList.remove('tvon');$('#tv')?.remove();clearInterval(TV.t);TV.man=0}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tvd]');if(b){TV.dj=b.dataset.tvd;TV.man=Date.now();tvDraw()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&route==='ecran')location.hash='accueil'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&route==='ecran')location.hash='aujourdhui'});
 addEventListener('resize',()=>{if(route==='ecran')tvFit()});
 V.ecran=()=>'';
 
@@ -823,13 +819,13 @@ function eqTable(days,ed){const one=days.length===1,S=ui.sel,nx=canW||ed;
     return `<td class="${ed?'pc':'cell'}${s===TODAY?' td':''}${sel?' sel':''}${br&&!canDo(a.id,br,s)?' na':''}" data-ag="${a.id}" data-d="${s}" data-dj="${dj}" ${ed?'':'tabindex="0"'}>${spCase(a,s,dj,e)}${dsChip(a,s,dj)}</td>`}).join('')).join('')}</tr>`).join('');
   return `<table class="g eqg${one?' un':''}${ed?' pzg':''}"><thead><tr><th class="ag">Agent</th>${head}</tr><tr><th class="ag"></th>${head2}</tr>${covRow(days)}</thead><tbody>${rows}</tbody></table>`}
 const eqPill=days=>{if(!covKeys().length)return '';const I=covIssues(days),t=I.filter(x=>!x.n).length,j=I.length-t;return `<span class="pill ${t?'ko':j?'mid':'ok'}">${I.length?[t?plur(t,'trou','trous'):'',j?plur(j,'juste','justes'):''].filter(Boolean).join(' · '):'tout est couvert'}</span>`};
-const eqFill=days=>{if(!canW||!covKeys().length)return '';GL.grille=gapSort(covIssues(days));return GL.grille.length?`<button type="button" class="btn sm pri" data-do="gapg">Combler les trous</button>`:''};
+const eqFill=days=>{if(!canW||!covKeys().length)return '';GL.grille=gapSort(covIssues(days));return GL.grille.length?`<button type="button" class="btn sm pri" data-do="gapg">Combler<span class="txl"> les trous</span></button>`:''};
 /* détail des besoins : un tableau par besoin, sous la barre d'outils */
 function covDet(days){const wd=days.filter(isWork),K=covKeys().filter(k=>wd.some(s=>covNeed(k,s,'M')||covNeed(k,s,'A')));if(!K.length)return '<p class="muted eqd0">Aucun besoin réglé pour cette période (Paramètres → Couverture des besoins).</p>';
   const NC={},cnt=(s,dj)=>NC[s+dj]||(NC[s+dj]=covCount(s,dj));
-  const cell=(s,dj,k)=>{const m=covNeed(k,s,dj);if(!m)return '<span class="cvd cv-na" title="pas de besoin"></span>';const n=cnt(s,dj)[k],st=covSt(n,m),t=`${fmt(s,{weekday:'long',day:'numeric',month:'long'})} · ${djT(dj)} — ${covLab(k)} ${n}/${m} (${COVT[st]})`;return `<button type="button" class="cvd cv-${st}" ${canW&&st!=='ok'&&s>=TODAY?gapAttr({s,dj,k},'grille'):`data-day="${s}" data-dsp="1"`} title="${esc(t)}${canW&&st!=='ok'&&s>=TODAY?'. Choisir quelqu’un':'. Ouvrir le dispatch'}"><span class="sr">${n}</span></button>`};
+  const cell=(s,dj,k)=>{const m=covNeed(k,s,dj);if(!m)return '<span class="cvd cv-na" title="pas de besoin"></span>';const n=cnt(s,dj)[k],st=covSt(n,m),t=`${fmt(s,{weekday:'long',day:'numeric',month:'long'})} · ${djT(dj)} — ${covLab(k)} ${n}/${m} (${COVT[st]})`;return `<button type="button" class="cvd cv-${st}" ${canW&&st!=='ok'&&s>=TODAY?gapAttr({s,dj,k},'grille'):`data-day="${s}" data-dsp="1"`} title="${esc(t)}${canW&&st!=='ok'&&s>=TODAY?'. Choisir quelqu’un':'. Voir ce jour'}"><span class="sr">${n}</span></button>`};
   return `<div class="eqdt"><table class="cvt"><thead><tr><th></th>${wd.map(d=>`<th colspan="2">${esc(fmt(d,days.length>7?{day:'numeric'}:{weekday:'short',day:'numeric'}))}</th>`).join('')}</tr></thead><tbody>${K.map(k=>`<tr><th>${esc(covLab(k))}</th>${wd.map(d=>`<td>${cell(d,'M',k)}</td><td>${cell(d,'A',k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
-const eqBtn=on=>`<button type="button" class="btn sm" data-eqdet aria-expanded="${!!on}">${svg(on?'<path d="M6 15l6-6 6 6"/>':IC.down,15)} Détail des besoins</button>`;
+const eqBtn=(on,days)=>`<button type="button" class="btn sm eqdb" data-eqdet aria-expanded="${!!on}" title="${on?'Refermer le détail des besoins':'Voir le détail des besoins'}"><span class="txl">Besoins</span>${eqPill(days)}${svg(on?'<path d="M6 15l6-6 6 6"/>':IC.down,15)}</button>`;
 /* la case choisie, dans le panneau de droite (ou dans une fenêtre si le panneau est replié) */
 function eqSelH(){let S=ui.sel;const sp=S&&spOn()&&SP.M.get(spK(S.ag,S.s,S.dj));if(sp)return spSelH(S,sp);if(!S||!AG[S.ag])return `<section class="esl vide"><p class="muted">Touche une case de la grille pour voir le détail : activités, heures, lieu et collègues.</p></section>`;
   const a=AG[S.ag],e=eff(S.ag,S.s,S.dj),L=hSort(e.x,S.dj).map(o=>o.x),ab=e.ab||e.pI,M=ab?[]:agAt(S.s).filter(o=>o.id!==a.id&&eff(o.id,S.s,S.dj).x.some(x=>L.some(y=>y.code===x.code))),c=CHG.get(S.ag+'|'+S.s+'|'+S.dj);
@@ -857,19 +853,36 @@ document.addEventListener('click',e=>{if(e.target.closest('#pubDlg [data-pubq]')
 /* ---------- agenda de l'équipe (semaine / mois) ---------- */
 ui.eq='w';
 const eqNote=()=>{const m=halfH('M'),a=halfH('A');return `<p class="eqn">Une heure sous une activité : elle sort de la demi-journée normale (${hTxt(m)} et ${hTxt(a)}).${ui.eq==='m'?' Barre de couleur au-dessus d’une case : lieu inhabituel. Touche une date pour ouvrir sa semaine.':''}</p>`};
+let EQO='';
 V.equipe=()=>{if(!spOn())return eqVue();spNet();SP.vu=true;try{return eqVue()}finally{SP.vu=false}};
-const eqVue=()=>{const days=eqDays(),ids=shown(days[0],days[days.length-1]).map(a=>a.id);
-  if(narrow()){const h=ui.eq==='w'?V.semaine():V.mois(),lg=legend();return `${spBar()}${eqBar(days)}${h.replace(lg,'')}<details class="sda eqld"><summary>${svg('<path d="M9 6l6 6-6 6"/>',14)}<b>Résumé et légende</b></summary>${agSummary(ids,days)}${lg}</details>`}
+const eqVue=()=>{const days=eqDays(),ids=shown(days[0],days[days.length-1]).map(a=>a.id);EQO=eqOutH(days);queueMicrotask(agxCoche);
+  if(narrow()){const h=ui.eq==='w'?V.semaine():V.mois(),lg=legend();return `${spBar()}${eqDet(days)}${h.replace(lg,'')}<details class="sda eqld"><summary>${svg('<path d="M9 6l6 6-6 6"/>',14)}<b>Résumé et légende</b></summary>${agSummary(ids,days)}${lg}</details>`}
   if(ui.sel&&!days.includes(ui.sel.s))ui.sel=null;
   if(!ui.sel&&!spOn()){const m=myAgent();if(m&&days.includes(TODAY)&&isWork(TODAY)&&ids.includes(m.id))ui.sel={ag:m.id,s:TODAY,dj:new Date().getHours()<13?'M':'A'}}
-  return emptyNote()+spBar()+sideL(`<div class="eqc">${eqBar(days)}<div class="wrap">${ui.eq==='w'?eqTable(days):moTable(days)}</div>${eqNote()}</div>`,`<div id="eqSel">${eqSelH()}</div>${sda('eqr','Résumé et légende',agSummary(ids,days,true)+legendSide(),false)}`,'Détail et légende')};
-function eqBar(days){return `<div class="eqbar">${agPick('q','Agents')}${covKeys().length?eqBtn(ui.cvOpen):''}<span class="eqp">${eqPill(days)}${ui.eq==='w'?spBtn():eqFill(days)}</span></div>${ui.cvOpen&&covKeys().length?`<div class="eqd"><span class="cvleg"><span class="cvd cv-ok"></span>assez <span class="cvd cv-mid"></span>en dessous <span class="cvd cv-ko"></span>personne</span>${covDet(days)}</div>`:''}`}
-const eqTools=ed=>`${ed||ui.eq!=='w'||narrow()?'':`<button type="button" class="btn ibt" data-print="" title="Imprimer la semaine" aria-label="Imprimer la semaine">${svg(IC.print,17)}</button>`}${canA?'<button type="button" class="btn" data-pubo>Publier</button>':''}${!canW?'':ed?`<a class="btn cy" href="#equipe">${svg(IC.check,17)} Terminé</a>`:`<a class="btn pri" href="#encoder">${svg(IC.edit,17)} Modifier</a>`}`;
-V.equipe.ctl=()=>{
-  const nav=ui.eq==='w'?`<button class="btn" data-go="week:-7" aria-label="Semaine précédente">‹</button>${dnb('week')}<button class="btn" data-go="week:7" aria-label="Semaine suivante">›</button>`
+  return emptyNote()+spBar()+sideL(`<div class="eqc">${eqDet(days)}<div class="wrap">${ui.eq==='w'?eqTable(days):moTable(days)}</div>${eqNote()}</div>`,`<div id="eqSel">${eqSelH()}</div>${sda('eqr','Résumé et légende',agSummary(ids,days,true)+legendSide(),false)}`,'Détail et légende')};
+const eqDet=days=>ui.cvOpen&&covKeys().length?`<div class="eqd"><span class="cvleg"><span class="cvd cv-ok"></span>assez <span class="cvd cv-mid"></span>en dessous <span class="cvd cv-ko"></span>personne</span>${covDet(days)}</div>`:'';
+const eqOutH=days=>(covKeys().length?eqBtn(ui.cvOpen,days):'')+`<span class="eqp">${ui.eq==='w'?spBtn():eqFill(days)}</span>`;
+/* ---------- l'en-tête de l'agenda : le même pour toute l'équipe, une ou plusieurs personnes, et « Modifier » ----------
+   ui.grf : la grille ne montre que les personnes choisies (ui.ag.ids) */
+ui.grf=false;
+const quiK=()=>{const g=ui.ag,m=agxMoi();return route!=='agenda'&&!ui.grf?'eq':m&&!g.ch&&g.ids.length===1&&g.ids[0]===m?'moi':'sel'};
+const quiSeg=()=>`<div class="grp qui" role="group" aria-label="Qui afficher"><button type="button" class="btn" data-qui="eq"><span class="txl">Toute l’équipe</span><span class="txc">Équipe</span></button>${agxMoi()?'<button type="button" class="btn" data-qui="moi">Moi</button>':''}<button type="button" class="btn" data-qui="sel" id="agSel" aria-controls="agxR"><span class="txl">${agxMoi()?'Autres agents':'Par agent'}</span><span class="txc">${agxMoi()?'Autres':'Agents'}</span></button></div>`;
+const deN=n=>(/^([aeiouàâäéèêëîïôöùûüœ]|y[^aeiouéèêà]|h[^a])/i.test(n)?'d’':'de ')+n;
+/* le titre dit toujours de qui est l'agenda affiché */
+const agTit=()=>{if(quiK()==='eq')return 'Agenda de l’équipe';const N=agState().ids.map(x=>AG[x]?.nom||'');return !N.length?'Agenda':N.length>2?`Agenda de ${N.length} agents`:'Agenda '+N.map(deN).join(' et ')};
+const finH=()=>ui.grf&&(ui.ag.ids.length<2||ui.encDe==='agenda')?'#agenda':'#equipe';
+function agCtl(){const ed=route==='encoder',tel=narrow(),B=(at,on,t,c)=>`<button type="button" class="btn${on?' pri':''}" ${at} aria-pressed="${on}">${c?`<span class="txl">${t}</span><span class="txc">${c}</span>`:t}</button>`;
+  const seg=ed?B('data-pzs="d"',PZ.scope==='d','Jour')+B('data-pzs="w"',PZ.scope==='w','Semaine','Sem.')+B('data-pzs="m"',PZ.scope==='m','Mois'):B('data-eqmode="w"',ui.eq==='w','Semaine','Sem.')+B('data-eqmode="m"',ui.eq==='m','Mois');
+  const nav=ed?`<button class="btn" data-pzn="-1" aria-label="Précédent">‹</button>${dnb('pz')}<button class="btn" data-pzn="1" aria-label="Suivant">›</button>`
+    :ui.eq==='w'?`<button class="btn" data-go="week:-7" aria-label="Semaine précédente">‹</button>${dnb('week')}<button class="btn" data-go="week:7" aria-label="Semaine suivante">›</button>`
     :`<button class="btn" data-go="month:-1" aria-label="Mois précédent">‹</button>${dnb('month')}<button class="btn" data-go="month:1" aria-label="Mois suivant">›</button>`;
-  return `<div class="grp"><button class="btn${ui.eq==='w'?' pri':''}" data-eqmode="w">Semaine</button><button class="btn${ui.eq==='m'?' pri':''}" data-eqmode="m">Mois</button></div><div class="grp">${nav}</div>${eqTools(false)}`;
-};
+  const pers=route==='agenda',imp=ed||!pers&&ui.eq!=='w'?'':`<button type="button" class="btn${tel?'':' ibt'}" ${pers?'id="agPrint"':'data-print=""'} title="Imprimer" aria-label="Imprimer">${svg(IC.print,17)}${tel?' Imprimer':''}</button>`;
+  const pub=canA?`<button type="button" class="btn" data-pubo>${tel?svg(IC.eye,17)+' Publier le planning':'Publier'}</button>`:'';
+  const rem=canW&&!ed?`<button type="button" class="btn rmb" data-rem="">${svg(REMI,16)} Remplacements</button>`:'',ics=ed||!agxMoi()&&!pers?'':`<button class="btn" type="button" data-ics="" title="Télécharger ce planning pour Outlook">${svg(IC.cal,16)} Outlook</button>`;
+  const mod=!canW?'':ed?`<a class="btn cy" data-fin href="${finH()}">${svg(IC.check,17)} Terminé</a>`:`<a class="btn pri agmd" href="#encoder" title="Modifier le planning" aria-label="Modifier">${svg(IC.edit,17)}<span class="txl">Modifier</span></a>`;
+  const sgm=`<div class="grp sgm" role="group" aria-label="Période affichée">${seg}</div>`,vue=tel?ed?'':`<button type="button" class="btn" id="agVue" data-agvue="${pers?'g':'d'}" hidden>${svg(pers?ICO.semaine:ICO.agenda,16)} ${pers?'Voir en grille':'Voir en détail'}</button>`:`<div class="grp vue" id="agVue" role="group" aria-label="Présentation" hidden>${B('data-agvue="d"',pers,'Détail')}${B('data-agvue="g"',!pers,'Grille')}</div>`;
+  return `${tel?'':sgm}<div class="grp dnv">${nav}</div>${tel?mod+plusM(pub+vue+imp+ics+rem):imp+pub+mod}<div class="agl">${quiSeg()}${tel?sgm:vue}<div class="eqo" id="${ed?'pzTb':'eqOut'}">${ed?pzBar():pers&&!tel?`<span class="eqp">${ics+rem}</span>`:''}</div><div class="agxch" id="agxR" role="group" aria-label="Agents affichés" hidden></div></div>`}
+V.equipe.ctl=agCtl;
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-eqmode],[data-eqweek]');if(!t)return;
   if(t.dataset.eqmode){ui.eq=t.dataset.eqmode;if(ui.eq==='m')mSet(ui,addD(ui.week,2));else if(addD(ui.week,2).slice(0,7)!==mStr(ui).slice(0,7)){let d=mStr(ui);while(!isWork(d)&&d.slice(5,7)===pad(ui.month))d=addD(d,1);ui.week=monday(d)}ui.wday=null;return render(true)}
@@ -878,7 +891,10 @@ document.addEventListener('click',e=>{
 
 /* ---------- agenda d'un agent ---------- */
 /* ids : les personnes affichées ; écrire id n'en garde qu'une. ch : les prénoms à toucher sont montrés */
-ui.ag={ids:[],ch:false,get id(){return this.ids[0]||null},set id(v){this.ids=v?[v]:[];this.ch=false},mode:'w',week:null,month:null};
+ui.ag={ids:[],ch:false,get id(){return this.ids[0]||null},set id(v){this.ids=v?[v]:[];this.ch=false},
+  get mode(){return ui.eq},set mode(v){ui.eq=v},get week(){return ui.week},set week(v){ui.week=v},get month(){return ui.month},set month(v){ui.month=v},get mY(){return ui.mY},set mY(v){ui.mY=v}};
+/* place l'agenda sur une date */
+function agDate(s){ui.week=monday(s);ui.wday=null;mSet(ui,s)}
 function agState(){const g=ui.ag;if(!g.ids.length||g.ids.some(x=>!AG[x])){g.ids=g.ids.filter(x=>AG[x]);if(!g.ids.length){const m=(myAgent()||agents()[0]||{}).id;g.ids=m?[m]:[]}}if(!g.week)g.week=monday(ui.day||defDay());if(!g.month||!g.mY)mSet(g,ui.day||defDay());return g}
 const pin=svg('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',14);
 function agSummary(ids,days,side){
@@ -922,63 +938,65 @@ function agHalf(id,s,dj){
   return `<div class="agh${un?' agun':''}" data-agc="${id}|${s}|${dj}" tabindex="0" role="button" aria-label="${esc((ui.ag.ids.length>1?AG[id].nom+' — ':'')+lab+' — '+fmt(s))}"${un?` style="--lc:${lieuBg(e.lieu)}"`:''}><div class="agk"><span>${lab}</span>${e.ab||e.pI?'':`<small>${un?lieuIco(e.lieu):''}${esc(ui.ag.ids.length>1?e.lieu:lieuN(e.lieu))}</small>`}</div>${h}</div>`;
 }
 V.agenda=()=>{
-  const g=agState(),id=g.id,ids=g.ids,pl=ids.length>1;queueMicrotask(agxCoche);if(!id)return '<div class="empty">Aucun agent.</div>';
+  const g=agState(),id=g.id,ids=g.ids,pl=ids.length>1,tel=narrow();queueMicrotask(agxCoche);if(!id)return '<div class="empty">Aucun agent.</div>';
+  const resH=d=>tel?'':agSummary(pl?ids:id,d),resB=d=>{const h=tel&&agSummary(pl?ids:id,d);return h?`<details class="sda eqld" data-dmi="res" ${ui.dmi.res?'open':''}><summary>${svg('<path d="M9 6l6 6-6 6"/>',14)}<b>Résumé</b></summary>${h}</details>`:''};
   if(g.mode==='w'){
-    const days=[0,1,2,3,4].map(i=>addD(g.week,i));if(pl)return emptyNote()+agSummary(ids,days)+agxSem(ids,days);
-    return emptyNote()+agSummary(id,days)+(`<div class="agw">${days.map(s=>`<section class="agd${s===TODAY?' today':''}${isWork(s)?'':' off'}"><h4>${esc(capF(fmt(s,{weekday:'long',day:'numeric'})))}${cake(AG[id],s)}</h4>${isWork(s)?agHalf(id,s,'M')+agHalf(id,s,'A'):`<div class="agh"><div class="agb agf"><small>${FER[s]?'Férié':'Fermé'}</small><b>${esc(FER[s]||'Jour non ouvré')}</b></div></div>`}</section>`).join('')}</div>`);
+    const days=[0,1,2,3,4].map(i=>addD(g.week,i));if(pl)return emptyNote()+resH(days)+agxSem(ids,days)+resB(days);
+    return emptyNote()+resH(days)+(`<div class="agw">${days.map(s=>`<section class="agd${s===TODAY?' today':''}${isWork(s)?'':' off'}"><h4>${esc(capF(fmt(s,{weekday:'long',day:'numeric'})))}${cake(AG[id],s)}</h4>${isWork(s)?agHalf(id,s,'M')+agHalf(id,s,'A'):`<div class="agh"><div class="agb agf"><small>${FER[s]?'Férié':'Fermé'}</small><b>${esc(FER[s]||'Jour non ouvré')}</b></div></div>`}</section>`).join('')}</div>`)+resB(days);
   }
   const first=mStr(g),last=addD(first,mNb(g)-1);
   const weeks=[];for(let w=monday(first);w<=last;w=addD(w,7))weeks.push(w);
   const all=[];weeks.forEach(w=>[0,1,2,3,4].forEach(i=>{const s=addD(w,i);if(s.slice(0,7)===first.slice(0,7))all.push(s)}));
   const mini=(id,s,dj)=>{const e=eff(id,s,dj);const c=e.x[0]?grpX(e.x).map(g=>chipG(g)).join(''):e.pI?pIc(e):'<span class="muted">·</span>';
     const l=!e.ab&&e.lieu&&e.lieu!==e.a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`:'';const inf=e.x.filter(z=>z.info).map(z=>z.info);return `<div class="mm"><span class="mk" title="${dj==='M'?'Matin':'Après-midi'}">${dji(dj,12)}</span>${c}${l}${inf.length?`<span class="mi">${esc(inf.join(' · '))}</span>`:''}${dsChip(AG[id],s,dj)}</div>`};
-  return emptyNote()+agSummary(pl?ids:id,all)+(`<div class="wrap"><table class="agm${pl?' agxm':''}"><thead><tr>${['Lundi','Mardi','Mercredi','Jeudi','Vendredi'].map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${weeks.map(w=>`<tr>${[0,1,2,3,4].map(i=>{const s=addD(w,i),inm=s.slice(0,7)===first.slice(0,7);
-    return `<td class="${inm?'':'out'}${s===TODAY?' today':''}${isWork(s)?'':' fer'}" ${inm?`data-agweek="${w}" data-agd="${s}" tabindex="0" title="Voir la semaine"`:''}><div class="dn">${pl&&inm?`<span class="agxj">${esc(capF(fmt(s,{weekday:'long'})))} </span>`:''}${+s.slice(8)}${inm&&!pl?cake(AG[id],s):''}${FER[s]&&inm?` <small>${esc(FER[s])}</small>`:''}</div>${!inm||!isWork(s)?'':pl?ids.map(x=>`<div class="agxp" data-agxd="${esc(x)}|${s}"><b>${esc(AG[x].nom)}${cake(AG[x],s)}</b><div class="agxq">${mini(x,s,'M')+mini(x,s,'A')}</div></div>`).join(''):mini(id,s,'M')+mini(id,s,'A')}</td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="muted hint" style="margin-top:8px">Touche un jour pour voir sa semaine en détail.</p>`);
+  return emptyNote()+resH(all)+(`<div class="wrap"><table class="agm${pl?' agxm':''}"><thead><tr>${['Lundi','Mardi','Mercredi','Jeudi','Vendredi'].map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${weeks.map(w=>`<tr>${[0,1,2,3,4].map(i=>{const s=addD(w,i),inm=s.slice(0,7)===first.slice(0,7);
+    return `<td class="${inm?'':'out'}${s===TODAY?' today':''}${isWork(s)?'':' fer'}" ${inm?`data-agweek="${w}" data-agd="${s}" tabindex="0" title="Voir la semaine"`:''}><div class="dn">${pl&&inm?`<span class="agxj">${esc(capF(fmt(s,{weekday:'long'})))} </span>`:''}${+s.slice(8)}${inm&&!pl?cake(AG[id],s):''}${FER[s]&&inm?` <small>${esc(FER[s])}</small>`:''}</div>${!inm||!isWork(s)?'':pl?ids.map(x=>`<div class="agxp" data-agxd="${esc(x)}|${s}"><b>${esc(AG[x].nom)}${cake(AG[x],s)}</b><div class="agxq">${mini(x,s,'M')+mini(x,s,'A')}</div></div>`).join(''):mini(id,s,'M')+mini(id,s,'A')}</td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="muted hint" style="margin-top:8px">Touche un jour pour voir sa semaine en détail.</p>`)+resB(all);
 };
 /* plusieurs personnes : une ligne par personne, une colonne par jour ; sur un écran étroit, les jours se suivent */
 function agxSem(ids,days){const n=ids.length;
   return `<div class="agx" style="--n:${n}"><section class="agxn" aria-label="Personnes affichées"><span></span>${ids.map(id=>`<div class="agxw">${av(id,'s')}<button type="button" class="lnk" data-agone="${esc(id)}" title="Voir seulement ${esc(AG[id].nom)}">${esc(AG[id].nom)}</button><button type="button" class="agxr" data-agoff="${esc(id)}" aria-label="Ne plus afficher ${esc(AG[id].nom)}" title="Ne plus afficher">✕</button></div>`).join('')}</section>
   ${days.map(s=>`<section class="agd${s===TODAY?' today':''}${isWork(s)?'':' off'}"><h4>${esc(capF(fmt(s,{weekday:'long',day:'numeric'})))}</h4>${isWork(s)?ids.map(id=>`<div class="agxc"><b class="agxl">${av(id,'s')}<span>${esc(AG[id].nom)}</span></b>${bdOn(AG[id],s)?`<p class="agxb">${cake(AG[id],s)} Anniversaire</p>`:''}${agHalf(id,s,'M')}${agHalf(id,s,'A')}</div>`).join(''):`<div class="agh agxf"><div class="agb agf"><small>${FER[s]?'Férié':'Fermé'}</small><b>${esc(FER[s]||'Jour non ouvré')}</b></div></div>`}</section>`).join('')}</div>`}
-/* prénoms à toucher : allumé = affiché. Le bouton, comme l'onglet, les montre puis remet mon agenda seul */
+/* prénoms à toucher : allumé = affiché. « Autres agents » les montre, un second clic remet mon agenda seul */
 const agxMoi=()=>myAgent()?.id;
-const agxOuv=()=>{const g=ui.ag,m=agxMoi();return !m||g.ch||g.ids.length!==1||g.ids[0]!==m};
 function agxTous(){const g=ui.ag,m=agxMoi(),L=(cfg.agents||[]).filter(x=>x.id===m||g.ids.includes(x.id)||agYr(x,+cfg.annee));return m?[...L.filter(x=>x.id===m),...L.filter(x=>x.id!==m)]:L}
 const AGXC='<path d="M5 12.5l4.5 4.5L19 7.5"/>';
 const agxNoms=()=>`<span class="agxl0">Touche les prénoms à afficher :</span><button type="button" class="agxk tous" data-agall aria-pressed="false">Tous les agents</button>${agxTous().map(a=>`<button type="button" class="agxk" data-agadd="${esc(a.id)}" aria-pressed="false"><span class="agxv">${av(a.id,'s')}${svg(AGXC,14)}</span>${a.id===agxMoi()?'Moi':esc(a.nom)}</button>`).join('')}`;
-const agxBtn=()=>agxMoi()?`<button type="button" class="btn agxs" id="agSel" aria-controls="agxR"></button>`:'';
-function agxCoche(){const b=$('#agxR'),g=ui.ag;if(!b||!cfg)return;const o=agxOuv(),n=g.ids.length,L=agxTous(),k=L.map(a=>a.id).join();
-  if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=agxNoms()}b.hidden=!o;
-  b.querySelectorAll('[data-agadd]').forEach(x=>x.setAttribute('aria-pressed',g.ids.includes(x.dataset.agadd)));b.querySelector('[data-agall]').setAttribute('aria-pressed',n===L.length);
-  const s=$('#agSel'),t=$('#phead .ptabs a[href="#agenda"]'),d=o?'Revenir à mon agenda seul':'Afficher un ou plusieurs autres agents';
-  if(s&&s.dataset.o!==String(o)){s.dataset.o=o;s.innerHTML=o?svg('<path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>',16)+' Mon agenda':svg(IC.equipe,16)+' Autres agents';s.title=d;s.setAttribute('aria-expanded',o)}if(t&&agxMoi())t.title=d;
-  document.querySelectorAll('#ctl [data-rem]').forEach(x=>x.dataset.rem=n>1?'':g.id);document.querySelectorAll('#ctl [data-ics]').forEach(x=>x.dataset.ics=agxIcs())}
-function agxBasc(){const g=ui.ag,m=agxMoi();if(!m)return;if(agxOuv())g.id=m;else g.ch=true;render()}
+function agxCoche(){const b=$('#agxR'),g=ui.ag;if(!b||!cfg||!['equipe','agenda','encoder'].includes(route))return;const k=quiK(),o=k==='sel',n=g.ids.length;document.body.dataset.agk=k;
+  document.querySelectorAll('[data-qui]').forEach(x=>{const y=x.dataset.qui===k;x.classList.toggle('pri',y);x.setAttribute('aria-pressed',y)});
+  const s=$('#agSel');s.setAttribute('aria-expanded',o);s.title=o&&agxMoi()?'Revenir à mon agenda seul':'Afficher un ou plusieurs agents';
+  if(o){const L=agxTous(),z=L.map(a=>a.id).join(),neuf=b.hidden;if(b.dataset.k!==z){b.dataset.k=z;b.innerHTML=agxNoms()}b.hidden=false;
+    b.querySelectorAll('[data-agadd]').forEach(x=>x.setAttribute('aria-pressed',g.ids.includes(x.dataset.agadd)));b.querySelector('[data-agall]').setAttribute('aria-pressed',n===L.length);
+    /* sur téléphone les prénoms défilent : la personne affichée doit se voir */
+    if(neuf){if(b.scrollWidth>b.clientWidth){const x=b.querySelector('[data-agadd][aria-pressed=true]');b.scrollLeft=ui.agSc??(x?Math.max(0,x.offsetLeft-b.offsetLeft-12):0)}b.onscroll=()=>{ui.agSc=b.scrollLeft}}}
+  else{b.hidden=true;b.onscroll=null;ui.agSc=null}
+  const G=$('#agVue');if(G)G.hidden=!(o&&n>1&&route!=='encoder');
+  const E=$('#eqOut');if(E&&route==='equipe'&&E._h!==EQO){const f=E.contains(document.activeElement)&&document.activeElement.matches('[data-eqdet]');E._h=EQO;E.innerHTML=EQO;if(f)E.querySelector('[data-eqdet]')?.focus()}
+  const F=$('#ctl [data-fin]');if(F)F.setAttribute('href',finH());
+  document.querySelectorAll('#ctl [data-rem]').forEach(x=>x.dataset.rem=route==='agenda'&&n===1?g.id:'');document.querySelectorAll('#ctl [data-ics]').forEach(x=>x.dataset.ics=route==='agenda'?agxIcs():agxMoi()||'')}
+/* redessine ce qui dépend des personnes choisies, en lecture comme en « Modifier » */
+function agMaj(){if(route==='encoder'){pzRefresh();$('#palList').innerHTML=palList();ptUpd();agxCoche()}else render()}
+function quiGo(k){const g=ui.ag,m=agxMoi();if(k==='sel'&&quiK()==='sel'){if(!m)return;k='moi'}
+  if(k==='eq'){g.ch=false;ui.grf=false;if(route==='agenda'){location.hash='equipe';return}return agMaj()}
+  if(k==='moi')g.id=m;else{agState();g.ch=true}
+  if(route==='encoder'){ui.grf=true;return agMaj()}
+  if(route==='equipe'){location.hash='agenda';return}render()}
 /* Outlook : une personne à la fois, la sienne si elle est affichée */
 const agxIcs=()=>{const g=ui.ag,m=myAgent()?.id;return g.ids.includes(m)?m:g.id||''};
 /* les personnes gardent l'ordre de l'équipe */
-function agxMet(L){const g=ui.ag,S=new Set(L);g.ids=(cfg.agents||[]).map(a=>a.id).filter(x=>S.has(x));render()}
-V.agenda.ctl=()=>{const g=agState(),a=AG[g.id];
-  return `
-  <div class="grp"><button class="btn${g.mode==='w'?' pri':''}" data-agmode="w">Semaine</button><button class="btn${g.mode==='m'?' pri':''}" data-agmode="m">Mois</button></div>
-  <div class="grp"><button class="btn" data-agnav="-1" aria-label="Précédent">‹</button>${dnb('ag')}<button class="btn" data-agnav="1" aria-label="Suivant">›</button></div>
-  ${agxBtn()}
-  <button class="btn" id="agPrint" type="button">Imprimer</button>${canW?`<button type="button" class="btn rmb" data-rem="${esc(g.ids.length>1?'':g.id)}">${svg('<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>',16)} Remplacements</button>`:''}
-  <button class="btn" type="button" data-ics="${esc(agxIcs())}" title="Télécharger ce planning pour Outlook">${svg('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',16)} Outlook</button>
-  <div class="agxch" id="agxR" role="group" aria-label="Agents affichés" hidden></div>`};
+function agxMet(L){const g=ui.ag,S=new Set(L);g.ids=(cfg.agents||[]).map(a=>a.id).filter(x=>S.has(x));if(route==='equipe'&&g.ids.length<2){location.hash='agenda';return}agMaj()}
+V.agenda.ctl=agCtl;
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-agmode],[data-agnav],[data-agweek],[data-agc],#agPrint');if(!t)return;const g=ui.ag;
-  if(t.dataset.agmode){g.mode=t.dataset.agmode;if(g.mode==='m')mSet(g,addD(g.week,2));return render(true)}
-  if(t.dataset.agnav!==undefined){const n=+t.dataset.agnav;if(g.mode==='w')g.week=wGo(g.week,n);else mGo(g,n);return render(true)}
+  const t=e.target.closest('[data-agweek],[data-agc],#agPrint');if(!t)return;const g=ui.ag;
   if(t.dataset.agweek){g.week=t.dataset.agweek;g.mode='w';return render(true)}
   if(t.dataset.agc){const [a,s,dj]=t.dataset.agc.split('|');return openEd(a,s,dj)}
   if(t.id==='agPrint'){try{window.print()}catch{}}
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('[data-agc],[data-agweek]')){e.preventDefault();e.target.click()}});
-document.addEventListener('click',e=>{const o=e.target.closest('.ptabs a[href="#agenda"]');if(o){if(route!=='agenda'){ui.ag.ch=true;return}if(!agxMoi()||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();return agxBasc()}
-  if(route!=='agenda')return;const g=ui.ag,m=agxMoi(),t=e.target.closest('[data-agone],[data-agoff],[data-agadd],[data-agall],#agSel');if(!t)return;const D=t.dataset;
-  if(t.id==='agSel')return agxBasc();
-  if('agall' in D)return agxMet(t.getAttribute('aria-pressed')==='true'?[m||g.id]:agxTous().map(a=>a.id));
-  if(D.agone){g.id=D.agone;render();$('#agSel')?.focus({preventScroll:true});return}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-qui],[data-agvue],[data-agone],[data-agoff],[data-agadd],[data-agall]');if(!t||!['agenda','equipe','encoder'].includes(route))return;const D=t.dataset,g=ui.ag,m=agxMoi();
+  if(D.qui)return quiGo(D.qui);
+  if(D.agvue){const h=D.agvue==='g'?'equipe':'agenda';if(h===route)return;ui.grf=ui.grK=h==='equipe';location.hash=h;return}
+  if('agall' in D)return route!=='agenda'?quiGo('eq'):agxMet(t.getAttribute('aria-pressed')==='true'?[m||g.id]:agxTous().map(a=>a.id));
+  if(D.agone){g.id=D.agone;g.ch=true;render();$('#agSel')?.focus({preventScroll:true});return}
   const x=D.agoff||D.agadd,L=g.ids.includes(x)?g.ids.filter(i=>i!==x):[...g.ids,x];if(L.length)agxMet(L);else if(m&&x!==m)agxMet([m]);else flash('Il reste toujours au moins une personne affichée.');
   if(D.agoff)document.querySelector('.agxw .agxr')?.focus({preventScroll:true})});
 
@@ -1056,7 +1074,7 @@ function favBlock(){const T=favTeam(),M=favMine(),n=T.length;
 function palList(){
   const q=norm(PZ.q).trim(),qw=q.split(/\s+/).filter(Boolean),m=c=>{if(!qw.length)return true;const W=norm(c.code+' '+c.lib+' '+(c.fam||'')).split(/[^a-z0-9]+/).filter(Boolean);return qw.every(x=>W.some(y=>y.startsWith(x)))};
   const on=(t,v)=>PZ.brush&&PZ.brush.t===t&&(PZ.brush.code===v||PZ.brush.v===v)?' on':'';
-  const one=ui.q.length===1?ui.q[0]:null;
+  const one=ui.grf&&ui.ag.ids.length===1?ui.ag.id:null;
   const pc=c=>{const t=favTeam().includes(c.code),f=t||myFav().includes(c.code);return `<div class="pkw"><button type="button" class="pk${on('code',c.code)}${one&&!canDo(one,c.code)?' na':''}" data-pb="code|${esc(c.code)}" title="${esc(c.lib)}"><span class="chip" style="${bgs(c.code)}">${esc(c.code)}</span><span class="pl">${esc(c.lib)}</span></button><button type="button" class="pkst${f?' on':''}" ${t?'disabled':''} data-myfav="${esc(c.code)}" aria-pressed="${f}" aria-label="${t?esc(c.code)+' : favori de l\'équipe':(f?'Retirer '+esc(c.code)+' de mes favoris':'Ajouter '+esc(c.code)+' à mes favoris')}" title="${t?'Favori de l\'équipe (modifiable par un administrateur dans les Paramètres)':f?'Retirer de mes favoris':'Ajouter à mes favoris'}">${starSvg(f)}</button></div>`};
   let h='';PZ.open=PZ.open||{rec:true,lieu:true};
   const LX=(cfg.lieux||[]).filter(l=>!qw.length||qw.every(x=>norm(l.nom+' lieu').split(/[^a-z0-9]+/).some(y=>y.startsWith(x))));
@@ -1088,12 +1106,12 @@ function pzGrid(){
 }
 function pzTitle(){return PZ.scope==='d'?fmt(ui.day,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):PZ.scope==='w'?capF(wkTxt(ui.week)):`${MOIS[ui.month-1]} ${ui.mY}`}
 const pzHint=()=>matchMedia('(hover:hover) and (min-width:821px)').matches?'Clique sur une case et écris, comme dans Excel : « tel », « perm », « cong »… Entrée descend, Tab va à droite, Ctrl C et Ctrl V copient. Ou choisis une activité à droite, puis touche les cases à remplir.':'Choisis une activité, puis touche les cases (glisse pour en remplir plusieurs). Un jour, « M », « AM » ou un nom remplit tout d’un coup. Sans activité choisie, toucher une case l’ouvre en détail.';
-const pzBar=()=>{const d=pzDays().filter(isWork);return `${agPick('q','Agents')}${covKeys().length?eqBtn(ui.cvOpen):''}<div id="pzAl">${pzAlertsHtml()}</div><span class="eqp">${eqPill(d)}<button type="button" class="btn sm" id="pzUndo" ${PZ.undo.length?'':'disabled'}>${svg(IC.undo,15)} Annuler</button>${eqFill(d)}</span>`};
+const pzBar=()=>{const d=pzDays().filter(isWork);return `${covKeys().length?eqBtn(ui.cvOpen,d):''}<div id="pzAl">${pzAlertsHtml()}</div><span class="eqp"><button type="button" class="btn sm" id="pzUndo" aria-label="Annuler la dernière action" title="Annuler la dernière action" ${PZ.undo.length?'':'disabled'}>${svg(IC.undo,15)}<span class="txl"> Annuler</span></button>${eqFill(d)}</span>`};
 V.encoder=()=>{
   if(!canW)return roNote()+'<div class="empty">Seuls les contributeurs et les administrateurs peuvent modifier le planning.</div>';
   return `<div class="pz">
   <section class="pmain">
-    <div class="eqc ed"><div class="eqbar" id="pzTb">${pzBar()}</div><div id="pzDet">${pzDet()}</div>
+    <div class="eqc ed"><div id="pzDet">${pzDet()}</div>
     <div class="wrap pwrap" id="pgrid" style="--bc:${PZ.brush?.t==='code'?bg(PZ.brush.code):PZ.brush?.t==='lieu'?lieuBg(PZ.brush.v):'#f39008'}">${pzGrid()}</div>
     <div id="pzMsg" class="pmsg" aria-live="polite">${esc(PZ.msg)||pzHint()}</div></div>
     <details class="rep" id="cwBox" ${CW.open?'open':''}><summary>${svg(IC.copy,18)}&nbsp;Copier une semaine vers d'autres semaines</summary>${cwForm()}</details>
@@ -1110,8 +1128,7 @@ V.encoder=()=>{
   </aside></div>`;
 };
 const pzDet=()=>ui.cvOpen&&covKeys().length?`<div class="eqd">${covDet(pzDays())}</div>`:'';
-V.encoder.ctl=()=>{const seg=(k,t)=>`<button type="button" class="btn${PZ.scope===k?' pri':''}" data-pzs="${k}" aria-pressed="${PZ.scope===k}">${t}</button>`;
-  return `<div class="grp">${seg('d','Jour')}${seg('w','Semaine')}${seg('m','Mois')}</div><div class="grp"><button class="btn" data-pzn="-1" aria-label="Précédent">‹</button>${dnb('pz')}<button class="btn" data-pzn="1" aria-label="Suivant">›</button></div>${eqTools(true)}`};
+V.encoder.ctl=()=>{queueMicrotask(agxCoche);return agCtl()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-palplus]');if(!b)return;ui.palPlus=!ui.palPlus;b.closest('.pal').classList.toggle('more',ui.palPlus);b.setAttribute('aria-expanded',ui.palPlus);b.querySelector('span').textContent=ui.palPlus?'Replier la liste':'Toutes les activités, lieux et absences'});
 function pzSetBrush(b){if(ui.palPlus&&matchMedia('(max-width:820px)').matches)$('[data-palplus]')?.click();const o=PZ.brush;if(b&&o&&b.t===o.t&&(b.code||b.v||'')===(o.code||o.v||''))b=null;PZ.brush=b;$('#pzBrush').innerHTML=brushHtml();$('#palList').innerHTML=palList();document.querySelectorAll('.ptools .pk').forEach(x=>x.classList.toggle('on',!!b&&x.dataset.pb===(b.t==='erase'?'erase|':b.t==='lieu'?'lieu|'+b.v:'code|'+b.code)));if(!b)pzMsg('');
   pzRefresh();$('#pgrid').style.setProperty('--bc',!b?'#f39008':b.t==='code'?bg(b.code):b.t==='lieu'?lieuBg(b.v):'#f39008')}
@@ -1171,10 +1188,10 @@ const savePref=()=>{try{localStorage.setItem('cdm-pref',JSON.stringify(PREF))}ca
 const visR=k=>k==='atraiter'?!!(cfg&&canA):k==='demandes'?!!(cfg&&myAgent()):k==='parametres'||k==='planif'?canA:k==='encoder'||k==='historique'||k==='remplacements'?canW:true;
 let prefDone=false;
 function prefLoad(){if(prefDone||!cfg)return;prefDone=true;
-  if(PREF.eq)ui.eq=PREF.eq;if(PREF.agMode)ui.ag.mode=PREF.agMode;if(PREF.agId&&AG[PREF.agId])ui.ag.id=PREF.agId;if(Array.isArray(PREF.agIds)&&PREF.agIds.some(x=>AG[x]))ui.ag.ids=PREF.agIds.filter(x=>AG[x]);
+  if(PREF.eq)ui.eq=PREF.eq;if(PREF.agId&&AG[PREF.agId])ui.ag.id=PREF.agId;if(Array.isArray(PREF.agIds)&&PREF.agIds.some(x=>AG[x]))ui.ag.ids=PREF.agIds.filter(x=>AG[x]);
   if(Array.isArray(PREF.q))ui.q=PREF.q.filter(id=>AG[id]);if(PREF.pzScope)PZ.scope=PREF.pzScope;
-  if(PREF.dOpen)ui.dOpen=PREF.dOpen;if(PREF.psOpen)ui.psOpen=PREF.psOpen;if(PREF.palOpen)PZ.open=PREF.palOpen;}
-function prefSave(){if(!prefDone||route==='bienvenue')return;Object.assign(PREF,{psOpen:ui.psOpen,last:route,eq:ui.eq,agMode:ui.ag.mode,agId:ui.ag.id,agIds:ui.ag.ids,q:ui.q,pzScope:PZ.scope,dOpen:ui.dOpen,palOpen:PZ.open});savePref()}
+  if(PREF.psOpen)ui.psOpen=PREF.psOpen;if(PREF.palOpen)PZ.open=PREF.palOpen;}
+function prefSave(){if(!prefDone||route==='bienvenue')return;Object.assign(PREF,{psOpen:ui.psOpen,last:route,eq:ui.eq,agId:ui.ag.id,agIds:ui.ag.ids,q:ui.q,pzScope:PZ.scope,palOpen:PZ.open});savePref()}
 function applyDisp(){const r=document.documentElement;r.dataset.dens=PREF.dens||'comf';r.style.setProperty('--zm',PREF.zm||1)}
 applyDisp();
 /* ---------- recherche rapide ---------- */
@@ -1365,14 +1382,14 @@ document.addEventListener('click',async e=>{const x=e.target.closest('[data-phx]
   if(k==='mot'){PH.mot=v;phDraw();return $('#phBox [data-ph="ok"]')?.focus()}if(k==='fin')return phEcrit($('#qsIn').value.trim()+' '+v);
   if(k==='nom'){const q=$('#qsIn').value,W=q.split(/(\s+|’|'|-)/),i=W.findIndex(w=>phNet(w).trim()===b.dataset.n);if(i>=0)W[i]=v;return phEcrit(i>=0?W.join(''):v+' '+q)}
   d.close();if(k==='dem'){const f=dqF(),H=p.H,J=new Set(H.map(h=>h[1]));Object.assign(f,{t:p.ty,d1:H[0][0],d2:H[H.length-1][0],dj:J.size>1?'J':[...J][0],p:0,m:H[0][0].slice(0,7)});location.hash='demandes';return render(true)}
-  if(k==='sem')return gridEdit(p.H[0]?.[0]||TODAY);if(k==='jour'){ui.day=p.H[0]?.[0]||TODAY;ui.af='';location.hash='aujourdhui';return render(true)}if(k==='agenda'){ui.ag.id=p.P[0].id;if(p.H[0])ui.day=p.H[0][0];location.hash='agenda';return render(true)}});
+  if(k==='sem')return gridEdit(p.H[0]?.[0]||TODAY);if(k==='jour'){ui.day=p.H[0]?.[0]||TODAY;ui.af='';location.hash='aujourdhui';return render(true)}if(k==='agenda'){ui.ag.id=p.P[0].id;if(p.H[0]){ui.day=p.H[0][0];agDate(ui.day)}location.hash='agenda';return render(true)}});
 document.addEventListener('change',e=>{const s=e.target.closest?.('[data-phs]');if(!s)return;if(s.dataset.phs==='code')PH.code=s.value;else PH.rep[s.dataset.phs]=s.value;phDraw()});
 document.addEventListener('keydown',e=>{if(e.repeat&&e.key==='Enter'&&e.target.closest?.('#phBox'))e.preventDefault()},true);
 
 function qsItems(q){const w=norm(q).split(/[^a-z0-9]+/).filter(Boolean),R=[];
   const hit=t=>w.length&&w.every(x=>norm(t).split(/[^a-z0-9]+/).some(y=>y.startsWith(x)));
-  const d=qsDate(q);if(d&&!isNaN(pd(d))){R.push({ico:ICO.aujourdhui,t:fmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),s:'Voir le planning de ce jour',go:()=>{ui.day=d;ui.af='';location.hash='aujourdhui';render(true)}});
-    R.push({ico:ICO.accueil,t:'Dispatch du '+fmt(d,{day:'numeric',month:'long'}),s:'Accueil · dispatch',go:()=>{ui.day=d;location.hash='accueil';render(true)}})}
+  const d=qsDate(q);if(d&&!isNaN(pd(d))){R.push({ico:ICO.aujourdhui,t:fmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),s:'Qui est là, à qui transférer',go:()=>{ui.day=d;ui.af='';location.hash='aujourdhui';render(true)}});
+}
   for(const [t,k,go,v,ico] of QACT)if(v()&&(!w.length&&!q.trim()||hit(t+' '+k)))R.push({ico,t,s:'Que veux-tu faire ?',go});
   if(!w.length)return R;
   for(const a of agSur(yNow(),yNow()+1,+cfg.annee))if(hit(a.nom))R.push({ico:ICO.agenda,t:a.nom,s:'Agenda de l\'agent',go:()=>{ui.ag.id=a.id;location.hash='agenda';render(true)}});
@@ -1520,13 +1537,12 @@ document.addEventListener('click',e=>{const i=e.target.closest?.(DPS);if(!i||i.d
 document.addEventListener('keydown',e=>{const i=e.target;if(!i.matches?.(DPS))return;if(e.key===' '||e.key==='Enter'||e.key==='F4'||(e.altKey&&e.key==='ArrowDown')){e.preventDefault();e.stopPropagation();dpInput(i)}},true);
 /* boutons de navigation ‹ [date] › */
 function dnCfg(k){
-  const g=ui.ag;if(!cfg)return null;
+  if(!cfg)return null;
   switch(k){
     case 'mj':return{mode:'d',a:ui.mj||defDay(),set:a=>{ui.mj=a;render(true)}};
     case 'day':return{mode:'d',a:ui.day,set:a=>{ui.day=a;render(true)}};
     case 'week':return{mode:'w',a:ui.week,set:a=>{ui.week=monday(a);ui.wday=null;render(true)}};
     case 'month':return{mode:'m',a:mStr(ui),set:a=>{mSet(ui,a);render(true)}};
-    case 'ag':return g.mode==='w'?{mode:'w',a:g.week,set:a=>{g.week=monday(a);render(true)}}:{mode:'m',a:mStr(g),set:a=>{mSet(g,a);render(true)}};
     case 'pz':return PZ.scope==='d'?{mode:'d',a:ui.day,set:a=>{ui.day=a;ui.week=monday(a);render(true)}}:PZ.scope==='w'?{mode:'w',a:ui.week,set:a=>{ui.week=monday(a);render(true)}}:{mode:'m',a:mStr(ui),set:a=>{mSet(ui,a);render(true)}};
   }return null}
 function dnb(k){
@@ -1536,11 +1552,12 @@ function dnb(k){
   return `<button type="button" class="btn dnb" data-dnb="${k}" aria-haspopup="dialog" title="${c.mode==='w'?'Choisir une semaine':c.mode==='m'?'Choisir un mois':'Choisir une date'}">${svg(ICAL,16)}<span>${esc(l)}</span>${svg('<path d="M6 9l6 6 6-6"/>',14)}</button>`;
 }
 /* bouton « Aujourd'hui » à côté de chaque navigation ‹ [date] › */
+const ajT='<span class="txl">Aujourd\'hui</span><span class="txc">Auj.</span>';
 function dnTodayHTML(k){
   const c=dnCfg(k);if(!c)return '';const td=defDay();
   const cur=c.mode==='w'?monday(c.a):c.mode==='m'?c.a.slice(0,7):c.a,want=c.mode==='w'?monday(td):c.mode==='m'?td.slice(0,7):td;
-  if(cur===want)return `<span class="dntd dnon">${svg('<path d="M5 12l5 5 9-10"/>',14)} Aujourd'hui</span>`;
-  return `<button type="button" class="btn dntd dngo" data-dntd="${k}" title="Revenir à aujourd'hui (${esc(fmt(td,{weekday:'long',day:'numeric',month:'long'}))}) · touche T">${svg(ICAL,15)} Aujourd'hui</button>`}
+  if(cur===want)return `<span class="dntd dnon">${svg('<path d="M5 12l5 5 9-10"/>',14)} ${ajT}</span>`;
+  return `<button type="button" class="btn dntd dngo" data-dntd="${k}" title="Revenir à aujourd'hui (${esc(fmt(td,{weekday:'long',day:'numeric',month:'long'}))}) · touche T">${svg(ICAL,15)} ${ajT}</button>`}
 function dnTodayMount(){document.querySelectorAll('.mainc .grp').forEach(g=>{const b=g.querySelector(':scope>[data-dnb]');if(!b)return;const html=dnTodayHTML(b.dataset.dnb),n=g.nextElementSibling,old=n?.classList.contains('dntd')?n:null;if(old&&old.dataset.sig===html)return;old?.remove();if(!html)return;const t=document.createElement('template');t.innerHTML=html;const el=t.content.firstElementChild;el.dataset.sig=html;g.after(el)})}
 {const o=new MutationObserver(()=>{cancelAnimationFrame(dnTodayMount.r);dnTodayMount.r=requestAnimationFrame(dnTodayMount)});for(const i of ['view','phead'])o.observe(document.getElementById(i),{childList:true,subtree:true})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dntd]');if(!b)return;const c=dnCfg(b.dataset.dntd);if(!c)return;const td=defDay();c.set(c.mode==='m'?td.slice(0,8)+'01':td)});
@@ -1570,17 +1587,17 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{if(e.target.id==='kbClose')$('#kbDlg').close();if(e.target.closest('#aKb')){$('#kbDlg').showModal()}});
 /* ---------- glisser du doigt (téléphone) ---------- */
 let sw=null;
-document.addEventListener('touchstart',e=>{if(!['majournee','aujourdhui','accueil','agenda'].includes(route)||e.touches.length!==1||e.target.closest('.wrap,input,select,dialog,#side'))return sw=null;sw={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}},{passive:true});
+document.addEventListener('touchstart',e=>{if(!['majournee','aujourdhui','agenda'].includes(route)||e.touches.length!==1||e.target.closest('.wrap,input,select,dialog,#side'))return sw=null;sw={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}},{passive:true});
 document.addEventListener('touchend',e=>{if(!sw)return;const dx=e.changedTouches[0].clientX-sw.x,dy=e.changedTouches[0].clientY-sw.y,dt=Date.now()-sw.t;sw=null;if(Math.abs(dx)>70&&Math.abs(dy)<50&&dt<700)navStep(dx<0?1:-1)},{passive:true});
 /* ---------- barre du bas (téléphone) ---------- */
-function bnav(rt){const it=[['majournee','Ma journée'],['aujourdhui',"Aujourd'hui"],['equipe','Équipe'],['accueil','Dispatch']].filter(([k])=>k!=='majournee'||myAgent());
-  $('#bnav').innerHTML=it.map(([k,t])=>`<a href="#${k}" ${k===rt?'aria-current="page"':''}>${svg(ICO[k],22)}<span>${t}</span></a>`).join('')+`<button type="button" data-bmenu>${svg('<path d="M4 7h16M4 12h16M4 17h16"/>',22)}<span>Menu</span></button>`}
+function bnav(rt){const it=[['majournee','Ma journée'],['aujourdhui',"Aujourd'hui"],['equipe','Agenda'],canA?['atraiter','À régler']:['demandes','Demandes']].filter(([k])=>k!=='majournee'&&k!=='demandes'||myAgent()),R=rt==='agenda'||rt==='encoder'?'equipe':rt;
+  $('#bnav').innerHTML=it.map(([k,t])=>`<a href="#${k}" ${k===R?'aria-current="page"':''}>${svg(ICO[k==='equipe'?'semaine':k],22)}<span>${t}</span></a>`).join('')+`<button type="button" data-bmenu>${svg('<path d="M4 7h16M4 12h16M4 17h16"/>',22)}<span>Menu</span></button>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-bmenu]'))$('#burger').click()});
 /* ---------- visite guidée ---------- */
 function tourSteps(){const S=[
   {sel:'#nav [data-sec="journee"],#bnav a[href="#majournee"]',t:'Ma journée',x:'Les boutons « Que veux-tu faire ? » mènent droit au but. En dessous : ta journée.'}];
   if(isVal())S.push({sel:'#nav [data-sec="traiter"]',t:'À régler',x:'Demandes, trous, remplaçants : une décision par ligne, avec une réponse déjà prête.'});
-  S.push({sel:'#nav [data-sec="equipe"],#bnav a[href="#equipe"]',t:'L’équipe',x:'Qui est là, l’accueil, la semaine, chaque personne : des onglets en haut de la page.'});
+  S.push({sel:'#nav [data-sec="equipe"],#bnav a[href="#equipe"]',t:'L’équipe',x:'« Aujourd’hui » : qui est là et à qui transférer un appel. « Agenda » : la semaine de toute l’équipe, la tienne ou celle d’autres agents.'});
   if(canW)S.push({sel:'#nav [data-sec="planifier"]',t:'Planifier',x:'Remplacer quelqu’un, laisser l’assistant proposer, relire les changements. Pour encoder : « L’équipe », puis « Modifier ».'});
   S.push({sel:'#nav [data-sec="demandes"]',t:'Mes demandes',x:'Congé, télétravail, échange : demande ici et suis la réponse.'},
   {sel:'#qsBtn',t:'Chercher ou écrire une phrase',x:canW?'Écris ce qui change, comme tu le dirais : « Untel malade demain ». L’app prépare tout, tu confirmes.':'Un nom, une date, ou une question : « qui est là demain ? »'},
@@ -1651,7 +1668,7 @@ function chgSeen(){SEEN=new Date().toISOString();try{localStorage.setItem('cdm-s
 function chgApply(){const b=$('#body');if(!b||!CHG.size||!['aujourdhui','equipe','agenda'].includes(route))return;
   let n=0;b.querySelectorAll('[data-ag][data-d][data-dj]').forEach(td=>{const c=CHG.get(td.dataset.ag+'|'+td.dataset.d+'|'+td.dataset.dj);if(c){td.classList.add('chg');td.title=`Modifié par ${whoName(c.email)} le ${new Date(c.at).toLocaleString('fr-BE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} (avant : ${cellTxt(c.o)||'vide'})`;n++}});
   b.querySelectorAll('[data-agc]').forEach(h=>{const c=CHG.get(h.dataset.agc);if(c){h.classList.add('chg');n++}});
-  if(n&&!$('#chgBar')){const d=document.createElement('div');d.id='chgBar';d.className='chgbar';d.innerHTML=`<span class="chgdot"></span><b>${n}</b> demi-journée(s) modifiée(s) par des collègues depuis ta dernière visite (point orange).${canW?' <a href="#historique">Voir l\'historique</a>':''}<button type="button" class="btn" data-chgseen>J'ai vu</button>`;b.prepend(d)}}
+  if(n&&!$('#chgBar')){const d=document.createElement('div');d.id='chgBar';d.className='chgbar';d.innerHTML=`<span class="chgdot"></span><span><b>${plur(n,'demi-journée modifiée','demi-journées modifiées')}</b> depuis ta dernière visite<span class="txl"> par des collègues (point orange)</span>.${canW?' <a href="#historique">Voir l\'historique</a>':''}</span><button type="button" class="btn" data-chgseen>J'ai vu</button>`;b.prepend(d)}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-chgseen]'))chgSeen()});
 /* vue Historique */
 ui.hi={ag:'',who:''};
@@ -1840,8 +1857,8 @@ function remRender(){if(REM.done)return remPut('#remBody',REM.done);const a=AG[R
   h+=`${R.length?`<label class="rxk"><input type="checkbox" id="remKeep" ${REM.keep?'checked':''}> Noter les activités prévues dans l’info de l’absence</label>`:''}<div class="rxf"><button type="button" class="btn pri" id="remGo">${svg(IC.check,17)} Enregistrer l’absence${n?` et ${plur(n,'remplacement','remplacements')}`:''}</button>${rp?`<span class="rxs">${plur(rp,'activité','activités')} à reprogrammer</span>`:''}</div>`;
   remPut('#remBody',h)}
 function remOpen(ag){if(!canW)return;
-  const d=route==='aujourdhui'||route==='accueil'?ui.day:route==='majournee'?(ui.mj||defDay()):defDay();
-  REM.pend={ag:ag&&AG[ag]?ag:(route!=='remplacements'&&ui.q.length===1?ui.q[0]:''),d};
+  const d=route==='aujourdhui'?ui.day:route==='majournee'?(ui.mj||defDay()):defDay();
+  {const q=route==='remplacements'?[]:quiF();REM.pend={ag:ag&&AG[ag]?ag:q.length===1?q[0]:'',d}}
   if(route==='remplacements')remInit();else location.hash='remplacements'}
 const remNeuf=(ag='',d='',dj)=>Object.assign(REM,{ag,d1:d,d2:'',m1:dj||'M',m2:dj||'A',mot:'',man:{},done:null,undo:null,tout:false,att:0,m:d.slice(0,7),init:true});
 function remInit(fresh){if(!$('#remBody'))return;
@@ -2985,7 +3002,7 @@ function azCrNeuf(nom,src){const c=TB.creneaux.add(),p=src||crens(draft).find(x=
 const AZNOM=['Accueil & permanences','Back-office & divers','Réunions','Formation & observation'];
 function azCats(){const dis=canA?'':'disabled',Y=qYrs(),n={};(draft.codes||[]).forEach(c=>n[c.fam]=(n[c.fam]||0)+1);
   return `<div class="azcl"><div class="azce azce0"><span>Catégorie</span><span>Groupe et couleur</span><span>Activités</span>${Y.map(y=>`<span>Objectif<br>${y}</span>`).join('')}<span></span></div>
-  ${(draft.familles||[]).map((f,i)=>`<div class="azce" style="--gc:${GRP[f.grp]?.[0]||'#e5e5e5'}"><label class="azc" data-l="Catégorie"><input data-t="familles" data-i="${i}" data-k="nom" data-o="${esc(f.nom||'')}" value="${esc(f.nom||'')}" maxlength="60" placeholder="Nom de la catégorie" aria-label="Nom de la catégorie" ${dis}>${AZNOM.includes(f.nom)?'<small>L’app reconnaît cette catégorie à son nom (dispatch, remplacements) : mieux vaut le garder.</small>':''}</label>
+  ${(draft.familles||[]).map((f,i)=>`<div class="azce" style="--gc:${GRP[f.grp]?.[0]||'#e5e5e5'}"><label class="azc" data-l="Catégorie"><input data-t="familles" data-i="${i}" data-k="nom" data-o="${esc(f.nom||'')}" value="${esc(f.nom||'')}" maxlength="60" placeholder="Nom de la catégorie" aria-label="Nom de la catégorie" ${dis}>${AZNOM.includes(f.nom)?'<small>L’app reconnaît cette catégorie à son nom (« À qui transférer ? », remplacements) : mieux vaut le garder.</small>':''}</label>
    <label class="azc azcg" data-l="Groupe et couleur"><i></i><select data-t="familles" data-i="${i}" data-k="grp" aria-label="Groupe de ${esc(f.nom||'la nouvelle catégorie')}" ${dis}>${Object.entries(GRP).map(([g,x])=>`<option value="${g}" ${g===f.grp?'selected':''}>${esc(x[1])}</option>`).join('')}</select></label>
    <div class="azc" data-l="Activités">${n[f.nom]&&f.grp!=='A'?`<button type="button" class="lnk" data-azvoir="${esc(f.nom)}">${plur(n[f.nom],'activité','activités')}</button>`:`<span class="muted">${n[f.nom]?plur(n[f.nom],'activité','activités'):'aucune'}</span>`}</div>
    ${Y.map(y=>`<div class="azc azcy" data-l="Objectif ${y}">${f.grp==='A'?'<span class="muted">–</span>':qIn('familles',i,'obj',y,f,`Objectif ${y} : ${f.nom||''}`,dis)}</div>`).join('')}
@@ -3135,7 +3152,7 @@ function covRowC(r,i){const ex=r.du!==undefined,dis=canA?'':'disabled';
   return `<tr class="cvcl ${ex?'cvx':''}" data-cvo="${i}" tabindex="0" aria-expanded="false" title="Déplier pour modifier"><td><span class="cvtl">${svg('<path d="M9 6l6 6-6 6"/>',14)} ${ex?`↳ <b>${esc(r.nom||'Exception')}</b> <small class="muted">${r.du?esc(fmt(r.du,{day:'numeric',month:'short'})):'?'} → ${r.au?esc(fmt(r.au,{day:'numeric',month:'short'})):'?'}</small>`:`<b>${esc(r.cible?covLab(r.cible)+(r.cible.startsWith('cat:')?' (catégorie)':''):'Nouvelle activité…')}</b>`}</span></td>${CJ.map(k=>`<td class="cvv">${r.v?.[k]??''}</td>`).join('')}<td>${canA?`<button type="button" class="btn sm" data-cvd="${i}" aria-label="Supprimer ce besoin">✕</button>`:''}</td></tr>`}
 function covEditor(){if(!Array.isArray(draft.couvJ))draft.couvJ=JSON.parse(JSON.stringify(covRules(draft)));const L=draft.couvJ,dis=canA?'':'disabled';
   const FV=favCodes().filter(c=>info(c)&&!info(c).abs);const opts=cur=>`<option value="">Choisir…</option>${FV.length?`<optgroup label="★ Favoris (comme dans l'encodage)">${FV.map(c=>`<option value="code:${esc(c)}" ${cur==='code:'+c?'selected':''}>★ ${esc(c)}${info(c)?.lib?' – '+esc(info(c).lib):''}</option>`).join('')}</optgroup>`:''}<optgroup label="Catégories (plusieurs codes)">${COV.map(([k,tt])=>`<option value="cat:${k}" ${cur==='cat:'+k?'selected':''}>${tt}</option>`).join('')}</optgroup>${(cfg.familles||[]).filter(f=>f.grp!=='A').map(f=>{const C=(cfg.codes||[]).filter(c=>c.fam===f.nom&&c.actif!==false);return C.length?`<optgroup label="${esc(f.nom)}">${C.map(c=>`<option value="code:${esc(c.code)}" ${cur==='code:'+c.code&&!FV.includes(c.code)?'selected':''}>${esc(c.code)}${c.lib?' – '+esc(c.lib):''}</option>`).join('')}</optgroup>`:''}).join('')}`;
-  return `<p class="muted psh">Pour chaque activité, indique le <b>minimum de personnes</b> souhaité chaque demi-journée. Case vide = pas de besoin ce jour-là. En dessous du minimum, une pastille orange (rouge s'il n'y a personne) apparaît dans le dispatch et l'agenda de l'équipe.</p>
+  return `<p class="muted psh">Pour chaque activité, indique le <b>minimum de personnes</b> souhaité chaque demi-journée. Case vide = pas de besoin ce jour-là. En dessous du minimum, une pastille orange (rouge s'il n'y a personne) apparaît dans « Aujourd’hui » et dans l’agenda de l’équipe.</p>
   <div class="wrap cvjw"><table class="t cvj"><thead><tr><th rowspan="2">Activité</th>${CJT.map(d=>`<th colspan="2">${d}</th>`).join('')}<th rowspan="2"></th></tr><tr>${CJT.map(()=>`<th>${dji('M',12)}</th><th>${dji('A',12)}</th>`).join('')}</tr></thead><tbody>
   ${L.map((r,i)=>!COVO.has(r)?covRowC(r,i):`<tr class="cvop ${r.du!==undefined?'cvx':''}"><td><button type="button" class="cvtg" data-cvo="${i}" aria-expanded="true" title="Replier">${svg('<path d="M6 9l6 6 6-6"/>',16)} Replier</button>${r.du!==undefined?`<div class="cvxh">↳ Exception <input data-cvn="${i}" value="${esc(r.nom||'')}" placeholder="ex. Vacances d'été" aria-label="Nom de la période" ${dis}></div><div class="cvxd"><label>du <input type="date" data-cvdu="${i}" value="${r.du||''}" ${dis}></label><label>au <input type="date" data-cvau="${i}" value="${r.au||''}" ${dis}></label></div><small class="muted">${esc(covLab(r.cible||'code:?'))} : remplace le besoin habituel pendant cette période</small>`:`<input class="cb cvin" role="combobox" aria-autocomplete="list" data-cov="1" data-cvc="${i}" value="${esc(r.cible?covLab(r.cible)+(r.cible.startsWith('cat:')?' (catégorie)':''):'')}" placeholder="Tape une activité…" aria-label="Activité" autocomplete="off" ${dis}>`}<div class="cvq">${canA?`<button type="button" class="lnk" data-cvf="${i}" title="Mettre partout le chiffre du lundi matin">= partout</button><button type="button" class="lnk" data-cvl="${i}" title="Copier le lundi sur les autres jours">Lundi → semaine</button><button type="button" class="lnk" data-cvm="${i}" title="Après-midi = matin, chaque jour">AM = matin</button>${r.du===undefined&&r.cible?`<button type="button" class="lnk" data-cvx="${i}" title="Des besoins différents pendant une période (vacances, été…)">+ Exception (période)</button>`:''}`:''}</div></td>
    ${CJ.map(k=>`<td><input type="number" min="0" max="30" inputmode="numeric" data-cvr="${i}" data-cvk="${k}" value="${r.v?.[k]??''}" aria-label="${covLab(r)} ${CJT[+k[0]-1]} ${k[1]==='M'?'matin':'après-midi'}" ${dis}></td>`).join('')}
@@ -3750,7 +3767,7 @@ function spCalc(){const M=SP.M=new Map(),D=spJours(SP.w),fin=D[D.length-1],pris=
 function spNet(){for(const [z] of SP.M){const [ag,s,dj]=z.split('|'),e=AG[ag]&&eff(ag,s,dj);if(!e||e.ab||e.pI||!e.x.every(x=>isBO(x.code)))SP.M.delete(z)}}
 function semOpen(w,o={}){if(!canW)return;Object.assign(SP,{w,seed:0,bo:false,busy:false,fait:null});spCalc();document.getElementById('prepDlg')?.close();
   if(!SP.M.size&&!SP.vide){SP.w='';return flash('Rien à proposer : cette semaine est déjà remplie.')}
-  ui.eq='w';ui.week=w;ui.wday=null;ui.sel=null;if(narrow()){const i=[0,1,2,3,4].find(i=>[...SP.M.keys()].some(z=>z.split('|')[1]===addD(w,i)));ui.wday=i??0}if(route==='equipe')render(true);else location.hash='equipe';scrollTo(0,0)}
+  ui.eq='w';ui.week=w;ui.wday=null;ui.sel=null;ui.grf=false;if(narrow()){const i=[0,1,2,3,4].find(i=>[...SP.M.keys()].some(z=>z.split('|')[1]===addD(w,i)));ui.wday=i??0}if(route==='equipe')render(true);else location.hash='equipe';scrollTo(0,0)}
 /* écrire plusieurs activités d'un coup, en un seul retour en arrière possible */
 async function spEcrit(L,e){const W=[],msg=[];for(const x of L){const v=AG[x.ag]&&eff(x.ag,x.s,x.dj);if(!v||v.ab||v.pI||!v.x.every(z=>isBO(z.code))||isBO(x.code)&&v.x.length)continue;const c=cellOf(x.ag,x.s,x.dj);c.a=isBO(x.code)?(c.a||[]).filter(z=>z?.[0]):[];c.a.push([x.code,'']);W.push({ag:x.ag,s:x.s,dj:x.dj,cell:c});msg.push({ag:x.ag,t:rgMsgT(x.s,x.dj,x.code)})}
   if(!W.length)throw new Error('le planning a changé, il n’y a plus rien à remplir');return rgDo({q:'',...e,n:W.length,t:e.t(W.length),msg},()=>demWrite(W))}
@@ -3977,7 +3994,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#cpPrev,#c
 /* le menu annonce le nombre de décisions de la page « À régler », ni plus ni moins */
 const nPend=()=>{if(!cfg||!canA||!ready)return 0;try{return rgListe().length}catch(e){return 0}};
 function badge(a,n,t){if(!a)return;a.querySelector('.dbadge')?.remove();if(!n)return;const b=document.createElement('span');b.className='dbadge';b.textContent=n;b.title=t;a.append(b)}
-function atBadge(){if(!cfg)return;const n=nPend();badge(document.querySelector('#nav a[data-sec="traiter"]'),n,plur(n,'décision à prendre','décisions à prendre'));if(route==='bienvenue')citeMaj()}
+function atBadge(){if(!cfg)return;const n=nPend();badge(document.querySelector('#nav a[data-sec="traiter"]'),n,plur(n,'décision à prendre','décisions à prendre'));badge(document.querySelector('#bnav a[href="#atraiter"]'),n,plur(n,'décision à prendre','décisions à prendre'));if(route==='bienvenue')citeMaj()}
 /* ================= DEMANDES D'ABSENCE ET DE CHANGEMENT ================= */
 let DEM=[],DEMok=false,DEMerr='';const DQ={open:null,todoOpen:null,mois:null,view:'cal',day:null};
 const absN=(re,d)=>(cfg.absences||[]).find(a=>re.test(norm(String(a.nom))))?.nom||d;
@@ -5121,12 +5138,12 @@ const HART=[
  ["admin","Voir l’app comme un autre rôle","Clique sur ton nom, en bas du menu, puis « Voir l’app comme » : Lecteur, Contributeur ou Admin. Un bandeau de la couleur du rôle rappelle que tu es en aperçu. Tes droits réels ne changent pas.",""],
  ["encodeur","Écrire une phrase","« Rechercher », en haut de chaque page (Ctrl K sur ordinateur), ou le champ de Ma journée. Écris comme tu le dirais : « Untel malade demain », « Untel congé du 4 au 8 janvier », « Untel TEL jeudi matin », « Untel en télétravail mardi », « Untel et Untel échangent lundi », « Untel remplace Untel vendredi », « annule TEL d’Untel jeudi matin ». L’app montre ce qu’elle a compris, propose qui reprend les activités, et signale les mots qu’elle ne comprend pas. Rien n’est enregistré avant ta confirmation ; ensuite, « Annuler » et « Prévenir » sont sous la main. Sur téléphone, tu peux dicter la phrase avec le micro du clavier.",""],
  ["encodeur","Une semaine proposée d’un coup","Agenda de l’équipe, en vue Semaine → « Proposer la semaine ». Les propositions apparaissent en pointillé dans la grille : d’abord les besoins à couvrir, avec les permanences bien partagées, puis les habitudes de chacun. Touche une proposition pour savoir pourquoi, choisir quelqu’un d’autre ou la retirer. « Autre proposition » répartit autrement. Une case à cocher met les demi-journées restantes en back-office. Rien n’est enregistré avant « Tout accepter », et tout s’annule d’un clic.","equipe"],
- ["encodeur","Encoder une demi-journée","Dans Aujourd’hui ou Agenda par agent, touche la case ; dans Agenda de l’équipe, touche la case puis « Modifier cette case ». Choisis l’activité (4 au maximum), ajoute une info, ajuste les heures si elles changent ce jour-là, change le lieu seulement s’il diffère du lieu habituel, puis Enregistrer. Une activité qui ne peut pas se faire à cet endroit est signalée.","aujourdhui"],
+ ["encodeur","Encoder une demi-journée","Dans Aujourd’hui ou dans l’agenda d’une personne, touche la case ; dans l’agenda de toute l’équipe, touche la case puis « Modifier cette case ». Choisis l’activité (4 au maximum), ajoute une info, ajuste les heures si elles changent ce jour-là, change le lieu seulement s’il diffère du lieu habituel, puis Enregistrer. Une activité qui ne peut pas se faire à cet endroit est signalée.","aujourdhui"],
  ["encodeur","Écrire dans la grille, comme dans Excel","Sur ordinateur : Agenda de l’équipe → « Modifier ». Clique sur une case et écris le début d’une activité, d’une absence ou d’un lieu : la liste complète. Entrée valide et descend, Tab va à droite, les flèches déplacent. Commence par « + » pour ajouter au lieu de remplacer. Glisse, ou garde Maj enfoncée, pour choisir plusieurs cases et les remplir ensemble ; Suppr les vide. Ctrl C, Ctrl X et Ctrl V marchent dans la grille, et aussi depuis Excel et vers Excel : un code inconnu est signalé et n’est pas collé, une case vide venue d’Excel n’efface rien. Un second clic sur la case ouvre le détail. Ctrl Z annule.","equipe"],
  ["encodeur","Remplir avec une activité choisie","Agenda de l’équipe → « Modifier ». Choisis une activité (à droite, ou au-dessus sur téléphone), puis touche ou glisse sur les demi-journées. Une date, « M », « AM » ou un nom remplit d’un coup. Quand tu as fini : « Terminé ». Raccourcis sur ordinateur : 1 à 9 favoris, 0 ou G gomme, A / R ajouter ou remplacer, Ctrl Z annuler.","equipe"],
  ["encodeur","Encodage répétitif","Agenda de l’équipe → « Modifier » → « Encodage répétitif », par exemple pour chaque mardi : agents, dates, moment, ligne. Le nombre de demi-journées concernées s’affiche avant d’encoder ; week-ends et fériés sont sautés.","equipe"],
  ["encodeur","Copier une semaine","Agenda de l’équipe → « Modifier » → « Copier une semaine » : semaine modèle, période visée, agents. Par défaut, seules les demi-journées vides sont complétées, et les absences ne sont ni copiées ni écrasées.","equipe"],
- ["encodeur","Combler un trou","Depuis Aujourd’hui, Accueil · dispatch, Agenda de l’équipe ou À régler (Ma journée pour les contributeurs) : jusqu’à trois personnes disponibles là où l’activité peut se faire, les libres avant le back-office, puis qui l’a le moins fait. Si personne n’est libre, l’app propose d’ajouter la permanence à quelqu’un déjà en permanence. Après ton choix, un message est prêt à copier et « Annuler » revient en arrière.","equipe"],
+ ["encodeur","Combler un trou","Depuis Aujourd’hui (« À qui transférer ? »), Agenda ou À régler (Ma journée pour les contributeurs) : jusqu’à trois personnes disponibles là où l’activité peut se faire, les libres avant le back-office, puis qui l’a le moins fait. Si personne n’est libre, l’app propose d’ajouter la permanence à quelqu’un déjà en permanence. Après ton choix, un message est prêt à copier et « Annuler » revient en arrière.","equipe"],
  ["encodeur","Remplacements","Planifier → « Remplacements » : touche la personne absente et le motif, puis le premier et le dernier jour dans le calendrier (ou « Aujourd’hui », « Demain »…). « La semaine prochaine » avance d’une semaine à chaque clic. Le calendrier montre les activités déjà prévues pour cette personne : le matin en haut, l’après-midi en bas. Un jour choisi par erreur ? « Effacer les dates », ou touche-le une seconde fois. Pour chaque activité, l’app propose jusqu’à trois collègues libres ou en back-office, là où l’activité peut se faire : garde la proposition ou choisis quelqu’un d’autre. « Enregistrer l’absence » écrit tout dans le planning, prépare un message pour chaque collègue qui reprend une activité et un récapitulatif à copier. « Tout annuler » remet le planning comme avant.","remplacements"],
  ["encodeur","Activités à replacer","Quand une demande acceptée libère des activités, elles attendent dans « Activités à replacer », sur Remplacements (et dans À régler pour les administrateurs) : « Confier » à quelqu’un, « Déplacer » à un autre moment ou « Supprimer ». Le bouton qui confie toutes les activités proposées prépare aussi le message pour l’équipe.","remplacements"],
  ["encodeur","Alertes « À vérifier »","Dans l’agenda de l’équipe, en mode « Modifier », « À vérifier » se déplie : permanences sous le minimum (avec « Choisir quelqu’un »), activité sur une demi-journée non prestée, au mauvais endroit (CDM ou télétravail), à la mauvaise heure ou non attribuée à la personne, et télétravail au-delà du maximum.","equipe"],
@@ -5137,17 +5154,18 @@ const HART=[
  ["lecteur","Ma journée","Les boutons « Que veux-tu faire ? » mènent droit au but. En dessous : où tu es et ce que tu fais, avec qui, ta semaine, ce qui arrive. Un encadré « Depuis ta dernière visite » montre les changements faits par les collègues.","majournee"],
  ["lecteur","Demander un congé, un télétravail ou un échange","« Mes demandes » : choisis ce que tu demandes, puis touche le premier et le dernier jour dans le calendrier (il montre déjà ton télétravail, tes absences, tes formations et les jours fériés). Le résumé « Ta demande » montre l’effet sur l’équipe, tes congés restants et ce qui pose problème, puis « Envoyer la demande ». La demande entre dans le planning quand elle est acceptée ; tant qu’elle est en attente, tu peux l’annuler. Ton télétravail et ton temps partiel habituels sont déjà prévus : ne demande que les changements. Pour un échange d’activité, prends le choix à part « Échange avec un collègue » : mettez-vous d’abord d’accord tous les deux.","demandes"],
  ["lecteur","Lire une case du planning","Une case = une personne, un jour, une demi-journée, jusqu’à 4 activités. La couleur donne la catégorie ; « ⌂ TAD » signale le télétravail. Une pastille en pointillé vient de l’horaire type. La petite ligne grise est l’info : salle, partenaire… Une absence affiche son motif, visible par toute l’équipe.","equipe"],
- ["lecteur","Les vues","Le menu regroupe les pages voisines, affichées en onglets en haut. L’équipe : Aujourd’hui (qui est là), Accueil · dispatch (à qui transférer, avec le « Grand écran » pour l’accueil), Agenda de l’équipe (semaine ou mois) et Agenda par agent (le tien, ou celui d’une ou plusieurs personnes : touche leur prénom en haut de la page). Chiffres : Tableau de bord et Bilan.","aujourdhui"],
+ ["lecteur","Les vues","Le menu regroupe les pages voisines, affichées en onglets en haut. L’équipe : « Aujourd’hui » (à qui transférer un appel, qui est là, avec le « Grand écran » pour l’accueil) et « Agenda » (semaine ou mois). En haut de l’agenda, choisis « Toute l’équipe », « Moi » ou « Autres agents », puis touche les prénoms à afficher. À partir de deux personnes, « Détail » et « Grille » changent la présentation. Sur téléphone, le bouton « ⋯ » contient le reste : imprimer, Outlook, Grand écran… Chiffres : Tableau de bord et Bilan.","aujourdhui"],
  ["lecteur","Changer de semaine, de mois ou d’année","Le planning ne s’arrête pas au 31 décembre : les flèches passent de décembre à janvier, et un clic sur la date ouvre le calendrier pour aller plus loin. L’app s’ouvre toujours sur aujourd’hui. Seuls les Chiffres (Tableau de bord et Bilan) se lisent par année : choisis-la en haut de la page. Un congé compte sur le solde de l’année de sa date.","equipe"],
  ["lecteur","Les heures des activités","Chaque activité reprend une heure habituelle. Les contributeurs peuvent la changer ou la vider pour un jour donné. Une activité réglée pour une seule demi-journée (EI-ORI2 le matin ; MITI et réunions l’après-midi) ne peut pas être encodée à l’autre moment. Dans les grilles, une heure n’apparaît que si elle sort de la demi-journée normale. Ce sont des heures prévues, pas un pointage.","equipe"],
- ["lecteur","Couverture des permanences","Une pastille indique s’il y a assez de monde : 2/2 assez, 1/2 sous le minimum, 0/2 personne. Dans l’agenda de l’équipe, la ligne « À couvrir » montre une coche ou le nombre de besoins non couverts.","accueil"],
+ ["lecteur","Couverture des permanences","Une pastille indique s’il y a assez de monde : 2/2 assez, 1/2 sous le minimum, 0/2 personne. Dans l’agenda de l’équipe, la ligne « À couvrir » montre une coche ou le nombre de besoins non couverts.","aujourdhui"],
  ["lecteur","Recherche et affichage","« Rechercher », en haut de chaque page, propose les gestes courants et trouve un nom, un code, un lieu ou une date. Tu peux aussi poser une question : « qui est là demain ? », « qui est libre jeudi après-midi ? », « qui fait TEL lundi ? », ou écrire « congé vendredi » pour préparer ta demande. « Comment faire ? » explique la page en trois points. Clique sur ton nom, en bas du menu, pour régler la taille du texte, la densité, le thème et la page d’ouverture. Sur ordinateur seulement : Ctrl K pour chercher, ← → pour avancer ou reculer, T pour aujourd’hui, ? pour la liste.",""],
- ["lecteur","Imprimer et exporter","Agenda de l’équipe → bouton imprimante : la semaine de toute l’équipe, avec ou sans le motif des absences. Agenda par agent → « Imprimer » : les personnes affichées à l’écran. Tableau de bord → « Rapport PDF ». Bilan → « Copier pour Excel », « PDF / Imprimer » ou « Rapport Excel ».","equipe"],
- ["lecteur","Ajouter mon planning dans Outlook","Bouton « Outlook » sur Ma journée ou Agenda par agent, ou clic sur ton nom, en bas du menu, puis « Mon planning dans Outlook » : choisis la période, les jours et le moment, puis télécharge le fichier .ics et importe-le dans un calendrier séparé. Il ne se met pas à jour tout seul.","agenda"],
+ ["lecteur","Imprimer et exporter","Agenda → bouton imprimante (sur téléphone : « ⋯ », puis « Imprimer ») : avec « Toute l’équipe », la semaine en grille, avec ou sans le motif des absences ; avec « Moi » ou « Autres agents », les personnes affichées à l’écran. Tableau de bord → « Rapport PDF ». Bilan → « Copier pour Excel », « PDF / Imprimer » ou « Rapport Excel ».","equipe"],
+ ["lecteur","Ajouter mon planning dans Outlook","Bouton « Outlook » sur Ma journée ou dans l’agenda d’une personne, ou clic sur ton nom, en bas du menu, puis « Mon planning dans Outlook » : choisis la période, les jours et le moment, puis télécharge le fichier .ics et importe-le dans un calendrier séparé. Il ne se met pas à jour tout seul.","agenda"],
  ["lecteur","Comprendre les chiffres","Une activité compte pour 1. Une demi-journée d’absence vaut 0,5 jour. Taux de présence = activités ÷ (activités + absences). Dans les tableaux, touche un nombre pour voir les dates qui le composent. Chacun voit les chiffres de l’équipe et les siens ; le détail par collègue est réservé aux administrateurs.","tableau"]];
 const HFAQ=[
+ ["Où sont passés « Accueil · dispatch » et « Agenda par agent » ?","Tout est encore là, en deux écrans au lieu de quatre. « À qui transférer ? » est en haut d’« Aujourd’hui ». L’agenda d’une personne est dans « Agenda » : choisis « Moi », ou « Autres agents » puis les prénoms."],
  ["Où sont passés « À traiter » et « Demandes à valider » ?","Tout est réuni dans « À régler » : les demandes sont sous « Demandes de l’équipe », les réponses déjà données sous « Demandes traitées »."],
- ["Je ne trouve plus « Encoder ».","L’encodage se fait dans l’Agenda de l’équipe : touche « Modifier », puis « Terminé » quand tu as fini."],
+ ["Je ne trouve plus « Encoder ».","L’encodage se fait dans l’Agenda : touche « Modifier », puis « Terminé » quand tu as fini."],
  ["Que sont devenues les « familles » d’activités ?","Elles s’appellent désormais « catégories »."],
  ["Je ne peux pas modifier les cases.","Ton rôle est « Lecteur ». Demande à un administrateur si tu dois encoder."],
  ["La page reste sur « Chargement… » ou affiche « Hors ligne ».","Vérifie la connexion internet et recharge. Si cela continue, la base est peut-être en pause : préviens l’administrateur."],
@@ -5158,6 +5176,7 @@ const HFAQ=[
  ["Un code n’existe pas dans la liste.","Seuls les administrateurs peuvent créer un code (Paramètres → Activités, heures et catégories)."],
  ["Sur téléphone, la grille du mois est trop large.","Fais glisser le tableau, ou passe en Semaine, qui s’affiche jour par jour."]];
 const HNEWS=[
+ ["lecteur","L’équipe en deux écrans au lieu de quatre : « Aujourd’hui » (à qui transférer, qui est là) et « Agenda » (toute l’équipe, toi ou d’autres agents)."],
  ["admin","« À traiter » devient « À régler » : une décision par ligne, la réponse est déjà prête, et tout s’annule."],
  ["encodeur","La semaine proposée d’un coup : « Proposer la semaine », dans l’Agenda de l’équipe."],
  ["encodeur","Sur ordinateur, écris directement dans la grille, copie et colle, même depuis Excel."],
@@ -5170,7 +5189,7 @@ const HNEWS=[
  ["lecteur","Des heures pour les activités."],
  ["lecteur","Les « familles » d’activités s’appellent « catégories »."],
  ["lecteur","Un « Grand écran » pour l’accueil."],
- ["encodeur","« Encoder » a rejoint l’Agenda de l’équipe : bouton « Modifier »."],
+ ["encodeur","« Encoder » a rejoint l’Agenda : bouton « Modifier »."],
  ["encodeur","Combler un trou en un clic, avec des personnes proposées."],
  ["encodeur","Chaque activité indique si elle se fait à la CDM, en télétravail ou les deux."],
  ["admin","Préparer la semaine en quatre étapes."]];
@@ -5200,11 +5219,10 @@ document.addEventListener('toggle',e=>{if(e.target.id==='hNews')try{localStorage
 /* ---------- « Comment faire ? » : trois gestes par écran ---------- */
 const HOWTO={
  majournee:[['Écris ce qui change, ou choisis un bouton sous « Que veux-tu faire ? ».','Pose ta question, ou choisis un bouton sous « Que veux-tu faire ? ».'],'Les cartes « Matin » et « Après-midi » disent ce que tu fais et avec qui.','Touche un jour de « Ma semaine » pour le voir en détail.'],
- aujourdhui:['Une ligne par personne : le matin à gauche, l’après-midi à droite.',['Touche une case pour la modifier.','Touche une case pour voir le détail.'],'Touche un chiffre du résumé pour ne voir que ces personnes.'],
- accueil:['Chaque bloc dit à qui transférer un appel ou un visiteur.',['Il manque quelqu’un ? « Choisir quelqu’un » apparaît dans le bloc.','« Tout déplier » montre le lieu et les heures de chacun.'],'« Grand écran » affiche la vue pour l’accueil.'],
- equipe:[['« Proposer la semaine » remplit les cases vides en pointillé : tu gardes ce que tu veux.','La ligne « À couvrir » montre ce qui manque, demi-journée par demi-journée.'],['La ligne « À couvrir » montre ce qui manque. Touche un chiffre pour ajouter quelqu’un.','Touche une case pour voir le détail.'],['Pour changer le planning : « Modifier ». Rien ne change avant.','« Tous les agents » permet de ne voir que certaines personnes.']],
+ aujourdhui:[['En haut, à qui transférer un appel ou un visiteur. Il manque quelqu’un ? « Choisir quelqu’un ».','En haut, à qui transférer un appel ou un visiteur, matin et après-midi.'],['En dessous, qui est là, matin et après-midi : touche une case pour la modifier.','En dessous, qui est là, matin et après-midi : touche une case pour le détail.'],'« Absents », « En télétravail »… : touche pour ne voir que ces personnes.'],
+ equipe:[['« Proposer la semaine » remplit les cases vides en pointillé : tu gardes ce que tu veux.','La ligne « À couvrir » montre ce qui manque, demi-journée par demi-journée.'],['La ligne « À couvrir » montre ce qui manque. Touche un chiffre pour ajouter quelqu’un.','Touche une case pour voir le détail.'],['Pour changer le planning : « Modifier ». Rien ne change avant.','« Moi » montre ton agenda, « Autres agents » celui des collègues que tu choisis.']],
  encoder:['Sur ordinateur, clique sur une case et écris : « tel », « cong »… Ctrl C et Ctrl V marchent aussi, même avec Excel.','Ou choisis une activité, puis touche les cases à remplir. Une erreur ? « Annuler ».','Fini ? « Terminé ». Tout est enregistré immédiatement.'],
- agenda:['Touche « Autres agents », puis les prénoms à afficher : une ou plusieurs personnes.','« Mon agenda », ou un nouveau clic sur l’onglet « Agenda par agent », remet ton agenda seul.','Passe de la semaine au mois avec les deux boutons ; « Outlook » met ce planning dans ton agenda.'],
+ agenda:['Touche « Autres agents », puis les prénoms à afficher : une ou plusieurs personnes.','« Moi », ou un nouveau clic sur « Autres agents », remet ton agenda seul.','« Toute l’équipe » revient à la grille complète ; « Outlook » met ce planning dans ton agenda.'],
  demandes:['Choisis ce que tu demandes.','Touche le premier et le dernier jour dans le calendrier.','Vérifie le résumé « Ta demande », puis « Envoyer la demande ». La réponse s’affiche dans « Mes demandes envoyées ».'],
  remplacements:['Touche la personne absente et le motif, puis le ou les jours dans le calendrier : ses activités y sont affichées.','Vérifie les remplaçants proposés : un clic suffit pour en changer.','« Enregistrer l’absence », puis préviens les collègues concernés.'],
  planif:['Ajoute ce qu’il faut planifier.','« Proposer un planning » : rien n’est encore écrit.','Garde ce qui te convient, puis inscris-le.'],
@@ -5215,7 +5233,7 @@ const HOWTO={
  parametres:['Touche une rubrique pour l’ouvrir.','Rien n’est appliqué avant « Enregistrer les paramètres » (sauf les accès).','Pense à la sauvegarde avant un gros changement.'],
  aide:['Choisis ton rôle en haut.','Cherche un mot : « congé », « Outlook »…','Les tutos vidéo et les guides à imprimer sont sur la même page.']
 };
-function howOpen(){const L=(HOWTO[route]||HOWTO.majournee).map(x=>Array.isArray(x)?x[canW?0:1]:x),t=route==='encoder'?'Modifier le planning':(ROUTES.find(x=>x[0]===route)||['',''])[1];
+function howOpen(){const L=(HOWTO[route]||HOWTO.majournee).map(x=>Array.isArray(x)?x[canW?0:1]:x),t=route==='encoder'?'Modifier le planning':route==='equipe'||route==='agenda'?agTit():(ROUTES.find(x=>x[0]===route)||['',''])[1];
   dlg('howDlg','Comment faire ?',`<p class="hwt">${esc(t)}</p><ol class="hw3">${L.map((x,i)=>`<li><b aria-hidden="true">${i+1}</b><span>${esc(x)}</span></li>`).join('')}</ol><div class="mdf hwf">${matchMedia('(hover:hover)').matches?'<button type="button" class="btn" data-how="keys">Raccourcis clavier</button>':''}<button type="button" class="btn" data-how="tour">Visite guidée</button><button type="button" class="btn" data-how="aide">Toute l’aide</button><button type="button" class="btn pri" data-mdx>C’est compris</button></div>`,480)}
 $('#howBtn').addEventListener('click',()=>{if(cfg&&loggedIn)howOpen()});
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-how]');if(!b)return;$('#howDlg').close();const k=b.dataset.how;if(k==='keys')$('#kbDlg').showModal();else if(k==='tour')tourOpen();else location.hash='aide'});
@@ -5229,7 +5247,11 @@ const QACT=[
  ['Combler les trous du planning','trous combler manque couvrir besoins',()=>{GL.quinze=gapList();gapOpen(GL.quinze[0],GL.quinze)},()=>canW&&covKeys().length,IC.alert],
  ['Préparer la semaine prochaine','preparer semaine prochaine publier publication copier',()=>prepOpen(),()=>canA,IC.cal],
  ['Répondre aux demandes','valider demandes accepter refuser',()=>{location.hash='validation'},()=>isVal(),IC.check],
- ['Voir qui est là aujourd’hui','qui present aujourd hui equipe accueil',()=>{ui.day=defDay();ui.af='';location.hash='aujourdhui';render(true)},()=>true,ICO.aujourdhui]];
+ ['Voir qui est là aujourd’hui','qui present aujourd hui equipe accueil',()=>{ui.day=defDay();ui.af='';location.hash='aujourdhui';render(true)},()=>true,ICO.aujourdhui],
+ ['À qui transférer un appel','transferer appel telephone visiteur dispatch accueil permanence',()=>{ui.day=defDay();ui.af='';location.hash='aujourdhui';render(true);scrollTo(0,0)},()=>true,ICO.accueil],
+ ['Voir mon agenda','mon agenda par agent semaine mois',()=>{ui.ag.id=agxMoi();if(route==='agenda')render(true);else location.hash='agenda'},()=>!!agxMoi(),ICO.agenda],
+ ['Voir l’agenda d’un ou plusieurs collègues','agenda par agent collegue autres personnes comparer',()=>{agState();ui.ag.ch=true;if(route==='agenda')render(true);else location.hash='agenda'},()=>true,ICO.agenda],
+ ['Grand écran pour l’accueil','grand ecran accueil television salle dispatch',()=>{location.hash='ecran'},()=>true,ICO.accueil]];
 V.aide.ctl=()=>'';
 const HLP={all:false};
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('.hsec')||!d.open||HLP.all||$('#hQ')?.value.trim())return;
@@ -5341,19 +5363,18 @@ document.addEventListener('click',e=>{if(!CT.ouverte)return;
 setInterval(()=>{if(CT.ouverte&&!CT.intro)citeMaj()},60000);
 
 /* ---------- titres des pages, onglets ---------- */
-const TABN={atraiter:'À régler',aujourdhui:'Aujourd’hui',accueil:'Accueil · dispatch',equipe:'Agenda de l’équipe',agenda:'Agenda par agent',remplacements:'Remplacements',planif:'Planification assistée',historique:'Historique',tableau:'Tableau de bord',bilan:'Bilan'};
+const TABN={atraiter:'À régler',aujourdhui:'Aujourd’hui',equipe:'Agenda',remplacements:'Remplacements',planif:'Planification assistée',historique:'Historique',tableau:'Tableau de bord',bilan:'Bilan'};
 const wkTxt=w=>{const z=addD(w,4),J=(s,o)=>fmt(s,{day:'numeric',...o}).replace(/^1\b/,'1er');return `semaine du ${J(w,w.slice(0,7)===z.slice(0,7)?{}:{month:'long',...(yOf(w)!==yOf(z)?{year:'numeric'}:{})})} au ${J(z,{month:'long',year:'numeric'})}`};
 const dLongT=s=>fmt(s,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const PGT={
   majournee:()=>{const a=myAgent(),p=a?String(a.nom).split(/\s+/)[0]:'',s=ui.mj||defDay();return [!a?'Ma journée':s===TODAY||!ui.mj?(new Date().getHours()>=18?'Bonsoir ':'Bonjour ')+p:'Planning de '+p,'Planning d’équipe · Cité des Métiers de Charleroi']},
-  aujourdhui:()=>[ui.day===TODAY?'Aujourd’hui':capF(fmt(ui.day,{weekday:'long',day:'numeric',month:'long'})),ui.day===TODAY?'Qui est là, où et sur quoi':'Qui est là, où et sur quoi'],
-  accueil:()=>['Accueil · dispatch',capF(dLongT(ui.day))+' · à qui transférer, qui est disponible'],
-  equipe:()=>['Agenda de l’équipe',planOk()?plur((D=>shown(D[0],D[D.length-1]))(eqDays()).length,'collègue','collègues'):'Chargement du planning…'],
-  agenda:()=>{const g=agState(),a=AG[g.id];return [g.ids.length>1?`${g.ids.length} agents`:a?.nom||'Agenda par agent',g.mode==='w'?capF(wkTxt(g.week)):`${MOIS[g.month-1]} ${g.mY}`]},
+  aujourdhui:()=>[ui.day===TODAY?'Aujourd’hui':capF(fmt(ui.day,{weekday:'long',day:'numeric',month:'long'})),'Qui est là, à qui transférer'],
+  equipe:()=>[agTit(),ui.grf?'':planOk()?plur((D=>shown(D[0],D[D.length-1]))(eqDays()).length,'collègue','collègues'):'Chargement du planning…'],
+  agenda:()=>{const g=agState();return [agTit(),g.mode==='w'?capF(wkTxt(g.week)):`${MOIS[g.month-1]} ${g.mY}`]},
   tableau:()=>['Tableau de bord '+cfg.annee,canA?'Les chiffres de l’équipe':'Les chiffres de l’équipe et les tiens'],
   bilan:()=>[canA?'Bilan à la carte':'Bilan · équipe et moi','Période, contenu, agents : le tableau se recalcule'],
   demandes:()=>['Mes demandes','Congé, télétravail, échange : demander et suivre'],
-  encoder:()=>['Agenda de l’équipe','Mode Modifier'],
+  encoder:()=>[agTit(),'Mode Modifier'],
   remplacements:()=>['Remplacements','Remplacer un collègue indisponible'],
   historique:()=>['Historique des modifications','Qui a changé quoi, avant et après'],
   atraiter:()=>['À régler','Une décision par ligne, la réponse est déjà préparée'],
@@ -5366,7 +5387,7 @@ let route='',loggedIn=false;
 function render(full){
   if(!loggedIn){return}
   queueMicrotask(demBadge);queueMicrotask(newsDot);queueMicrotask(atBadge);
-  let r=(location.hash.slice(1)||homeRoute());if(r==='validation'){r='atraiter';RG.vers='dem';history.replaceState(null,'','#atraiter')}/* ancienne page des demandes */if(r==='semaine'||r==='mois'){ui.eq=r==='mois'?'m':'w';r='equipe';history.replaceState(null,'','#equipe')}
+  let r=(location.hash.slice(1)||homeRoute());if(r==='validation'){r='atraiter';RG.vers='dem';history.replaceState(null,'','#atraiter')}/* ancienne page des demandes */if(r==='accueil'||r==='dispatch'){r='aujourdhui';history.replaceState(null,'','#aujourdhui')}/* ancien dispatch */if(r==='semaine'||r==='mois'){ui.eq=r==='mois'?'m':'w';r='equipe';history.replaceState(null,'','#equipe')}
   if(r==='ecran'&&cfg){prefLoad();route='ecran';citeClose();return tvOpen()}
   tvClose();const vis=visR;prefLoad();
   const rt=r==='bienvenue'||V[r]&&ROUTES.some(x=>x[0]===r)&&vis(r)?r:homeRoute();if(r!==rt&&location.hash)history.replaceState(null,'','#'+rt);
@@ -5381,10 +5402,13 @@ function render(full){
   if(!cfg){$('#view').innerHTML=cfgLoaded?`<div class="empty">Le planning n'est pas encore configuré.${canA?'':' Demande à l\'administrateur de l\'initialiser.'}</div>`:'<div class="empty">Chargement…</div>';return}
   if(rt!=='encoder'&&XL.b){XL.a=XL.b=null;xlFerme()}if(rt==='encoder'&&route!=='encoder'){PZ.msg='';PZ.scope=ui.eq==='m'?'m':narrow()?'d':'w';if(PZ.scope==='d')ui.day=monday(ui.day)===ui.week&&isWork(ui.day)?ui.day:workFrom(ui.week,1)[0]||ui.day}
   if(rt!=='encoder'&&route==='encoder')ui.eq=PZ.scope==='m'?'m':'w';
+  /* « Modifier » garde les personnes affichées ; ailleurs, la grille montre toute l'équipe */
+  if(rt==='encoder'&&route!=='encoder'){ui.encDe=route;ui.grf=route==='agenda'||route==='equipe'&&ui.grf}
+  if(rt==='equipe'&&route!=='equipe'){if(!ui.grK&&(route!=='encoder'||ui.ag.ids.length<2))ui.grf=false;ui.grK=false}
   /* une autre page s'ouvre en haut ; passer en « Modifier » garde l'endroit */
   const haut=route&&rt!==route&&!['equipe','encoder'].every(x=>x===rt||x===route);
   if(rt!==route||full){route=rt;const [ti,su]=PGT[rt](),hd=`<div class="ctl" id="ctl"><div class="pgh"><h1 id="pgTitle">${esc(ti)}</h1>${su?`<p class="pgsub">${esc(su)}</p>`:''}</div>${V[rt].ctl()}</div>`;
-    $('#phead').innerHTML=withTabs?`<nav class="ptabs" aria-label="Pages de cette rubrique">${tabs.map(k=>`<a href="#${k}" ${k===rt||k==='equipe'&&rt==='encoder'?'aria-current="page"':''}>${esc(TABN[k])}</a>`).join('')}</nav>`:hd;
+    $('#phead').innerHTML=withTabs?`<nav class="ptabs" aria-label="Pages de cette rubrique">${tabs.map(k=>`<a href="#${k}" ${k===rt||k==='equipe'&&['encoder','agenda'].includes(rt)?'aria-current="page"':''}>${esc(TABN[k])}</a>`).join('')}</nav>`:hd;
     document.body.dataset.rt=rt;const tb=$('#phead .ptabs'),ton=tb?.querySelector('[aria-current]');if(ton&&tb.scrollWidth>tb.clientWidth)tb.scrollLeft=ton.offsetLeft-(tb.clientWidth-ton.offsetWidth)/2;
     $('#view').innerHTML=(withTabs?hd:'')+'<div id="body"></div>'}
   else if(rt==='encoder'||rt==='parametres'||rt==='remplacements'){if(rt==='encoder'){fPreview();pzRefresh()}return}
