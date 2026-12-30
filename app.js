@@ -348,15 +348,15 @@ function rpEff(r,d){const we=r.we||'avant';if(we==='jour'||isWork(d))return d;le
 function rpFrom(e,n){let x=e,k=0,g=0;while(k<n&&g++<30){x=addD(x,-1);if(isWork(x))k++}return x}
 function rpDue(s){const y=+s.slice(0,4),out=[];for(const r of (cfg?.rappels||[])){for(const yy of [y,y+1]){const d=rpDay(r,yy);if(!d)continue;const e=rpEff(r,d),from=rpFrom(e,+r.avant||0);if(s>=from&&s<=e)out.push({r,d,e,days:Math.round((pd(d)-pd(s))/864e5)})}}return out.sort((a,b)=>a.d<b.d?-1:1)}
 function rpTxt(x){const r=x.r,when=x.days===0?'aujourd\'hui':x.days===1?'demain':x.days===-1?'hier':x.days<0?`${fmt(x.d,{weekday:'long',day:'numeric',month:'long'})} (il y a ${-x.days} jours)`:`${fmt(x.d,{weekday:'long',day:'numeric',month:'long'})} (dans ${x.days} jours)`;
-  return r.type==='event'?`${r.qui} : ${when}${r.note?' — '+r.note:''}`:`Anniversaire de ${r.qui} ${when}${r.note?' — '+r.note:''}`}
+  return r.type==='event'?`${r.qui} : ${when}${r.note?' — '+r.note:''}`:`Anniversaire ${deN(r.qui)} ${when}${r.note?' — '+r.note:''}`}
 
-function rpIco(s){const L=(cfg?.rappels||[]).filter(r=>{const d=rpDay(r,+s.slice(0,4));return d&&(d===s||rpEff(r,d)===s)});return L.length?` <span class="bday" title="${esc(L.map(r=>(r.type==='event'?'':'Anniversaire de ')+r.qui+(rpEff(r,rpDay(r,+s.slice(0,4)))!==rpDay(r,+s.slice(0,4))?` (le ${fmt(rpDay(r,+s.slice(0,4)),{weekday:'long',day:'numeric'})})`:'')+(r.note?' — '+r.note:'')).join(' · '))}">${svg(L.some(r=>r.type!=='event')?IC.cake:IC.pin,14)}</span>`:''}
+function rpIco(s){const L=(cfg?.rappels||[]).filter(r=>{const d=rpDay(r,+s.slice(0,4));return d&&(d===s||rpEff(r,d)===s)});return L.length?` <span class="bday" title="${esc(L.map(r=>(r.type==='event'?r.qui:'Anniversaire '+deN(r.qui))+(rpEff(r,rpDay(r,+s.slice(0,4)))!==rpDay(r,+s.slice(0,4))?` (le ${fmt(rpDay(r,+s.slice(0,4)),{weekday:'long',day:'numeric'})})`:'')+(r.note?' — '+r.note:'')).join(' · '))}">${svg(L.some(r=>r.type!=='event')?IC.cake:IC.pin,14)}</span>`:''}
 /* message d'anniversaire à la connexion (une fois par jour) */
 function bdGreet(){if(!cfg||!ready)return;const k='cdm-bd-'+TODAY;let seen={};try{seen=JSON.parse(localStorage.getItem(k)||'{}')}catch{}
   const me=myAgent();
   if(me&&bdOn(me,TODAY)&&!seen.me){seen.me=1;bdParty(me)}
   const L=agAt(TODAY).filter(o=>o.id!==me?.id&&bdOn(o,TODAY));
-  if(L.length&&!seen.team){seen.team=1;alertShow('bd',`Aujourd'hui, c'est l'anniversaire de ${L.map(o=>o.nom).join(', ').replace(/, ([^,]*)$/,' et $1')} : pense à le lui souhaiter !`,{kind:'ok',auto:15000})}
+  if(L.length&&!seen.team){seen.team=1;alertShow('bd',`Aujourd'hui, c'est l'anniversaire ${deN(L.map(o=>o.nom).join(', ').replace(/, ([^,]*)$/,' et $1'))} : pense à le lui souhaiter !`,{kind:'ok',auto:15000})}
   const RP=rpDue(TODAY);if(RP.length&&!seen.rp){seen.rp=1;alertShow('rp',RP.map(rpTxt).join('  ·  ')+(RP.some(x=>x.e===TODAY&&x.r.type!=='event')?(RP.some(x=>x.e===TODAY&&x.days!==0&&x.r.type!=='event')?' : c\'est aujourd\'hui qu\'on le lui souhaite !':' : pense à le lui souhaiter !'):''),{kind:'ok',auto:20000})}
   try{localStorage.setItem(k,JSON.stringify(seen))}catch{}}
 function bdParty(a){let d=$('#bdDlg');if(!d){d=document.createElement('dialog');d.id='bdDlg';d.className='bddlg';document.body.append(d)}
