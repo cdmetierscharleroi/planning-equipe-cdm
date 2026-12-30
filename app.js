@@ -5115,45 +5115,45 @@ const tag=r=>`<span class="tag" style="background:${TAGC[r]}">${r==='lecteur'?'T
 const GUIDES={lecteur:['tutos/guide-lecteur-7ba75be6d756.pdf','Guide Lecteur','36 pages'],encodeur:['tutos/guide-contributeur-f84644e3b901.pdf','Guide Contributeur','50 pages'],admin:['tutos/guide-administrateur-a8bdef90ad66.pdf','Guide Administrateur','85 pages']};
 /* vidéos de formation, un programme par rôle : [épisode, titre, durée en secondes, empreinte du fichier, chapitres] */
 /*VIDS*/const VIDS={lecteur:[
- ["depart","Premiers pas dans l’app",167,"c476300969",[[15,"Se connecter"],[37,"La page de bienvenue"],[58,"Se repérer dans les pages"],[93,"Ton compte, tes réglages"],[132,"À toi de jouer"]]],
- ["journee","Qui fait quoi aujourd’hui",254,"32a1026e01",[[19,"Ma journée"],[60,"Ma semaine, mes congés"],[84,"Qui est là ?"],[113,"Remplacer l’accueil"],[194,"Le grand écran"],[217,"À toi de jouer"]]],
- ["agenda","Lire l’agenda de l’équipe",163,"3ba7696ab6",[[17,"Lire la grille"],[44,"Comprendre une case"],[78,"Changer de date"],[107,"Mon agenda, et les autres"],[132,"À toi de jouer"]]],
- ["suivi","Suivre les changements",162,"8e53ef5ee0",[[18,"Ce qui a changé"],[46,"Y a-t-il assez de monde ?"],[74,"Imprimer le planning"],[95,"Ton planning dans Outlook"],[129,"À toi de jouer"]]],
- ["aide","Chercher, s’entraîner, trouver de l’aide",168,"e1e24c4add",[[17,"Poser une question"],[47,"Trouver de l’aide"],[76,"S’entraîner sans risque"],[105,"Sur ton téléphone"],[138,"À toi de jouer"]]],
- ["demandes","Demander un congé ou un échange",200,"5d2fd8d01c",[[16,"Choisir la bonne demande"],[54,"Choisir les jours"],[84,"Vérifier, puis envoyer"],[113,"Suivre ta demande"],[136,"Échanger avec un collègue"],[169,"À toi de jouer"]]],
- ["chiffres","Lire les chiffres",127,"0cd11a947e",[[18,"Le tableau de bord"],[49,"Les dates derrière un chiffre"],[68,"Faire un bilan"],[92,"À toi de jouer"]]]],
+ ["depart","Premiers pas dans l’app",184,"c7eaf333bc",[[14,"Se connecter"],[37,"La page de bienvenue"],[81,"Se repérer dans les pages"],[115,"Ton compte, tes réglages"],[152,"À toi de jouer"]]],
+ ["journee","Qui fait quoi aujourd’hui",236,"0b00e3a8ce",[[19,"Ma journée"],[57,"Ma semaine, mes congés"],[78,"Qui est là ?"],[105,"Remplacer l’accueil"],[181,"Le grand écran"],[202,"À toi de jouer"]]],
+ ["agenda","Lire l’agenda de l’équipe",153,"d1558279e9",[[16,"Lire la grille"],[42,"Comprendre une case"],[74,"Changer de date"],[102,"Mon agenda, et les autres"],[125,"À toi de jouer"]]],
+ ["suivi","Suivre les changements",156,"8ded84f606",[[18,"Ce qui a changé"],[43,"Y a-t-il assez de monde ?"],[70,"Imprimer le planning"],[91,"Ton planning dans Outlook"],[124,"À toi de jouer"]]],
+ ["aide","Chercher, s’entraîner, trouver de l’aide",159,"0cd73a8b57",[[16,"Poser une question"],[44,"Trouver de l’aide"],[72,"S’entraîner sans risque"],[99,"Sur ton téléphone"],[130,"À toi de jouer"]]],
+ ["demandes","Demander un congé ou un échange",190,"9fba908fcb",[[17,"Choisir la bonne demande"],[54,"Choisir les jours"],[83,"Vérifier, puis envoyer"],[111,"Suivre ta demande"],[132,"Échanger avec un collègue"],[162,"À toi de jouer"]]],
+ ["chiffres","Lire les chiffres",123,"e3187d8c28",[[18,"Le tableau de bord"],[48,"Les dates derrière un chiffre"],[66,"Faire un bilan"],[90,"À toi de jouer"]]]],
 encodeur:[
- ["depart","Premiers pas dans l’app",169,"cecfa2f0fa",[[15,"Se connecter"],[37,"La page de bienvenue"],[58,"Se repérer dans les pages"],[94,"Ton compte, tes réglages"],[133,"À toi de jouer"]]],
- ["journee","Qui fait quoi aujourd’hui",236,"353fa2d3b2",[[18,"Ma journée"],[55,"Ma semaine, mes congés"],[79,"Transférer un appel"],[155,"Qui est là ?"],[180,"Le grand écran"],[202,"À toi de jouer"]]],
- ["agenda","Lire l’agenda de l’équipe",163,"96948a280b",[[17,"Lire la grille"],[44,"Comprendre une case"],[78,"Changer de date"],[107,"Mon agenda, et les autres"],[133,"À toi de jouer"]]],
- ["suivi","Suivre les changements",164,"fc4c54ceaf",[[18,"Ce qui a changé"],[46,"Y a-t-il assez de monde ?"],[76,"Imprimer le planning"],[97,"Ton planning dans Outlook"],[131,"À toi de jouer"]]],
- ["aide","Chercher, s’entraîner, trouver de l’aide",166,"d32c421103",[[17,"Poser une question"],[47,"Trouver de l’aide"],[76,"S’entraîner sans risque"],[102,"Sur ton téléphone"],[136,"À toi de jouer"]]],
- ["demandes","Demander un congé ou un échange",201,"91cec1643b",[[16,"Choisir la bonne demande"],[54,"Choisir les jours"],[84,"Vérifier, puis envoyer"],[113,"Suivre ta demande"],[136,"Échanger avec un collègue"],[169,"À toi de jouer"]]],
- ["modifier","Modifier une case, combler un trou",204,"805480a871",[[17,"Modifier une case"],[54,"Ajouter, ou vider"],[84,"Écrire une phrase"],[135,"Combler un trou"],[171,"À toi de jouer"]]],
- ["absence","Remplacer une personne absente",167,"9852d08f3f",[[18,"Noter l’absence"],[62,"Qui reprend ?"],[95,"Une semaine presque vide"],[135,"À toi de jouer"]]],
- ["vite","Encoder plus vite",205,"b52fe6fb68",[[18,"Écrire dans la grille"],[56,"Choisir, puis toucher les cases"],[91,"Copier et coller"],[115,"Une activité qui se répète"],[147,"Copier une semaine"],[171,"À toi de jouer"]]],
- ["controle","Contrôler, prévenir, revenir en arrière",149,"8bbef7f1e0",[[18,"À vérifier"],[55,"Qui a changé quoi ?"],[87,"Revenir en arrière"],[118,"À toi de jouer"]]],
- ["chiffres","Lire les chiffres",127,"3b7e0e312b",[[18,"Le tableau de bord"],[49,"Les dates derrière un chiffre"],[68,"Faire un bilan"],[92,"À toi de jouer"]]]],
+ ["depart","Premiers pas dans l’app",184,"555594c82a",[[14,"Se connecter"],[37,"La page de bienvenue"],[81,"Se repérer dans les pages"],[116,"Ton compte, tes réglages"],[152,"À toi de jouer"]]],
+ ["journee","Qui fait quoi aujourd’hui",221,"2327cae39a",[[19,"Ma journée"],[53,"Ma semaine, mes congés"],[75,"Transférer un appel"],[145,"Qui est là ?"],[168,"Le grand écran"],[189,"À toi de jouer"]]],
+ ["agenda","Lire l’agenda de l’équipe",153,"367f48a6df",[[16,"Lire la grille"],[42,"Comprendre une case"],[75,"Changer de date"],[102,"Mon agenda, et les autres"],[125,"À toi de jouer"]]],
+ ["suivi","Suivre les changements",157,"7e07afd5b3",[[18,"Ce qui a changé"],[43,"Y a-t-il assez de monde ?"],[71,"Imprimer le planning"],[92,"Ton planning dans Outlook"],[126,"À toi de jouer"]]],
+ ["aide","Chercher, s’entraîner, trouver de l’aide",157,"905ceb8db0",[[16,"Poser une question"],[44,"Trouver de l’aide"],[72,"S’entraîner sans risque"],[96,"Sur ton téléphone"],[128,"À toi de jouer"]]],
+ ["demandes","Demander un congé ou un échange",192,"0724cc0857",[[17,"Choisir la bonne demande"],[54,"Choisir les jours"],[83,"Vérifier, puis envoyer"],[110,"Suivre ta demande"],[132,"Échanger avec un collègue"],[162,"À toi de jouer"]]],
+ ["modifier","Modifier une case, combler un trou",199,"57d5bbb57d",[[18,"Modifier une case"],[56,"Ajouter, ou vider"],[84,"Écrire une phrase"],[132,"Combler un trou"],[167,"À toi de jouer"]]],
+ ["absence","Remplacer une personne absente",159,"3c51fff7b7",[[17,"Noter l’absence"],[58,"Qui reprend ?"],[91,"Une semaine presque vide"],[129,"À toi de jouer"]]],
+ ["vite","Encoder plus vite",202,"7425f3d1c6",[[18,"Écrire dans la grille"],[57,"Choisir, puis toucher les cases"],[91,"Copier et coller"],[115,"Une activité qui se répète"],[146,"Copier une semaine"],[168,"À toi de jouer"]]],
+ ["controle","Contrôler, prévenir, revenir en arrière",144,"c5d0a65ae9",[[19,"À vérifier"],[55,"Qui a changé quoi ?"],[84,"Revenir en arrière"],[115,"À toi de jouer"]]],
+ ["chiffres","Lire les chiffres",123,"dda6a54c08",[[18,"Le tableau de bord"],[48,"Les dates derrière un chiffre"],[66,"Faire un bilan"],[90,"À toi de jouer"]]]],
 admin:[
- ["depart","Premiers pas dans l’app",173,"3215ed4683",[[15,"Se connecter"],[37,"La page de bienvenue"],[58,"Se repérer dans les pages"],[95,"Ton compte, tes réglages"],[134,"À toi de jouer"]]],
- ["journee","Qui fait quoi aujourd’hui",237,"414312be53",[[18,"Ma journée"],[55,"Ma semaine, mes congés"],[80,"Transférer un appel"],[156,"Qui est là ?"],[180,"Le grand écran"],[202,"À toi de jouer"]]],
- ["agenda","Lire l’agenda de l’équipe",163,"4f1e771105",[[17,"Lire la grille"],[44,"Comprendre une case"],[78,"Changer de date"],[107,"Mon agenda, et les autres"],[133,"À toi de jouer"]]],
- ["suivi","Suivre les changements",164,"8d33a383c2",[[18,"Ce qui a changé"],[46,"Y a-t-il assez de monde ?"],[76,"Imprimer le planning"],[97,"Ton planning dans Outlook"],[131,"À toi de jouer"]]],
- ["aide","Chercher, s’entraîner, trouver de l’aide",166,"ce62efd8d3",[[17,"Poser une question"],[47,"Trouver de l’aide"],[76,"S’entraîner sans risque"],[102,"Sur ton téléphone"],[136,"À toi de jouer"]]],
- ["demandes","Demander un congé ou un échange",201,"f6c00503c8",[[16,"Choisir la bonne demande"],[54,"Choisir les jours"],[84,"Vérifier, puis envoyer"],[113,"Suivre ta demande"],[136,"Échanger avec un collègue"],[169,"À toi de jouer"]]],
- ["modifier","Modifier une case, combler un trou",204,"b6226d2a96",[[17,"Modifier une case"],[54,"Ajouter, ou vider"],[84,"Écrire une phrase"],[135,"Combler un trou"],[171,"À toi de jouer"]]],
- ["absence","Remplacer une personne absente",167,"f9d2bab4d5",[[18,"Noter l’absence"],[62,"Qui reprend ?"],[95,"Une semaine presque vide"],[135,"À toi de jouer"]]],
- ["vite","Encoder plus vite",205,"0c80a47187",[[18,"Écrire dans la grille"],[56,"Choisir, puis toucher les cases"],[91,"Copier et coller"],[115,"Une activité qui se répète"],[147,"Copier une semaine"],[171,"À toi de jouer"]]],
- ["controle","Contrôler, prévenir, revenir en arrière",151,"0958d358e5",[[18,"À vérifier"],[55,"Qui a changé quoi ?"],[87,"Revenir en arrière"],[118,"À toi de jouer"]]],
- ["regler","À régler : décider vite",151,"e0a0b9277e",[[17,"Une ligne, une décision"],[52,"Répondre à une demande"],[82,"Une activité à confier"],[97,"Tout accepter, annuler, prévenir"],[120,"À toi de jouer"]]],
- ["preparer","Préparer et publier la semaine",150,"2bf804c24d",[[17,"Les quatre étapes"],[45,"Le message pour l’équipe"],[58,"Publier"],[84,"Les outils de À régler"],[119,"À toi de jouer"]]],
- ["planifier","Planifier à l’avance",150,"ef48dfed88",[[18,"Dire ce qu’il faut"],[48,"Choisir la répartition"],[62,"Choisir, puis inscrire"],[97,"Voir l’app comme un autre rôle"],[120,"À toi de jouer"]]],
- ["chiffres","Lire les chiffres",146,"101f9556ce",[[18,"Le tableau de bord"],[49,"Les dates derrière un chiffre"],[68,"Faire un bilan"],[92,"Comparer les agents"],[115,"À toi de jouer"]]],
- ["equipe","Paramètres : les agents",186,"585b481263",[[18,"Se repérer, et enregistrer"],[42,"La fiche d’une personne"],[71,"L’horaire type"],[101,"Qui peut faire quoi"],[122,"Arrivée, départ, changement"],[152,"À toi de jouer"]]],
- ["operateurs","Paramètres : les opérateurs et leurs congés",162,"9246703018",[[18,"La fiche d’un opérateur"],[36,"Ses collègues"],[56,"Les congés qu’il donne"],[92,"Les dispenses de service"],[115,"Ses activités"],[130,"À toi de jouer"]]],
- ["activites","Paramètres : les activités",146,"52c8e2bbb3",[[18,"La fiche d’une activité"],[49,"Plusieurs à la fois"],[71,"Les heures"],[94,"Catégories et favoris"],[113,"À toi de jouer"]]],
- ["regles","Paramètres : les règles de l’équipe",156,"4f1a2a6450",[[19,"Lieux et télétravail"],[36,"Les jours fériés"],[55,"Les rappels"],[68,"Les règles des demandes"],[90,"Les besoins"],[125,"À toi de jouer"]]],
- ["donnees","Accès, Excel et sauvegardes",176,"f6e23278f3",[[18,"Donner un accès"],[50,"Reprendre l’Excel"],[82,"Sauvegarder"],[101,"Deux outils rares"],[118,"Préparer la nouvelle année"],[140,"À toi de jouer"]]]]};/*FIN VIDS*/
+ ["depart","Premiers pas dans l’app",189,"5076db14a5",[[14,"Se connecter"],[37,"La page de bienvenue"],[81,"Se repérer dans les pages"],[117,"Ton compte, tes réglages"],[154,"À toi de jouer"]]],
+ ["journee","Qui fait quoi aujourd’hui",221,"c985f79c56",[[19,"Ma journée"],[54,"Ma semaine, mes congés"],[75,"Transférer un appel"],[144,"Qui est là ?"],[167,"Le grand écran"],[188,"À toi de jouer"]]],
+ ["agenda","Lire l’agenda de l’équipe",153,"70b9b82bcc",[[16,"Lire la grille"],[42,"Comprendre une case"],[75,"Changer de date"],[102,"Mon agenda, et les autres"],[125,"À toi de jouer"]]],
+ ["suivi","Suivre les changements",157,"c7ac87243a",[[18,"Ce qui a changé"],[43,"Y a-t-il assez de monde ?"],[71,"Imprimer le planning"],[92,"Ton planning dans Outlook"],[126,"À toi de jouer"]]],
+ ["aide","Chercher, s’entraîner, trouver de l’aide",157,"ba96f976c5",[[16,"Poser une question"],[44,"Trouver de l’aide"],[72,"S’entraîner sans risque"],[96,"Sur ton téléphone"],[128,"À toi de jouer"]]],
+ ["demandes","Demander un congé ou un échange",191,"4fa2a4b6fa",[[17,"Choisir la bonne demande"],[54,"Choisir les jours"],[83,"Vérifier, puis envoyer"],[110,"Suivre ta demande"],[132,"Échanger avec un collègue"],[161,"À toi de jouer"]]],
+ ["modifier","Modifier une case, combler un trou",199,"71db919c94",[[18,"Modifier une case"],[56,"Ajouter, ou vider"],[84,"Écrire une phrase"],[132,"Combler un trou"],[167,"À toi de jouer"]]],
+ ["absence","Remplacer une personne absente",159,"c42ddc1d37",[[17,"Noter l’absence"],[58,"Qui reprend ?"],[91,"Une semaine presque vide"],[129,"À toi de jouer"]]],
+ ["vite","Encoder plus vite",202,"76ee459469",[[18,"Écrire dans la grille"],[57,"Choisir, puis toucher les cases"],[91,"Copier et coller"],[115,"Une activité qui se répète"],[146,"Copier une semaine"],[168,"À toi de jouer"]]],
+ ["controle","Contrôler, prévenir, revenir en arrière",145,"4fffcbecff",[[19,"À vérifier"],[55,"Qui a changé quoi ?"],[84,"Revenir en arrière"],[115,"À toi de jouer"]]],
+ ["regler","À régler : décider vite",147,"95f3008f3d",[[17,"Une ligne, une décision"],[50,"Répondre à une demande"],[81,"Une activité à confier"],[96,"Tout accepter, annuler, prévenir"],[119,"À toi de jouer"]]],
+ ["preparer","Préparer et publier la semaine",140,"2e5b118cdd",[[16,"Les quatre étapes"],[44,"Le message pour l’équipe"],[56,"Publier"],[79,"Les outils de À régler"],[111,"À toi de jouer"]]],
+ ["planifier","Planifier à l’avance",144,"1c8820adc7",[[18,"Dire ce qu’il faut"],[46,"Choisir la répartition"],[59,"Choisir, puis inscrire"],[95,"Voir l’app comme un autre rôle"],[116,"À toi de jouer"]]],
+ ["chiffres","Lire les chiffres",144,"3570e2d9fe",[[18,"Le tableau de bord"],[48,"Les dates derrière un chiffre"],[66,"Faire un bilan"],[90,"Comparer les agents"],[114,"À toi de jouer"]]],
+ ["equipe","Paramètres : les agents",177,"29c65bb25f",[[18,"Se repérer, et enregistrer"],[41,"La fiche d’une personne"],[68,"L’horaire type"],[95,"Qui peut faire quoi"],[114,"Arrivée, départ, changement"],[145,"À toi de jouer"]]],
+ ["operateurs","Paramètres : les opérateurs et leurs congés",153,"195d4bb68d",[[18,"La fiche d’un opérateur"],[35,"Ses collègues"],[54,"Les congés qu’il donne"],[86,"Les dispenses de service"],[109,"Ses activités"],[123,"À toi de jouer"]]],
+ ["activites","Paramètres : les activités",140,"4854a2d2a9",[[17,"La fiche d’une activité"],[48,"Plusieurs à la fois"],[68,"Les heures"],[91,"Catégories et favoris"],[108,"À toi de jouer"]]],
+ ["regles","Paramètres : les règles de l’équipe",152,"172a8b596a",[[18,"Lieux et télétravail"],[36,"Les jours fériés"],[54,"Les rappels"],[67,"Les règles des demandes"],[87,"Les besoins"],[122,"À toi de jouer"]]],
+ ["donnees","Accès, Excel et sauvegardes",171,"dce2c965f7",[[17,"Donner un accès"],[50,"Reprendre l’Excel"],[81,"Sauvegarder"],[100,"Deux outils rares"],[115,"Préparer la nouvelle année"],[139,"À toi de jouer"]]]]};/*FIN VIDS*/
 const VIDG={depart:'Les bases',modifier:'Modifier le planning',regler:'Décider et publier',chiffres:'Les chiffres',equipe:'Les Paramètres'};
 const vidF=(k,v,x)=>`tutos/${k==='encodeur'?'contributeur':k==='admin'?'administrateur':k}-${v[0]}-${v[3]}.${x}`;
 const vidD=s=>`${Math.floor(s/60)} min ${String(Math.floor(s%60)).padStart(2,'0')}`;
@@ -5171,7 +5171,7 @@ function vidOpen(q){const [k,id]=q.split(':'),L=VIDS[k]||[],i=L.findIndex(v=>v[0
     d.addEventListener('click',e=>{const t=e.target.closest('[data-vt]');if(e.target===d||e.target.closest('#vidX'))d.close();else if(t){const x=d.querySelector('video');x.currentTime=+t.dataset.vt;x.play().catch(()=>{})}})}
   const p=L[i-1],s=L[i+1];
   d.innerHTML=`<div class="vidh r-${k}"><h3 id="vidT"><span class="muted">Épisode ${i+1} sur ${L.length} ·</span> ${esc(v[1])}</h3><button type="button" class="btn" id="vidX" aria-label="Fermer">✕</button></div><video controls playsinline preload="metadata" poster="${vidF(k,v,'jpg')}" src="${vidF(k,v,'mp4')}"></video><p class="vidm" hidden>La vidéo n'a pas pu se charger. Vérifie ta connexion, puis réessaie.</p>
-  <div class="vidf"><div class="vidc" role="group" aria-label="Aller directement à">${v[4].map(c=>`<button type="button" data-vt="${c[0]}">${esc(c[1])}</button>`).join('')}</div><div class="vidn">${p?`<button type="button" class="btn" data-vid="${k}:${p[0]}">‹ Précédent</button>`:''}${s?`<button type="button" class="btn pri" data-vid="${k}:${s[0]}">Épisode suivant ›</button>`:''}</div></div><p class="vidl muted">Voix de synthèse « Pierre » : Piper, d'après les données upmc-pierre, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">licence CC BY-SA 4.0</a>. Noms et plannings fictifs.</p>`;
+  <div class="vidf"><div class="vidc" role="group" aria-label="Aller directement à">${v[4].map(c=>`<button type="button" data-vt="${c[0]}">${esc(c[1])}</button>`).join('')}</div><div class="vidn">${p?`<button type="button" class="btn" data-vid="${k}:${p[0]}">‹ Précédent</button>`:''}${s?`<button type="button" class="btn pri" data-vid="${k}:${s[0]}">Épisode suivant ›</button>`:''}</div></div><p class="vidl muted">Voix de synthèse, créée avec VoxCPM2. Noms et plannings fictifs.</p>`;
   const x=d.querySelector('video'),B=[...d.querySelectorAll('[data-vt]')],vu=()=>{if(!vidVu(k,v)){VUS.push(k+':'+v[0]);try{localStorage.setItem('cdm-vus',JSON.stringify(VUS))}catch{}}};
   x.addEventListener('error',()=>{if(x.getAttribute('src'))d.querySelector('.vidm').hidden=false});
   x.addEventListener('timeupdate',()=>{const t=x.currentTime;let n=-1;v[4].forEach((c,j)=>{if(t>=c[0]-.3)n=j});B.forEach((b,j)=>j===n?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));if(x.duration&&t>x.duration-12)vu()});
