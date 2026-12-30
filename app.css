@@ -1134,6 +1134,27 @@ body.side-c #side nav a{padding:7px 0}}
 .hform .hfd:first-child{margin:0;padding:0;border:0}
 @media(max-width:820px){.hform{padding:14px 12px}.hfc{grid-template-columns:minmax(0,1fr);gap:12px}.hfl{columns:1}.hfp{margin-left:0;width:100%}.hfb{flex:1}.hfg button{min-height:46px}.hfd .hgd{flex:1 1 100%}}
 @media print{.hform{display:none!important}}
+/* Aide : l'app sur le téléphone et sur le bureau du PC */
+.happ{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:0 0 14px;scroll-margin-top:80px}
+.happ h2{margin:0;font-size:18px;font-weight:800}.happ>p{margin:2px 0 0;font-size:13.5px}
+.haok{display:flex;align-items:center;gap:8px;font-weight:700}.haok svg{color:light-dark(#1d7a55,#5fc59e)}
+.hac{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 28px;margin-top:14px}
+.hab{border-left:1px solid var(--line);padding-left:28px}
+.help .happ h3{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:15.5px;font-weight:800}.help .happ h3::before{content:none}.happ h3 svg{flex:none;color:var(--mute)}
+.haq{display:flex;align-items:center;gap:16px}.haq svg{flex:none;box-sizing:border-box;width:148px;height:148px;padding:15px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.haq p{margin:0;font-size:14px;line-height:1.45}.haq p b{display:block;font-size:15px}
+.hap{margin:14px 0 4px;font-size:14px;font-weight:700}
+.help .hao{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:0;font-size:14px;line-height:1.45}.help .hao dt{margin:0;padding:0;border:0;font-weight:800}.help .hao dd{margin:0;padding:0;border:0}
+.hab ol{margin:0;padding:0;list-style:none;counter-reset:ha;font-size:14px;line-height:1.45}
+.hab li{position:relative;padding:0 0 10px 36px;counter-increment:ha}.hab li::before{content:counter(ha);position:absolute;left:0;top:-2px;width:26px;height:26px;border-radius:50%;background:var(--soft);font-size:12.5px;font-weight:800;line-height:26px;text-align:center}
+.hadr{display:flex;align-items:center;gap:8px;max-width:340px;margin:8px 0 0;padding:3px 4px 3px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--mute);font-size:12.5px}
+.hadr>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hadr i{display:flex}
+.hadr em{display:flex;align-items:center;justify-content:center;width:32px;height:28px;border-radius:999px;background:var(--blue);color:#14233a}
+.hax{margin:4px 0 10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13.5px;line-height:1.45}
+.happ #appInst{margin:0 0 12px}
+@media(max-width:820px){.happ{padding:14px 12px}.hac{grid-template-columns:minmax(0,1fr);gap:18px}.hab{border-left:0;border-top:1px solid var(--line);padding:16px 0 0}.hat .hao+.haq{margin-top:14px}}
+@media(max-width:400px){.haq{gap:12px}.haq svg{width:136px;height:136px;padding:13px}}
+@media print{.happ{display:none!important}}
 .viddlg{padding:0;border:0;border-radius:14px;width:min(1100px,96vw,128vh);max-height:96vh;background:#0c1524;color:#fff;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 .viddlg::backdrop{background:rgba(12,21,36,.7)}
 .vidh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:4px solid var(--c)}
