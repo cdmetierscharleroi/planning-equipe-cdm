@@ -5371,7 +5371,7 @@ const TABN={atraiter:'À régler',aujourdhui:'Aujourd’hui',equipe:'Agenda',rem
 const wkTxt=w=>{const z=addD(w,4),J=(s,o)=>fmt(s,{day:'numeric',...o}).replace(/^1\b/,'1er');return `semaine du ${J(w,w.slice(0,7)===z.slice(0,7)?{}:{month:'long',...(yOf(w)!==yOf(z)?{year:'numeric'}:{})})} au ${J(z,{month:'long',year:'numeric'})}`};
 const dLongT=s=>fmt(s,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const PGT={
-  majournee:()=>{const a=myAgent(),p=a?String(a.nom).split(/\s+/)[0]:'',s=ui.mj||defDay();return [!a?'Ma journée':s===TODAY||!ui.mj?(new Date().getHours()>=18?'Bonsoir ':'Bonjour ')+p:'Planning de '+p,'Planning d’équipe · Cité des Métiers de Charleroi']},
+  majournee:()=>{const a=myAgent(),p=a?String(a.nom).split(/\s+/)[0]:'',s=ui.mj||defDay();return [!a?'Ma journée':s===TODAY||!ui.mj?(new Date().getHours()>=18?'Bonsoir ':'Bonjour ')+p:capF(fmt(s,{weekday:'long',day:'numeric'})),'Planning d’équipe · Cité des Métiers de Charleroi']},
   aujourdhui:()=>[ui.day===TODAY?'Aujourd’hui':capF(fmt(ui.day,{weekday:'long',day:'numeric',month:'long'})),'Qui est là, à qui transférer'],
   equipe:()=>[agTit(),ui.grf?'':planOk()?plur((D=>shown(D[0],D[D.length-1]))(eqDays()).length,'collègue','collègues'):'Chargement du planning…'],
   agenda:()=>{const g=agState();return [agTit(),g.mode==='w'?capF(wkTxt(g.week)):`${MOIS[g.month-1]} ${g.mY}`]},
