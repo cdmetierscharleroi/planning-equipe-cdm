@@ -5112,7 +5112,7 @@ const ch=(code,txt)=>`<span class="chip" style="${bgs(code)}">${esc(txt||code)}<
 const lieuEx=l=>`<span class="lieu" style="background:${lieuBg(l)}">${lieuIco(l)}${esc(l)}</span>`;
 const TAGC={lecteur:'#68c8f1',encodeur:'#5fc59e',admin:'#f39008'};
 const tag=r=>`<span class="tag" style="background:${TAGC[r]}">${r==='lecteur'?'Tout le monde':r==='encodeur'?'Contributeurs et administrateurs':'Administrateurs'}</span>`;
-const GUIDES={lecteur:['tutos/guide-lecteur-a585e43be52d.pdf','Guide Lecteur','36 pages'],encodeur:['tutos/guide-contributeur-3ffeea8f80c3.pdf','Guide Contributeur','50 pages'],admin:['tutos/guide-administrateur-f5c9637901a0.pdf','Guide Administrateur','85 pages']};
+const GUIDES={lecteur:['tutos/guide-lecteur-7ba75be6d756.pdf','Guide Lecteur','36 pages'],encodeur:['tutos/guide-contributeur-f84644e3b901.pdf','Guide Contributeur','50 pages'],admin:['tutos/guide-administrateur-a8bdef90ad66.pdf','Guide Administrateur','85 pages']};
 /* vidéos de formation, un programme par rôle : [épisode, titre, durée en secondes, empreinte du fichier, chapitres] */
 /*VIDS*/const VIDS={lecteur:[
  ["depart","Premiers pas dans l’app",167,"c476300969",[[15,"Se connecter"],[37,"La page de bienvenue"],[58,"Se repérer dans les pages"],[93,"Ton compte, tes réglages"],[132,"À toi de jouer"]]],
