@@ -439,12 +439,12 @@ const gapSort=L=>L.filter(x=>x.s>=TODAY).map((x,i)=>({x,i,no:gapCodes(x.k,x.dj).
 const gapList=(n=15)=>gapSort(covIssues(workFrom(TODAY,n)));
 let GAP=null;
 function gapOpen(x,list){if(!canW)return;if(!x)return flash('Aucun trou à combler : tout est couvert.');const o=y=>({s:y.s,dj:y.dj,k:y.k});GAP={...o(x),code:'',list:(list?.length?list:[x]).map(o),seen:[],done:'',note:'',who:'',undo:null,all:false,busy:false};gapDraw()}
-function gapDraw(){const G=GAP;if(!G)return;const need=covNeed(G.k,G.s,G.dj),n=covCount(G.s,G.dj)[G.k]||0,short=n<need,codes=gapCodes(G.k,G.dj),code=codes.includes(G.code)?G.code:codes.find(c=>gapCands(G.s,G.dj,G.k,c).length)||codes[0]||'';G.code=code;
+function gapDraw(){const G=GAP;if(!G)return;const need=covNeed(G.k,G.s,G.dj),n=covCount(G.s,G.dj)[G.k]||0,short=n<need,bon=covOkAt(G.k,G.s,G.dj),codes=gapCodes(G.k,G.dj),code=codes.includes(G.code)?G.code:codes.find(c=>gapCands(G.s,G.dj,G.k,c).length)||codes[0]||'';G.code=code;
   const at=G.list.findIndex(x=>gapSame(x,G)),rest=G.list.slice(at+1).concat(G.list.slice(0,Math.max(0,at))).filter(x=>!gapSame(x,G)&&!G.seen.some(y=>gapSame(y,x))&&(covCount(x.s,x.dj)[x.k]||0)<covNeed(x.k,x.s,x.dj));G.rest=rest;
   const L=short?gapCands(G.s,G.dj,G.k,code):[],D=short&&!L.length?gapDouble(G.s,G.dj,G.k,code).slice(0,3):[],w=covWord(G.k);
   const row=(c,why,btn,cls)=>`<div class="gpr ${cls||''}">${av(c.id)}<span class="gpt"><b>${esc(AG[c.id]?.nom)}${cls==='best'?' <span class="tag ok">Conseillé</span>':''}</b><small>${esc(why)}</small></span><button type="button" class="btn ${btn[1]}" data-gap="${btn[2]}" data-ag="${esc(c.id)}" ${G.busy?'disabled':''} aria-label="${esc(btn[0]+' : '+AG[c.id]?.nom)}">${btn[0]}</button></div>`;
   dlg('gapDlg','Combler un trou',`<div class="gph"><b>${esc(capF(w))}</b><span>${esc(capF(fmt(G.s,{weekday:'long',day:'numeric',month:'long'})))} · ${djT(G.dj)}${code&&usual(code,G.dj)?' · '+esc(hTxt(usual(code,G.dj))):''}</span></div>
-   <div class="gpn"><span class="pill ${!short?'ok':n?'mid':'ko'}">${n}/${need}</span><b>${!short?'Le besoin est couvert.':need-n===1?'Il manque une personne.':`Il manque ${need-n} personnes.`}</b></div>
+   <div class="gpn"><span class="pill ${!short?'ok':n?'mid':'ko'}">${need?`${n}/${need}`:svg(IC.check,13)}</span><b>${!short?bon!=null?esc(covBonT(G.k,bon))+'.':'Le besoin est couvert.':need-n===1?'Il manque une personne.':`Il manque ${need-n} personnes.`}</b>${short&&canA?`<button type="button" class="btn sm" data-gap="bon" ${G.busy?'disabled':''} aria-label="${esc(`C’est bon ainsi. ${covBonT(G.k,n)}`)}">C’est bon ainsi</button>`:''}</div>
    ${short&&codes.length>1?`<label class="gpc">Activité à inscrire <select data-gapcode>${codes.map(c=>`<option value="${esc(c)}" ${c===code?'selected':''}>${esc(c)}${info(c)?.lib&&info(c).lib!==c?' · '+esc(info(c).lib):''}</option>`).join('')}</select></label>`:''}
    ${G.done?`<div class="msg ok" role="status">${svg(IC.check,16)}<span>${esc(G.done)}</span><button type="button" class="btn sm" data-gap="undo" ${G.busy?'disabled':''}>Annuler</button></div>`:''}
    ${G.note?`<div class="gpm"><b>Message pour ${esc(G.who)}</b><p>${esc(G.note)}</p><button type="button" class="btn sm" data-gap="copy">Copier le message</button></div>`:''}
@@ -459,10 +459,13 @@ async function gapPut(id){const G=GAP,{s,dj,code}=G;if(G.busy)return;G.busy=true
   try{const x=await rgDo({q:rgJr(s,dj),code,t:`confié à ${AG[id].nom}`,msg:[{ag:id,t:rgMsgT(s,dj,code)}]},()=>gapPose(id,s,dj,code));G.done=`${code} confié à ${AG[id].nom}.`;G.who=pren(AG[id]);G.all=false;G.undo=x.id;
     G.note=msgTexte(G.who,`petit changement : ${gapWord(G.k,code)} le ${fmt(s,{weekday:'long',day:'numeric',month:'long'})} ${djT(dj)}${usual(code,dj)?' ('+hTxt(usual(code,dj))+')':''}, c’est pour toi. Merci !`)}catch(e){flash(capF(e?.message||String(e))+'.',true)}
   G.busy=false;if(dlgOn('gapDlg'))gapDraw();if(route==='atraiter')render(true)}
+async function gapBon(){const G=GAP;if(G.busy)return;const n=covCount(G.s,G.dj)[G.k]||0;G.busy=true;gapDraw();
+  try{const x=await covBon([{k:G.k,s:G.s,dj:G.dj,n}]);G.done='C’est noté. Si quelqu’un s’absente, le besoin revient.';G.note='';G.who='';G.all=false;G.undo=x.id}catch(e){flash('Pas enregistré : '+(e?.message||e),true)}
+  G.busy=false;if(dlgOn('gapDlg'))gapDraw();render(true)}
 async function gapUndo(){const G=GAP;if(!G?.undo||G.busy)return;G.busy=true;if(await rgAnnule(G.undo)){G.done='';G.note='';G.undo=null}G.busy=false;if(dlgOn('gapDlg'))gapDraw()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gap]');if(!b||!GAP&&b.dataset.gap!=='go')return;const k=b.dataset.gap;
   if(k==='go'){const [s,dj,...r]=b.dataset.g.split('|'),x={s,dj,k:r.join('|')},L=GL[b.dataset.gl]||[x];return gapOpen(x,L)}
-  if(k==='put'||k==='plus')return gapPut(b.dataset.ag);if(k==='undo')return gapUndo();if(k==='copy')return copier(GAP.note);if(k==='all'){GAP.all=!GAP.all;return gapDraw()}
+  if(k==='put'||k==='plus')return gapPut(b.dataset.ag);if(k==='bon')return gapBon();if(k==='undo')return gapUndo();if(k==='copy')return copier(GAP.note);if(k==='all'){GAP.all=!GAP.all;return gapDraw()}
   if(k==='next'){const x=GAP.rest[0];GAP.seen.push({s:GAP.s,dj:GAP.dj,k:GAP.k});Object.assign(GAP,{...x,code:'',done:'',note:'',undo:null,all:false});return gapDraw()}
   if(k==='grid'){document.getElementById('gapDlg').close();gridEdit(GAP.s)}});
 document.addEventListener('change',e=>{if(e.target.matches?.('[data-gapcode]')){GAP.code=e.target.value;gapDraw()}});
@@ -705,7 +708,19 @@ const covLab=k=>{k=typeof k==='string'?k:k.cible;return k.startsWith('cat:')?COV
 const covKeys=()=>[...new Set(covRules().map(r=>r.cible).filter(Boolean))];
 const covMatchK=k=>{if(k.startsWith('cat:')){const c=DCAT.find(z=>z.k===k.slice(4));return c?c.m:()=>false}const x=k.slice(5);return c=>c===x};
 function covRuleAt(k,s){const R=covRules();let r=null;for(const x of R)if(x.cible===k&&x.du&&x.au&&s>=x.du&&s<=x.au)r=x;return r||R.find(x=>x.cible===k&&!x.du)||null}
-const covNeed=(k,s,dj)=>{if(CGT.has(s+dj))return 0;const r=covRuleAt(k,s);return r?+(r.v||{})[pd(s).getDay()+dj]||0:0};
+const covBase=(k,s,dj)=>{if(CGT.has(s+dj))return 0;const r=covRuleAt(k,s);return r?+(r.v||{})[pd(s).getDay()+dj]||0:0};
+/* « C'est bon ainsi » : à ce moment-là, moins de monde suffit. cfg.couvOk = {'AAAA-MM-JJM|cible': nombre qui suffit} ; en dessous de ce nombre, le manque revient */
+const covOkAt=(k,s,dj,m=covBase(k,s,dj))=>{const v=cfg.couvOk?.[s+dj+'|'+k];return v!=null&&+v<m?+v:null};
+const covNeed=(k,s,dj)=>{const m=covBase(k,s,dj);return m&&cfg.couvOk?covOkAt(k,s,dj,m)??m:m};
+const covBonT=(k,n)=>`${capF(covWord(k))} : ${!n?'pas nécessaire cette fois':n===1?'une personne suffit':n+' personnes suffisent'}`;
+/* O = {clé: nombre, ou null pour remettre le besoin habituel} */
+async function covOkMaj(O){const R=REC,x=cfgW(),N={...(x.couvOk||{})},lim=addD(TODAY,-400),av={};
+  for(const c in N)if(c.slice(0,10)<lim)delete N[c];for(const c in O){av[c]=N[c]??null;if(O[c]==null)delete N[c];else N[c]=O[c]}
+  if(Object.keys(N).length)x.couvOk=N;else delete x.couvOk;await db.doc('config/main').set(x);if(draft){if(x.couvOk)draft.couvOk=x.couvOk;else delete draft.couvOk}if(R)R.B.push(av)}
+/* L = [{k,s,dj,n}] : ces manques sortent de la liste ; se défait avec « Annuler » */
+const covBon=(L,e)=>rgDo(e||{q:rgJr(L[0].s,L[0].dj),t:covBonT(L[0].k,L[0].n),msg:[]},()=>covOkMaj(Object.fromEntries(L.map(x=>[x.s+x.dj+'|'+x.k,x.n]))));
+/* ce qui a été laissé ainsi, à partir d'aujourd'hui */
+const covBons=()=>Object.keys(cfg.couvOk||{}).map(c=>({c,s:c.slice(0,10),dj:c[10],k:c.slice(12)})).filter(x=>x.s>=TODAY&&covOkAt(x.k,x.s,x.dj)!=null).sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:a.dj!==b.dj?(a.dj==='M'?-1:1):covLab(a.k).localeCompare(covLab(b.k),'fr'));
 /* SP.vu : la grille montre une proposition, elle compte comme si elle était acceptée */
 function covCount(s,dj){const K=covKeys(),n={},M={};K.forEach(k=>{n[k]=0;M[k]=covMatchK(k)});
   for(const a of agAt(s)){const p=SP.vu&&SP.M.get(spK(a.id,s,dj)),e=p?{x:[p]}:eff(a.id,s,dj);if(e.ab||e.pI)continue;for(const k of K)if(e.x.some(x=>M[k](x.code)))n[k]++}return n}
@@ -3429,7 +3444,7 @@ async function pSave(){
   if(JSON.stringify(d.creneaux)===JSON.stringify(CREN0)&&!cfg.creneaux)delete d.creneaux;
   if(Array.isArray(d.couvJ)){const bx=d.couvJ.find(r=>r.du!==undefined&&(!r.du||!r.au||r.au<r.du));if(bx){r.textContent=`Couverture : l'exception${bx.nom?' « '+bx.nom+' »':''} (${covLab(bx.cible||'code:?')}) a besoin d'une date de début et de fin.`;return}
     const dup=new Set();for(const x of d.couvJ){if(!x.cible){x._x=1;continue}const key=x.cible+'|'+(x.du||'')+'|'+(x.au||'');if(dup.has(key)){x._x=1;continue}dup.add(key)}d.couvJ=d.couvJ.filter(x=>!x._x)}
-  const out=JSON.parse(JSON.stringify(d));out.codes.forEach(c=>{delete c._new;delete c._sv});out.codes.sort((a,b)=>String(a.code).localeCompare(String(b.code),'fr',{sensitivity:'base'}));if(cfg.besoins)out.besoins=cfg.besoins;if(cfg.impX)out.impX=cfg.impX;else delete out.impX;out.annee=+out.annee;
+  const out=JSON.parse(JSON.stringify(d));out.codes.forEach(c=>{delete c._new;delete c._sv});out.codes.sort((a,b)=>String(a.code).localeCompare(String(b.code),'fr',{sensitivity:'base'}));if(cfg.besoins)out.besoins=cfg.besoins;if(cfg.couvOk)out.couvOk=cfg.couvOk;else delete out.couvOk;if(cfg.impX)out.impX=cfg.impX;else delete out.impX;out.annee=+out.annee;
   {const E=new Set((out.employeurs||[]).map(x=>x.id)),K=new Set(out.codes.map(c=>c.code));if(!E.size)delete out.employeurs;
     (out.employeurs||[]).forEach(x=>{x.nom=x.nom.trim();for(const k of ['oui','non'])if(x[k]){x[k]=x[k].filter(c=>K.has(c));if(!x[k].length)delete x[k]}});
     {const M=Object.fromEntries((out.employeurs||[]).map(x=>[x.id,x]));out.agents.forEach(a=>{empSet(a,empSegs(M,a));for(const k of ['du','au'])if(!a[k])delete a[k];if(a.au)a.actif=true;if(a.hors){a.hors=a.hors.filter(h=>h.du&&h.au&&h.du<=h.au&&(!a.au||h.du<=a.au));if(!a.hors.length)delete a.hors}})}
@@ -3819,15 +3834,15 @@ document.addEventListener('change',e=>{if(e.target.matches?.('[data-spbo]')){SP.
 const RG={v:0,done:[],busy:'',faire:'',L:[],ref:null,key:'',plus:new Set(),pct:0,dlg:null,vers:''};
 /* ce qui vient d'être écrit, retenu pour pouvoir l'annuler : les demi-journées (avant, après) et l'état des demandes */
 let REC=null;
-async function rgDo(e,fn){const R=REC={C:[],D:[],fixe:false};let err=null;try{await fn()}catch(x){err=x}finally{if(REC===R)REC=null}
-  if(R.C.length||R.D.length||!err){const x={...e,...R,id:'r'+Date.now()+Math.random().toString(36).slice(2,6)};if(err)x.t+=' (en partie)';RG.done.unshift(x);RG.v++;if(err)throw err;return x}
+async function rgDo(e,fn){const R=REC={C:[],D:[],B:[],fixe:false};let err=null;try{await fn()}catch(x){err=x}finally{if(REC===R)REC=null}
+  if(R.C.length||R.D.length||R.B.length||!err){const x={...e,...R,id:'r'+Date.now()+Math.random().toString(36).slice(2,6)};if(err)x.t+=' (en partie)';RG.done.unshift(x);RG.v++;if(err)throw err;return x}
   RG.v++;throw err}
 const rgCells=e=>{const M=new Map();for(const c of e.C){const k=docId(c.ag,c.ym)+c.k,o=M.get(k);if(o)o.now=c.now;else M.set(k,{...c})}return [...M.values()]};
 async function rgAnnule(id){const e=RG.done.find(x=>x.id===id);if(!e||RG.busy)return false;const C=rgCells(e),D=new Map();for(const d of e.D)if(!D.has(d.r))D.set(d.r,d.prev);
   if(C.some(c=>JSON.stringify(plan.get(docId(c.ag,c.ym))?.cells?.[c.k]?.a||[])!==c.now)){flash('Le planning a changé entre-temps à cet endroit : corrige-le dans la grille.',true);return false}
   RG.busy=id;try{for(const [r,p] of D)await demUpd(r,{statut:p.statut,motif:p.motif||'',decision:p.decision||{}});
     const G=new Map();for(const c of C){const k=docId(c.ag,c.ym);if(!G.has(k))G.set(k,{ag:c.ag,ym:c.ym,p:{}});G.get(k).p[c.k]=c.prev}
-    for(const g of G.values())await saveCells(g.ag,g.ym,g.p);RG.done=RG.done.filter(x=>x!==e);flash('Annulé : tout est revenu comme avant.');return true}
+    for(const g of G.values())await saveCells(g.ag,g.ym,g.p);if(e.B?.length)await covOkMaj(Object.assign({},...e.B.slice().reverse()));RG.done=RG.done.filter(x=>x!==e);flash('Annulé : tout est revenu comme avant.');return true}
   catch(x){flash('Annulation impossible : '+(x?.message||x),true);return false}finally{RG.busy='';RG.v++;if(route==='atraiter')render(true)}}
 
 /* ---------- les propositions, calculées l'une après l'autre : personne deux fois au même moment, et les permanences bien partagées ---------- */
@@ -3912,7 +3927,7 @@ const rgCh=c=>`<span class="chip" style="${bgs(c)}">${esc(c)}</span>`;
 function rgLigne(x){const auj=x.s===TODAY,q=x.t==='dem'||!x.s?'':x.t==='sem'?`<b>Semaine</b><small>du ${esc(jUn(fmt(x.w,{day:'numeric',month:'long'})))}</small>`:`<b>${auj?capF(djT(x.dj)):esc(capF(fmt(x.s,{weekday:'short',day:'numeric'})))}</b><small>${auj?esc(usual(x.x?.code||x.o?.t.code,x.dj)?hTxt(usual(x.x?.code||x.o?.t.code,x.dj)):''):x.t==='sans'&&x.O.length>1?esc(fmt(x.s,{month:'long'})):djT(x.dj)}</small>`;
   let ic=x.dj&&x.t!=='sem'?dji(x.dj,18):svg(IC.cal,18),h='',s='',b=[],cl='';const w=x.x&&covWord(x.x.k),nom=x.rep&&AG[x.rep]?.nom;
   if(x.t==='trou'){cl=x.x.n?'mid':'ko';h=`${x.x.code&&covWord(x.x.k)!==x.x.code?rgCh(x.x.code)+' ':''}${esc(capF(w))} : ${x.x.n||x.x.u?'il manque une personne':'personne de prévu'}`;s=nom?`<b>${esc(nom)}</b> : ${esc(rgPq(x.c,x.x.k))}`:'Personne n’est libre : à voir ensemble';
-    b=nom?[['ok','Confier à '+nom,'pri',`Confier ${w} à ${nom}, ${rgJr(x.s,x.dj,1)}`],['voir','Autre','',`Choisir quelqu’un d’autre pour ${w}, ${rgJr(x.s,x.dj,1)}`]]:[['voir','Chercher une solution','']]}
+    b=nom?[['ok','Confier à '+nom,'pri',`Confier ${w} à ${nom}, ${rgJr(x.s,x.dj,1)}`],['voir','Autre','',`Choisir quelqu’un d’autre pour ${w}, ${rgJr(x.s,x.dj,1)}`]]:[['voir','Chercher une solution','']];b.push(['bon','C’est bon ainsi','',`C’est bon ainsi, ${rgJr(x.s,x.dj,1)}. ${covBonT(x.x.k,rgBonN(x))}`])}
   else if(x.t==='todo'){const t=x.o.t;cl='mid';h=`${rgCh(t.code)} à confier, prévu pour ${esc(AG[t.ag]?.nom||'?')}`;s=nom?`<b>${esc(nom)}</b> : ${esc(x.c?rgPq(x.c):'ton choix')}`:'Personne n’est libre : déplacer ou supprimer';
     b=nom?[['ok','Confier à '+nom,'pri',`Confier ${t.code} à ${nom}, ${rgJr(t.s,t.dj,1)}`],['voir','Autre','',`Une autre solution pour ${t.code}, ${rgJr(t.s,t.dj,1)}`]]:[['voir','Chercher une solution','']]}
   else if(x.t==='sans'){h=`${[...new Set(x.O.map(o=>o.t.code))].map(rgCh).join(' ')} ${x.O.length>1?'prévus':'prévu'} pour ${esc(AG[x.O[0].t.ag]?.nom||'?')}`;s='Pas de remplaçant nécessaire pour ce genre d’activité';b=[['ok','Ne pas remplacer','pri'],['voir','Voir','']]}
@@ -3933,7 +3948,8 @@ const rgFini=e=>`<li class="rgl ok"><span class="rgq">${svg(IC.check,18)}<span><
 /* la semaine en un coup d'œil : ce qui manque, demi-journée par demi-journée */
 function rgSem(w){const D=[0,1,2,3,4].map(i=>addD(w,i)),n=covKeys().length;if(!n)return `<p class="muted">Aucun besoin n’est réglé : Paramètres → Couverture des besoins.</p>`;const I=covIssues(D);
   return `<div class="rgs"><span></span><span>Matin</span><span>Après-midi</span>${D.map(s=>`<span class="${s===TODAY?'auj':''}">${esc(fmt(s,{weekday:'short',day:'numeric'}))}</span>${!isWork(s)?`<i class="fer">${esc(FER[s]||'Fermé')}</i>`:['M','A'].map(dj=>{const L=I.filter(i=>i.s===s&&i.dj===dj),m=L.reduce((t,i)=>t+i.m-i.n,0),z=L.filter(i=>!i.n).length,t=L.map(i=>`${covLab(i.k)} ${i.n}/${i.m}`).join(', ');
-    return !m?`<i class="ok">complet</i>`:s<TODAY||!canW?`<i class="${z?'ko':'mid'}" title="${esc(t)}">manque ${m}</i>`:`<button type="button" class="${z?'ko':'mid'}" title="${esc(t)}" aria-label="${esc(`${rgJr(s,dj,1)} : il manque ${plur(m,'personne','personnes')} (${t})`)}" ${gapAttr(L.slice().sort((x,y)=>x.n-y.n)[0],'reg')}>manque ${m}</button>`}).join('')}`).join('')}</div>`}
+    if(!m){const B=covKeys().filter(k=>covOkAt(k,s,dj)!=null);return B.length?`<i class="ok" title="${esc(B.map(k=>covBonT(k,covOkAt(k,s,dj))).join(' · '))}">bon ainsi</i>`:'<i class="ok">complet</i>'}
+    return s<TODAY||!canW?`<i class="${z?'ko':'mid'}" title="${esc(t)}">manque ${m}</i>`:`<button type="button" class="${z?'ko':'mid'}" title="${esc(t)}" aria-label="${esc(`${rgJr(s,dj,1)} : il manque ${plur(m,'personne','personnes')} (${t})`)}" ${gapAttr(L.slice().sort((x,y)=>x.n-y.n)[0],'reg')}>manque ${m}</button>`}).join('')}`).join('')}</div>`}
 const rgVides=w=>[0,1,2,3,4].map(i=>addD(w,i)).filter(s=>s>=TODAY&&isWork(s)).reduce((n,s)=>n+['M','A'].reduce((m,dj)=>m+agAt(s).filter(a=>{const v=eff(a.id,s,dj);return !v.ab&&!v.pI&&!v.x.length}).length,0),0);
 /* pas des décisions, mais bon à savoir */
 function rgOeil(D){const R=tadRule(),y=yNow(),tad=[],cong=[y,y+1].flatMap(k=>agSur(k).map(a=>{const c=congOf(a.id,k),q=quotaOf(a,k)||0,rest=q-c.cp-c.cf;return {a,k,rest,st:rest<0?'dépassé':k===y&&q&&rest>10&&TODAY>y+'-10-01'?'à planifier':''}})).filter(x=>x.st);
@@ -3948,15 +3964,16 @@ V.atraiter=()=>{if(!canA)return '<div class="empty">Réservé aux administrateur
   const dem=L.filter(x=>x.g==='d');grp('dem','Demandes de l’équipe',!valList(cfg).length&&isVal()?'Tous les administrateurs peuvent répondre':'',dem);
   const ag=[...new Set(dem.filter(x=>x.r).map(x=>x.r.agent))],nx=(()=>{let w=addD(monday(TODAY),7),g=0;while(!workFrom(w,1)[0]||monday(workFrom(w,1)[0])!==w){w=addD(w,7);if(g++>5)break}return w})(),cw=isWork(TODAY)||workFrom(TODAY,1)[0]<=ven?monday(TODAY):nx,v=rgVides(nx),tn=covKeys().length?covIssues([0,1,2,3,4].map(i=>addD(nx,i))).reduce((n,i)=>n+i.m-i.n,0):0;
   GL.reg=L.filter(x=>x.t==='trou').map(x=>x.x);const der=RG.pct;RG.pct=pc;if(der!==pc)requestAnimationFrame(()=>requestAnimationFrame(()=>{const c=$('#rgR');if(c)c.style.strokeDasharray=`${(pc*C).toFixed(1)} 999`}));
-  const msgs=rgMsgs().length,acc=(k,ti,sum,h)=>`<details class="atfull" data-atk="${k}" ${ATO.has(k)?'open':''}><summary><h3>${ti}</h3><span class="muted atsum">${sum}</span></summary>${ATO.has(k)?h():'<p class="muted">Chargement…</p>'}</details>`;
+  RG.grp={};for(const g of G){const B=rgGrp(g);if(B.length>1)RG.grp[g.k]={t:g.t,L:B}}
+  const nb=covBons().length,msgs=rgMsgs().length,acc=(k,ti,sum,h)=>`<details class="atfull" data-atk="${k}" ${ATO.has(k)?'open':''}><summary><h3>${ti}</h3><span class="muted atsum">${sum}</span></summary>${ATO.has(k)?h():'<p class="muted">Chargement…</p>'}</details>`;
   const lim=(g,X)=>{const n=g.k==='dem'?12:10,F=g.k==='dem'&&DQ.ag?X.filter(x=>x.r?.agent===DQ.ag):X,T=RG.plus.has(g.k)?F:F.slice(0,n);return `<ul class="rgu">${T.map(rgLigne).join('')}</ul>${F.length>T.length?`<button type="button" class="btn sm rgplus" data-rzplus="${esc(g.k)}">Voir les ${F.length-T.length} autres</button>`:''}`};
   return `<div class="rgw"><div class="rgm"><section class="rgh${L.length?'':' fin'}" aria-label="Où en es-tu ?"><span class="rgr" aria-hidden="true"><svg viewBox="0 0 76 76" width="76" height="76"><circle cx="38" cy="38" r="32"/><circle cx="38" cy="38" r="32" id="rgR" transform="rotate(-90 38 38)" style="stroke-dasharray:${(der*C).toFixed(1)} 999"/></svg><b>${L.length?`${fait}/${tot}`:svg(IC.check,30)}</b></span>
    <div><h2 id="rgT" tabindex="-1" role="status">${L.length?`${fait?'Encore ':''}${plur(L.length,'décision','décisions')}${fait?'':' à prendre'}`:'Tout est réglé'}</h2><p>${L.length?`${N.length?`${N.length>1?`${N.length} réponses sont prêtes`:'Une réponse est prête'}${pas?`, ${pas>1?pas+' demandent':'une demande'} ton choix`:''}.`:'Regarde-les une par une.'} Ensuite, le planning est en ordre jusqu’au ${esc(rgJr(RG.fin,'',1))}.`:`Le planning est en ordre jusqu’au ${esc(rgJr(RG.fin,'',1))}.`}</p></div>
    ${N.length>1?`<button type="button" class="btn rgtout" data-rztout ${RG.busy||RG.faire?'disabled':''}>${RG.faire?esc(RG.faire):`Accepter les ${N.length} propositions`}</button>`:!L.length&&msgs?`<button type="button" class="btn rgtout" data-rzm="">Prévenir ${msgs>1?msgs+' collègues':'un collègue'}</button>`:''}</section>
   ${DEMerr&&DEMerr!=='nosql'?`<p class="note">Les demandes n’ont pas pu être lues : ${esc(DEMerr)}.</p>`:''}
-  ${G.map(g=>`<section class="rgg" id="rg-${esc(g.k)}"><h3>${esc(g.t)}${g.s?` <small>${esc(g.s)}</small>`:''}${g.k==='dem'&&ag.length>3?`<select id="dqAg" aria-label="Montrer les demandes de"><option value="">Toute l’équipe</option>${ag.map(i=>AG[i]).filter(Boolean).sort((x,y)=>x.nom.localeCompare(y.nom,'fr')).map(a=>`<option value="${esc(a.id)}" ${DQ.ag===a.id?'selected':''}>${esc(a.nom)}</option>`).join('')}</select>`:''}</h3>${lim(g,g.X)}</section>`).join('')}
+  ${G.map(g=>`<section class="rgg" id="rg-${esc(g.k)}"><h3>${esc(g.t)}${g.s?` <small>${esc(g.s)}</small>`:''}${g.k==='dem'&&ag.length>3?`<select id="dqAg" aria-label="Montrer les demandes de"><option value="">Toute l’équipe</option>${ag.map(i=>AG[i]).filter(Boolean).sort((x,y)=>x.nom.localeCompare(y.nom,'fr')).map(a=>`<option value="${esc(a.id)}" ${DQ.ag===a.id?'selected':''}>${esc(a.nom)}</option>`).join('')}</select>`:''}${RG.grp[g.k]?`<button type="button" class="btn sm" data-rzg="${esc(g.k)}" ${RG.busy||RG.faire?'disabled':''} aria-label="Tout est bon ainsi : ${esc(g.t)}">Tout est bon ainsi</button>`:''}</h3>${lim(g,g.X)}</section>`).join('')}
   ${fait?`<section class="rgg" id="rg-fait"><h3>Déjà réglé${msgs&&L.length?` <button type="button" class="btn sm" data-rzm="">${svg(IC.mail,15)} Prévenir ${msgs>1?msgs+' collègues':'un collègue'}</button>`:''}</h3><ul class="rgu">${(RG.plus.has('fait')?RG.done:RG.done.slice(0,5)).map(rgFini).join('')}</ul>${fait>5&&!RG.plus.has('fait')?`<button type="button" class="btn sm rgplus" data-rzplus="fait">Voir les ${fait-5} autres</button>`:''}</section>`:''}
-  <div class="rgx">${rgOeil(D)}${acc('vabs','Calendrier des absences','qui est absent, mois par mois',demCal)}${isVal()?acc('vdone','Demandes traitées','les 60 dernières réponses',demFaites):''}</div></div>
+  <div class="rgx">${nb?acc('bon','C’est bon ainsi',plur(nb,'besoin laissé ainsi','besoins laissés ainsi'),rgBons):''}${rgOeil(D)}${acc('vabs','Calendrier des absences','qui est absent, mois par mois',demCal)}${isVal()?acc('vdone','Demandes traitées','les 60 dernières réponses',demFaites):''}</div></div>
   <aside class="rga" aria-label="La semaine et les outils"><section class="crd rgc"><h3>${cw===monday(TODAY)?'Cette semaine':esc(capF(wkNom(cw)))}</h3>${rgSem(cw)}</section>
    ${nx!==cw?`<section class="crd rgc"><h3>${esc(capF(wkNom(nx)))}</h3><p>${tn||v?`${tn?plur(tn,'besoin à couvrir','besoins à couvrir'):'Tous les besoins sont couverts'}${v?` · ${plur(v,'demi-journée vide','demi-journées vides')}`:''}`:'Tout est rempli et couvert.'}</p>${tn||v?`<button type="button" class="btn pri" data-sem="${nx}">${svg(ICO.equipe,17)} Voir la proposition</button>`:''}<button type="button" class="btn" data-do="prep">${svg(IC.cal,17)} Préparer et publier</button></section>`:''}
    <section class="crd rgc"><h3>Un collègue est absent ?</h3><button type="button" class="btn" data-rem="">${svg(IC.swap,17)} Dire qui et quand</button></section>
@@ -3967,17 +3984,27 @@ const rgLi=()=>[...document.querySelectorAll('#body .rgg:not(#rg-fait) .rgl')];
 function rgOu(){const f=document.activeElement;if(f?.id==='rgT')return [-1];const l=f?.closest?.('#body .rgl'),i=l?rgLi().indexOf(l):-1;return i<0?null:[i,l.dataset.l,f.dataset.rz]}
 function rgSuite(i,id,k){const B=rgLi(),l=i<0?null:B.find(x=>x.dataset.l===id)||B[Math.min(i,B.length-1)];(l?.querySelector(`[data-rz="${k}"]`)||l?.querySelector('.rgb .btn')||$('#rgT'))?.focus({preventScroll:true})}
 const rgPlie=li=>new Promise(ok=>{if(!li||matchMedia('(prefers-reduced-motion:reduce)').matches)return ok();li.style.height=li.offsetHeight+'px';li.classList.add('part');requestAnimationFrame(()=>requestAnimationFrame(()=>{li.style.height='0px'}));setTimeout(ok,230)});
-async function rgOk(id,li){const x=rgListe().find(x=>x.id===id);if(!x||RG.busy||RG.faire)return;const i=rgLi().indexOf(li);RG.busy=id;li?.setAttribute('aria-busy','true');li?.querySelectorAll('.btn').forEach(b=>b.disabled=true);
-  let bon=false;try{await rgFait(x);bon=true}catch(e){flash('Pas enregistré : '+(e?.message||e),true)}if(bon)await rgPlie(li);RG.busy='';RG.v++;render(true);if(route==='atraiter')rgSuite(i)}
+async function rgOk(id,li,fn=rgFait){const x=rgListe().find(x=>x.id===id);if(!x||RG.busy||RG.faire)return;const i=rgLi().indexOf(li);RG.busy=id;li?.setAttribute('aria-busy','true');li?.querySelectorAll('.btn').forEach(b=>b.disabled=true);
+  let bon=false;try{await fn(x);bon=true}catch(e){flash('Pas enregistré : '+(e?.message||e),true)}if(bon)await rgPlie(li);RG.busy='';RG.v++;render(true);if(route==='atraiter')rgSuite(i)}
+/* « C'est bon ainsi » : les personnes prévues suffisent ; si une personne est proposée sur une autre ligne du même besoin, elle reste proposée */
+const rgBonN=x=>x.x.n+(x.rep?0:RG.L.filter(z=>z.t==='trou'&&z.rep&&gapSame(z.x,x.x)).length);
+const rgBon=x=>covBon([{...x.x,n:rgBonN(x)}]);
+/* un groupe entier (aujourd'hui, une semaine) : un seul nombre par besoin */
+const rgGrp=g=>g.k==='dem'?[]:[...new Map(g.X.flatMap(x=>x.t==='trou'?[x.x]:x.t==='sem'&&g.k==='sem'?x.X:[]).map(x=>[x.s+x.dj+'|'+x.k,x])).values()];
+async function rgBonG(k){const L=RG.grp?.[k]?.L;if(!L?.length||RG.busy||RG.faire)return;const t=RG.grp[k].t;
+  if(!await askOk('C’est bon ainsi ?',`<span class="rgli">${L.map(x=>`<span>${esc(capF(rgJr(x.s,x.dj)))} · <b>${esc(covBonT(x.k,x.n))}</b></span>`).join('')}</span>Ces manques sortent de la liste. Si quelqu’un s’absente ensuite, le besoin revient.`,'C’est bon ainsi'))return;
+  RG.busy='grp';render(true);try{await covBon(L,{q:t,t:`c’est bon ainsi pour ${plur(L.length,'besoin','besoins')}`,msg:[]})}catch(e){flash('Pas enregistré : '+(e?.message||e),true)}RG.busy='';RG.v++;render(true);$('#rgT')?.focus({preventScroll:true})}
+async function rgRemet(c){if(RG.busy||RG.faire)return;RG.busy='bon';try{await covOkMaj({[c]:null});RG.done=RG.done.filter(e=>!(e.B?.length&&!e.C.length&&!e.D.length&&e.B.every(b=>Object.keys(b).every(z=>z===c))));flash('Le besoin habituel est remis.')}catch(e){flash('Pas enregistré : '+(e?.message||e),true)}RG.busy='';RG.v++;render(true)}
+const rgBons=()=>`<p class="muted rgn">À ces moments-là, les personnes prévues suffisent : un administrateur l’a décidé. Si quelqu’un s’absente, le besoin revient tout seul dans la liste.</p><ul class="rgu">${covBons().map(x=>`<li class="rgl ok"><span class="rgq">${dji(x.dj,18)}<span><b>${esc(capF(fmt(x.s,{weekday:'short',day:'numeric',month:'short'})))}</b><small>${djT(x.dj)}</small></span></span><span class="rgt"><b>${esc(covBonT(x.k,covOkAt(x.k,x.s,x.dj)))}</b><small>d’habitude : ${covBase(x.k,x.s,x.dj)}</small></span><span class="rgb"><button type="button" class="btn" data-rzr="${esc(x.c)}" ${RG.busy||RG.faire?'disabled':''} aria-label="${esc(`Remettre le besoin habituel : ${covLab(x.k)}, ${rgJr(x.s,x.dj,1)}`)}">Remettre</button></span></li>`).join('')}</ul>`;
 /* tout accepter : ce qui sera fait est d'abord montré */
 async function rgTout(){const N=rgListe().filter(x=>x.ok);if(!N.length||RG.busy||RG.faire)return;const li=x=>x.t==='trou'?`${esc(x.x.code)} ${esc(rgJr(x.s,x.dj))} → <b>${esc(AG[x.rep].nom)}</b>`:x.t==='todo'?`${esc(x.o.t.code)} ${esc(rgJr(x.s,x.dj))} → <b>${esc(AG[x.rep].nom)}</b>`:x.t==='dem'?`<b>${esc(rgQui(x.r))}</b> : ${esc(dqNom(x.r.type).toLowerCase())} ${esc(dPer(x.r))}, à accepter`:x.t==='sem'?`${esc(capF(wkNom(x.w)))} : ${plur(x.X.filter(z=>z.rep).length,'besoin confié','besoins confiés')}`:x.t==='deja'?plur(x.R.length,'demande déjà dans le planning','demandes déjà dans le planning'):`${plur(x.O.length,'activité','activités')} sans remplaçant`;
   if(!await askOk(`Accepter les ${N.length} propositions ?`,`<span class="rgli">${N.slice(0,14).map(x=>`<span>${li(x)}</span>`).join('')}${N.length>14?`<span class="muted">… et ${plur(N.length-14,'autre','autres')}</span>`:''}</span>Tu pourras annuler chaque réponse ensuite.`,'Tout accepter'))return;
   let n=0;const rate=[];for(const x of N){RG.faire=`${n+rate.length+1} sur ${N.length}…`;const b=document.querySelector('[data-rztout]');if(b){b.disabled=true;b.textContent=RG.faire}try{await rgFait(x);n++}catch(e){rate.push(e?.message||String(e))}}
   RG.faire='';RG.v++;render(true);if(rate.length)flash(`${plur(n,'réponse enregistrée','réponses enregistrées')}, ${rate.length} à revoir : ${rate[0]}.`,true);else flash(`${plur(n,'réponse enregistrée','réponses enregistrées')}.`);$('#rgT')?.focus({preventScroll:true})}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-rz],[data-rzu],[data-rzm],[data-rzplus],[data-rztout]');if(!b||b.disabled)return;const d=b.dataset;
-  if(d.rztout!==undefined)return rgTout();if(d.rzplus){RG.plus.add(d.rzplus);return body()}if(d.rzm!==undefined)return rgPrev(d.rzm);if(d.rzu)return rgAnnule(d.rzu);
-  if(d.rz==='ok')return rgOk(d.id,b.closest('.rgl'));rgVoir(d.id,d.rz==='non')});
-document.addEventListener('toggle',e=>{const k=e.target.dataset?.atk;if((k==='vabs'||k==='vdone')&&e.target.open&&/Chargement/.test(e.target.lastElementChild?.textContent||''))body()},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rz],[data-rzu],[data-rzm],[data-rzplus],[data-rztout],[data-rzg],[data-rzr]');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.rztout!==undefined)return rgTout();if(d.rzplus){RG.plus.add(d.rzplus);return body()}if(d.rzm!==undefined)return rgPrev(d.rzm);if(d.rzu)return rgAnnule(d.rzu);if(d.rzg)return rgBonG(d.rzg);if(d.rzr)return rgRemet(d.rzr);
+  if(d.rz==='ok'||d.rz==='bon')return rgOk(d.id,b.closest('.rgl'),d.rz==='bon'?rgBon:rgFait);rgVoir(d.id,d.rz==='non')});
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.atk;if((k==='vabs'||k==='vdone'||k==='bon')&&e.target.open&&/Chargement/.test(e.target.lastElementChild?.textContent||'')){ATO.add(k);body()}},true);
 V.atraiter.ctl=()=>'';
 /* --- planning publié jusqu'au… --- */
 const ATO=new Set(),ATC=new Set();document.addEventListener('toggle',e=>{const d=e.target,k=d.dataset?.atk;if(k){if(d.open){ATO.add(k);ATC.delete(k)}else{ATO.delete(k);ATC.add(k)}}},true);
@@ -4508,7 +4535,7 @@ async function imOpen(file){const r=$('#oRes'),g=$('#oGo');r.textContent='Lectur
 document.addEventListener('click',e=>{if(e.target.id==='oFile')e.target.value='';if(e.target.id==='oGo'&&IMP){IMP=imCmp(IMP);imShow()}});
 document.addEventListener('change',e=>{if(e.target.id==='oFile'&&e.target.files[0])imOpen(e.target.files[0])});
 /* ce qu'une restauration changerait par rapport à l'app maintenant : demi-journées de l'année et rubriques des Paramètres */
-const XSEC=[['Agents',['agents']],['Opérateurs',['employeurs','conges','dispenses']],['Activités, heures et catégories',['codes','familles','modeles','favoris','suivis','creneaux']],['Lieux et absences',['lieux','absences','tadW','tadM']],['Jours fériés et fermetures',['feries']],['Rappels de l’équipe',['rappels']],['Règles des demandes',['regles','valideur','valideurs']],['Couverture des besoins',['couvJ','besoins']]];
+const XSEC=[['Agents',['agents']],['Opérateurs',['employeurs','conges','dispenses']],['Activités, heures et catégories',['codes','familles','modeles','favoris','suivis','creneaux']],['Lieux et absences',['lieux','absences','tadW','tadM']],['Jours fériés et fermetures',['feries']],['Rappels de l’équipe',['rappels']],['Règles des demandes',['regles','valideur','valideurs']],['Couverture des besoins',['couvJ','besoins','couvOk']]];
 const xSt=v=>v==null||v===''||typeof v==='object'&&!Object.keys(v).length?'':JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).filter(e=>e[1]!=null&&e[1]!=='').sort((a,b)=>a[0]<b[0]?-1:1)):x);
 const xCs=c=>{const a=acts(c);return a.length||c?.l||c?.x?JSON.stringify([c.l||'',c.x?1:0,a.map(x=>[x.code,x.info,x.r,x.h])]):''};
 function xCmp(X){const now=xDocs(plan,X.annee),fic=Object.fromEntries(X.docs),n={plus:0,modif:0,moins:0};
@@ -5112,7 +5139,7 @@ const ch=(code,txt)=>`<span class="chip" style="${bgs(code)}">${esc(txt||code)}<
 const lieuEx=l=>`<span class="lieu" style="background:${lieuBg(l)}">${lieuIco(l)}${esc(l)}</span>`;
 const TAGC={lecteur:'#68c8f1',encodeur:'#5fc59e',admin:'#f39008'};
 const tag=r=>`<span class="tag" style="background:${TAGC[r]}">${r==='lecteur'?'Tout le monde':r==='encodeur'?'Contributeurs et administrateurs':'Administrateurs'}</span>`;
-const GUIDES={lecteur:['tutos/guide-lecteur-0d195c2452b1.pdf','Guide Lecteur','37 pages'],encodeur:['tutos/guide-contributeur-e3a8cc220cd1.pdf','Guide Contributeur','51 pages'],admin:['tutos/guide-administrateur-50990df0e17b.pdf','Guide Administrateur','86 pages']};
+const GUIDES={lecteur:['tutos/guide-lecteur-0d195c2452b1.pdf','Guide Lecteur','37 pages'],encodeur:['tutos/guide-contributeur-e3a8cc220cd1.pdf','Guide Contributeur','51 pages'],admin:['tutos/guide-administrateur-264227679576.pdf','Guide Administrateur','86 pages']};
 /* vidéos de formation, un programme par rôle : [épisode, titre, durée en secondes, empreinte du fichier, chapitres] */
 /*VIDS*/const VIDS={lecteur:[
  ["depart","Premiers pas dans l’app",184,"c7eaf333bc",[[14,"Se connecter"],[37,"La page de bienvenue"],[81,"Se repérer dans les pages"],[115,"Ton compte, tes réglages"],[152,"À toi de jouer"]]],
@@ -5180,7 +5207,7 @@ function vidOpen(q){const [k,id]=q.split(':'),L=VIDS[k]||[],i=L.findIndex(v=>v[0
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-vid]');if(b)vidOpen(b.dataset.vid)});
 /* ---------- aide : mode d'emploi par rôle ---------- */
 const HART=[
- ["admin","Tout décider sur une page : « À régler »","Une décision par ligne, avec une réponse déjà prête : un besoin à couvrir (et la personne proposée), une demande de congé, une activité à confier. « Confier » ou « Accepter » suffit ; sinon, choisis quelqu’un d’autre ou regarde le détail. « Accepter les … propositions » montre d’abord la liste complète. Une semaine presque vide tient en une seule ligne : « Voir la proposition ». Ce que tu viens de régler reste affiché : « Annuler » remet tout comme avant, « Prévenir » prépare un seul message par collègue. À droite : la semaine en un coup d’œil, la préparation de la suivante, la publication, la répartition des tâches et la copie d’une semaine.","atraiter"],
+ ["admin","Tout décider sur une page : « À régler »","Une décision par ligne, avec une réponse déjà prête : un besoin à couvrir (et la personne proposée), une demande de congé, une activité à confier. « Confier » ou « Accepter » suffit ; sinon, choisis quelqu’un d’autre ou regarde le détail. Si les personnes prévues suffisent, « C’est bon ainsi » : le manque disparaît partout, et il revient seulement si quelqu’un s’absente ensuite. « Tout est bon ainsi » le fait pour toute la journée ou la semaine, après confirmation ; pour changer d’avis plus tard, ouvre « C’est bon ainsi », sous la liste. « Accepter les … propositions » montre d’abord la liste complète. Une semaine presque vide tient en une seule ligne : « Voir la proposition ». Ce que tu viens de régler reste affiché : « Annuler » remet tout comme avant, « Prévenir » prépare un seul message par collègue. À droite : la semaine en un coup d’œil, la préparation de la suivante, la publication, la répartition des tâches et la copie d’une semaine.","atraiter"],
  ["admin","Répondre aux demandes","À régler → « Demandes de l’équipe ». La ligne dit ce que la demande change et qui reprend les activités. « Accepter et remplacer » fait les deux d’un coup. « Voir » montre le détail : ce qui coince (délai, trop d’absents, besoin découvert, télétravail), le choix des remplaçants et la possibilité d’accepter seulement certains jours. « Refuser » demande un motif. Une activité laissée « à confier plus tard » revient ensuite dans À régler.","atraiter"],
  ["admin","Préparer la semaine prochaine","Depuis Ma journée ou À régler : une seule fenêtre, quatre étapes. Reprendre une semaine modèle (tu la choisis), regarder les absences, combler les trous, publier. Les étapes se cochent toutes seules. Le message pour l’équipe est prêt : modifie-le si tu veux, puis copie-le.","atraiter"],
  ["admin","Publier le planning","Agenda de l’équipe → « Publier » : trois choix, un clic (fin de la semaine affichée, semaine suivante ou tout). Aussi dans « Préparer la semaine » et dans À régler → Publication pour une date précise. Les lecteurs voient la suite vide, avec un bandeau.","equipe"],
@@ -5249,6 +5276,7 @@ const HFAQ=[
  ["Un code n’existe pas dans la liste.","Seuls les administrateurs peuvent créer un code (Paramètres → Activités, heures et catégories)."],
  ["Sur téléphone, la grille du mois est trop large.","Fais glisser le tableau, ou passe en Semaine, qui s’affiche jour par jour."]];
 const HNEWS=[
+ ["admin","À régler : « C’est bon ainsi », quand les personnes prévues suffisent. Le besoin ne revient que si quelqu’un s’absente."],
  ["lecteur","« À qui transférer ? » sépare l’accueil téléphonique, la permanence téléphonique, l’accueil (présentiel) et la permanence (présentiel)."],
  ["lecteur","L’app sur ton téléphone et sur ton bureau : le QR code et les étapes sont juste au-dessus."],
  ["lecteur","L’équipe en deux écrans au lieu de quatre : « Aujourd’hui » (à qui transférer, qui est là) et « Agenda » (toute l’équipe, toi ou d’autres agents)."],
@@ -5325,7 +5353,7 @@ const HOWTO={
  remplacements:['Touche la personne absente et le motif, puis le ou les jours dans le calendrier : ses activités y sont affichées.','Vérifie les remplaçants proposés : un clic suffit pour en changer.','« Enregistrer l’absence », puis préviens les collègues concernés.'],
  planif:['Ajoute ce qu’il faut planifier.','« Proposer un planning » : rien n’est encore écrit.','Garde ce qui te convient, puis inscris-le.'],
  historique:['Chaque changement : qui, quand, avant et après.',['« Rétablir » annule un changement, « Prévenir » prépare un message.','Filtre par agent, par personne ou par période.'],['Coche plusieurs lignes pour les annuler d’un coup.','Le plus récent est en haut.']],
- atraiter:['Une ligne = une décision, avec la réponse déjà prête : « Confier » ou « Accepter » suffit.','Une hésitation ? « Autre » ou « Voir ». Une erreur ? « Annuler », plus bas.','À la fin, « Prévenir » prépare un message par collègue.'],
+ atraiter:['Une ligne = une décision, avec la réponse déjà prête : « Confier » ou « Accepter » suffit.','Une hésitation ? « Autre » ou « Voir ». Les personnes prévues suffisent ? « C’est bon ainsi ». Une erreur ? « Annuler », plus bas.','À la fin, « Prévenir » prépare un message par collègue.'],
  tableau:['Choisis la période et les personnes.','Les chiffres se recalculent tout seuls.','Touche un nombre dans un tableau : ses dates s’affichent.'],
  bilan:['Choisis la période, le contenu et les personnes.','Touche une ligne pour voir le détail mois par mois.','Exporte avec les boutons au-dessus du tableau.'],
  parametres:['Touche une rubrique pour l’ouvrir.','Rien n’est appliqué avant « Enregistrer les paramètres » (sauf les accès).','Pense à la sauvegarde avant un gros changement.'],
