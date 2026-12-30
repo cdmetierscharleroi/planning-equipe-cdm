@@ -1143,6 +1143,7 @@ body.side-c #side nav a{padding:7px 0}}
 .vidc button{min-height:34px;padding:5px 12px;border:1px solid #3a4c68;border-radius:17px;background:none;color:#dbe6f3;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.vidc button:hover{border-color:#c9d6e6}.vidc button[aria-current]{background:#fff;border-color:#fff;color:#14233a}
 .vidn{display:flex;gap:8px;margin-left:auto}.viddlg .vidn .btn{border-color:#3a4c68;background:none;color:#fff}.viddlg .vidn .btn.pri{border-color:#68c8f1;background:#68c8f1;color:#14233a}
 .vidm{padding:12px 16px;margin:0;color:#ffd7a8}
+.viddlg .vidl{margin:0;padding:0 16px 12px;font-size:12px;line-height:1.4;color:#a9b6cd}.vidl a{color:inherit;text-decoration:underline}
 .hgd{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);text-decoration:none;min-height:48px}
 .hgd:hover{border-color:var(--mute)}.hgd svg{flex:none;color:var(--mute)}.hgd span{display:flex;flex-direction:column}.hgd small{color:var(--mute);font-size:12px}
 /* bilan à la carte */
