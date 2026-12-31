@@ -14,7 +14,10 @@
   function nom(d){
     var md=('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),r='',p=paques(d.getFullYear()),t=jour(d);
     DATES.forEach(function(x){if(md>=x[1]&&md<=x[2])r=x[0]});
-    if(t>=jour(p,-7)&&t<=jour(p,1))r='paques';
+    /* Pâques : la semaine d'avant, jusqu'au lundi. Si le printemps vient de commencer, on passe directement à Pâques :
+       une icône doit rester au moins trois jours, car le navigateur n'en remplace qu'une par 24 heures sans rien demander. */
+    var deb=jour(p,-7),pr=new Date(d.getFullYear(),2,20);if(deb>pr.getTime()&&deb<jour(pr,3))deb=pr.getTime();
+    if(t>=deb&&t<=jour(p,1))r='paques';
     return r;
   }
   function pose(){
