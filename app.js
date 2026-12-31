@@ -78,6 +78,15 @@ const hSort=(L,dj)=>L.map((x,i)=>({x,i,t:hOf(x,dj)})).sort((p,q)=>(p.t?p.t[0]:'9
 const mins=t=>+t.slice(0,2)*60+ +t.slice(3);
 /* une activité telle qu'elle est écrite dans une case : [code, info] ou [code, info, heures] */
 const mkA=(c,i,h)=>h?[c,i||'',h]:[c,i||''];
+/* un rendez-vous noté dans l'info d'une activité : « 08h45 : Nom Prénom » (l'heure d'abord). Le nom ne se voit que dans l'app :
+   ni sur le grand écran, ni dans les impressions, les chiffres, Outlook ou les messages, et il ne se recopie pas à une autre date */
+const RDV=/^\d{1,2} ?h ?\d{0,2} ?: ?\S/i,infL=s=>String(s||'').split(' · ').filter(Boolean);
+const sansRdv=s=>infL(s).filter(x=>!RDV.test(x)).join(' · ');
+const sansNom=s=>infL(s).map(x=>RDV.test(x)?'rendez-vous à '+x.split(/ ?: ?/)[0].replace(/\s/g,'').replace(/^0(?=\d)/,''):x).join(' · ');
+const infH=s=>infL(s).map(x=>RDV.test(x)?`<span class="rdv">${esc(x)}</span>`:`<span class="rdx">${esc(x)}</span>`).join('');
+const infC=s=>{const L=infL(s),n=L.filter(x=>RDV.test(x)).length;return [sansRdv(s)&&esc(sansRdv(s)),n&&`<span class="rdv">${n} rdv</span>`].filter(Boolean).join(' ')};
+/* dans une case étroite : le nom seul si l'heure est déjà celle de l'activité */
+const infK=(x,dj)=>infL(x.info).map(s=>{const m=RDV.test(s)&&/^(\d{1,2}) ?h ?(\d{0,2}) ?: ?(.+)$/i.exec(s);if(!m)return `<span class="rdx">${esc(s)}</span>`;const h=pad(+m[1])+':'+(m[2]||'00').padEnd(2,'0');return `<span class="rdv">${esc(hOf(x,dj)?.[0]===h?m[3]:s)}</span>`}).join('');
 const cpA=x=>mkA(x?.[0]||'',x?.[1],x?.[0]?x?.[2]:'');
 /* ---------- où une activité peut se faire : à la CDM, en télétravail (TAD), ou les deux (Paramètres → Activités) ---------- */
 const siteDef=(code,fam)=>{const c=String(code||'').toUpperCase(),dist=/-D\d?(-HPE)?$|À DISTANCE|^WEB/.test(c);return {cdm:true,tad:dist||!(fam==='Accueil & permanences'&&!isTel(code)&&!isMiti(code)||/^ANI\.SCOL\.?$/.test(c)||/^AT-(ORI )?SANT/.test(c))}};
@@ -265,11 +274,12 @@ function cake(a,days){const L=[].concat(days);const s=L.find(x=>bdOn(a,x));if(!s
 function grpX(x){const m=[];for(const a of x){const g=m.find(z=>z.code===a.code),t=a.dj?hOf(a):null,sp=a.dj&&hSpec(a);if(g){g.n++;if(a.info)g.infos.push(a.info)}else m.push({code:a.code,n:1,infos:a.info?[a.info]:[],hs:[],sp:[]});const G=g||m[m.length-1];if(t)G.hs.push(hTxt(t));if(sp)G.sp.push(hCourt(sp))}return m}
 const chipG=(g,cls='chip',extra='')=>`<span class="${cls}" data-code="${esc(g.code)}" style="${bgs(g.code)}" title="${esc(g.code+' — '+(info(g.code)?.lib||'Code inconnu')+(g.n>1?' ×'+g.n:'')+(g.hs?.length?' — '+[...new Set(g.hs)].join(' et '):'')+(g.infos.length?' — '+g.infos.join(' · '):''))}"${extra}>${cls==='c1'&&g.n>1?`<b class="xn">${g.n}×</b>`:''}${esc(g.code)}${cls!=='c1'&&g.n>1?`<b class="xn">×${g.n}</b>`:''}${cls!=='c1'&&g.sp?.length?`<small class="hh1">${[...new Set(g.sp)].join('<br>')}</small>`:''}</span>`;
 function chips(e,noL){
-  let h=grpX(e.x).map(g=>chipG(g)).join('');
+  const rv=e.x.some(x=>infL(x.info).some(s=>RDV.test(s)));/* avec un rendez-vous, chaque info va juste sous son activité */
+  let h=grpX(e.x).map(g=>{const i=rv?e.x.filter(x=>x.code===g.code&&x.info).map(x=>infK(x)).join(''):'';return chipG(g)+(i?`<span class="inf">${i}</span>`:'')}).join('');
   if(e.pI)h+=pIc(e);
   if(!noL&&e.lieu&&e.lieu!==e.a.lieu)h+=` <span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}" title="${e.lieuV?'Horaire type':'Lieu encodé'}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`;
-  const inf=e.x.filter(x=>x.info).map(x=>x.info).join(' · ');
-  if(inf)h+=`<span class="inf">${esc(inf)}</span>`;
+  const inf=rv?'':e.x.filter(x=>x.info).map(x=>infK(x)).join('');
+  if(inf)h+=`<span class="inf">${inf}</span>`;
   return h;
 }
 function legend(){
@@ -482,10 +492,10 @@ function mjCard(a,s,dj){const {e,off,abs}=mjEt(a,s,dj),L=hSort(e.x,dj).map(o=>o.
   const mates=off||abs?[]:agAt(s).filter(o=>o.id!==a.id&&eff(o.id,s,dj).x.some(x=>L.some(y=>y.code===x.code)));
   const lieu=off||abs?'':`<span class="jl">${lieuIco(e.lieu)}${esc(lieuNom(e.lieu))}</span>${dsChip(a,s,dj)}`;
   let c;if(off)c=`<div class="jt">${esc(off)}</div>`;
-  else if(abs)c=`<div class="jt">${esc(abs)}</div><div class="jx">${e.cg?`<span class="muted">Donné par ton opérateur : ${esc(e.cg)}</span>`:`<span class="chip" style="${bgs(abs)}">${esc(abs)}</span>`}${e.cg?'':e.pI?`<span class="muted">${e.hp?esc(hpT(a,e.hp,e.hs)):'jour non presté'}</span>`:e.x[0]?.info?`<span class="muted">${esc(e.x[0].info)}</span>`:''}</div>`;
+  else if(abs)c=`<div class="jt">${esc(abs)}</div><div class="jx">${e.cg?`<span class="muted">Donné par ton opérateur : ${esc(e.cg)}</span>`:`<span class="chip" style="${bgs(abs)}">${esc(abs)}</span>`}${e.cg?'':e.pI?`<span class="muted">${e.hp?esc(hpT(a,e.hp,e.hs)):'jour non presté'}</span>`:e.x[0]?.info?`<span class="muted">${infH(e.x[0].info)}</span>`:''}</div>`;
   else if(!L.length)c=`<div class="jt jv">Rien d’encodé</div><div class="jx">${lieu}</div>`;
-  else if(L.length===1)c=`<div class="jt">${esc(i?.lib||un.code)}</div><div class="jx"><span class="chip" style="${bgs(un.code)}">${esc(un.code)}</span>${lieu}${un.info?`<span class="muted">${esc(un.info)}</span>`:''}</div>`;
-  else c=`<ul class="js">${L.map(x=>`<li><b>${hOf(x,dj)?esc(hTxt(hOf(x,dj))):'sans heure'}</b><span><span class="chip" style="${bgs(x.code)}">${esc(x.code)}</span> ${esc(info(x.code)?.lib||'')}${x.info?` <small class="muted">${esc(x.info)}</small>`:''}</span></li>`).join('')}</ul><div class="jx">${lieu}</div>`;
+  else if(L.length===1)c=`<div class="jt">${esc(i?.lib||un.code)}</div><div class="jx"><span class="chip" style="${bgs(un.code)}">${esc(un.code)}</span>${lieu}${un.info?`<span class="muted jrv">${infK(un,dj)}</span>`:''}</div>`;
+  else c=`<ul class="js">${L.map(x=>`<li><b>${hOf(x,dj)?esc(hTxt(hOf(x,dj))):'sans heure'}</b><span><span class="chip" style="${bgs(x.code)}">${esc(x.code)}</span> ${esc(info(x.code)?.lib||'')}${x.info?` <small class="muted jrv">${infK(x,dj)}</small>`:''}</span></li>`).join('')}</ul><div class="jx">${lieu}</div>`;
   return `<section class="jc jh" aria-label="${dj==='M'?'Matin':'Après-midi'}"><div class="jhh">${dji(dj,22)}<b>${dj==='M'?'Matin':'Après-midi'}</b>${st?`<span class="muted">${esc(hTxt(hSpan(e,dj)))}</span><span class="pill jst ${st[1]}" data-mjst="${dj}">${esc(st[0])}</span>`:''}</div>${c}
    ${mates.length?`<div class="jm"><span class="jav">${av(a.id)}${mates.slice(0,4).map(o=>av(o.id)).join('')}</span><span>avec ${esc(etL(mates.slice(0,4).map(pren).concat(mates.length>4?[mates.length-4+' autres']:[])))}</span></div>`:''}</section>`}
 setInterval(()=>{if(route!=='majournee'&&route!=='mapage')return;const a=myAgent();if(!a)return;document.querySelectorAll('[data-mjst]').forEach(p=>{const s=route==='majournee'&&ui.mj||defDay(),dj=p.dataset.mjst,t=mjStat(s,dj,eff(a.id,s,dj));p.textContent=t[0];p.classList.toggle('on',!!t[1])})},30000);
@@ -730,7 +740,7 @@ addEventListener('pagehide',()=>{if(PG.ed)mpEnvoi(0)});
 function weekPlan(src,dst,n,L,mode){const W=[];let skip=0,same=0;
   for(let w=0;w<n;w++){if(addD(dst,7*w)===src)continue;for(let i=0;i<5;i++){const s=addD(src,i),d=addD(dst,7*w+i);if(!isWork(d))continue;for(const a of L)for(const dj of ['M','A']){const c=getCell(a.id,s,dj);const A=(c?.a||[]).filter(x=>x[0]&&!info(x[0])?.abs);if(!A.length&&!c?.l)continue;
     const v=eff(a.id,d,dj);if(v.ab||v.pI){skip++;continue}const cur=getCell(a.id,d,dj);const full=(cur?.a||[]).length||cur?.l;if(full&&mode==='vide'){skip++;continue}
-    const cell={l:c?.l||'',a:A.map(cpA)};if(JSON.stringify({l:cur?.l||'',a:cur?.a||[]})===JSON.stringify(cell)){same++;continue}W.push({ag:a.id,s:d,dj,cell})}}}
+    const cell={l:c?.l||'',a:A.map(x=>mkA(x[0],sansRdv(x[1]),x[2]))};if(JSON.stringify({l:cur?.l||'',a:cur?.a||[]})===JSON.stringify(cell)){same++;continue}W.push({ag:a.id,s:d,dj,cell})}}}
   return {W,skip,same,src,dst,n}}
 /* ---------- préparer la semaine prochaine : quatre étapes dans une seule fenêtre ---------- */
 let PREP=null;
@@ -784,7 +794,7 @@ function dayHalf(e,dj){
   const G=grpX(e.x),un=G.length===1?G[0]:null,inf=e.x.filter(x=>x.info).map(x=>x.info).join(' · '),lib=un?info(un.code)?.lib:'';
   return G.map(g=>{const t=e.ab?'':[...new Set(e.x.filter(x=>x.code===g.code).map(x=>hOf({...x,dj})).filter(Boolean).map(hCourt))].join(' et ');
     return `<span class="chip chd" data-code="${esc(g.code)}" style="${bgs(g.code)}" title="${esc(g.code+(info(g.code)?.lib?' — '+info(g.code).lib:''))}">${esc(g.code)}${g.n>1?`<b class="xn">×${g.n}</b>`:''}${t?`<small>${t}</small>`:''}</span>`}).join('')
-    +(e.lieu&&e.lieu!==e.a.lieu?lieuP(e):'')+(lib&&lib!==un.code||inf?`<span class="dtx">${esc([lib&&lib!==un?.code?lib:'',inf].filter(Boolean).join(' · '))}</span>`:'')}
+    +(e.lieu&&e.lieu!==e.a.lieu?lieuP(e):'')+(lib&&lib!==un.code||inf?`<span class="dtx">${[lib&&lib!==un?.code?esc(lib):'',infH(inf)].filter(Boolean).join(' ')}</span>`:'')}
 const lieuP=e=>`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}" title="${e.lieuV?'Horaire type':'Lieu encodé'}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`;
 const dayPlace=(m,p)=>{const A=m.ab||m.pI?'':m.lieu,B=p.ab||p.pI?'':p.lieu;return A===B||!B?lieuN(A):!A?lieuN(B):String(A).toUpperCase()==='TAD'?'Télétravail le matin':String(B).toUpperCase()==='TAD'?'Télétravail l’après-midi':lieuN(A)+' puis '+lieuN(B)};
 /* les chiffres du jour, matin et après-midi : en toucher un ne garde que ces personnes */
@@ -837,7 +847,7 @@ function moTable(){
       const lb=unus?`<span class="lb${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}"></span>`:'';
       const c1=x[0]?grpX(x).map(g=>chipG(g,'c1')).join(''):e.pI?pIc(e,'c1'):'';
       const inf=x.filter(z=>z.info).map(z=>z.info);
-      return `<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}" title="${esc(tip)}">${lb}${c1}${inf.length?`<span class="mi">${esc(inf.join(' · '))}</span>`:''}</td>`;
+      return `<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}" title="${esc(tip)}">${lb}${c1}${inf.length?`<span class="mi">${infC(inf.join(' · '))}</span>`:''}</td>`;
     }).join(''):`<td class="off n"></td>`).join('')}</tr>`).join('');
   return `<table class="g mo"><thead><tr><th class="ag" rowspan="2">Agent</th>${head}</tr><tr>${head2}</tr></thead><tbody>${rows}</tbody></table>`;
 }
@@ -1046,7 +1056,7 @@ const eqBtn=(on,days)=>`<button type="button" class="btn sm eqdb" data-eqdet ari
 function eqSelH(){let S=ui.sel;const sp=S&&spOn()&&SP.M.get(spK(S.ag,S.s,S.dj));if(sp)return spSelH(S,sp);if(!S||!AG[S.ag])return `<section class="esl vide"><p class="muted">Touche une case de la grille pour voir le détail : activités, heures, lieu et collègues.</p></section>`;
   const a=AG[S.ag],e=eff(S.ag,S.s,S.dj),L=hSort(e.x,S.dj).map(o=>o.x),ab=e.ab||e.pI,M=ab?[]:agAt(S.s).filter(o=>o.id!==a.id&&eff(o.id,S.s,S.dj).x.some(x=>L.some(y=>y.code===x.code))),c=CHG.get(S.ag+'|'+S.s+'|'+S.dj);
   return `<section class="esl"><header><small>${esc(capF(fmt(S.s,{weekday:'long',day:'numeric',month:'long'})))} · ${djT(S.dj)}</small><b>${esc(a.nom)}</b><span>${e.cg?'Congé donné par l’opérateur':ab?'Absence':lieuIco(e.lieu)+esc(lieuNom(e.lieu))+(e.lieuV?' (horaire type)':'')}</span></header><div class="esb">
-   ${ab?`<div class="esa" style="${e.pI?pIs(e):bgs(L[0].code)}"><b>${esc(e.pI?pIl(e):L[0].code)}</b>${e.pI?`<small>${e.cg?esc(e.cg):e.hp?esc(hpT(a,e.hp,e.hs)):'horaire type'}</small>`:L[0].info?`<small>${esc(L[0].info)}</small>`:''}</div>`:L.length?L.map(x=>{const i=info(x.code),t=hOf(x,S.dj);return `<div class="esa" style="${bgs(x.code)}"><small>${esc(x.code)}</small><b>${esc(i?.lib||x.code)}</b><small>${t?esc(hTxt(t)):'sans heure'}${x.info?' · '+esc(x.info):''}</small><button type="button" class="lnk" data-it="code|${esc(x.code)}">${ui.it?.k==='code'&&ui.it.v===x.code?'Tout afficher':'Voir où elle est prévue'}</button></div>`}).join(''):'<p class="muted">Rien d’encodé.</p>'}
+   ${ab?`<div class="esa" style="${e.pI?pIs(e):bgs(L[0].code)}"><b>${esc(e.pI?pIl(e):L[0].code)}</b>${e.pI?`<small>${e.cg?esc(e.cg):e.hp?esc(hpT(a,e.hp,e.hs)):'horaire type'}</small>`:L[0].info?`<small>${infH(L[0].info)}</small>`:''}</div>`:L.length?L.map(x=>{const i=info(x.code),t=hOf(x,S.dj);return `<div class="esa" style="${bgs(x.code)}"><small>${esc(x.code)}</small><b>${esc(i?.lib||x.code)}</b><small>${t?esc(hTxt(t)):'sans heure'}${sansRdv(x.info)?' · '+esc(sansRdv(x.info)):''}</small>${sansRdv(x.info)===(x.info||'')?'':`<p class="cprv">${infL(x.info).filter(s=>RDV.test(s)).map(s=>infK({...x,info:s})).join('')}</p>`}<button type="button" class="lnk" data-it="code|${esc(x.code)}">${ui.it?.k==='code'&&ui.it.v===x.code?'Tout afficher':'Voir où elle est prévue'}</button></div>`}).join(''):'<p class="muted">Rien d’encodé.</p>'}
    ${(d=>d?`<p class="esm"><small>Dispense de service</small>${esc(capF(dsT(d)))}</p>`:'')(dsAg(a,S.s,S.dj))}
    ${M.length?`<p class="esm"><small>Avec</small>${esc(etL(M.map(o=>o.nom)))}</p>`:''}
    ${c?`<p class="eslc"><i class="chgdot"></i>Modifié par ${esc(whoName(c.email))} · avant : ${esc(cellTxt(c.o)||'vide')}</p>`:''}
@@ -1143,7 +1153,7 @@ function agSummary(ids,days,side){
 }
 function agHalf(id,s,dj){
   const e=eff(id,s,dj),lab=dj==='M'?'Matin':'Après-midi',un=e.lieu&&e.lieu!==e.a.lieu,B=(k,st,t,n)=>`<div class="agb" style="${st}"><small>${k}</small><b>${t}</b>${n?`<em>${n}</em>`:''}</div>`;
-  const inf=x=>x.filter(z=>z.info).map(z=>esc(z.info)).join(' · ');let h;
+  const inf=x=>x.filter(z=>z.info).map(z=>infK(z)).join('');let h;
   if(e.x[0]&&e.ab)h=B('Absence',bgs(e.x[0].code),esc(e.x[0].code),inf(e.x));
   else if(e.cg)h=B(FL_C,pIs(e),esc(e.cg)+', donné par l’opérateur','');
   else if(e.hp)h=B(HPL[e.hp],pIs(e),esc(hpT(e.a,e.hp,e.hs)),'');
@@ -1164,7 +1174,7 @@ V.agenda=()=>{
   const weeks=[];for(let w=monday(first);w<=last;w=addD(w,7))weeks.push(w);
   const all=[];weeks.forEach(w=>[0,1,2,3,4].forEach(i=>{const s=addD(w,i);if(s.slice(0,7)===first.slice(0,7))all.push(s)}));
   const mini=(id,s,dj)=>{const e=eff(id,s,dj);const c=e.x[0]?grpX(e.x).map(g=>chipG(g)).join(''):e.pI?pIc(e):'<span class="muted">·</span>';
-    const l=!e.ab&&e.lieu&&e.lieu!==e.a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`:'';const inf=e.x.filter(z=>z.info).map(z=>z.info);return `<div class="mm"><span class="mk" title="${dj==='M'?'Matin':'Après-midi'}">${dji(dj,12)}</span>${c}${l}${inf.length?`<span class="mi">${esc(inf.join(' · '))}</span>`:''}${dsChip(AG[id],s,dj)}</div>`};
+    const l=!e.ab&&e.lieu&&e.lieu!==e.a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`:'';const inf=e.x.filter(z=>z.info).map(z=>infK(z,dj));return `<div class="mm"><span class="mk" title="${dj==='M'?'Matin':'Après-midi'}">${dji(dj,12)}</span>${c}${l}${inf.length?`<span class="mi">${inf.join('')}</span>`:''}${dsChip(AG[id],s,dj)}</div>`};
   return emptyNote()+resH(all)+(`<div class="wrap"><table class="agm${pl?' agxm':''}"><thead><tr>${['Lundi','Mardi','Mercredi','Jeudi','Vendredi'].map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${weeks.map(w=>`<tr>${[0,1,2,3,4].map(i=>{const s=addD(w,i),inm=s.slice(0,7)===first.slice(0,7);
     return `<td class="${inm?'':'out'}${s===TODAY?' today':''}${isWork(s)?'':' fer'}" ${inm?`data-agweek="${w}" data-agd="${s}" tabindex="0" title="Voir la semaine"`:''}><div class="dn">${pl&&inm?`<span class="agxj">${esc(capF(fmt(s,{weekday:'long'})))} </span>`:''}${+s.slice(8)}${inm&&!pl?cake(AG[id],s):''}${FER[s]&&inm?` <small>${esc(FER[s])}</small>`:''}</div>${!inm||!isWork(s)?'':pl?ids.map(x=>`<div class="agxp" data-agxd="${esc(x)}|${s}"><b>${esc(AG[x].nom)}${cake(AG[x],s)}</b><div class="agxq">${mini(x,s,'M')+mini(x,s,'A')}</div></div>`).join(''):mini(id,s,'M')+mini(id,s,'A')}</td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="muted hint" style="margin-top:8px">Touche un jour pour voir sa semaine en détail.</p>`)+resB(all);
 };
@@ -2105,11 +2115,11 @@ async function remApply(){const H=remHalves();if(!H.length||!REM.ag)return;
   const get=(ag,s,dj)=>{const k=ag+'|'+s+'|'+dj;if(!W.has(k)){const c=getCell(ag,s,dj);W.set(k,{ag,s,dj,bo:false,prev:c?{l:c.l||'',a:c.a||[],x:c.x?1:0}:null,c:c?{l:c.l||'',a:(c.a||[]).filter(x=>x?.[0]).map(cpA),x:c.x?1:0}:{l:'',a:[],x:0}})}return W.get(k)};
   const nom=AG[REM.ag].nom,rec=[],DON={};
   for(const r of REM.rows){const to=REM.sel[r.id];const when=`${fmt(r.s,{weekday:'short',day:'numeric',month:'short'})} ${r.dj==='M'?'matin':'après-midi'}`;
-    if(!to){rec.push(`- ${when} : ${r.x.code}${r.x.info?' ('+r.x.info+')':''} → ${noRepl(r.x.code)?'pas de remplacement':'à reprogrammer'}`);continue}
+    if(!to){rec.push(`- ${when} : ${r.x.code}${r.x.info?' ('+sansNom(r.x.info)+')':''} → ${noRepl(r.x.code)?'pas de remplacement':'à reprogrammer'}`);continue}
     const w=get(to,r.s,r.dj),e=eff(to,r.s,r.dj);(DON[to]=DON[to]||[]).push(r);
     if(!w.bo&&e.x.length&&e.x.every(x=>isBO(x.code))){w.c.a=w.c.a.filter(x=>!isBO(x[0]));w.bo=true}
     w.c.a.push(mkA(r.x.code,(r.x.info?r.x.info+' · ':'')+'remplace '+nom,r.x.h));
-    rec.push(`- ${when} : ${r.x.code}${r.x.info?' ('+r.x.info+')':''} → ${AG[to].nom}`)}
+    rec.push(`- ${when} : ${r.x.code}${r.x.info?' ('+sansNom(r.x.info)+')':''} → ${AG[to].nom}`)}
   for(const {s,dj} of H){const e=eff(REM.ag,s,dj),w=get(REM.ag,s,dj);
     const planned=e.ab?'':grpX(e.x).map(g=>g.code+(g.n>1?' ×'+g.n:'')).join(', ');
     w.c.a=[[REM.mot,REM.keep&&planned?'Prévu : '+planned:'']];w.c.l=''}
@@ -2120,7 +2130,7 @@ async function remApply(){const H=remHalves();if(!H.length||!REM.ag)return;
     PZ.undo.push(undo);$('#pzUndo')&&($('#pzUndo').disabled=false);REM.undo=undo;
     const per=remQuand();REM.txt=`Absence ${deN(nom)} (${REM.mot}) : ${per.charAt(0).toLowerCase()+per.slice(1)}.`+(rec.length?`\nActivités prévues :\n${rec.join('\n')}`:'\nAucune activité n’était prévue.');
     /* un message par collègue qui reprend quelque chose */
-    REM.msg=Object.fromEntries(Object.entries(DON).map(([id,L])=>{const q=r=>`${jUn(fmt(r.s,{weekday:'long',day:'numeric',month:'long'}))}, ${djT(r.dj)}`,n=r=>covWord('code:'+r.x.code)+(r.x.info?` (${r.x.info})`:'');
+    REM.msg=Object.fromEntries(Object.entries(DON).map(([id,L])=>{const q=r=>`${jUn(fmt(r.s,{weekday:'long',day:'numeric',month:'long'}))}, ${djT(r.dj)}`,n=r=>covWord('code:'+r.x.code)+(r.x.info?` (${sansNom(r.x.info)})`:'');
       return [id,{fait:`${AG[id].nom} reprend ${L.map(r=>r.x.code).join(', ')}.`,corps:L.length<2?`${n(L[0])} le ${q(L[0])}, c’est pour toi (à la place de ${pren(AG[REM.ag])}). Merci !`:`tu reprends ces activités à la place de ${pren(AG[REM.ag])} :\n${L.map(r=>`• ${capF(q(r))} : ${n(r)}`).join('\n')}\n\nMerci !`,ou:L.map(r=>`${r.x.code} ${fmt(r.s,{weekday:'short',day:'numeric',month:'short'})} ${djT(r.dj)}`).join(', ')}]}));
     REM.done=`<div class="rxh ok" role="status">${svg(IC.check,22)}<p><b>C’est enregistré</b><span>${esc(nom)} · ${esc(REM.mot)} · ${esc(per)}</span></p></div>
      ${Object.keys(DON).length?`<h4 class="rxj">Prévenir les collègues qui reprennent une activité</h4><ul class="rxl">${Object.entries(REM.msg).map(([id,m])=>`<li>${av(id,'s')}<span><b>${esc(AG[id].nom)}</b><small>${esc(m.ou)}</small></span><button type="button" class="btn sm" data-rx="m:${esc(id)}">Prévenir</button></li>`).join('')}</ul>`:''}
@@ -2500,11 +2510,11 @@ const xlVide=()=>{const S=xlSel();if(S)xlPose(S.L.flat().filter(Boolean).map(p=>
 const xlTsv=S=>S.L.map(l=>l.map(p=>p?xlCellT(getCell(p.ag,p.s,p.dj)):'').join('\t')).join('\n');
 function xlTab(t){const R=[[]];let c='',g=false;t=t.replace(/\r\n?/g,'\n').replace(/\n+$/,'');for(let i=0;i<t.length;i++){const x=t[i];if(g){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else g=false}else c+=x}else if(x==='"'&&!c)g=true;else if(x==='\t'){R[R.length-1].push(c);c=''}else if(x==='\n'){R[R.length-1].push(c);c='';R.push([])}else c+=x}R[R.length-1].push(c);return R}
 const xlLibre=e=>xlOn()&&!XL.box&&!document.querySelector('dialog[open]')&&!e.target.closest?.('input,textarea,select,[contenteditable]')&&!String(getSelection?.()||'').trim();
-for(const k of ['copy','cut'])document.addEventListener(k,e=>{if(!xlLibre(e))return;const S=xlSel();if(!S)return;const t=xlTsv(S);e.clipboardData.setData('text/plain',t);e.preventDefault();XL.clip={t,L:S.L.map(l=>l.map(p=>p?JSON.parse(JSON.stringify(getCell(p.ag,p.s,p.dj)||null)):null))};if(k==='cut')xlVide();else pzMsg(`${plur(S.n,'demi-journée copiée','demi-journées copiées')}. Va sur une autre case et fais Ctrl V.`)});
+for(const k of ['copy','cut'])document.addEventListener(k,e=>{if(!xlLibre(e))return;const S=xlSel();if(!S)return;const t=xlTsv(S);e.clipboardData.setData('text/plain',t);e.preventDefault();XL.clip={t,D:k==='copy'?S.L.map(l=>l.map(p=>p?.s)):null,L:S.L.map(l=>l.map(p=>p?JSON.parse(JSON.stringify(getCell(p.ag,p.s,p.dj)||null)):null))};if(k==='cut')xlVide();else pzMsg(`${plur(S.n,'demi-journée copiée','demi-journées copiées')}. Va sur une autre case et fais Ctrl V.`)});
 document.addEventListener('paste',e=>{if(!xlLibre(e))return;const t=e.clipboardData.getData('text/plain').replace(/\r\n?/g,'\n').replace(/\n$/,'');if(!t.trim()&&!XL.clip)return;e.preventDefault();const S=xlSel();if(!S)return;
   const int=XL.clip&&XL.clip.t.replace(/\n$/,'')===t,T=int?XL.clip.L:xlTab(t),h=T.length,w=Math.max(...T.map(l=>l.length)),H=S.b-S.a+1,B=S.d-S.c+1,rep=S.n>1&&H%h===0&&B%w===0,nh=rep?H:h,nw=rep?B:w,non=[],L=[];let bord=0;
   for(let i=0;i<nh;i++)for(let j=0;j<nw;j++){const v=T[i%h]?.[j%w],p=xlP(S.R,S.C,S.a+i,S.c+j);if(!p){if(int?v:String(v||'').trim())bord++;continue}
-    if(int){if(v?.l&&v.l===AG[p.ag].lieu)v.l='';L.push(v?{p,cell:JSON.parse(JSON.stringify(v))}:{p,vide:true});continue}const lu=xlLit(v);if(lu.vide)continue;non.push(...lu.non);if(lu.a.length||lu.l)L.push({p,a:lu.a,l:lu.l})}
+    if(int){if(v?.l&&v.l===AG[p.ag].lieu)v.l='';if(v){const c=JSON.parse(JSON.stringify(v)),d=XL.clip.D?.[i%h]?.[j%w];if(d&&d!==p.s)c.a=(c.a||[]).map(x=>mkA(x[0],sansRdv(x[1]),x[2]));L.push({p,cell:c})}else L.push({p,vide:true});continue}const lu=xlLit(v);if(lu.vide)continue;non.push(...lu.non);if(lu.a.length||lu.l)L.push({p,a:lu.a,l:lu.l})}
   const uniq=[...new Set(non)];if(!L.length)return pzMsg(uniq.length?`Rien de collé : ${uniq.slice(0,6).map(x=>`« ${x} »`).join(', ')} ne correspond à aucune activité.`:'Rien à coller ici.',true);
   xlPose(L,{non:uniq,dit:1,fait:n=>`${plur(n,'demi-journée collée','demi-journées collées')}${bord?` (${bord} hors de la grille)`:''}`});const z=xlP(S.R,S.C,Math.min(S.a+nh-1,S.R.length-1),Math.min(S.c+nw-1,S.C.length-1));if(z&&(nh>1||nw>1)){XL.a=xlP(S.R,S.C,S.a,S.c);XL.b=z;xlVue()}});
 /* souris : un clic choisit, un second clic ouvre le détail, glisser choisit un bloc */
@@ -2684,7 +2694,7 @@ function dzOpen(s){
   if(anon){const M=new Map();for(const e of E){const k=[e.d,e.dj,s.k==='dj'?'':e.code].join('|'),g=M.get(k);if(g)g.n+=jour?.5:1;else M.set(k,{d:e.d,f:e.d,dj:e.dj,code:s.k==='dj'?'':e.code,n:jour?.5:1})}L=[...M.values()]}
   else if(jour)L=suites(E,multi&&!seul);
   else{const act=new Map();if(s.k==='dj'){const K=new Set(E.map(e=>e.d+e.dj+e.ag));for(const e of ENT){const k=e.d+e.dj+e.ag;if(!e.abs&&K.has(k))(act.get(k)||act.set(k,[]).get(k)).push(e)}}
-    L=E.map(e=>{const X=act.get(e.d+e.dj+e.ag)||[e];return {d:e.d,f:e.d,dj:e.dj,ag:e.ag,code:e.code,X,n:1,h:X.length<2?hTxt(hOf(X[0],e.dj)):'',info:X.map(x=>x.info).filter(Boolean).join(' · ')}})}
+    L=E.map(e=>{const X=act.get(e.d+e.dj+e.ag)||[e];return {d:e.d,f:e.d,dj:e.dj,ag:e.ag,code:e.code,X,n:1,h:X.length<2?hTxt(hOf(X[0],e.dj)):'',info:X.map(x=>sansRdv(x.info)).filter(Boolean).join(' · ')}})}
   L.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:x.dj!==y.dj&&!jour?(x.dj==='M'?-1:1):(rang.get(x.ag)??0)-(rang.get(y.ag)??0)||String(x.code).localeCompare(String(y.code),'fr'));
   const n=L.reduce((a,g)=>a+g.n,0),nJ=new Set(E.map(e=>e.d)).size,y=s.y||cfg.annee,rg=route==='bilan'&&ui.bi.what!=='__cong'?biRange():null;
   const quoi={act:'Activités encodées',dj:'Demi-journées d’activité',f:s.v,sans:'Sans catégorie',c:s.v,cs:s.v,abs:'Jours d’absence',mot:s.v,ina:'Inactivité (temps partiel)',inav:'Inactivité de l’horaire type',inae:'Inactivité encodée',l:lieuNom(s.v),bt:{c:'Activités',a:'Absences',l:'Lieux'}[s.v]}[s.k];
@@ -3339,7 +3349,7 @@ V.parametres=()=>{
    {k:'regles',t:'Règles des demandes',c:'#f39008',i:'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>',d:'Maximum d\'absents, délai de prévenance et périodes bloquées pour les demandes d\'absence',n:(()=>{const g=draft.regles||{},n=[g.maxAbs&&'max '+g.maxAbs+' absent(s)',g.delai&&g.delai+' j de prévenance',(g.blocs||[]).length&&(g.blocs||[]).length+' période(s) bloquée(s)'].filter(Boolean);return n.join(' · ')||'aucune règle'})(),x:regEditor()},
    {k:'couv',t:'Couverture des besoins',c:'#e5484d',i:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>',d:'Minimum de personnes par activité, jour par jour (matin / après-midi)',n:`${covRules(draft).length} besoin(s)`,x:covEditor()},
    {k:'acces',t:'Accès à l\'application',c:'#14233a',i:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',d:'Qui peut se connecter, et avec quel rôle',n:'',x:`<p class="muted psh"><b>Lecteur</b> : consulte. <b>Contributeur</b> : encode aussi. <b>Administrateur</b> : encode, règle les paramètres et les accès. Le compte (e-mail + mot de passe provisoire) se crée d'abord dans Supabase → Authentication → Add user. Les changements d'accès sont enregistrés tout de suite.</p><div id="acc" class="muted">Chargement…</div>`},
-   {k:'sauv',t:'Sauvegarde et import Excel',c:'#55627a',i:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',d:'Mettre à jour depuis l’Excel, télécharger ou restaurer une sauvegarde',n:'',x:`<div class="ps2"><div class="pscard imcard"><b>Mettre à jour depuis l’Excel de l’équipe</b><p class="muted">Pour le fichier Excel du planning (feuille « Prévisions »), tant qu’il continue à être rempli. Importe-le aussi souvent que tu veux : l’app reprend ce qui a changé dans l’Excel depuis la dernière fois et <b>garde ce qui a été modifié dans l’app</b>. Tu vois tout avant de confirmer.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="oFile" accept=".xlsx,.xlsm" aria-label="Fichier Excel de l’équipe" ${canA?'':'disabled'}><button class="btn pri" id="oGo" disabled>Voir les changements…</button></div><div id="oRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div><p class="muted imder">${imDerns()}</p></div>
+   {k:'sauv',t:'Sauvegarde et import Excel',c:'#55627a',i:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',d:'Mettre à jour depuis l’Excel, télécharger ou restaurer une sauvegarde',n:'',x:`<div class="ps2"><div class="pscard imcard"><b>Mettre à jour depuis l’Excel de l’équipe</b><p class="muted">Pour le fichier Excel du planning (feuille « Prévisions »), tant qu’il continue à être rempli. Importe-le aussi souvent que tu veux : l’app reprend ce qui a changé dans l’Excel depuis la dernière fois, commentaires compris, et <b>garde ce qui a été modifié dans l’app</b>. Tu vois tout avant de confirmer.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="oFile" accept=".xlsx,.xlsm" aria-label="Fichier Excel de l’équipe" ${canA?'':'disabled'}><button class="btn pri" id="oGo" disabled>Voir les changements…</button></div><div id="oRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div><p class="muted imder">${imDerns()}</p></div>
      <div class="pscard"><b>Sauvegarde</b><p class="muted">Tout le planning d’une année, tous les paramètres et les demandes d'absence dans un fichier Excel, que « Restaurer une sauvegarde » peut remettre en place. Les accès et l'Historique n'y sont pas. Conseil : une sauvegarde par semaine, rangée sur le serveur de l'équipe, à un endroit réservé aux administrateurs (le fichier contient des données personnelles).</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="bky">Année <select id="bkY" ${canA?'':'disabled'}>${yrList().map(y=>`<option ${y===yNow()?'selected':''}>${y}</option>`).join('')}</select></label><button class="btn pri" id="bkGo" ${canA?'':'disabled'}>Télécharger une sauvegarde (.xlsx)</button><span id="bkRes" style="font-size:14px" aria-live="polite"></span></div></div>
      <div class="pscard"><b>Restaurer une sauvegarde</b><p class="muted">En cas de gros problème seulement, par exemple un planning effacé par erreur. L’app redevient comme elle était dans la sauvegarde choisie. <b>Rien ne change tant que tu n’as pas confirmé.</b><br>Fichier accepté : « Sauvegarde_planning_… » ou « Planning_${yNow()}….xlsx ».</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="xFile" accept=".xlsx,.xlsm" aria-label="Fichier de sauvegarde" ${canA?'':'disabled'}><button class="btn pri" id="xGo" disabled>Restaurer…</button></div><div id="xRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div></div>
      <div class="pscard wpcard"><b>Effacer les encodages${DEMO?' (espace DEMO)':''}</b><p class="muted">Vide toutes les demi-journées encodées sur une période, par exemple après des essais. Les paramètres et les horaires types restent. Une sauvegarde et une confirmation sont demandées avant.</p><div class="wprow"><label>Du <input type="date" id="wpDu" min="${calMin()}" max="${calMax()}" ${canA?'':'disabled'}></label><label>Au <input type="date" id="wpAu" min="${calMin()}" max="${calMax()}" ${canA?'':'disabled'}></label><button class="btn danger" id="wpOpen" ${canA?'':'disabled'}>Effacer…</button></div><div id="wpRes" style="font-size:14px;margin-top:6px" aria-live="polite"></div></div>
@@ -3917,8 +3927,8 @@ document.addEventListener('click',e=>{if(e.target.closest('#biPr'))biPrint()});
 /* rapport Excel : une ligne par activité, absence (0,5 j) ou demi-journée de lieu (0,5 j) */
 function repRecs(d1,d2,cols){const R=[],ids=new Set(cols.map(a=>a.id));
   for(const e of ENT){if(e.d<d1||e.d>d2||!ids.has(e.ag))continue;const nm=AG[e.ag]?.nom||'';
-    if(e.abs){if(e.r===1)R.push({d:e.d,ag:nm,dj:e.dj,t:'a',k:e.code,lib:'Absence',fam:'Absences',v:.5,info:e.info||''})}
-    else{const i=info(e.code);R.push({d:e.d,ag:nm,dj:e.dj,t:'c',k:e.code,lib:i?.lib||'',fam:i?i.fam:'(code inconnu)',v:1,info:e.info||''})}}
+    if(e.abs){if(e.r===1)R.push({d:e.d,ag:nm,dj:e.dj,t:'a',k:e.code,lib:'Absence',fam:'Absences',v:.5,info:sansRdv(e.info)})}
+    else{const i=info(e.code);R.push({d:e.d,ag:nm,dj:e.dj,t:'c',k:e.code,lib:i?.lib||'',fam:i?i.fam:'(code inconnu)',v:1,info:sansRdv(e.info)})}}
   for(let s=d1;s<=d2;s=addD(s,1)){if(!isWork(s))continue;for(const a of cols)for(const dj of ['M','A']){const v=eff(a.id,s,dj);if(!v.ab&&!v.pI&&v.lieu)R.push({d:s,ag:a.nom,dj,t:'l',k:v.lieu,lib:'Lieu',fam:'Lieux',v:.5,info:''})}}
   return R.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:x.ag.localeCompare(y.ag,'fr')||(x.dj<y.dj?1:-1))}
 async function repXl(){const b=$('#biXl');if(!b)return;b.disabled=true;const old=b.textContent;b.textContent='Préparation…';
@@ -4466,7 +4476,7 @@ function msgTexte(qui,corps){const moi=pren(myAgent());return `Bonjour ${qui},\n
 /* une demi-journée en toutes lettres : [« PERM (salle 3) », « à la CDM »] */
 function msgCase(a,s,dj,c){const x=acts(c),ab=!!info(x[0]?.code)?.abs;if(!x.length&&!c?.l)return ['',''];
   const l=ab?'':c?.l||(!c?.x&&isWork(s)&&(p=>p!=='I'&&p)(pat(a,s,dj)))||a?.lieu||'',u=l.trim().toUpperCase();
-  return [x.map(z=>{const d=[z.h&&z.h!=='-'?hCourt(z.h.split('-')):'',z.info].filter(Boolean);return z.code+(d.length?` (${d.join(', ')})`:'')}).join(' + '),u==='CDM'?'à la CDM':u==='TAD'?'en télétravail':l]}
+  return [x.map(z=>{const d=[z.h&&z.h!=='-'?hCourt(z.h.split('-')):'',sansNom(z.info)].filter(Boolean);return z.code+(d.length?` (${d.join(', ')})`:'')}).join(' + '),u==='CDM'?'à la CDM':u==='TAD'?'en télétravail':l]}
 const djOrd=(x,y)=>x.slice(0,2)-y.slice(0,2)||(x[2]==='M'?-1:1);/* clés « 14M » : par date, le matin d'abord */
 /* les changements d'un collègue, regroupés : journée entière, puis jours qui se suivent */
 function msgChg(r){const a=AG[r.agent],D=new Map(),L=[],der={};
@@ -4564,13 +4574,57 @@ function demRemBlock(){if(!isVal()||!DEM.length)return '';const T=demTodos();ret
 
 /* ---------- mise à jour depuis l'Excel de l'équipe (feuille « Prévisions »), autant de fois qu'on veut ----------
    Chaque demi-journée est comparée dans trois états : l'Excel choisi, l'app, et l'Excel du dernier import (retenu dans cfg.impX).
-   Changée dans l'Excel seulement : reprise. Dans l'app seulement : gardée. Des deux côtés : à choisir. Rien n'est écrit avant la confirmation. */
+   Changée dans l'Excel seulement : reprise. Dans l'app seulement : gardée. Des deux côtés : à choisir. Rien n'est écrit avant la confirmation.
+   Les commentaires des cases suivent la même règle : ils vont dans l'info de l'activité. Du dernier import, on ne retient qu'une empreinte
+   de quatre caractères, jamais le texte (cfg.impX[année].n). */
 const OLDC={'SI-Armée':'Armée','SI-INFO CREA':'SI-CREA','SI-INFO COLL CREA':'SI-CREA'};/* anciens codes → codes actuels */
 let IMP=null;
 /* valeur d'une demi-journée de l'Excel : « lieu|code⏎code », vide si rien */
 const imV=(l,c)=>l||c.length?l+'|'+c.join('\n'):'';
 const imP=v=>{const i=v.indexOf('|');return {l:v.slice(0,Math.max(0,i)),c:i<0?[]:v.slice(i+1).split('\n').filter(Boolean)}};
 const imTri=c=>[...c].sort().join('\n'),imSame=(p,q)=>p===q||imP(p).l===imP(q).l&&imTri(imP(p).c)===imTri(imP(q).c);
+/* empreinte courte d'un texte, pour savoir s'il a changé sans le garder */
+const imH=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return ((h>>>0)%1679615).toString(36).padStart(4,'0')};
+const imSig=c=>imH(acts(c).filter(x=>x.info).map(x=>x.code+'='+x.info).sort().join('\n'));
+/* la bibliothèque rend les commentaires d'Excel 365 en octets bruts (« Ã© » pour « é ») et sans remplacer &amp; : on remet le texte d'origine */
+function imTexte(q){const f=x=>{x=String(x||'');if(/[\x80-\xff]/.test(x)&&!/[^\x00-\xff]/.test(x))try{x=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(x,c=>c.charCodeAt(0)))}catch{}return x},a=f(q.a);let t=f(q.t);
+  if(q.T)t=t.replace(/&(amp|lt|gt|quot|apos|#\d+|#x[\da-f]+);/gi,(m,e)=>({amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"})[e.toLowerCase()]||(e[0]==='#'?String.fromCodePoint(/^#x/i.test(e)?parseInt(e.slice(2),16):+e.slice(1)):m));
+  t=t.replace(/_x000D_/g,'').normalize('NFC');return a&&t.startsWith(a+':')?t.slice(a.length+1):t}
+/* commentaire d'une case → lignes : un rendez-vous (« 8h45 : Nom Prénom ») et ce qui le suit, ou une précision */
+const IMR=/^(\d{1,2})\s*[h:]\s*(\d{2})?\s*[:\-–]\s*(?=\p{L})(.+)$/iu;
+function imLignes(T){const R=[],vu=new Map();for(const c of T){let der=null;for(const z of String(c||'').split(/\r?\n/)){const s=z.replace(/\s+/g,' ').replace(/ · /g,' - ').trim();if(!s)continue;const m=IMR.exec(s);
+    if(m&&+m[1]<24){const k=`${pad(+m[1])}h${m[2]||'00'} : ${m[3]}`;der=vu.get(k);if(!der){der={h:pad(+m[1])+':'+(m[2]||'00'),t:k};vu.set(k,der);R.push(der)}}
+    else if(der){if(!der.t.includes(s))der.t+=' - '+s}else if(!vu.has(s)){const o={h:'',t:s};vu.set(s,o);R.push(o)}}}return R}
+/* à quelle activité va chaque ligne ? Une seule activité : elle prend tout. Plusieurs : l'heure du rendez-vous décide ; sinon, à choisir */
+function imPlace(L,codes,dj){const n={},q=[],met=(c,t)=>n[c]=n[c]?n[c]+' · '+t:t;if(codes.length<2){for(const z of L)codes.length?met(codes[0],z.t):q.push(z.t);return {n,q}}
+  const R=L.filter(z=>z.h).sort((a,b)=>a.h<b.h?-1:1),ei=codes.filter(c=>/^EI\b/i.test(c)),C=(ei.length?ei:codes.filter(c=>!info(c)?.abs)).map(c=>({c,d:usual(c,dj)?.[0]||'',k:+(/(\d)(?!.*\d)/.exec(c)?.[1]||0)})).sort((a,b)=>a.d.localeCompare(b.d)||a.k-b.k),pris=new Set();
+  const uni=new Set(C.map(x=>x.d)).size===C.length;let reste=[];
+  for(const z of R){const P=uni?C.filter(x=>x.d&&!pris.has(x.c)&&Math.abs(mins(x.d)-mins(z.h))<=30).sort((a,b)=>Math.abs(mins(a.d)-mins(z.h))-Math.abs(mins(b.d)-mins(z.h))):[];if(P.length){pris.add(P[0].c);met(P[0].c,z.t)}else reste.push(z)}
+  const lib=C.filter(x=>!pris.has(x.c));if(reste.length&&reste.length===lib.length){reste.forEach((z,i)=>met(lib[i].c,z.t));reste=[]}
+  const libre=L.filter(z=>!z.h).map(z=>z.t).join(' · ');if(libre&&R.length===1&&!q.length&&!reste.length&&L[0].h){const k=Object.keys(n)[0];n[k]+=' · '+libre;return {n,q}}
+  q.push(...reste.map(z=>z.t),...(libre?[libre]:[]));return {n,q}}
+/* empreintes retenues : {agent:{mois:'05M' + commentaire (4) + infos de l'app juste après (4), à la suite}} */
+const imNGet=(B,ag,s,dj)=>{const x=B?.n?.[ag]?.[s.slice(5,7)]||'',k=s.slice(8)+dj;for(let i=0;i<x.length;i+=11)if(x.startsWith(k,i))return [x.slice(i+3,i+7),x.slice(i+7,i+11)];return null};
+function imNPack(L){const n={};for(const [ag,s,dj,r] of L)if(r){const a=n[ag]=n[ag]||{},m=s.slice(5,7);a[m]=(a[m]||'')+s.slice(8)+dj+r.join('')}return n}
+/* ajoute à l'info de l'app ce que dit l'Excel ; un rendez-vous à la même heure est remplacé, le reste de l'info est gardé */
+const imHr=x=>RDV.test(x)?x.split(/ ?: ?/)[0].replace(/\D/g,'').padStart(4,'0'):'';
+function imFus(cur,neu){const N=infL(neu),h=new Set(N.map(imHr).filter(Boolean));return [...infL(cur).filter(x=>!N.includes(x)&&!h.has(imHr(x))),...N].join(' · ')}
+/* le commentaire d'une demi-journée face à l'app : null si rien à faire. t : info par activité ; q : textes à placer ; conf : l'app et l'Excel se contredisent */
+function imCom(x,e,r){const sg=x.sg||'',A=acts(e.c);x.nr=r;x.nf=r;if(x.u||!sg&&!r||r&&r[0]===sg)return null;
+  const seul=!!r&&r[1]!=='----'&&r[1]===imSig(e.c),t={},cur={},q=[];let conf=false;
+  if(!sg){for(const z of A)if(z.info){const n=seul?'':sansRdv(z.info);if(n!==z.info){t[z.code]=n;cur[z.code]=z.info;if(!seul)conf=true}}}
+  else{const n={...x.n};if(seul)for(const z of A)if(z.info&&!(z.code in n))n[z.code]='';
+    for(const c in n){const z=A.find(y=>y.code===c),i=z?.info||'',v=seul?n[c]:imFus(i,n[c]);if(z&&infL(n[c]).every(y=>infL(i).includes(y))&&(!seul||v===i))continue;
+      cur[c]=i;t[c]=v;if(!seul&&infL(i).some(y=>imHr(y)&&!infL(v).includes(y)))conf=true}
+    const la=A.flatMap(z=>infL(z.info));for(const y of x.q||[])if(!infL(y).every(k=>la.includes(k)))q.push({t:y,c:null})}
+  if(!Object.keys(t).length&&!q.length){x.nf=imNf(x,e.c,q);return null}
+  return {t,cur,q,conf}}
+/* ce qu'on retient : l'empreinte du commentaire, et celle des infos de l'app si elles ne viennent que de l'Excel */
+function imNf(x,c,q){if(!x.sg)return null;const n={...x.n};for(const y of q)if(y.c)n[y.c]=n[y.c]?n[y.c]+' · '+y.t:y.t;return [x.sg,acts(c).every(z=>(z.info||'')===(n[z.code]||''))?imSig(c):'----']}
+/* la demi-journée après la mise à jour : activités de l'Excel si la ligne est prise, puis commentaires des activités qui s'y trouvent */
+function imMet(c,z){if(!c||!z)return c;const a=(c.a||[]).map(cpA),P=(k,f)=>{const i=a.findIndex(y=>y[0]===k);if(i<0)return false;a[i]=mkA(k,f(a[i][1]||''),a[i][2]);return true};
+  if(!z.conf||z.pick==='x')for(const k in z.t)P(k,()=>z.t[k]);for(const y of z.q)if(y.c)P(y.c,i=>imFus(i,y.t));return {l:c.l||'',a,x:c.x?1:0}}
+const imNOn=z=>z.on!==false&&(!z.conf||z.pick==='x')&&Object.keys(z.t).length>0||z.q.some(y=>y.c);
 /* version retenue d'une année : {le,par,nom,mod,d:[valeurs],m:{agent:{mois:'2 caractères par demi-journée'}}} */
 const imGet=(B,ag,s,dj)=>{const x=(B?.m?.[ag]?.[s.slice(5,7)]||'').substr((+s.slice(8)-1)*4+(dj==='A'?2:0),2);return !x||x==='--'?null:B.d[parseInt(x,36)]??null};
 function imPack(L,info){const d=[''],D=new Map([['',0]]),T={};
@@ -4597,22 +4651,25 @@ async function imRead(file){
   const by={};agents(true).forEach(a=>{const k=N(a.nom);if(!by[k]||by[k].actif===false)by[k]=a});
   const blocks=[],absents=[],guess=[],miss=[],doubles=[];for(let c=6;c<H.length;c++){const v=txt(H[c]);if(!v)continue;const st=6+Math.floor((c-6)/4)*4,a=by[N(v)];if(!a)miss.push([st,v]);else if(blocks.some(b=>b.a===a))doubles.push(v);else blocks.push({st,a})}
   for(const [st,v] of miss){const used=new Set(blocks.map(b=>b.a.id)),C=Object.values(by).filter(a=>!used.has(a.id)&&N(a.nom).startsWith(N(v)));if(C.length===1){blocks.push({st,a:C[0]});guess.push(v+' → '+C[0].nom)}else absents.push(v)}
-  const dates=[],Y={};for(let i=h0+1;i<rows.length;i++){const d=ser(rows[i]?.[5]);if(d){dates.push([d,rows[i]]);const n=rows[i].slice(6).filter(v=>txt(v)).length;Y[d.slice(0,4)]=(Y[d.slice(0,4)]||0)+n}}
+  const dates=[],Y={};for(let i=h0+1;i<rows.length;i++){const d=ser(rows[i]?.[5]);if(d){dates.push([d,rows[i],i]);const n=rows[i].slice(6).filter(v=>txt(v)).length;Y[d.slice(0,4)]=(Y[d.slice(0,4)]||0)+n}}
   const yr=Object.keys(Y).sort((a,b)=>Y[b]-Y[a])[0];if(!yr||!Y[yr])throw new Error('aucune demi-journée remplie dans la feuille « Prévisions »');
   if(!blocks.length)throw new Error('aucun nom de la feuille « Prévisions » ne correspond à un collègue de l’app');
   /* une colonne remplie mais sans nom lisible serait ignorée en silence : on le dit */
   const named=new Set();for(let c=6;c<H.length;c++)if(txt(H[c]))named.add(6+Math.floor((c-6)/4)*4);
   const large=Math.max(...dates.map(x=>x[1].length)),anonymes=[];for(let c=6;c+3<large;c+=4)if(!named.has(c)){const n=dates.filter(([d,r])=>d.startsWith(yr)&&[0,1,2,3].some(k=>txt(r[c+k]))).length;if(n)anonymes.push(XLSX.utils.encode_col(c))}
-  const K=new Map([...(cfg.codes||[]).map(c=>c.code),...(cfg.absences||[]).map(a=>a.nom)].map(c=>[N(c),c])),LI=new Map((cfg.lieux||[]).map(l=>[N(l.nom),l.nom])),unk=new Map(),lx=new Set(),L=[];
-  for(const [s,r] of dates)if(s.startsWith(yr))for(const {st,a} of blocks)for(const [k,dj] of [[0,'M'],[2,'A']]){
+  const K=new Map([...(cfg.codes||[]).map(c=>c.code),...(cfg.absences||[]).map(a=>a.nom)].map(c=>[N(c),c])),LI=new Map((cfg.lieux||[]).map(l=>[N(l.nom),l.nom])),unk=new Map(),lx=new Set(),L=[],perdus=[];
+  const com=(i,c)=>(ws[XLSX.utils.encode_cell({r:i,c})]?.c||[]).map(imTexte);
+  for(const [s,r,ri] of dates)if(s.startsWith(yr))for(const {st,a} of blocks)for(const [k,dj] of [[0,'M'],[2,'A']]){
     const l0=txt(r[st+k]),l=LI.get(N(l0))||'';if(l0&&!l)lx.add(l0);let u=0;
     const c=[...new Set(txt(r[st+k+1]).split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(x=>{const y=OLDC[x]||x,z=info(y)?y:K.get(N(y));if(z)return z;u=1;unk.set(y,(unk.get(y)||0)+1);return y}))].slice(0,4);
-    L.push({ag:a.id,s,dj,v:imV(info(c[0])?.abs?'':l,c),u:u||(l0&&!l&&!c.length?2:0)})}/* u : 1 code inconnu, 2 seulement un lieu inconnu → laissée de côté */
+    const x={ag:a.id,s,dj,v:imV(info(c[0])?.abs?'':l,c),u:u||(l0&&!l&&!c.length?2:0)},Z=imLignes([...com(ri,st+k),...com(ri,st+k+1)]);
+    if(Z.length){if(!c.length)perdus.push([a.nom,s,dj,Z.map(z=>z.t).join(' · ')]);else if(!u){Object.assign(x,imPlace(Z,c,dj));x.sg=imH(c.join('+')+'|'+Z.map(z=>z.t).join('\n'))}}
+    L.push(x)}/* u : 1 code inconnu, 2 seulement un lieu inconnu → laissée de côté */
   const mod=wb.Props?.ModifiedDate?new Date(wb.Props.ModifiedDate):null;
-  return {yr:+yr,nom:file.name,mod:mod&&!isNaN(mod)?mod.toISOString():'',L,nA:blocks.length,absents,doubles,guess,anonymes,unk:[...unk.keys()],lx:[...lx]}}
+  return {yr:+yr,nom:file.name,mod:mod&&!isNaN(mod)?mod.toISOString():'',L,perdus,nA:blocks.length,absents,doubles,guess,anonymes,unk:[...unk.keys()],lx:[...lx]}}
 /* classe chaque demi-journée */
 function imCmp(F){
-  const B=cfg.impX?.[F.yr]||null,M={...F,B,A:[],Q:[],C:[],same:0,fer:0,inc:0,vid:0};
+  const B=cfg.impX?.[F.yr]||null,M={...F,B,A:[],Q:[],C:[],K:[],P:[],nh:0,same:0,fer:0,inc:0,vid:0};
   /* premier import : l'Historique dit si l'app avait la valeur de l'Excel avant d'être modifiée */
   const J=new Map();if(!B&&JR.ok)for(const r of JR.rows)if(String(r.mois).startsWith(String(F.yr)))for(const k in r.changes||{}){const o=r.changes[k]?.o;if(o){const q=r.agent+'|'+r.mois+'-'+k;J.has(q)?J.get(q).push(o):J.set(q,[o])}}
   for(const x of F.L){const {ag,s,dj,v}=x,a=AG[ag],e=eff(ag,s,dj),f=imP(v),b=imGet(B,ag,s,dj),hors=hpAg(a,s)||cgAg(a,s,dj),act=f.c.some(c=>!info(c)?.abs);
@@ -4628,11 +4685,20 @@ function imCmp(F){
     else if(imLibre(e,v,hors))M.A.push(row);
     else if((J.get(ag+'|'+s+dj)||[]).some(o=>imEq({c:o,x:acts(o),lieu:o.l||a.lieu||''},v)))M.C.push(row);
     else M.Q.push(row)}
+  /* commentaires : K à reprendre, P à décider ; laissés de côté si leur activité n'est pas dans l'app et ne va pas y être */
+  const RW=new Map(['A','Q','C'].flatMap(k=>M[k].map(q=>[q.x,[k,q]])));
+  for(const x of F.L){const [k,w]=RW.get(x)||[],e=w?.e||eff(x.ag,x.s,x.dj),z=imCom(x,e,imNGet(B,x.ag,x.s,x.dj));if(!z)continue;
+    const app=acts(e.c).map(y=>y.code),xls=imP(x.v).c,la=c=>k==='A'?xls.includes(c):app.includes(c)||k==='Q'&&xls.includes(c);
+    for(const c in z.t)if(!la(c))delete z.t[c];if(!xls.some(la))z.q=[];
+    if(!Object.keys(z.t).length&&!z.q.length){if(x.sg)M.nh++;continue}
+    if(!Object.keys(z.t).some(c=>infL(z.cur[c]).some(y=>!infL(z.t[c]).includes(y))))z.conf=false;
+    (z.conf||z.q.length?M.P:M.K).push({x,ag:x.ag,s:x.s,dj:x.dj,v:x.v,e,nom:AG[x.ag].nom,...z,on:true,att:false,pick:''})}
   const tri=(p,q)=>p.s<q.s?-1:p.s>q.s?1:q.dj.localeCompare(p.dj)||p.nom.localeCompare(q.nom,'fr');
-  M.A.sort(tri);M.Q.sort((p,q)=>p.nom.localeCompare(q.nom,'fr')||tri(p,q));M.C.sort(tri);
+  M.A.sort(tri);M.Q.sort((p,q)=>p.nom.localeCompare(q.nom,'fr')||tri(p,q));M.C.sort(tri);M.K.sort(tri);M.P.sort((p,q)=>p.nom.localeCompare(q.nom,'fr')||tri(p,q));
   /* beaucoup de cases vidées d'un coup : peut-être pas le bon fichier, on ne les coche pas d'office */
   M.gros=M.vid>40;M.A.forEach(r=>{r.on=!(M.gros&&!r.v);r.att=!r.on});M.Q.forEach(r=>r.pick='');M.C.forEach(r=>r.on=false);
-  M.lim={A:IM_PAS,Q:IM_PAS,C:IM_PAS};M.vieux=!!(B?.mod&&F.mod&&F.mod<B.mod);return M}
+  {const V=M.K.filter(z=>!z.x.sg);if(M.gros||V.length>40)V.forEach(z=>{z.on=false;z.att=true})}
+  M.lim={A:IM_PAS,Q:IM_PAS,C:IM_PAS,K:IM_PAS,P:IM_PAS};M.vieux=!!(B?.mod&&F.mod&&F.mod<B.mod);return M}
 const imQuand=t=>{const d=new Date(t);return fmt(iso(d),{day:'numeric',month:'long',...(d.getFullYear()!==yNow()?{year:'numeric'}:{})}).replace(/^1 /,'1er ')+' à '+pad(d.getHours())+':'+pad(d.getMinutes())};
 const imApp=e=>e.x.length||e.c?.l?cellChips({...e.c,l:e.ab?'':e.lieu}):e.cg?'<span class="muted">congé donné par l’opérateur</span>':e.hp?`<span class="muted">${HPQ[e.hp]}</span>`:e.p?`<span class="muted">${esc(e.p==='I'?INACT():e.p)} (horaire type)</span>`:'<span class="muted">vide</span>';
 const imXls=v=>{const f=imP(v);return cellChips(v?{l:f.l,a:f.c.map(c=>[c,''])}:null)};
@@ -4640,9 +4706,19 @@ const imJour=r=>`${fmt(r.s,{weekday:'short',day:'numeric',month:'short'}).replac
 const IM_PAS=200;
 /* une des trois listes : A à reprendre, Q à choisir, C gardées de l'app */
 function imListe(k){const M=IMP,L=M[k],n=M.lim[k],t=r=>`<span class="imj"><b>${esc(r.nom)}</b> ${esc(imJour(r))}</span>`;
+  if(k==='K'||k==='P')return L.slice(0,n).map((r,i)=>k==='K'?imLK(r,i,t):imLP(r,i)).join('')+imPlus(k);
   return L.slice(0,n).map((r,i)=>k==='Q'?`<fieldset class="imr imq"><legend><b>${esc(r.nom)}</b> ${esc(imJour(r))}</legend><label><input type="radio" name="imq${i}" data-imq="${i}" value="a" ${r.pick==='a'?'checked':''}><span>App</span>${imApp(r.e)}</label><label><input type="radio" name="imq${i}" data-imq="${i}" value="x" ${r.pick==='x'?'checked':''}><span>Excel</span>${imXls(r.v)}</label></fieldset>`
-    :`<label class="imr"><input type="checkbox" data-imk="${k}" data-imi="${i}" ${r.on?'checked':''}>${t(r)}<span class="imv">${imApp(r.e)}${k==='A'?'<i aria-label="devient">→</i>':'<small class="muted">Excel :</small>'}${imXls(r.v)}</span></label>`).join('')+(L.length>n?`<button type="button" class="btn sm implus" data-implus="${k}">Voir ${nf(Math.min(IM_PAS,L.length-n))} de plus (${nf(L.length-n)} non affichées)</button>`:'')}
-const imChoix=M=>[...M.A.filter(r=>r.on),...M.Q.filter(r=>r.pick==='x'),...M.C.filter(r=>r.on)],imN=()=>imChoix(IMP).length;
+    :`<label class="imr"><input type="checkbox" data-imk="${k}" data-imi="${i}" ${r.on?'checked':''}>${t(r)}<span class="imv">${imApp(r.e)}${k==='A'?'<i aria-label="devient">→</i>':'<small class="muted">Excel :</small>'}${imXls(r.v)}</span></label>`).join('')+imPlus(k)}
+const imPlus=k=>{const n=IMP.lim[k],L=IMP[k].length;return L>n?`<button type="button" class="btn sm implus" data-implus="${k}">Voir ${nf(Math.min(IM_PAS,L-n))} de plus (${nf(L-n)} non affichées)</button>`:''};
+/* une ligne de commentaires : l'activité et son info, avant (barrée si elle change) et après */
+const imTx=s=>s?`<span class="imtx">${infH(s)}</span>`:'<span class="muted">sans info</span>';
+const imLK=(r,i,t)=>`<label class="imr"><input type="checkbox" data-imk="K" data-imi="${i}" ${r.on?'checked':''}>${t(r)}<span class="imv">${Object.keys(r.t).map(c=>`${ch(c)}${r.cur[c]?imTx(r.cur[c])+'<i aria-label="devient">→</i>':''}${imTx(r.t[c])}`).join('')}</span></label>`;
+const imLP=(r,i)=>`<fieldset class="imr imq"><legend><b>${esc(r.nom)}</b> ${esc(imJour(r))}</legend>${r.conf?`<label><input type="radio" name="imp${i}" data-imp="${i}" value="a" ${r.pick==='a'?'checked':''}><span>App</span>${Object.keys(r.t).map(c=>ch(c)+imTx(r.cur[c])).join('')}</label><label><input type="radio" name="imp${i}" data-imp="${i}" value="x" ${r.pick==='x'?'checked':''}><span>Excel</span>${Object.keys(r.t).map(c=>ch(c)+imTx(r.t[c])).join('')}</label>`:''}${r.q.map((y,j)=>`<label class="impl">${imTx(y.t)}<select data-impl="${i}|${j}" aria-label="Activité pour ce commentaire"><option value="" ${y.c===null?'selected':''}>Pour quelle activité ?</option>${imP(r.v).c.map(c=>`<option ${y.c===c?'selected':''}>${esc(c)}</option>`).join('')}<option value="-" ${y.c===''?'selected':''}>Ne pas reprendre</option></select></label>`).join('')}</fieldset>`;
+const imChoix=M=>[...M.A.filter(r=>r.on),...M.Q.filter(r=>r.pick==='x'),...M.C.filter(r=>r.on)];
+/* tout ce qui sera écrit : une ligne par demi-journée, activités et commentaires ensemble */
+function imTout(M){const R=new Map(imChoix(M).map(r=>[r.x,{r}]));for(const z of [...M.K,...M.P])if(imNOn(z)){const o=R.get(z.x);o?o.z=z:R.set(z.x,{z})}
+  const W=[];for(const [x,{r,z}] of R){const q=r||z,b=r?imCell(q.e,r.v):q.e.c||null,c=imMet(b,z),nc=!!z&&xCs(c)!==xCs(b);if(!r&&!nc)continue;W.push({x,ag:q.ag,s:q.s,dj:q.dj,v:q.v,e:q.e,nom:q.nom,c,avant:q.e.c||null,r:!!r,nc})}return W}
+const imN=()=>imTout(IMP).length;
 function imBtn(){const b=$('#imOk');if(!b)return;const n=imN();b.textContent=n?`Mettre à jour ${plur(n,'demi-journée','demi-journées')}`:'Terminer sans rien changer'}
 const imDern=y=>{const B=cfg?.impX?.[y];return B?`Dernier import ${y} : le ${imQuand(B.le)}${B.par?' par '+esc(whoName(B.par)):''}.`:''};
 const imDerns=()=>Object.keys(cfg?.impX||{}).sort().map(imDern).filter(Boolean).join('<br>');
@@ -4664,22 +4740,28 @@ function imShow(){
    ${M.Q.length?`<dt>À choisir</dt><dd>${dj(M.Q.length,'différente','différentes')} dans l’app et dans l’Excel. Sans choix, l’app ne bouge pas et la question reviendra au prochain import.</dd>`:''}
    ${M.C.length?`<dt>Gardées</dt><dd>${dj(M.C.length,'modifiée ou complétée dans l’app : elle ne bouge pas.','modifiées ou complétées dans l’app : elles ne bougent pas.')}</dd>`:''}
    <dt>Identiques</dt><dd>${plur(M.same,'demi-journée','demi-journées')}.</dd>
+   ${M.K.length||M.P.length?`<dt>Commentaires</dt><dd>${M.K.length?`<b>${plur(M.K.length,'commentaire','commentaires')}</b> de l’Excel ${M.K.length<2?'nouveau ou changé : il ira':'nouveaux ou changés : ils iront'} dans l’info de l’activité (rendez-vous, précisions).`:''}${M.P.length?` <b>${nf(M.P.length)}</b> à décider.`:''}</dd>`:''}
    ${M.fer?`<dt>Laissés de côté</dt><dd>${plur(M.fer,'« Congé » encodé','« Congé » encodés')} un jour férié ou déjà donné par l’opérateur : ${M.fer<2?'il ne doit':'ils ne doivent'} pas compter dans les soldes.</dd>`:''}</dl>
    ${M.Q.length?`<details class="ims" open><summary>À choisir <b>${nf(M.Q.length)}</b></summary><div class="imb"><button type="button" class="btn sm" data-imall="a">Tout garder de l’app</button> <button type="button" class="btn sm" data-imall="x">Tout prendre de l’Excel</button></div><div data-iml="Q">${imListe('Q')}</div></details>`:''}
    ${M.A.length?`<details class="ims" ${M.A.length<=30?'open':''}><summary>À reprendre de l’Excel <b>${nf(M.A.length)}</b></summary><div class="imb"><button type="button" class="btn sm" data-imtout="1">Tout cocher</button> <button type="button" class="btn sm" data-imtout="">Tout décocher</button> <span class="muted">Si tu décoches une ligne, l’app garde sa version.</span></div><div data-iml="A">${imListe('A')}</div></details>`:''}
    ${M.C.length?`<details class="ims"><summary>Gardées de l’app <b>${nf(M.C.length)}</b></summary><div class="imb"><button type="button" class="btn sm" data-imcop>Copier la liste</button> <span class="muted">Pour corriger aussi l’Excel. Coche une ligne pour prendre quand même l’Excel.</span></div><div data-iml="C">${imListe('C')}</div></details>`:''}
+   ${M.P.length?`<details class="ims" open><summary>Commentaires à décider <b>${nf(M.P.length)}</b></summary><p class="muted imnp">Plusieurs activités dans la demi-journée, ou une info différente dans l’app. Sans choix, la question reviendra au prochain import.</p><div data-iml="P">${imListe('P')}</div></details>`:''}
+   ${M.K.length?`<details class="ims" ${M.K.length<=30?'open':''}><summary>Commentaires à reprendre <b>${nf(M.K.length)}</b></summary><div class="imb"><button type="button" class="btn sm" data-imcom="1">Tout cocher</button> <button type="button" class="btn sm" data-imcom="">Tout décocher</button>${M.K.some(r=>r.s<TODAY)&&M.K.some(r=>r.s>=TODAY)?' <button type="button" class="btn sm" data-imcom="f">Seulement à partir d’aujourd’hui</button>':''}</div><div data-iml="K">${imListe('K')}</div></details>`:''}
+   ${M.perdus.length?`<details class="ims"><summary>Commentaires sans activité <b>${nf(M.perdus.length)}</b></summary><p class="muted imnp">La case de l’Excel n’a pas d’activité : l’app n’a pas d’endroit où les mettre. À noter à la main si c’est utile.</p>${M.perdus.map(([n,s,dj,x])=>`<div class="imr"><span class="imj"><b>${esc(n)}</b> ${esc(imJour({s,dj}))}</span><span class="imv">${imTx(x)}</span></div>`).join('')}</details>`:''}
+   ${M.nh?`<p class="muted imnp">${plur(M.nh,'commentaire laissé','commentaires laissés')} de côté : ${M.nh<2?'son activité n’est':'leur activité n’est'} pas dans l’app.</p>`:''}
    <div class="prog" id="imProg" hidden><i></i></div><p id="imMsg" class="muted" aria-live="polite"></p>
    <div class="dact"><button type="button" class="btn" id="imNo">Annuler</button><button type="button" class="btn pri" id="imOk"></button></div>`;
   imBtn();let run=false;d.oncancel=e=>{if(run)e.preventDefault()};
-  d.onchange=e=>{const c=e.target;if(c.dataset.imk){const r=M[c.dataset.imk][+c.dataset.imi];r.on=c.checked;r.att=false}if(c.dataset.imq!==undefined)M.Q[+c.dataset.imq].pick=c.value;imBtn()};
+  d.onchange=e=>{const c=e.target;if(c.dataset.imk){const r=M[c.dataset.imk][+c.dataset.imi];r.on=c.checked;r.att=false}if(c.dataset.imq!==undefined)M.Q[+c.dataset.imq].pick=c.value;if(c.dataset.imp!==undefined)M.P[+c.dataset.imp].pick=c.value;if(c.dataset.impl){const [i,j]=c.dataset.impl.split('|');M.P[+i].q[+j].c=c.value===''?null:c.value==='-'?'':c.value}imBtn()};
   d.onclick=async e=>{const al=e.target.closest('[data-imall]');
     const to=e.target.closest('[data-imtout]'),pl=e.target.closest('[data-implus]'),re=k=>d.querySelector(`[data-iml="${k}"]`).innerHTML=imListe(k);
     if(al){M.Q.forEach(r=>r.pick=al.dataset.imall);re('Q');return imBtn()}
     if(to){M.A.forEach(r=>{r.on=!!to.dataset.imtout;r.att=false});re('A');return imBtn()}
+    const co=e.target.closest('[data-imcom]');if(co){const v=co.dataset.imcom;M.K.forEach(r=>{r.on=v==='f'?r.s>=TODAY:!!v;r.att=false});re('K');return imBtn()}
     if(pl){const k=pl.dataset.implus,n=M.lim[k];M.lim[k]+=IM_PAS;re(k);d.querySelectorAll(`[data-iml="${k}"]>.imr`)[n]?.querySelector('input')?.focus();return}
     if(e.target.closest('[data-imcop]')){const tx=c=>cellTxt(c)||'vide';copier(M.C.map(r=>{const f=imP(r.v);return `${r.nom}, ${imJour(r)} : ${r.e.x.length||r.e.c?.l?tx(r.e.c):r.e.p==='I'?INACT():r.e.lieu||'vide'} (dans l’Excel : ${tx(r.v?{l:f.l,a:f.c.map(c=>[c,''])}:null)})`}).join('\n'));return}
     if(e.target.closest('#imNo')){if(!run)d.close();return}
-    if(e.target.closest('#imOk')&&!run){run=true;$('#imOk').disabled=$('#imNo').disabled=true;d.querySelectorAll('input,.imb button,.implus').forEach(x=>x.disabled=true);await imGo(d);run=false}};
+    if(e.target.closest('#imOk')&&!run){run=true;$('#imOk').disabled=$('#imNo').disabled=true;d.querySelectorAll('input,select,.imb button,.implus').forEach(x=>x.disabled=true);await imGo(d);run=false}};
   if(!d.open)d.showModal();d.scrollTop=0;$('#imNo').focus({preventScroll:true})}
 /* écrit une liste de demi-journées, un mois d'agent à la fois ; renvoie celles qui ont échoué */
 async function imWrite(L){const G=new Map(),bad=[];L.forEach(r=>{const k=r.ag+'|'+r.s.slice(0,7);G.has(k)?G.get(k).push(r):G.set(k,[r])});let i=0;const pr=$('#imProg');if(pr)pr.hidden=false;
@@ -4688,21 +4770,28 @@ async function imWrite(L){const G=new Map(),bad=[];L.forEach(r=>{const k=r.ag+'|
 const imBase=async(y,B)=>{const x=cfgW(),I={...(x.impX||{})};if(B)I[y]=B;else delete I[y];x.impX=I;if(y<+yrBase()&&!(x.anneesData||[]).map(Number).includes(y))x.anneesData=[...(x.anneesData||[]),y];await db.doc('config/main').set(x);if(draft){draft.impX=I;if(x.anneesData)draft.anneesData=x.anneesData}};
 /* encodages effacés : l'app oublie aussi ce que l'Excel disait sur ces dates, pour pouvoir les reprendre au prochain import */
 async function imOubli(du,au){const I=cfg?.impX;if(!I||!Object.keys(I).some(y=>y>=du.slice(0,4)&&y<=au.slice(0,4)))return;
-  const x=cfgW(),N={...I};for(const y in I){const m={};for(const ag in I[y].m){m[ag]={};for(const k in I[y].m[ag])m[ag][k]=I[y].m[ag][k].replace(/.{2}/g,(v,i)=>{const s=`${y}-${k}-${pad(Math.floor(i/4)+1)}`;return s>=du&&s<=au?'--':v}).replace(/(--)+$/,'')}N[y]={...I[y],m}}
+  const x=cfgW(),N={...I};for(const y in I){const m={};for(const ag in I[y].m){m[ag]={};for(const k in I[y].m[ag])m[ag][k]=I[y].m[ag][k].replace(/.{2}/g,(v,i)=>{const s=`${y}-${k}-${pad(Math.floor(i/4)+1)}`;return s>=du&&s<=au?'--':v}).replace(/(--)+$/,'')}const n={};for(const ag in I[y].n||{}){n[ag]={};for(const k in I[y].n[ag])n[ag][k]=I[y].n[ag][k].replace(/(\d\d)[MA].{8}/g,(v,j)=>{const s=`${y}-${k}-${j}`;return s>=du&&s<=au?'':v})}N[y]={...I[y],m,...(I[y].n?{n}:{})}}
   x.impX=N;await db.doc('config/main').set(x);if(draft)draft.impX=N}
 async function imGo(d){
-  const M=IMP,T=imChoix(M),bouge=new Set(T.filter(r=>xCs(getCell(r.ag,r.s,r.dj))!==xCs(r.e.c)).map(r=>r.x));/* modifiées dans l'app depuis l'affichage : on n'y touche pas */
-  const W=T.filter(r=>!bouge.has(r.x)).map(r=>({...r,c:imCell(r.e,r.v),avant:r.e.c||null})),bad=new Set((await imWrite(W)).map(r=>r.x));
+  const M=IMP,T=imTout(M),bouge=new Set(T.filter(r=>xCs(getCell(r.ag,r.s,r.dj))!==xCs(r.e.c)).map(r=>r.x));/* modifiées dans l'app depuis l'affichage : on n'y touche pas */
+  const W=T.filter(r=>!bouge.has(r.x)),bad=new Set((await imWrite(W)).map(r=>r.x));
   /* ce qui n'est pas décidé (sans choix, décoché d'office, modifié entre-temps, refusé) garde l'ancienne version : la question reviendra */
   const att=[...M.Q.filter(r=>!r.pick),...M.A.filter(r=>r.att),...T.filter(r=>bouge.has(r.x))];[...att.map(r=>r.x),...bad].forEach(x=>x.fin=x.b);
-  const vus=new Set(M.L.map(x=>x.ag+'|'+x.s+x.dj)),L=M.L.map(x=>[x.ag,x.s,x.dj,x.fin]);
-  for(const ag in M.B?.m||{})for(const m in M.B.m[ag])for(let j=1;j<32;j++)for(const dj of ['M','A']){const s=`${M.yr}-${m}-${pad(j)}`;if(!vus.has(ag+'|'+s+dj)){const v=imGet(M.B,ag,s,dj);if(v!=null)L.push([ag,s,dj,v])}}
-  let ko='';try{await imBase(M.yr,imPack(L,{le:new Date().toISOString(),par:me.email||'',nom:M.nom,mod:M.mod}))}catch(e){ko=humanErr(e?.message||e?.code||'erreur')}
-  const fait=W.filter(r=>!bad.has(r.x));IMP=null;
+  /* même règle pour les commentaires, retenus sous forme d'empreintes */
+  const fini=new Map(W.map(r=>[r.x,r.c]));let nd=0;
+  for(const z of [...M.K,...M.P]){const x=z.x,c=fini.has(x)?fini.get(x):z.e.c,la=k=>acts(c).some(y=>y.code===k);
+    if(bouge.has(x)||bad.has(x)||z.att){x.nf=x.nr;continue}
+    if(z.conf&&!z.pick||z.q.some(y=>y.c===null)){nd++;x.nf=x.nr;continue}
+    x.nf=z.on&&(!z.conf||z.pick==='x')&&![...Object.keys(x.n||{}),...z.q.map(y=>y.c)].every(k=>!k||la(k))?x.nr:imNf(x,c,z.q)}
+  const vus=new Set(M.L.map(x=>x.ag+'|'+x.s+x.dj)),L=M.L.map(x=>[x.ag,x.s,x.dj,x.fin]),LN=M.L.map(x=>[x.ag,x.s,x.dj,x.nf]);
+  for(const ag in M.B?.m||{})for(const m in M.B.m[ag])for(let j=1;j<32;j++)for(const dj of ['M','A']){const s=`${M.yr}-${m}-${pad(j)}`;if(!vus.has(ag+'|'+s+dj)){const v=imGet(M.B,ag,s,dj);if(v!=null)L.push([ag,s,dj,v]);const h=imNGet(M.B,ag,s,dj);if(h)LN.push([ag,s,dj,h])}}
+  let ko='';try{await imBase(M.yr,{...imPack(L,{le:new Date().toISOString(),par:me.email||'',nom:M.nom,mod:M.mod}),n:imNPack(LN)})}catch(e){ko=humanErr(e?.message||e?.code||'erreur')}
+  const fait=W.filter(r=>!bad.has(r.x)),nc=fait.filter(r=>r.nc).length;IMP=null;
   d.innerHTML=`<h3 id="imT">Planning ${M.yr} : ${fait.length?`${plur(fait.length,'demi-journée mise','demi-journées mises')} à jour`:'rien à changer'}</h3>
-   <p>${fait.length?'L’app a repris les changements de l’Excel. Le reste n’a pas bougé.':'L’app n’a pas bougé.'} ${ko?'':'Au prochain import, elle ne montrera que ce qui aura changé depuis.'}</p>
+   <p>${fait.length?`L’app a repris les changements de l’Excel${nc?`, dont ${plur(nc,'commentaire','commentaires')}`:''}. Le reste n’a pas bougé.`:'L’app n’a pas bougé.'} ${ko?'':'Au prochain import, elle ne montrera que ce qui aura changé depuis.'}</p>
    ${bouge.size?`<p>${plur(bouge.size,'demi-journée a été modifiée','demi-journées ont été modifiées')} dans l’app pendant que tu regardais : ${bouge.size<2?'elle n’a':'elles n’ont'} pas été touchée${bouge.size<2?'':'s'}.</p>`:''}
    ${att.length?`<p>${plur(att.length,'demi-journée reste','demi-journées restent')} à décider : la question reviendra au prochain import.</p>`:''}
+   ${nd?`<p>${plur(nd,'commentaire reste','commentaires restent')} à décider : la question reviendra au prochain import.</p>`:''}
    ${bad.size?`<p><b class="err">${plur(bad.size,'demi-journée n’a pas pu être enregistrée','demi-journées n’ont pas pu être enregistrées')}.</b> Importe à nouveau le fichier pour les terminer.</p>`:''}
    ${ko?`<p><b class="err">L’app n’a pas pu retenir cette version de l’Excel : ${esc(ko)}.</b> Le planning est bon, mais le prochain import comparera de nouveau tout le fichier.</p>`:''}
    <div class="prog" id="imProg" hidden><i></i></div><p id="imMsg" class="muted" aria-live="polite"></p>
@@ -4714,7 +4803,7 @@ async function imGo(d){
     $('#imNo').disabled=false;u.remove();$('#imT').textContent=`Planning ${M.yr} : mise à jour annulée`;$('#imMsg').textContent=`${plur(R.length-b.length,'demi-journée remise','demi-journées remises')} comme avant${fait.length-R.length?`, ${plur(fait.length-R.length,'gardée','gardées')} car modifiée${fait.length-R.length>1?'s':''} entre-temps`:''}${b.length?`, ${plur(b.length,'non remise','non remises')} : recommence depuis l’Historique`:''}.${k2}`;flash('Mise à jour annulée.')}}
 async function imOpen(file){const r=$('#oRes'),g=$('#oGo');r.textContent='Lecture et comparaison…';g.disabled=true;IMP=null;
   try{const F=await imRead(file);await planDe(F.yr);if(JR.ok===null&&!DEMO&&!cfg.impX?.[F.yr])await Promise.race([jrLoad(),new Promise(z=>setTimeout(z,6000))]).catch(()=>{});
-    IMP=imCmp(F);const o=$('#oRes');if(o)o.innerHTML=`<b>Rien n’a encore changé.</b> ${plur(IMP.A.length,'demi-journée','demi-journées')} à reprendre${IMP.Q.length?`, ${nf(IMP.Q.length)} à choisir`:''}.`;const b=$('#oGo');if(b)b.disabled=false;imShow()}
+    IMP=imCmp(F);const o=$('#oRes');if(o)o.innerHTML=`<b>Rien n’a encore changé.</b> ${plur(IMP.A.length,'demi-journée','demi-journées')} à reprendre${IMP.Q.length?`, ${nf(IMP.Q.length)} à choisir`:''}${IMP.K.length+IMP.P.length?`, ${plur(IMP.K.length+IMP.P.length,'commentaire','commentaires')}`:''}.`;const b=$('#oGo');if(b)b.disabled=false;imShow()}
   catch(e){const o=$('#oRes');if(o)o.textContent='Lecture impossible : '+(e?.message||e)+'.'}}
 /* le même fichier peut être choisi deux fois de suite : on vide le champ avant */
 document.addEventListener('click',e=>{if(e.target.id==='oFile')e.target.value='';if(e.target.id==='oGo'&&IMP){IMP=imCmp(IMP);imShow()}});
@@ -4849,7 +4938,7 @@ async function wipeOpen(){const du=$('#wpDu').value,au=$('#wpAu').value,r=$('#wp
 
 /* ---------- éditeur de demi-journée ---------- */
 let ed=null;
-function eRowHtml(i,c,inf,show){return `<div class="ec" id="eR${i}" ${show?'':'hidden'}><span class="ecn" aria-hidden="true">${i+1}</span><div class="ecm"><input class="cb" role="combobox" aria-autocomplete="list" id="eC${i}" value="${esc(c)}" placeholder="${i?'Code d\'une autre activité':'Code : ACC, EI-ORI1, Congé…'}" autocomplete="off" aria-label="Activité ${i+1}" aria-describedby="eL${i}"><span class="ecl" id="eL${i}"></span></div><input class="eci" id="eI${i}" placeholder="Info : salle, partenaire…" value="${esc(inf)}" aria-label="Info ${i+1}" autocomplete="off"><div class="ech" id="eH${i}" hidden><span>de</span><input type="time" id="eS${i}" aria-label="Heure de début ${i+1}"><span>à</span><input type="time" id="eF${i}" aria-label="Heure de fin ${i+1}"><button type="button" class="lnk" data-ehb="${i}" hidden>Heure habituelle</button></div><button type="button" class="ecx" data-erm="${i}" aria-label="Retirer l'activité ${i+1}" title="Retirer">✕</button></div>`}
+function eRowHtml(i,c,inf,show){return `<div class="ec" id="eR${i}" ${show?'':'hidden'}><span class="ecn" aria-hidden="true">${i+1}</span><div class="ecm"><input class="cb" role="combobox" aria-autocomplete="list" id="eC${i}" value="${esc(c)}" placeholder="${i?'Code d\'une autre activité':'Code : ACC, EI-ORI1, Congé…'}" autocomplete="off" aria-label="Activité ${i+1}" aria-describedby="eL${i}"><span class="ecl" id="eL${i}"></span></div><input class="eci" id="eI${i}" placeholder="Info : salle, 8h45 : Nom Prénom…" value="${esc(inf)}" aria-label="Info ${i+1}" autocomplete="off"><div class="ech" id="eH${i}" hidden><span>de</span><input type="time" id="eS${i}" aria-label="Heure de début ${i+1}"><span>à</span><input type="time" id="eF${i}" aria-label="Heure de fin ${i+1}"><button type="button" class="lnk" data-ehb="${i}" hidden>Heure habituelle</button></div><button type="button" class="ecx" data-erm="${i}" aria-label="Retirer l'activité ${i+1}" title="Retirer">✕</button></div>`}
 function eLook(i){const r=$('#eR'+i);if(!r)return;const c=$('#eC'+i).value.trim(),o=c&&info(c),l=$('#eL'+i);
   r.style.setProperty('--ec',o?bg(c):'var(--line)');r.classList.toggle('ecok',!!o);r.classList.toggle('ecab',!!o?.abs);
   l.className='ecl'+(c&&!o?' bad':'');l.textContent=!c?'':!o?'Code inconnu : choisis-le dans la liste':o.abs?'Absence':(o.lib||'')+(!canDo(ed.ag,c,ed.s)?' · non attribué à '+AG[ed.ag].nom:'')+(isOff(c)?' · inactive':'');
@@ -5196,16 +5285,16 @@ function icsFold(line){const enc=new TextEncoder();if(enc.encode(line).length<=7
 const icsSlug=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function icsHalf(id,s,dj,o){
   const e=eff(id,s,dj),a=e.a;if(!a)return null;
-  if(e.ab){if(!o.abs||!e.x[0])return null;const c=e.x[0].code;return {t:c,loc:'',d:[c+(e.x[0].info?' — '+e.x[0].info:'')],busy:'OOF'}}
+  if(e.ab){if(!o.abs||!e.x[0])return null;const c=e.x[0].code;return {t:c,loc:'',d:[c+(e.x[0].info?' — '+sansNom(e.x[0].info):'')],busy:'OOF'}}
   if(!e.x.length&&(e.pI||!o.lieu||!e.lieu||e.lieu===a.lieu))return null;
   const other=e.lieu&&e.lieu!==a.lieu;
   const G=grpX(e.x);
   const t=(other?(G.length?'['+e.lieu+'] ':e.lieu):'')+G.map(g=>g.code+(g.n>1?' ×'+g.n:'')).join(' + ');
-  const d=e.x.map(z=>{const i=info(z.code);return z.code+(i&&i.lib&&i.lib!==z.code?' — '+i.lib:'')+(z.info?' ('+z.info+')':'')});
+  const d=e.x.map(z=>{const i=info(z.code);return z.code+(i&&i.lib&&i.lib!==z.code?' — '+i.lib:'')+(z.info?' ('+sansNom(z.info)+')':'')});
   if(e.lieu)d.push('Lieu : '+e.lieu);
   const R={t,loc:e.lieu||'',d,busy:/^tad$/i.test(e.lieu)?'WORKINGELSEWHERE':'BUSY'};
   /* une activité dont l'heure sort de la demi-journée normale a son propre rendez-vous */
-  if(o.heures&&e.x.length){const S=hSort(e.x,dj);if(S.some(z=>hSpec(z.x,dj)))R.parts=S.map(z=>{const i=info(z.x.code),n=z.x.code+(i&&i.lib&&i.lib!==z.x.code?' — '+i.lib:'')+(z.x.info?' ('+z.x.info+')':'');return {t:(other?'['+e.lieu+'] ':'')+z.x.code,loc:R.loc,busy:R.busy,d:[n,...(e.lieu?['Lieu : '+e.lieu]:[])],h:z.t&&hSpec(z.x,dj)?z.t:null}})}
+  if(o.heures&&e.x.length){const S=hSort(e.x,dj);if(S.some(z=>hSpec(z.x,dj)))R.parts=S.map(z=>{const i=info(z.x.code),n=z.x.code+(i&&i.lib&&i.lib!==z.x.code?' — '+i.lib:'')+(z.x.info?' ('+sansNom(z.x.info)+')':'');return {t:(other?'['+e.lieu+'] ':'')+z.x.code,loc:R.loc,busy:R.busy,d:[n,...(e.lieu?['Lieu : '+e.lieu]:[])],h:z.t&&hSpec(z.x,dj)?z.t:null}})}
   return R;
 }
 function icsBuild(id,dates,o){
@@ -5416,7 +5505,7 @@ const HART=[
  ["admin","Opérateurs : collègues, congés, dispenses et activités","Paramètres → Opérateurs : chaque opérateur a sa fiche. « + Ajouter un opérateur », ou « Ajouter une liste… » pour en créer plusieurs d’un coup ; « Années où cet opérateur existe » permet de le limiter à une seule année. Dans la fiche : ses collègues (clique sur un prénom pour noter une arrivée, un départ, un retour ou un changement d’opérateur ; la fiche sépare les collègues présents, les nouveaux qui arrivent bientôt, les anciens (partis, ou passés chez un autre opérateur) et les inactifs sans dernier jour) ; les congés qu’il donne en plus des jours fériés (une date ou une période ; journée, matin ou après-midi), à copier vers d’autres opérateurs si besoin ; les dispenses de service, quand ses collègues travaillent mais peuvent terminer plus tôt (« Proposer les veilles de fête… » trouve les dates) ; le solde de congés par an ; et ses activités : « Toujours », « Jamais » ou « Par personne ». Les congés donnés par l’opérateur s’affichent « Congé, opérateur » : ils ne sont pas pris sur le solde, les demandes n’en tiennent pas compte et l’app ne propose pas ces collègues pour combler un trou. Une dispense de service s’affiche « fin −1 h » et ne change ni les activités, ni les besoins, ni les soldes. Les jours fériés, eux, sont les mêmes pour toute l’équipe.","parametres"],
  ["admin","Compléter les jours fériés","Paramètres → Jours fériés et fermetures → « Voir et compléter ». L’app compare ta liste aux dix jours fériés légaux belges de l’année et de la suivante, et ajoute ceux qui manquent. Elle montre aussi les « Congé » encodés un jour férié, qui comptent dans les soldes : tu choisis lesquels effacer, puis tu confirmes. Les ponts, les fermetures et les jours de remplacement s’ajoutent à la main.","parametres"],
  ["admin","Sauvegarde et import","Télécharge une sauvegarde chaque semaine (Paramètres → Sauvegarde et import Excel), en choisissant l’année : un fichier par année. En fin d’année, pense aussi à l’année suivante. En cas de gros problème, « Restaurer une sauvegarde » remet le planning de l’année du fichier et les paramètres comme ils étaient : l’app montre d’abord ce qui va changer, propose une sauvegarde à jour et demande une confirmation. Le tableau des absences s’importe aussi.","parametres"],
- ["admin","Mettre à jour depuis l’Excel de l’équipe","Tant que l’Excel est encore utilisé : Paramètres → Sauvegarde et import Excel → « Mettre à jour depuis l’Excel de l’équipe ». Choisis le fichier, aussi souvent que tu veux. L’app compare chaque demi-journée avec le dernier import : ce qui a changé dans l’Excel est repris, ce qui a été modifié dans l’app est gardé, et si les deux ont changé, tu choisis. Les heures et les infos ajoutées dans l’app restent, l’horaire type des collègues (TAD, inactivité) n’est jamais modifié, et les « Congé » un jour férié sont laissés de côté. Rien n’est écrit avant ta confirmation, et « Annuler cette mise à jour » remet tout comme avant.","parametres"],
+ ["admin","Mettre à jour depuis l’Excel de l’équipe","Tant que l’Excel est encore utilisé : Paramètres → Sauvegarde et import Excel → « Mettre à jour depuis l’Excel de l’équipe ». Choisis le fichier, aussi souvent que tu veux. L’app compare chaque demi-journée avec le dernier import : ce qui a changé dans l’Excel est repris, ce qui a été modifié dans l’app est gardé, et si les deux ont changé, tu choisis. Les commentaires des cases sont repris aussi, dans l’info de l’activité : « 08h45 : Nom Prénom » pour un rendez-vous. Ces noms se voient dans l’app, mais jamais sur le grand écran, dans les impressions, les chiffres, Outlook ou les messages. Les heures et les infos ajoutées dans l’app restent, l’horaire type des collègues (TAD, inactivité) n’est jamais modifié, et les « Congé » un jour férié sont laissés de côté. Rien n’est écrit avant ta confirmation, et « Annuler cette mise à jour » remet tout comme avant.","parametres"],
  ["admin","Une nouvelle année commence","Rien à ouvrir : tu peux déjà encoder l’année suivante, avance simplement jusqu’à la bonne date. Le 1er janvier, les quotas de congés et les objectifs de l’année finie sont gardés pour ses bilans, et ceux de la nouvelle année prennent le relais tout seuls. À préparer avant, dans les Paramètres : les jours fériés, les quotas (fiche de l’agent) et les objectifs (Activités, heures et catégories), qui se notent pour les deux années ; sans chiffre, ceux de l’année en cours sont repris. Pense aussi aux congés et aux dispenses des opérateurs.","parametres"],
  ["admin","Effacer les encodages d’une période","Paramètres → Sauvegarde et import Excel : choisis la période, puis « Effacer… ». L’app compte les demi-journées concernées, propose une sauvegarde et demande de taper EFFACER. Seuls les encodages sont vidés ; chaque changement peut être rétabli dans l’Historique.","parametres"],
  ["admin","Voir l’app comme un autre rôle","Clique sur ton nom, en bas du menu, puis « Voir l’app comme » : Lecteur, Contributeur ou Admin. Un bandeau de la couleur du rôle rappelle que tu es en aperçu. Tes droits réels ne changent pas.",""],
