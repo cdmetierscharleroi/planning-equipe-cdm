@@ -2371,3 +2371,11 @@ details.dhf>summary{display:flex;align-items:center;justify-content:space-betwee
 @media print{.mpt,.mpin,.mwb{display:none!important}}
 body[data-rt=mapage] #view{overflow:visible}
 .adrh{flex-direction:column;align-items:stretch;gap:6px}.adrh .aseg{display:flex}.adrh .aseg button{flex:1 1 0;min-width:0;padding:5px 4px!important;line-height:1.3}
+/* rendez-vous dans l'info d'une activité : « 08h45 : Nom Prénom », en évidence dans l'app, jamais imprimé */
+.rdv{font-weight:700;color:var(--ink)}.rdx+.rdx::before,.rdx+.rdv::before,.rdv+.rdv::before,.rdv+.rdx::before{content:" · ";font-weight:400;color:var(--mute)}
+.inf .rdv,.mm .mi .rdv,.dtx .rdv{display:block}.inf .rdv{white-space:normal;overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:10 4 4;line-height:1.25;margin:1px 0 3px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.inf .rdv::before,.mm .mi .rdv::before,.dtx .rdv::before,.inf .rdv+.rdx::before,.mm .mi .rdv+.rdx::before,.dtx .rdv+.rdx::before{content:none!important}
+.mo .mi{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.mo .mi .rdv{white-space:nowrap}
+@media print{.rdv{display:none!important}}
+.imtx{overflow-wrap:anywhere;min-width:0}.imnp{margin:0 0 8px;font-size:13px}.imr i{font-style:normal;color:var(--mute)}.imq .impl{cursor:default}.imq .impl select{min-height:36px;max-width:100%}
+.jrv .rdv{font-size:15px;line-height:1.35}.js .jrv{display:block;margin-top:3px}.js .jrv .rdv::before,.jx .jrv .rdv::before{content:none!important}.js .jrv .rdv{display:block}.js .jrv .rdv+.rdx::before{content:none}
+.cprv{margin:3px 0 4px;font-size:14px;line-height:1.35}.cprv .rdv{display:block}.cprv .rdv::before{content:none!important}
