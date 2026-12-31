@@ -2376,6 +2376,9 @@ body[data-rt=mapage] #view{overflow:visible}
 .inf .rdv,.mm .mi .rdv,.dtx .rdv{display:block}.inf .rdv{white-space:normal;overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:10 4 4;line-height:1.25;margin:1px 0 3px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.inf .rdv::before,.mm .mi .rdv::before,.dtx .rdv::before,.inf .rdv+.rdx::before,.mm .mi .rdv+.rdx::before,.dtx .rdv+.rdx::before{content:none!important}
 .mo .mi{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.mo .mi .rdv{white-space:nowrap}
 @media print{.rdv{display:none!important}}
-.imtx{overflow-wrap:anywhere;min-width:0}.imnp{margin:0 0 8px;font-size:13px}.imr i{font-style:normal;color:var(--mute)}.imq .impl{cursor:default}.imq .impl select{min-height:36px;max-width:100%}
+.imtx{overflow-wrap:anywhere;min-width:0}.imnp{margin:0 0 8px;font-size:13px}.imr i{font-style:normal;color:var(--mute)}.imq .impl{grid-column:2;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:4px 0}.impl>.imtx{flex:1 1 100%;font-size:14px}.imos{display:flex;flex-wrap:wrap;gap:8px}
+.imo{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}.imo:hover{border-color:var(--mute)}.imo .chip{margin:0;pointer-events:none}
+.imo[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.imo[aria-pressed=true]::before{content:"✓";font-weight:800}.imo:disabled{opacity:.6;cursor:default}#imRest{font-weight:600;font-size:13px;margin-left:6px}
+@media(max-width:620px){.imq .impl{grid-column:1}}
 .jrv .rdv{font-size:15px;line-height:1.35}.js .jrv{display:block;margin-top:3px}.js .jrv .rdv::before,.jx .jrv .rdv::before{content:none!important}.js .jrv .rdv{display:block}.js .jrv .rdv+.rdx::before{content:none}
 .cprv{margin:3px 0 4px;font-size:14px;line-height:1.35}.cprv .rdv{display:block}.cprv .rdv::before{content:none!important}

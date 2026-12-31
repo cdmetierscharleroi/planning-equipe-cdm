@@ -278,7 +278,7 @@ function chips(e,noL){
   let h=grpX(e.x).map(g=>{const i=rv?e.x.filter(x=>x.code===g.code&&x.info).map(x=>infK(x)).join(''):'';return chipG(g)+(i?`<span class="inf">${i}</span>`:'')}).join('');
   if(e.pI)h+=pIc(e);
   if(!noL&&e.lieu&&e.lieu!==e.a.lieu)h+=` <span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}" title="${e.lieuV?'Horaire type':'Lieu encodé'}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`;
-  const inf=rv?'':e.x.filter(x=>x.info).map(x=>infK(x)).join('');
+  const inf=rv?'':[...new Set(e.x.filter(x=>x.info).map(x=>infK(x)))].join('');
   if(inf)h+=`<span class="inf">${inf}</span>`;
   return h;
 }
@@ -791,7 +791,7 @@ const lieuN=l=>{const k=String(l||'').trim().toUpperCase();return k==='CDM'?'Cit
 function dayHalf(e,dj){
   if(e.pI)return `${pIc(e)}<span class="dtx">${e.cg?esc(e.cg):e.hp?esc(hpT(e.a,e.hp,e.hs)):'temps partiel'}</span>`;
   if(!e.x.length)return '<span class="dtx">Rien d’encodé</span>'+(e.lieu&&e.lieu!==e.a.lieu?lieuP(e):'');
-  const G=grpX(e.x),un=G.length===1?G[0]:null,inf=e.x.filter(x=>x.info).map(x=>x.info).join(' · '),lib=un?info(un.code)?.lib:'';
+  const G=grpX(e.x),un=G.length===1?G[0]:null,inf=[...new Set(e.x.flatMap(x=>infL(x.info)))].join(' · '),lib=un?info(un.code)?.lib:'';
   return G.map(g=>{const t=e.ab?'':[...new Set(e.x.filter(x=>x.code===g.code).map(x=>hOf({...x,dj})).filter(Boolean).map(hCourt))].join(' et ');
     return `<span class="chip chd" data-code="${esc(g.code)}" style="${bgs(g.code)}" title="${esc(g.code+(info(g.code)?.lib?' — '+info(g.code).lib:''))}">${esc(g.code)}${g.n>1?`<b class="xn">×${g.n}</b>`:''}${t?`<small>${t}</small>`:''}</span>`}).join('')
     +(e.lieu&&e.lieu!==e.a.lieu?lieuP(e):'')+(lib&&lib!==un.code||inf?`<span class="dtx">${[lib&&lib!==un?.code?esc(lib):'',infH(inf)].filter(Boolean).join(' ')}</span>`:'')}
@@ -846,7 +846,7 @@ function moTable(){
       const tip=x.map(z=>z.code+' — '+(info(z.code)?.lib||'?')+(z.info?' ('+z.info+')':'')).join('\n')+(e.pI?e.cg||e.hp?pIt(e):INACT()+' (horaire type)':'')+(unus?'\nLieu : '+e.lieu+(e.lieuV?' (horaire type)':''):'')+(z=>z?'\nDispense de service : '+dsT(z):'')(dsAg(a,s,dj));
       const lb=unus?`<span class="lb${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}"></span>`:'';
       const c1=x[0]?grpX(x).map(g=>chipG(g,'c1')).join(''):e.pI?pIc(e,'c1'):'';
-      const inf=x.filter(z=>z.info).map(z=>z.info);
+      const inf=[...new Set(x.flatMap(z=>infL(z.info)))];
       return `<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}" title="${esc(tip)}">${lb}${c1}${inf.length?`<span class="mi">${infC(inf.join(' · '))}</span>`:''}</td>`;
     }).join(''):`<td class="off n"></td>`).join('')}</tr>`).join('');
   return `<table class="g mo"><thead><tr><th class="ag" rowspan="2">Agent</th>${head}</tr><tr>${head2}</tr></thead><tbody>${rows}</tbody></table>`;
@@ -1174,7 +1174,7 @@ V.agenda=()=>{
   const weeks=[];for(let w=monday(first);w<=last;w=addD(w,7))weeks.push(w);
   const all=[];weeks.forEach(w=>[0,1,2,3,4].forEach(i=>{const s=addD(w,i);if(s.slice(0,7)===first.slice(0,7))all.push(s)}));
   const mini=(id,s,dj)=>{const e=eff(id,s,dj);const c=e.x[0]?grpX(e.x).map(g=>chipG(g)).join(''):e.pI?pIc(e):'<span class="muted">·</span>';
-    const l=!e.ab&&e.lieu&&e.lieu!==e.a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`:'';const inf=e.x.filter(z=>z.info).map(z=>infK(z,dj));return `<div class="mm"><span class="mk" title="${dj==='M'?'Matin':'Après-midi'}">${dji(dj,12)}</span>${c}${l}${inf.length?`<span class="mi">${inf.join('')}</span>`:''}${dsChip(AG[id],s,dj)}</div>`};
+    const l=!e.ab&&e.lieu&&e.lieu!==e.a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`:'';const inf=[...new Set(e.x.filter(z=>z.info).map(z=>infK(z,dj)))];return `<div class="mm"><span class="mk" title="${dj==='M'?'Matin':'Après-midi'}">${dji(dj,12)}</span>${c}${l}${inf.length?`<span class="mi">${inf.join('')}</span>`:''}${dsChip(AG[id],s,dj)}</div>`};
   return emptyNote()+resH(all)+(`<div class="wrap"><table class="agm${pl?' agxm':''}"><thead><tr>${['Lundi','Mardi','Mercredi','Jeudi','Vendredi'].map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${weeks.map(w=>`<tr>${[0,1,2,3,4].map(i=>{const s=addD(w,i),inm=s.slice(0,7)===first.slice(0,7);
     return `<td class="${inm?'':'out'}${s===TODAY?' today':''}${isWork(s)?'':' fer'}" ${inm?`data-agweek="${w}" data-agd="${s}" tabindex="0" title="Voir la semaine"`:''}><div class="dn">${pl&&inm?`<span class="agxj">${esc(capF(fmt(s,{weekday:'long'})))} </span>`:''}${+s.slice(8)}${inm&&!pl?cake(AG[id],s):''}${FER[s]&&inm?` <small>${esc(FER[s])}</small>`:''}</div>${!inm||!isWork(s)?'':pl?ids.map(x=>`<div class="agxp" data-agxd="${esc(x)}|${s}"><b>${esc(AG[x].nom)}${cake(AG[x],s)}</b><div class="agxq">${mini(x,s,'M')+mini(x,s,'A')}</div></div>`).join(''):mini(id,s,'M')+mini(id,s,'A')}</td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="muted hint" style="margin-top:8px">Touche un jour pour voir sa semaine en détail.</p>`)+resB(all);
 };
@@ -4620,11 +4620,11 @@ function imCom(x,e,r){const sg=x.sg||'',A=acts(e.c);x.nr=r;x.nf=r;if(x.u||!sg&&!
   if(!Object.keys(t).length&&!q.length){x.nf=imNf(x,e.c,q);return null}
   return {t,cur,q,conf}}
 /* ce qu'on retient : l'empreinte du commentaire, et celle des infos de l'app si elles ne viennent que de l'Excel */
-function imNf(x,c,q){if(!x.sg)return null;const n={...x.n};for(const y of q)if(y.c)n[y.c]=n[y.c]?n[y.c]+' · '+y.t:y.t;return [x.sg,acts(c).every(z=>(z.info||'')===(n[z.code]||''))?imSig(c):'----']}
+function imNf(x,c,q){if(!x.sg)return null;const n={...x.n};for(const y of q)for(const k of y.c||[])n[k]=n[k]?n[k]+' · '+y.t:y.t;return [x.sg,acts(c).every(z=>(z.info||'')===(n[z.code]||''))?imSig(c):'----']}
 /* la demi-journée après la mise à jour : activités de l'Excel si la ligne est prise, puis commentaires des activités qui s'y trouvent */
 function imMet(c,z){if(!c||!z)return c;const a=(c.a||[]).map(cpA),P=(k,f)=>{const i=a.findIndex(y=>y[0]===k);if(i<0)return false;a[i]=mkA(k,f(a[i][1]||''),a[i][2]);return true};
-  if(!z.conf||z.pick==='x')for(const k in z.t)P(k,()=>z.t[k]);for(const y of z.q)if(y.c)P(y.c,i=>imFus(i,y.t));return {l:c.l||'',a,x:c.x?1:0}}
-const imNOn=z=>z.on!==false&&(!z.conf||z.pick==='x')&&Object.keys(z.t).length>0||z.q.some(y=>y.c);
+  if(!z.conf||z.pick==='x')for(const k in z.t)if(z.t[k]||!z.q.some(y=>!y.c))P(k,()=>z.t[k]);for(const y of z.q)for(const k of y.c||[])P(k,i=>imFus(i,y.t));return {l:c.l||'',a,x:c.x?1:0}}
+const imNOn=z=>z.on!==false&&(!z.conf||z.pick==='x')&&Object.keys(z.t).length>0||z.q.some(y=>y.c?.length);
 /* version retenue d'une année : {le,par,nom,mod,d:[valeurs],m:{agent:{mois:'2 caractères par demi-journée'}}} */
 const imGet=(B,ag,s,dj)=>{const x=(B?.m?.[ag]?.[s.slice(5,7)]||'').substr((+s.slice(8)-1)*4+(dj==='A'?2:0),2);return !x||x==='--'?null:B.d[parseInt(x,36)]??null};
 function imPack(L,info){const d=[''],D=new Map([['',0]]),T={};
@@ -4713,13 +4713,13 @@ const imPlus=k=>{const n=IMP.lim[k],L=IMP[k].length;return L>n?`<button type="bu
 /* une ligne de commentaires : l'activité et son info, avant (barrée si elle change) et après */
 const imTx=s=>s?`<span class="imtx">${infH(s)}</span>`:'<span class="muted">sans info</span>';
 const imLK=(r,i,t)=>`<label class="imr"><input type="checkbox" data-imk="K" data-imi="${i}" ${r.on?'checked':''}>${t(r)}<span class="imv">${Object.keys(r.t).map(c=>`${ch(c)}${r.cur[c]?imTx(r.cur[c])+'<i aria-label="devient">→</i>':''}${imTx(r.t[c])}`).join('')}</span></label>`;
-const imLP=(r,i)=>`<fieldset class="imr imq"><legend><b>${esc(r.nom)}</b> ${esc(imJour(r))}</legend>${r.conf?`<label><input type="radio" name="imp${i}" data-imp="${i}" value="a" ${r.pick==='a'?'checked':''}><span>App</span>${Object.keys(r.t).map(c=>ch(c)+imTx(r.cur[c])).join('')}</label><label><input type="radio" name="imp${i}" data-imp="${i}" value="x" ${r.pick==='x'?'checked':''}><span>Excel</span>${Object.keys(r.t).map(c=>ch(c)+imTx(r.t[c])).join('')}</label>`:''}${r.q.map((y,j)=>`<label class="impl">${imTx(y.t)}<select data-impl="${i}|${j}" aria-label="Activité pour ce commentaire"><option value="" ${y.c===null?'selected':''}>Pour quelle activité ?</option>${imP(r.v).c.map(c=>`<option ${y.c===c?'selected':''}>${esc(c)}</option>`).join('')}<option value="-" ${y.c===''?'selected':''}>Ne pas reprendre</option></select></label>`).join('')}</fieldset>`;
+const imLP=(r,i)=>`<fieldset class="imr imq"><legend><b>${esc(r.nom)}</b> ${esc(imJour(r))}</legend>${r.conf?`<label><input type="radio" name="imp${i}" data-imp="${i}" value="a" ${r.pick==='a'?'checked':''}><span>App</span>${Object.keys(r.t).map(c=>ch(c)+imTx(r.cur[c])).join('')}</label><label><input type="radio" name="imp${i}" data-imp="${i}" value="x" ${r.pick==='x'?'checked':''}><span>Excel</span>${Object.keys(r.t).map(c=>ch(c)+imTx(r.t[c])).join('')}</label>`:''}${!r.conf&&Object.keys(r.t).length?`<div class="impl">${Object.keys(r.t).filter(c=>r.t[c]).map(c=>ch(c)+imTx(r.t[c])).join('')}<small class="muted">repris d’office</small></div>`:''}${r.q.map((y,j)=>`<div class="impl" role="group" aria-label="Activités pour ce commentaire">${imTx(y.t)}<div class="imos">${imP(r.v).c.map(c=>`<button type="button" class="imo" data-impl="${i}|${j}" data-c="${esc(c)}" aria-pressed="${!!y.c?.includes(c)}">${ch(c)}</button>`).join('')}<button type="button" class="imo" data-impl="${i}|${j}" data-c="" aria-pressed="${!!y.c&&!y.c.length}">Ne pas reprendre</button></div></div>`).join('')}</fieldset>`;
 const imChoix=M=>[...M.A.filter(r=>r.on),...M.Q.filter(r=>r.pick==='x'),...M.C.filter(r=>r.on)];
 /* tout ce qui sera écrit : une ligne par demi-journée, activités et commentaires ensemble */
 function imTout(M){const R=new Map(imChoix(M).map(r=>[r.x,{r}]));for(const z of [...M.K,...M.P])if(imNOn(z)){const o=R.get(z.x);o?o.z=z:R.set(z.x,{z})}
   const W=[];for(const [x,{r,z}] of R){const q=r||z,b=r?imCell(q.e,r.v):q.e.c||null,c=imMet(b,z),nc=!!z&&xCs(c)!==xCs(b);if(!r&&!nc)continue;W.push({x,ag:q.ag,s:q.s,dj:q.dj,v:q.v,e:q.e,nom:q.nom,c,avant:q.e.c||null,r:!!r,nc})}return W}
 const imN=()=>imTout(IMP).length;
-function imBtn(){const b=$('#imOk');if(!b)return;const n=imN();b.textContent=n?`Mettre à jour ${plur(n,'demi-journée','demi-journées')}`:'Terminer sans rien changer'}
+function imBtn(){const b=$('#imOk');if(!b)return;const r=$('#imRest');if(r){const k=IMP.P.filter(z=>z.conf&&!z.pick||z.q.some(y=>!y.c)).length;r.textContent=k===IMP.P.length?'':k?`encore ${nf(k)}`:'tout est décidé'}const n=imN();b.textContent=n?`Mettre à jour ${plur(n,'demi-journée','demi-journées')}`:'Terminer sans rien changer'}
 const imDern=y=>{const B=cfg?.impX?.[y];return B?`Dernier import ${y} : le ${imQuand(B.le)}${B.par?' par '+esc(whoName(B.par)):''}.`:''};
 const imDerns=()=>Object.keys(cfg?.impX||{}).sort().map(imDern).filter(Boolean).join('<br>');
 const imMaj=()=>{const x=document.querySelector('.imder');if(x)x.innerHTML=imDerns()};
@@ -4745,23 +4745,26 @@ function imShow(){
    ${M.Q.length?`<details class="ims" open><summary>À choisir <b>${nf(M.Q.length)}</b></summary><div class="imb"><button type="button" class="btn sm" data-imall="a">Tout garder de l’app</button> <button type="button" class="btn sm" data-imall="x">Tout prendre de l’Excel</button></div><div data-iml="Q">${imListe('Q')}</div></details>`:''}
    ${M.A.length?`<details class="ims" ${M.A.length<=30?'open':''}><summary>À reprendre de l’Excel <b>${nf(M.A.length)}</b></summary><div class="imb"><button type="button" class="btn sm" data-imtout="1">Tout cocher</button> <button type="button" class="btn sm" data-imtout="">Tout décocher</button> <span class="muted">Si tu décoches une ligne, l’app garde sa version.</span></div><div data-iml="A">${imListe('A')}</div></details>`:''}
    ${M.C.length?`<details class="ims"><summary>Gardées de l’app <b>${nf(M.C.length)}</b></summary><div class="imb"><button type="button" class="btn sm" data-imcop>Copier la liste</button> <span class="muted">Pour corriger aussi l’Excel. Coche une ligne pour prendre quand même l’Excel.</span></div><div data-iml="C">${imListe('C')}</div></details>`:''}
-   ${M.P.length?`<details class="ims" open><summary>Commentaires à décider <b>${nf(M.P.length)}</b></summary><p class="muted imnp">Plusieurs activités dans la demi-journée, ou une info différente dans l’app. Sans choix, la question reviendra au prochain import.</p><div data-iml="P">${imListe('P')}</div></details>`:''}
+   ${M.P.length?`<details class="ims" open><summary>Commentaires à décider <b>${nf(M.P.length)}</b> <span class="muted" id="imRest" aria-live="polite"></span></summary><p class="muted imnp">${M.P.some(z=>z.q.length)?'Il y a plusieurs activités dans la demi-journée : touche celle que le commentaire concerne, ou plusieurs. ':''}${M.P.some(z=>z.conf)?'L’info est différente dans l’app et dans l’Excel : choisis laquelle garder. ':''}Sans choix, la question reviendra au prochain import.</p><div data-iml="P">${imListe('P')}</div></details>`:''}
    ${M.K.length?`<details class="ims" ${M.K.length<=30?'open':''}><summary>Commentaires à reprendre <b>${nf(M.K.length)}</b></summary><div class="imb"><button type="button" class="btn sm" data-imcom="1">Tout cocher</button> <button type="button" class="btn sm" data-imcom="">Pas maintenant</button>${M.K.some(r=>r.s<TODAY)&&M.K.some(r=>r.s>=TODAY)?' <button type="button" class="btn sm" data-imcom="f">Seulement à partir d’aujourd’hui</button>':''} <span class="muted">« Pas maintenant » : ils seront proposés de nouveau au prochain import.</span></div><div data-iml="K">${imListe('K')}</div></details>`:''}
    ${M.perdus.length?`<details class="ims"><summary>Commentaires sans activité <b>${nf(M.perdus.length)}</b></summary><p class="muted imnp">La case de l’Excel n’a pas d’activité : l’app n’a pas d’endroit où les mettre. À noter à la main si c’est utile.</p>${M.perdus.map(([n,s,dj,x])=>`<div class="imr"><span class="imj"><b>${esc(n)}</b> ${esc(imJour({s,dj}))}</span><span class="imv">${imTx(x)}</span></div>`).join('')}</details>`:''}
    ${M.nh?`<p class="muted imnp">${plur(M.nh,'commentaire laissé','commentaires laissés')} de côté : ${M.nh<2?'son activité n’est':'leur activité n’est'} pas dans l’app.</p>`:''}
    <div class="prog" id="imProg" hidden><i></i></div><p id="imMsg" class="muted" aria-live="polite"></p>
    <div class="dact"><button type="button" class="btn" id="imNo">Annuler</button><button type="button" class="btn pri" id="imOk"></button></div>`;
   imBtn();let run=false;d.oncancel=e=>{if(run)e.preventDefault()};
-  d.onchange=e=>{const c=e.target;if(c.dataset.imk){const r=M[c.dataset.imk][+c.dataset.imi];r.on=c.checked;r.att=false}if(c.dataset.imq!==undefined)M.Q[+c.dataset.imq].pick=c.value;if(c.dataset.imp!==undefined)M.P[+c.dataset.imp].pick=c.value;if(c.dataset.impl){const [i,j]=c.dataset.impl.split('|');M.P[+i].q[+j].c=c.value===''?null:c.value==='-'?'':c.value}imBtn()};
+  d.onchange=e=>{const c=e.target;if(c.dataset.imk){const r=M[c.dataset.imk][+c.dataset.imi];r.on=c.checked;r.att=false}if(c.dataset.imq!==undefined)M.Q[+c.dataset.imq].pick=c.value;if(c.dataset.imp!==undefined)M.P[+c.dataset.imp].pick=c.value;imBtn()};
   d.onclick=async e=>{const al=e.target.closest('[data-imall]');
     const to=e.target.closest('[data-imtout]'),pl=e.target.closest('[data-implus]'),re=k=>d.querySelector(`[data-iml="${k}"]`).innerHTML=imListe(k);
     if(al){M.Q.forEach(r=>r.pick=al.dataset.imall);re('Q');return imBtn()}
     if(to){M.A.forEach(r=>{r.on=!!to.dataset.imtout;r.att=false});re('A');return imBtn()}
+    /* une ou plusieurs activités pour un commentaire ; toucher de nouveau retire le choix */
+    const o=e.target.closest('[data-impl]');if(o){const [i,j]=o.dataset.impl.split('|'),y=M.P[+i].q[+j],c=o.dataset.c;if(c){const L=(y.c||[]).includes(c)?y.c.filter(k=>k!==c):[...(y.c||[]),c];y.c=L.length?L:null}else y.c=y.c&&!y.c.length?null:[];
+      o.parentNode.querySelectorAll('.imo').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c?!!y.c?.includes(b.dataset.c):!!y.c&&!y.c.length));return imBtn()}
     const co=e.target.closest('[data-imcom]');if(co){const v=co.dataset.imcom;M.K.forEach(r=>{r.on=v==='f'?r.s>=TODAY:!!v;r.att=!v});re('K');return imBtn()}
     if(pl){const k=pl.dataset.implus,n=M.lim[k];M.lim[k]+=IM_PAS;re(k);d.querySelectorAll(`[data-iml="${k}"]>.imr`)[n]?.querySelector('input')?.focus();return}
     if(e.target.closest('[data-imcop]')){const tx=c=>cellTxt(c)||'vide';copier(M.C.map(r=>{const f=imP(r.v);return `${r.nom}, ${imJour(r)} : ${r.e.x.length||r.e.c?.l?tx(r.e.c):r.e.p==='I'?INACT():r.e.lieu||'vide'} (dans l’Excel : ${tx(r.v?{l:f.l,a:f.c.map(c=>[c,''])}:null)})`}).join('\n'));return}
     if(e.target.closest('#imNo')){if(!run)d.close();return}
-    if(e.target.closest('#imOk')&&!run){run=true;$('#imOk').disabled=$('#imNo').disabled=true;d.querySelectorAll('input,select,.imb button,.implus').forEach(x=>x.disabled=true);await imGo(d);run=false}};
+    if(e.target.closest('#imOk')&&!run){run=true;$('#imOk').disabled=$('#imNo').disabled=true;d.querySelectorAll('input,.imo,.imb button,.implus').forEach(x=>x.disabled=true);await imGo(d);run=false}};
   if(!d.open)d.showModal();d.scrollTop=0;$('#imNo').focus({preventScroll:true})}
 /* écrit une liste de demi-journées, un mois d'agent à la fois ; renvoie celles qui ont échoué */
 async function imWrite(L){const G=new Map(),bad=[];L.forEach(r=>{const k=r.ag+'|'+r.s.slice(0,7);G.has(k)?G.get(k).push(r):G.set(k,[r])});let i=0;const pr=$('#imProg');if(pr)pr.hidden=false;
@@ -4781,8 +4784,8 @@ async function imGo(d){
   const fini=new Map(W.map(r=>[r.x,r.c]));let nd=0;
   for(const z of [...M.K,...M.P]){const x=z.x,c=fini.has(x)?fini.get(x):z.e.c,la=k=>acts(c).some(y=>y.code===k);
     if(bouge.has(x)||bad.has(x)||z.att){x.nf=x.nr;continue}
-    if(z.conf&&!z.pick||z.q.some(y=>y.c===null)){nd++;x.nf=x.nr;continue}
-    x.nf=z.on&&(!z.conf||z.pick==='x')&&![...Object.keys(x.n||{}),...z.q.map(y=>y.c)].every(k=>!k||la(k))?x.nr:imNf(x,c,z.q)}
+    if(z.conf&&!z.pick||z.q.some(y=>!y.c)){nd++;x.nf=x.nr;continue}
+    x.nf=z.on&&(!z.conf||z.pick==='x')&&![...Object.keys(x.n||{}),...z.q.flatMap(y=>y.c||[])].every(la)?x.nr:imNf(x,c,z.q)}
   const vus=new Set(M.L.map(x=>x.ag+'|'+x.s+x.dj)),L=M.L.map(x=>[x.ag,x.s,x.dj,x.fin]),LN=M.L.map(x=>[x.ag,x.s,x.dj,x.nf]);
   for(const ag in M.B?.m||{})for(const m in M.B.m[ag])for(let j=1;j<32;j++)for(const dj of ['M','A']){const s=`${M.yr}-${m}-${pad(j)}`;if(!vus.has(ag+'|'+s+dj)){const v=imGet(M.B,ag,s,dj);if(v!=null)L.push([ag,s,dj,v]);const h=imNGet(M.B,ag,s,dj);if(h)LN.push([ag,s,dj,h])}}
   let ko='';try{await imBase(M.yr,{...imPack(L,{le:new Date().toISOString(),par:me.email||'',nom:M.nom,mod:M.mod}),n:imNPack(LN)})}catch(e){ko=humanErr(e?.message||e?.code||'erreur')}
