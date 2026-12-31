@@ -788,21 +788,21 @@ function dayHalf(e,dj){
 const lieuP=e=>`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}" title="${e.lieuV?'Horaire type':'Lieu encodé'}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`;
 const dayPlace=(m,p)=>{const A=m.ab||m.pI?'':m.lieu,B=p.ab||p.pI?'':p.lieu;return A===B||!B?lieuN(A):!A?lieuN(B):String(A).toUpperCase()==='TAD'?'Télétravail le matin':String(B).toUpperCase()==='TAD'?'Télétravail l’après-midi':lieuN(A)+' puis '+lieuN(B)};
 /* les chiffres du jour, matin et après-midi : en toucher un ne garde que ces personnes */
-const AFL=[['tr','Au travail'],['cdm','À la CDM'],['tad','En télétravail'],['aut','Ailleurs'],['ab','Absents'],['in','Temps partiel'],['ne','Rien d’encodé']];
+const AFL=[['cdm','Au bureau'],['tad','En télétravail'],['aut','Ailleurs'],['ab','Absents'],['in','Temps partiel'],['ne','Rien d’encodé']];
 function dayTri(a,s,dj){const e=eff(a.id,s,dj),i=!!(e.pI&&!e.cg||e.x[0]&&isInact(e.x[0].code)),ab=!i&&!!(e.ab||e.pI),la=!i&&!ab,x=la&&e.x.length>0,L=String(e.lieu||a.lieu||'').toUpperCase(),ici=L==='CDM'||L===String(a.lieu||'').toUpperCase();
-  return {tr:x,cdm:x&&L!=='TAD'&&ici,tad:la&&L==='TAD',aut:x&&L!=='TAD'&&!ici,ab,in:i,ne:la&&!x}}
+  return {cdm:x&&L!=='TAD'&&ici,tad:la&&L==='TAD',aut:x&&L!=='TAD'&&!ici,ab,in:i,ne:la&&!x}}
 V.aujourdhui=()=>{
   const s=ui.day,W=isWork(s),ags=shown(s),H=Object.fromEntries(AFL.map(([k])=>[k,{M:0,A:0,n:0}])),st={};
   for(const a of ags){const z=st[a.id]={};for(const dj of ['M','A']){const f=dayTri(a,s,dj);for(const k in f)if(f[k]){H[k][dj]++;z[k]=1}}for(const k in z)H[k].n++}
   const rows=ags.filter(a=>!ui.af||st[a.id][ui.af]).map(a=>{
     const m=eff(a.id,s,'M'),p=eff(a.id,s,'A');
     return `<tr><td class="ag"><span class="dqui">${av(a.id)}<span><button type="button" class="lnk" data-dag="${esc(a.id)}" title="Voir l’agenda ${esc(deN(a.nom))}">${esc(a.nom)}</button>${cake(a,s)}<small>${esc(dayPlace(m,p))}</small></span></span></td>${[['M',m],['A',p]].map(([dj,e])=>`<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}"><span class="dhl">${dayHalf(e,dj)}${dsChip(a,s,dj)}</span></td>`).join('')}</tr>`}).join('');
-  const K=AFL.filter(([k])=>k==='tr'||H[k].n||ui.af===k).map(([k,t])=>`<button type="button" class="afk${ui.af===k?' on':''}" data-af="${k}" aria-pressed="${ui.af===k}" aria-label="${t} : ${H[k].M} le matin, ${H[k].A} l’après-midi. ${ui.af===k?'Revoir tout le monde':'Ne voir que ces personnes'}" title="${ui.af===k?'Revoir tout le monde':'Ne voir que ces personnes'}"><b>${t}</b><span>${dji('M',14)}${H[k].M}</span><span>${dji('A',14)}${H[k].A}</span>${ui.af===k?svg(IC.x,13):''}</button>`).join('');
+  const K=AFL.filter(([k])=>k==='cdm'||H[k].n||ui.af===k).map(([k,t])=>`<button type="button" class="afk${ui.af===k?' on':''}" data-af="${k}" aria-pressed="${ui.af===k}" aria-label="${t} : ${H[k].M} le matin, ${H[k].A} l’après-midi. ${ui.af===k?'Revoir tout le monde':'Ne voir que ces personnes'}" title="${ui.af===k?'Revoir tout le monde':'Ne voir que ces personnes'}"><b>${t}</b><span>${dji('M',14)}${H[k].M}</span><span>${dji('A',14)}${H[k].A}</span>${ui.af===k?svg(IC.x,13):''}</button>`).join('');
   GL.disp=W&&s>=TODAY?gapSort(covIssues([s])):[];
   return emptyNote()+(FER[s]?`<div class="note">Jour férié : ${esc(FER[s])}</div>`:cgPart(s)?`<div class="note">Congé pour une partie de l’équipe : ${esc(cgPart(s))}</div>`:'')+dsNote(s)
    +(W?`<section class="tfr"><h2 class="dsh">À qui transférer ?</h2><div class="dgrid">${['M','A'].map(dj=>dHalf(s,dj,dData(s,dj,agents(false,s,s)))).join('')}</div></section>`:'')
    +`<section class="dteam"><div class="dbar"><h2 class="dsh">Qui est là ?</h2>${search()}${W?`<div class="afs" role="group" aria-label="Ne voir que certaines personnes">${K}</div>`:''}</div>
-   <div class="wrap dayw"><table class="g wk"><thead><tr><th class="ag">${plur(rows?rows.split('<tr>').length-1:0,'collègue','collègues')}</th><th>${dji('M',17)} Matin</th><th>${dji('A',17)} Après-midi</th></tr></thead><tbody>${rows||`<tr><td colspan="3" class="muted">Personne dans ce cas.</td></tr>`}</tbody></table></div></section>`;
+   <div class="wrap dayw"><table class="g wk"><thead><tr><th class="ag">${plur(rows?rows.split('<tr>').length-1:0,'collègue','collègues')}</th><th>${dji('M',17)} Matin</th><th>${dji('A',17)} Après-midi</th></tr></thead><tbody>${rows||`<tr><td colspan="3" class="muted">${ui.af==='cdm'?`Personne au bureau${H.tad.n?` : ${plur(H.tad.n,'collègue est','collègues sont')} en télétravail`:''}.`:'Personne dans ce cas.'}</td></tr>`}</tbody></table></div></section>`;
 };
 const REMI='<circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 9-5.2M16 11l5 5M21 11l-5 5"/>';
 V.aujourdhui.ctl=()=>`<div class="grp dnv"><button class="btn" data-go="day:-1" aria-label="Jour précédent">‹</button>${dnb('day')}<button class="btn" data-go="day:1" aria-label="Jour suivant">›</button></div>${plusM(`<a class="btn" href="#ecran">${svg(IC.screen,16)} Grand écran</a>${canW?`<button type="button" class="btn rmb" data-rem="">${svg(REMI,16)} Remplacements</button>`:''}`)}`;
@@ -1475,6 +1475,7 @@ function phLit(q){const sf=q.match(/^(.+?)[\s,]+(sauf|except[ée]|hormis)\s+(.*)
   for(const x of [...remAbs()].sort((a,b)=>b.nom.length-a.nom.length)){const n=phSep(x.nom).join(' ');if(n&&!motif)R(mot(n),()=>{motif=x.nom;return ' '})}
   const abst=va(/\b(absente?s?|absences?|sera absent)\b/g);if(abst&&motif===null)motif='';
   va(/\b(tad|teletrav\w*|a distance|a (la |sa )?maison|a domicile|chez (lui|elle|moi|eux|soi))\b/g,()=>{l='TAD';return ' '});
+  if(!l)va(/\bau bureau\b/g,()=>{l='CDM';return ' '});
   const reste=()=>t.split(' ').filter(w=>w&&!/^@\d|^[,&+\/-]+$/.test(w)&&!phVide.has(w));
   if(motif===null){codes=phCodes(reste(),H[0]?.[1]);if(codes.length){const V=codes[0].hit;R(/[a-z0-9]+/g,(w,o)=>t[o-1]!=='@'&&phSep(w).every(x=>V.has(x))?' ':w);if(codes.length>1)codes=codes.filter(c=>c.s>=codes[0].s-40).slice(0,8)}}
   if(!l)va(/\b(a la cdm|cdm|a la cite( des metiers)?|cite( des metiers)?|sur place|(en )?presentiel)\b/g,()=>{l='CDM';return ' '});for(const x of cfg.lieux||[]){const n=phSep(x.nom).join(' ');if(!l&&n&&!/^(tad|cdm)$/.test(n))R(mot(n),()=>{l=x.nom;return ' '})}
@@ -1557,7 +1558,7 @@ function phRep(p){const G=[],{H,sub,code}=p,K=H.slice(0,10);for(const [s,dj] of 
     if(sub==='la'){L=E.filter(on).map(x=>[x.a,t(x)]);v='Personne.'}
     G.push({s,dj,L,v})}
   return G}
-const phTi=p=>({libre:'Qui est libre',peut:`Qui peut faire ${PH.code||p.code}`,fait:`Qui fait ${p.code}`,abs:p.mot?`${p.mot} : qui`:'Qui est absent',lieu:p.l==='TAD'?'Qui est en télétravail':p.l==='CDM'?'Qui est à la CDM':`Qui est à ${p.l}`,la:'Qui est là'})[p.sub];
+const phTi=p=>({libre:'Qui est libre',peut:`Qui peut faire ${PH.code||p.code}`,fait:`Qui fait ${p.code}`,abs:p.mot?`${p.mot} : qui`:'Qui est absent',lieu:p.l==='TAD'?'Qui est en télétravail':p.l==='CDM'?'Qui est au bureau':`Qui est à ${p.l}`,la:'Qui est là'})[p.sub];
 /* des exemples avec les prénoms de l'équipe : les toucher les écrit */
 function phEx(){const me=myAgent(),D=workFrom(addD(TODAY,1),3),L=agAt(D[0]||TODAY).filter(a=>a!==me).map(pren),n=i=>L[i%L.length],c=covKeys().map(k=>gapCodes(k,'M')[0]).find(Boolean)||'',jr=i=>D[i]===addD(TODAY,1)?'demain':D[i]?fmt(D[i],{weekday:'long'}):'demain';if(L.length<4)return [];
   return canW?[[`Untel malade ${jr(0)}`,'note l’absence et propose qui reprend'],...(c?[[`${n(2)} ${c} ${jr(1)} matin`,'inscrit l’activité']]:[]),[`qui est libre ${jr(2)} après-midi`,'donne les noms'],[`${n(0)} et ${n(3)} échangent ${jr(1)}`,'prépare l’échange']]:[[`qui est là ${jr(0)}`,'donne les noms'],...(c?[[`qui fait ${c} ${jr(1)}`,'donne les noms']]:[]),[`${n(1)} ${jr(1)}`,'montre ses activités'],...(me?[[`congé ${jr(2)}`,'prépare ta demande']]:[])]}
