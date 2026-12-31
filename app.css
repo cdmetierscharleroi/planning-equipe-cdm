@@ -1921,7 +1921,7 @@ table[data-ptab=rappels] [data-k=type]{min-width:122px}table[data-ptab=rappels] 
 #cite .marque{font-size:9px;letter-spacing:.14em;gap:8px}
 #cite .marque img{width:40px;height:40px}
 #cite .bouton{padding:0 10px;font-size:11.5px}
-#cite .fait{padding:0 10px}
+#cite .fait{padding:0 10px;border-left:0}
 #cite .milieu-page{padding-left:6px;padding-right:6px}
 #cite .scene{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 4px}
 #cite .dessin{grid-column:1/-1;order:1}
