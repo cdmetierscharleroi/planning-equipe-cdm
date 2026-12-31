@@ -538,7 +538,7 @@ function mjCg(a){const c=congOf(a.id),q=quotaOf(a),r=q-c.cp-c.cf,rc=c.rp+c.rf,w=
 V.majournee=()=>{const a=myAgent();
   if(!a)return `<div class="jw">${canW?mjDo():''}<div class="empty">Ton compte n’est relié à aucun agent du planning. ${canA?'Indique ton e-mail dans <a href="#parametres">Paramètres → Agents → « E-mail du compte »</a>.':'Demande à l’administrateur de relier ton compte.'}<br><br><a class="btn" href="#aujourdhui">Voir le planning du jour</a></div></div>`;
   const s=ui.mj||defDay();
-  return `<div class="jw">${mjDo()}${mjBan(a,s)}<div class="jr jr1"><div class="jdate" role="img" aria-label="${esc(capF(dLongT(s)))}"><div data-m="${esc(fmt(s,{month:'long'}))}"><span>${esc(fmt(s,{weekday:'long'}))}</span><b>${+s.slice(8)}</b></div><span>${esc(fmt(s,{month:'long'}))}</span></div>${mjCard(a,s,'M')}${mjCard(a,s,'A')}</div>
+  return `<div class="jw">${icoRap()}${mjDo()}${mjBan(a,s)}<div class="jr jr1"><div class="jdate" role="img" aria-label="${esc(capF(dLongT(s)))}"><div data-m="${esc(fmt(s,{month:'long'}))}"><span>${esc(fmt(s,{weekday:'long'}))}</span><b>${+s.slice(8)}</b></div><span>${esc(fmt(s,{month:'long'}))}</span></div>${mjCard(a,s,'M')}${mjCard(a,s,'A')}</div>
    <div class="jr jr2">${mjWeek(a,s)}${mjTeam(a,s)}</div><div class="jr jr3">${mjNx(a,s)}${mjGaps(s)}${mjSoon(a,s)}${mjCg(a)}</div></div>`};
 V.majournee.ctl=()=>`<div class="grp"><button class="btn" data-mjn="-1" aria-label="Jour précédent">‹</button>${dnb('mj')}<button class="btn" data-mjn="1" aria-label="Jour suivant">›</button></div>${myAgent()?`<button type="button" class="btn" data-ics="${esc(myAgent().id)}">${svg(IC.cal,16)} Outlook</button>`:''}`;
 document.addEventListener('click',e=>{const p=e.target.closest('[data-mjdsp]');if(p){ui.day=p.dataset.mjdsp;ui.af=''}const g=e.target.closest('[data-mjgrid]');if(g){ui.eq='w';ui.week=monday(g.dataset.mjgrid)}
@@ -652,7 +652,7 @@ function mpTiroir(){const V=mpVis().map(x=>x[0]),G=Object.entries(PGG).filter(([
    <div class="mptl">${cards}</div></section>`}
 const mpNote=()=>`<p class="mptn" id="mpN"><span>${PG.g==='mod'?'Un modèle remplace ta page. « Annuler » la remet comme avant.':'Glisse un widget dans ta page, ou touche-le pour l’ajouter. Pour déplacer un widget de ta page, tire-le par son titre.'}</span><label><input type="checkbox" data-mphome ${PREF.home==='page'?'checked':''}> Ouvrir l’app sur Ma page</label></p>`;
 V.mapage=()=>{if(!planOk())return cxLoad();mpLoad();PG.dj=TODAY+tvNow();const L=mpVis();
-  return `${PG.ed?mpTiroir()+mpNote():PG.neuf?`<section class="jb mpin">${svg(ICO.mapage,22)}<div><b>C’est ta page : arrange-la comme tu veux</b><p>Choisis tes widgets et glisse-les où tu veux. Personne d’autre ne voit ta page.</p></div><button type="button" class="btn" data-mpgarde>Garder ainsi</button><button type="button" class="btn pri" data-mped>Personnaliser</button></section>`:''}
+  return `${PG.ed?'':icoRap()}${PG.ed?mpTiroir()+mpNote():PG.neuf?`<section class="jb mpin">${svg(ICO.mapage,22)}<div><b>C’est ta page : arrange-la comme tu veux</b><p>Choisis tes widgets et glisse-les où tu veux. Personne d’autre ne voit ta page.</p></div><button type="button" class="btn" data-mpgarde>Garder ainsi</button><button type="button" class="btn pri" data-mped>Personnaliser</button></section>`:''}
   <div class="mpg${PG.ed?' ed':''}${L.length?'':' vide'}" id="mpG">${L.map(mpW).join('')}${L.length?'':`<div class="mpv"><b>${PG.ed?'Glisse un premier widget ici':'Ta page est vide'}</b>${PG.ed?'':'<button type="button" class="btn pri" data-mped>Choisir des widgets</button>'}</div>`}<div class="mwp" hidden></div></div><p class="vh" id="mpDit" role="status"></p>`};
 V.mapage.ctl=()=>planOk()&&(mpLoad(),PG.ed||PG.neuf)?'':`<button type="button" class="btn" data-mped>${svg(IC.edit,16)} Personnaliser</button>`;
 /* ---------- placer les widgets : chacun prend la première place libre la plus haute, sans trou ---------- */
@@ -5498,7 +5498,20 @@ const APPQ='M0 0.5h7m3 0h1m1 0h1m1 0h1m1 0h6m1 0h1m2 0h7M0 1.5h1m5 0h1m2 0h3m3 0
 let BIP=null;
 const appIci=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 /* l'icône du moment (icone.js) : le même motif dans l'onglet et dans l'app installée */
-function appIco(){const n=window.CDM_ICONE?.nom(new Date()),q={...FETE_ARRIVE,hiver:'l’hiver',printemps:'le printemps',ete:'l’été',automne:'l’automne'}[n];return q?`<div class="hai"><img src="icones/${n}.svg" alt="" width="44" height="44"><p><b>L’icône suit les saisons et les fêtes : en ce moment, ${q}.</b> Elle change toute seule dans l’onglet. Sur Android et sur PC, l’icône installée suit aussi, parfois un jour ou deux plus tard, selon le navigateur. Sur iPhone, elle garde son dessin d’origine : Apple ne permet pas de la changer.</p></div>`:''}
+const icoNom=n=>({...FETE_ARRIVE,hiver:'l’hiver',printemps:'le printemps',ete:'l’été',automne:'l’automne'})[n]||'';
+const icoDu=()=>window.CDM_ICONE?.nom(new Date())||'';
+function appIco(){const n=icoDu();if(!n)return '';const i=window.CDM_ICONE.ios,ok=appIci();
+  const ip=!i?'<b>iPhone</b> : elle garde son dessin d’origine. Pour la changer, ouvre l’Aide depuis l’iPhone.':'Un iPhone ne change jamais une icône tout seul. Garde celle d’origine, ou mets celle du moment : c’est à refaire à chaque saison, et l’app te le rappelle.';
+  const bt=!i?'':ok?`<button type="button" class="btn sm" data-ico="copie">Copier le lien</button><span class="haj">Colle-le ensuite dans Safari.</span>`:`<a class="btn sm" href="icones/${n}.html">Mettre l’icône du moment</a>`;
+  return `<div class="hai" id="hai"><img src="icones/${n}.svg" alt="" width="44" height="44"><div><h3>L’icône suit les saisons et les fêtes : en ce moment, ${icoNom(n)}</h3>${i?`<p>${ip}</p><p class="hak">${bt}</p>`:`<p><b>PC</b> : dans l’onglet, et sur l’app installée dès que tu l’ouvres. <b>Android</b> : pendant que le téléphone charge en Wi-Fi. ${ip}</p>`}</div></div>`}
+/* iPhone : rappel pour qui a choisi l'icône du moment (l'app installée sait quelle icône elle porte) */
+function icoRap(){const n=icoDu();let k='',z='';try{k=localStorage.getItem('cdm-icone')||'';z=localStorage.getItem('cdm-icone-non')||''}catch{}
+  if(!n||!icoNom(k)||k===n||z===n||!appIci()||!window.CDM_ICONE.ios)return '';
+  return `<div class="icr" role="note"><img src="icones/${n}.svg" alt="" width="40" height="40"><p>Ton icône montre encore ${icoNom(k)}. Tu peux mettre celle du moment : ${icoNom(n)}.</p><div><button type="button" class="btn sm pri" data-ico="voir">Changer l’icône</button><button type="button" class="btn sm" data-ico="non">Pas cette fois</button></div></div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-ico]');if(!b)return;const n=icoDu();
+  if(b.dataset.ico==='copie'){try{await navigator.clipboard.writeText(APPU+'icones/'+n+'.html');flash('Lien copié. Colle-le dans Safari.')}catch{flash('Copie impossible ici. Le lien : '+APPU+'icones/'+n+'.html',true)}}
+  else if(b.dataset.ico==='non'){try{localStorage.setItem('cdm-icone-non',n)}catch{}b.closest('.icr')?.remove()}
+  else{location.hash='aide';setTimeout(()=>$('#hai')?.scrollIntoView({block:'center'}),160)}});
 function appBox(){const u=navigator.userAgent,tel=/iPhone|iPad|iPod|Android/.test(u),ok=appIci();
   const qr=`<div class="haq"><svg viewBox="0 0 33 33" shape-rendering="crispEdges" role="img" aria-label="QR code qui ouvre l’app"><path fill="#fff" d="M0 0h33v33H0z"/><path stroke="#14233a" d="${APPQ}"/></svg><p>${tel?'<b>Pour un collègue</b>Montre-lui ce code : il ouvre l’app sur son téléphone.':'<b>Vise ce code</b>Ouvre l’appareil photo de ton téléphone, vise le code, puis touche le lien : l’app s’ouvre.'}</p></div>`;
   const go=`<dl class="hao"><dt>iPhone</dt><dd>Dans Safari, touche <b>Partager</b> (parfois caché sous ⋯), puis <b>Sur l’écran d’accueil</b>.</dd><dt>Android</dt><dd>Dans Chrome, touche <b>⋮</b>, puis <b>Ajouter à l’écran d’accueil</b>.</dd></dl>`;
