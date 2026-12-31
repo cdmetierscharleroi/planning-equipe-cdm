@@ -1152,6 +1152,8 @@ body.side-c #side nav a{padding:7px 0}}
 .hadr em{display:flex;align-items:center;justify-content:center;width:32px;height:28px;border-radius:999px;background:var(--blue);color:#14233a}
 .hax{margin:4px 0 10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13.5px;line-height:1.45}
 .happ #appInst{margin:0 0 12px}
+.hai{display:flex;align-items:flex-start;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line);scroll-margin-top:80px}.hai img,.icr img{flex:none;border-radius:10px}.help .happ .hai h3{display:block;margin:0 0 4px;font-size:14.5px}.hai p{margin:0;font-size:13.5px;line-height:1.55;max-width:760px}.hai .hak{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:10px}.haj{color:var(--mute)}
+.icr{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px}.icr p{margin:0;flex:1 1 200px;font-size:14px;line-height:1.45}.icr>div{display:flex;gap:8px;flex-wrap:wrap}.jw>.icr{margin:0}
 @media(max-width:820px){.happ{padding:14px 12px}.hac{grid-template-columns:minmax(0,1fr);gap:18px}.hab{border-left:0;border-top:1px solid var(--line);padding:16px 0 0}.hat .hao+.haq{margin-top:14px}}
 @media(max-width:400px){.haq{gap:12px}.haq svg{width:136px;height:136px;padding:13px}}
 @media print{.happ{display:none!important}}

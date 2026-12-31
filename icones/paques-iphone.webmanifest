@@ -1,0 +1,20 @@
+{
+  "id": "/planning-equipe-cdm/",
+  "name": "Planning d'équipe — Cité des Métiers de Charleroi",
+  "short_name": "Planning CDM",
+  "description": "Planning d'équipe de la Cité des Métiers de Charleroi",
+  "lang": "fr-BE",
+  "start_url": "../?icone=paques",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#eef2f7",
+  "theme_color": "#14233a",
+  "icons": [
+    {
+      "src": "paques-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
