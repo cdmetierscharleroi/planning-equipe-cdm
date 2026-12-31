@@ -2,7 +2,7 @@
    pour qu'elle s'ouvre même sans connexion. Stratégie « réseau d'abord » : en ligne,
    on reçoit toujours la dernière version ; hors ligne, la dernière copie enregistrée. */
 const CACHE='planning-cdm-v2';
-const CORE=['./','index.html','app.css','app.js','cite.js','guard.js','manifest.webmanifest',
+const CORE=['./','index.html','app.css','app.js','cite.js','guard.js','icone.js','manifest.webmanifest',
   'vendor/supabase-2.119.2.js','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
