@@ -84,7 +84,7 @@ const RDV=/^\d{1,2} ?h ?\d{0,2} ?: ?\S/i,infL=s=>String(s||'').split(' · ').fil
 const sansRdv=s=>infL(s).filter(x=>!RDV.test(x)).join(' · ');
 const sansNom=s=>infL(s).map(x=>RDV.test(x)?'rendez-vous à '+x.split(/ ?: ?/)[0].replace(/\s/g,'').replace(/^0(?=\d)/,''):x).join(' · ');
 const infH=s=>infL(s).map(x=>RDV.test(x)?`<span class="rdv">${esc(x)}</span>`:`<span class="rdx">${esc(x)}</span>`).join('');
-const infC=s=>{const L=infL(s),n=L.filter(x=>RDV.test(x)).length;return [sansRdv(s)&&esc(sansRdv(s)),n&&`<span class="rdv">${n} rdv</span>`].filter(Boolean).join(' ')};
+const infC=s=>{const L=infL(s),n=L.filter(x=>RDV.test(x)).length;return [sansRdv(s)&&`<span class="rdx">${esc(sansRdv(s))}</span>`,n&&`<span class="rdv">${n} rdv</span>`].filter(Boolean).join(' ')};
 /* dans une case étroite : le nom seul si l'heure est déjà celle de l'activité */
 const infK=(x,dj)=>infL(x.info).map(s=>{const m=RDV.test(s)&&/^(\d{1,2}) ?h ?(\d{0,2}) ?: ?(.+)$/i.exec(s);if(!m)return `<span class="rdx">${esc(s)}</span>`;const h=pad(+m[1])+':'+(m[2]||'00').padEnd(2,'0');return `<span class="rdv">${esc(hOf(x,dj)?.[0]===h?m[3]:s)}</span>`}).join('');
 const cpA=x=>mkA(x?.[0]||'',x?.[1],x?.[0]?x?.[2]:'');
@@ -274,7 +274,7 @@ function cake(a,days){const L=[].concat(days);const s=L.find(x=>bdOn(a,x));if(!s
 function grpX(x){const m=[];for(const a of x){const g=m.find(z=>z.code===a.code),t=a.dj?hOf(a):null,sp=a.dj&&hSpec(a);if(g){g.n++;if(a.info)g.infos.push(a.info)}else m.push({code:a.code,n:1,infos:a.info?[a.info]:[],hs:[],sp:[]});const G=g||m[m.length-1];if(t)G.hs.push(hTxt(t));if(sp)G.sp.push(hCourt(sp))}return m}
 const chipG=(g,cls='chip',extra='')=>`<span class="${cls}" data-code="${esc(g.code)}" style="${bgs(g.code)}" title="${esc(g.code+' — '+(info(g.code)?.lib||'Code inconnu')+(g.n>1?' ×'+g.n:'')+(g.hs?.length?' — '+[...new Set(g.hs)].join(' et '):'')+(g.infos.length?' — '+g.infos.join(' · '):''))}"${extra}>${cls==='c1'&&g.n>1?`<b class="xn">${g.n}×</b>`:''}${esc(g.code)}${cls!=='c1'&&g.n>1?`<b class="xn">×${g.n}</b>`:''}${cls!=='c1'&&g.sp?.length?`<small class="hh1">${[...new Set(g.sp)].join('<br>')}</small>`:''}</span>`;
 function chips(e,noL){
-  const rv=e.x.some(x=>infL(x.info).some(s=>RDV.test(s)));/* avec un rendez-vous, chaque info va juste sous son activité */
+  const rv=e.x.some(x=>x.code!==e.x[0].code||infL(x.info).some(s=>RDV.test(s)));/* avec plusieurs activités ou un rendez-vous, chaque info va juste sous son activité */
   let h=grpX(e.x).map(g=>{const i=rv?e.x.filter(x=>x.code===g.code&&x.info).map(x=>infK(x)).join(''):'';return chipG(g)+(i?`<span class="inf">${i}</span>`:'')}).join('');
   if(e.pI)h+=pIc(e);
   if(!noL&&e.lieu&&e.lieu!==e.a.lieu)h+=` <span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}" title="${e.lieuV?'Horaire type':'Lieu encodé'}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`;
@@ -793,8 +793,8 @@ function dayHalf(e,dj){
   if(!e.x.length)return '<span class="dtx">Rien d’encodé</span>'+(e.lieu&&e.lieu!==e.a.lieu?lieuP(e):'');
   const G=grpX(e.x),un=G.length===1?G[0]:null,inf=[...new Set(e.x.flatMap(x=>infL(x.info)))].join(' · '),lib=un?info(un.code)?.lib:'';
   return G.map(g=>{const t=e.ab?'':[...new Set(e.x.filter(x=>x.code===g.code).map(x=>hOf({...x,dj})).filter(Boolean).map(hCourt))].join(' et ');
-    return `<span class="chip chd" data-code="${esc(g.code)}" style="${bgs(g.code)}" title="${esc(g.code+(info(g.code)?.lib?' — '+info(g.code).lib:''))}">${esc(g.code)}${g.n>1?`<b class="xn">×${g.n}</b>`:''}${t?`<small>${t}</small>`:''}</span>`}).join('')
-    +(e.lieu&&e.lieu!==e.a.lieu?lieuP(e):'')+(lib&&lib!==un.code||inf?`<span class="dtx">${[lib&&lib!==un?.code?esc(lib):'',infH(inf)].filter(Boolean).join(' ')}</span>`:'')}
+    return `<span class="chip chd" data-code="${esc(g.code)}" style="${bgs(g.code)}" title="${esc(g.code+(info(g.code)?.lib?' — '+info(g.code).lib:''))}">${esc(g.code)}${g.n>1?`<b class="xn">×${g.n}</b>`:''}${t?`<small>${t}</small>`:''}</span>`+(i=>!un&&i?`<span class="dtx">${infH(i)}</span>`:'')([...new Set(e.x.filter(x=>x.code===g.code).flatMap(x=>infL(x.info)))].join(' · '))}).join('')
+    +(e.lieu&&e.lieu!==e.a.lieu?lieuP(e):'')+(un&&(lib&&lib!==un.code||inf)?`<span class="dtx">${[lib&&lib!==un?.code?esc(lib):'',infH(inf)].filter(Boolean).join(' ')}</span>`:'')}
 const lieuP=e=>`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}" title="${e.lieuV?'Horaire type':'Lieu encodé'}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`;
 const dayPlace=(m,p)=>{const A=m.ab||m.pI?'':m.lieu,B=p.ab||p.pI?'':p.lieu;return A===B||!B?lieuN(A):!A?lieuN(B):String(A).toUpperCase()==='TAD'?'Télétravail le matin':String(B).toUpperCase()==='TAD'?'Télétravail l’après-midi':lieuN(A)+' puis '+lieuN(B)};
 /* les chiffres du jour, matin et après-midi : en toucher un ne garde que ces personnes */
@@ -845,9 +845,9 @@ function moTable(){
       const e=eff(a.id,s,dj),x=e.x,unus=e.lieu&&e.lieu!==a.lieu;if(!x.length&&!e.pI&&!unus)return `<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}"></td>`;
       const tip=x.map(z=>z.code+' — '+(info(z.code)?.lib||'?')+(z.info?' ('+z.info+')':'')).join('\n')+(e.pI?e.cg||e.hp?pIt(e):INACT()+' (horaire type)':'')+(unus?'\nLieu : '+e.lieu+(e.lieuV?' (horaire type)':''):'')+(z=>z?'\nDispense de service : '+dsT(z):'')(dsAg(a,s,dj));
       const lb=unus?`<span class="lb${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}"></span>`:'';
-      const c1=x[0]?grpX(x).map(g=>chipG(g,'c1')).join(''):e.pI?pIc(e,'c1'):'';
-      const inf=[...new Set(x.flatMap(z=>infL(z.info)))];
-      return `<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}" title="${esc(tip)}">${lb}${c1}${inf.length?`<span class="mi">${infC(inf.join(' · '))}</span>`:''}</td>`;
+      const mi=L=>{const t=[...new Set(L.flatMap(z=>infL(z.info)))];return t.length?`<span class="mi">${infC(t.join(' · '))}</span>`:''};
+      const c1=x[0]?grpX(x).map(g=>chipG(g,'c1')+mi(x.filter(z=>z.code===g.code))).join(''):e.pI?pIc(e,'c1'):'';
+      return `<td class="cell" data-ag="${a.id}" data-d="${s}" data-dj="${dj}" title="${esc(tip)}">${lb}${c1}</td>`;
     }).join(''):`<td class="off n"></td>`).join('')}</tr>`).join('');
   return `<table class="g mo"><thead><tr><th class="ag" rowspan="2">Agent</th>${head}</tr><tr>${head2}</tr></thead><tbody>${rows}</tbody></table>`;
 }
@@ -1056,7 +1056,7 @@ const eqBtn=(on,days)=>`<button type="button" class="btn sm eqdb" data-eqdet ari
 function eqSelH(){let S=ui.sel;const sp=S&&spOn()&&SP.M.get(spK(S.ag,S.s,S.dj));if(sp)return spSelH(S,sp);if(!S||!AG[S.ag])return `<section class="esl vide"><p class="muted">Touche une case de la grille pour voir le détail : activités, heures, lieu et collègues.</p></section>`;
   const a=AG[S.ag],e=eff(S.ag,S.s,S.dj),L=hSort(e.x,S.dj).map(o=>o.x),ab=e.ab||e.pI,M=ab?[]:agAt(S.s).filter(o=>o.id!==a.id&&eff(o.id,S.s,S.dj).x.some(x=>L.some(y=>y.code===x.code))),c=CHG.get(S.ag+'|'+S.s+'|'+S.dj);
   return `<section class="esl"><header><small>${esc(capF(fmt(S.s,{weekday:'long',day:'numeric',month:'long'})))} · ${djT(S.dj)}</small><b>${esc(a.nom)}</b><span>${e.cg?'Congé donné par l’opérateur':ab?'Absence':lieuIco(e.lieu)+esc(lieuNom(e.lieu))+(e.lieuV?' (horaire type)':'')}</span></header><div class="esb">
-   ${ab?`<div class="esa" style="${e.pI?pIs(e):bgs(L[0].code)}"><b>${esc(e.pI?pIl(e):L[0].code)}</b>${e.pI?`<small>${e.cg?esc(e.cg):e.hp?esc(hpT(a,e.hp,e.hs)):'horaire type'}</small>`:L[0].info?`<small>${infH(L[0].info)}</small>`:''}</div>`:L.length?L.map(x=>{const i=info(x.code),t=hOf(x,S.dj);return `<div class="esa" style="${bgs(x.code)}"><small>${esc(x.code)}</small><b>${esc(i?.lib||x.code)}</b><small>${t?esc(hTxt(t)):'sans heure'}${sansRdv(x.info)?' · '+esc(sansRdv(x.info)):''}</small>${sansRdv(x.info)===(x.info||'')?'':`<p class="cprv">${infL(x.info).filter(s=>RDV.test(s)).map(s=>infK({...x,info:s})).join('')}</p>`}<button type="button" class="lnk" data-it="code|${esc(x.code)}">${ui.it?.k==='code'&&ui.it.v===x.code?'Tout afficher':'Voir où elle est prévue'}</button></div>`}).join(''):'<p class="muted">Rien d’encodé.</p>'}
+   ${ab?`<div class="esa" style="${e.pI?pIs(e):bgs(L[0].code)}"><b>${esc(e.pI?pIl(e):L[0].code)}</b>${e.pI?`<small>${e.cg?esc(e.cg):e.hp?esc(hpT(a,e.hp,e.hs)):'horaire type'}</small>`:L[0].info?`<small>${infH(L[0].info)}</small>`:''}</div>`:L.length?L.map(x=>{const i=info(x.code),t=hOf(x,S.dj);return `<div class="esa" style="${bgs(x.code)}"><small>${esc(x.code)}</small><b>${esc(i?.lib||x.code)}</b><small>${t?esc(hTxt(t)):'sans heure'}</small>${x.info?`<p class="cprv">${infK(x)}</p>`:''}<button type="button" class="lnk" data-it="code|${esc(x.code)}">${ui.it?.k==='code'&&ui.it.v===x.code?'Tout afficher':'Voir où elle est prévue'}</button></div>`}).join(''):'<p class="muted">Rien d’encodé.</p>'}
    ${(d=>d?`<p class="esm"><small>Dispense de service</small>${esc(capF(dsT(d)))}</p>`:'')(dsAg(a,S.s,S.dj))}
    ${M.length?`<p class="esm"><small>Avec</small>${esc(etL(M.map(o=>o.nom)))}</p>`:''}
    ${c?`<p class="eslc"><i class="chgdot"></i>Modifié par ${esc(whoName(c.email))} · avant : ${esc(cellTxt(c.o)||'vide')}</p>`:''}
@@ -1173,8 +1173,8 @@ V.agenda=()=>{
   const first=mStr(g),last=addD(first,mNb(g)-1);
   const weeks=[];for(let w=monday(first);w<=last;w=addD(w,7))weeks.push(w);
   const all=[];weeks.forEach(w=>[0,1,2,3,4].forEach(i=>{const s=addD(w,i);if(s.slice(0,7)===first.slice(0,7))all.push(s)}));
-  const mini=(id,s,dj)=>{const e=eff(id,s,dj);const c=e.x[0]?grpX(e.x).map(g=>chipG(g)).join(''):e.pI?pIc(e):'<span class="muted">·</span>';
-    const l=!e.ab&&e.lieu&&e.lieu!==e.a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`:'';const inf=[...new Set(e.x.filter(z=>z.info).map(z=>infK(z,dj)))];return `<div class="mm"><span class="mk" title="${dj==='M'?'Matin':'Après-midi'}">${dji(dj,12)}</span>${c}${l}${inf.length?`<span class="mi">${inf.join('')}</span>`:''}${dsChip(AG[id],s,dj)}</div>`};
+  const mini=(id,s,dj)=>{const e=eff(id,s,dj),pl2=e.x.some(z=>z.code!==e.x[0].code),miK=L=>{const t=[...new Set(L.filter(z=>z.info).map(z=>infK(z,dj)))];return t.length?`<span class="mi">${t.join('')}</span>`:''};const c=e.x[0]?grpX(e.x).map(g=>chipG(g)+(pl2?miK(e.x.filter(z=>z.code===g.code)):'')).join(''):e.pI?pIc(e):'<span class="muted">·</span>';
+    const l=!e.ab&&e.lieu&&e.lieu!==e.a.lieu?`<span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`:'';return `<div class="mm"><span class="mk" title="${dj==='M'?'Matin':'Après-midi'}">${dji(dj,12)}</span>${c}${l}${pl2?'':miK(e.x)}${dsChip(AG[id],s,dj)}</div>`};
   return emptyNote()+resH(all)+(`<div class="wrap"><table class="agm${pl?' agxm':''}"><thead><tr>${['Lundi','Mardi','Mercredi','Jeudi','Vendredi'].map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${weeks.map(w=>`<tr>${[0,1,2,3,4].map(i=>{const s=addD(w,i),inm=s.slice(0,7)===first.slice(0,7);
     return `<td class="${inm?'':'out'}${s===TODAY?' today':''}${isWork(s)?'':' fer'}" ${inm?`data-agweek="${w}" data-agd="${s}" tabindex="0" title="Voir la semaine"`:''}><div class="dn">${pl&&inm?`<span class="agxj">${esc(capF(fmt(s,{weekday:'long'})))} </span>`:''}${+s.slice(8)}${inm&&!pl?cake(AG[id],s):''}${FER[s]&&inm?` <small>${esc(FER[s])}</small>`:''}</div>${!inm||!isWork(s)?'':pl?ids.map(x=>`<div class="agxp" data-agxd="${esc(x)}|${s}"><b>${esc(AG[x].nom)}${cake(AG[x],s)}</b><div class="agxq">${mini(x,s,'M')+mini(x,s,'A')}</div></div>`).join(''):mini(id,s,'M')+mini(id,s,'A')}</td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="muted hint" style="margin-top:8px">Touche un jour pour voir sa semaine en détail.</p>`)+resB(all);
 };
