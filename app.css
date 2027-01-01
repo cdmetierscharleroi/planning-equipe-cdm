@@ -1605,6 +1605,14 @@ body.cite-on .app,body.cite-on .bnav{display:none!important}body.cite-on{padding
 .aja>.jc{border:0;border-radius:0;padding:4px 14px 14px;background:none;color:var(--ink)}.aja>.jc>h2,.aja .jch>h2,.aja .jch>.muted{display:none}.aja .jch{order:9}.aja .jch .btn{margin:0}
 .aja .jcn,.aja .jcl{color:var(--mute)}.aja .jcn b{color:light-dark(#0b5f8a,#68c8f1)}.aja .jcn b.neg{color:light-dark(#c8101a,#ff9ba0)}.aja .jcb{background:var(--line)}
 .ajf{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0}.ajf .jvis{margin:0}
+/* Avec moi : une demi-journée à la fois */
+.avs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.avs button{min-height:38px;border:1.5px solid var(--line2);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}.avs button:hover{border-color:var(--ink)}
+.avs button[aria-pressed=true]{background:light-dark(#14233a,#68c8f1);border-color:light-dark(#14233a,#68c8f1);color:light-dark(#fff,#14233a)}
+.avr{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:0 11px;padding:10px 0;border-top:1px solid var(--line)}.avr:first-child{border-top:0}.avr>svg{width:18px;height:18px;margin:0;color:var(--mute)}.avr>b{font-size:15px;font-weight:800}
+.avr small,.avd small{display:block;font-size:12px;font-weight:700;color:var(--mute)}.avl{display:block;font-size:14px;font-weight:600;line-height:1.7;color:var(--ink)}.avl>span{display:inline-block}
+.avn{border:0;background:none;margin:0;padding:0;color:inherit;font:inherit;cursor:pointer}.avn:hover{text-decoration:underline}
+.avd{border-top:1px solid var(--line)}.avd>summary{display:flex;align-items:center;justify-content:space-between;min-height:42px;cursor:pointer;list-style:none;font-size:13px;font-weight:700;color:var(--mute)}.avd>summary::-webkit-details-marker{display:none}.avd>summary:hover{color:var(--ink)}.avd>summary svg{transition:transform .15s}.avd[open]>summary svg{transform:rotate(180deg)}.avd .avl{color:var(--mute);padding-bottom:8px}
+@media(max-width:820px){.avs button{min-height:44px}.avl{line-height:2.1;font-size:15px}}
 .ajk{display:grid;gap:8px}.ajk button{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px;border:1.5px solid var(--line2);border-radius:14px;background:var(--panel);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.ajk button:hover{border-color:var(--ink);background:var(--soft)}
 .ajk span:not(.dqi){flex:1;display:flex;flex-direction:column}.ajk b{font-size:15px;font-weight:800}.ajk small{font-size:12.5px;font-weight:600;color:var(--mute)}.ajk button>svg{flex:none;color:var(--mute)}
 @media(max-width:1180px){.ajg{grid-template-columns:minmax(0,1fr)}}

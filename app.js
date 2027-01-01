@@ -559,14 +559,33 @@ function mjWeek(a,s){const wk=monday(s),R=tadRule().w,t=tadWeek(a,wk),D=[0,1,2,3
   return `<section class="jc jwk"><div class="jch"><h2>Ma semaine</h2><span class="muted">${esc(wkTxt(wk).replace(/^semaine /,'').replace(/ \d{4}$/,''))} · touche un jour</span><a class="btn sm" href="#agenda" data-mjag="${esc(a.id)}">Mon planning</a></div>
    <div class="jww">${D.map(d=>`<button type="button" class="jwd${d===s?' on':''}${d===TODAY?' td':''}" data-mjd="${d}" ${isWork(d)?'':'disabled'} aria-pressed="${d===s}"><span class="jwn">${esc(fmt(d,{weekday:'short',day:'numeric'}))}</span>${cell(d,'M')}${cell(d,'A')}${dsChip(a,d,dsMom(a,d)||'A')}</button>`).join('')}</div>
    <div class="jtad">${svg(IC.home,17)}<span>Mon télétravail ${wk===monday(TODAY)?'cette semaine':'cette semaine-là'}</span>${R?`<span class="jtb" aria-hidden="true">${Array.from({length:Math.round(R*2)},(_,i)=>`<i class="${i<t*2?'on':''}"></i>`).join('')}</span><b class="${t>R?'neg':''}">${plur(t,'jour','jours')} sur ${nf(R)}</b>`:`<b>${plur(t,'jour','jours')}</b>`}</div></section>`}
-function mjTeam(a,s){const O=agents(false,s).filter(o=>o.id!==a.id),E=O.map(o=>({o,M:eff(o.id,s,'M'),A:eff(o.id,s,'A')})),chip=(o,t,ti)=>`<span class="jp" ${ti?`title="${esc(ti)}"`:''}>${av(o.id,'s')}${esc(o.nom)}${t||''}</span>`;
+/* « Avec moi » : une demi-journée à la fois, chaque prénom une seule fois ; les absents sont repliés.
+   Le titre et la liste comptent la même chose, et comme « Qui est là » : au bureau = à la Cité des Métiers. */
+const avDj=s=>ui.avm?.s===s?ui.avm.dj:s===TODAY?tvNow():'M';
+function avListe(a,s,dj){const G={bu:[],tad:[],ail:[],abs:[],rien:[]};
+  agents(false,s).filter(o=>o.id!==a.id).forEach(o=>{const e=eff(o.id,s,dj),l=String(e.lieu||'').trim().toUpperCase();G[e.ab||e.pI?'abs':l==='TAD'?'tad':!e.x.length?'rien':!l||l==='CDM'?'bu':'ail'].push({o,e})});return G}
+const avRes=(G,s)=>`${G.bu.length} au bureau${G.tad.length&&s===TODAY?`, ${G.tad.length} en TAD`:''}`;
+const AV_LIEU='<path d="M12 21s7-6.2 7-11.500a7 7 0 1 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>';
+function avPan(a,s,dj){const G=avListe(a,s,dj),n=G.bu.length+G.tad.length+G.ail.length+G.abs.length;
+  if(!n)return `<p class="muted">Rien d’encodé pour tes collègues ${dj==='M'?'le matin':'l’après-midi'}.</p>`;
+  const quoi=z=>z.e.pI?pIl(z.e):[...new Set(z.e.x.map(x=>x.code))].join(' + ');
+  const noms=(L,f)=>`<span class="avl">${L.map((z,i)=>`<span><button type="button" class="avn" data-dag="${esc(z.o.id)}" data-avs="${s}" title="${esc((quoi(z)?quoi(z)+' · ':'')+'voir l’agenda '+deN(z.o.nom))}">${esc(z.o.nom)}</button>${f?` (${esc(f(z))})`:''}${i<L.length-1?',':''}</span>`).join(' ')||'Personne'}</span>`;
+  const li=(ico,t,L,f)=>`<div class="avr">${ico}<div><small>${t}</small>${noms(L,f)}</div><b>${L.length}</b></div>`;
+  const r=[G.abs.length?plur(G.abs.length,'absent','absents'):'',G.rien.length?`${G.rien.length} sans activité encodée`:''].filter(Boolean).join(' · ');
+  return li(lieuIco('CDM'),'Au bureau',G.bu)+(G.tad.length?li(lieuIco('TAD'),'En télétravail',G.tad):'')+(G.ail.length?li(svg(AV_LIEU,18),'Ailleurs',G.ail,z=>lieuNom(z.e.lieu)):'')
+    +(r?`<details class="avd" ${ui.avo?'open':''}><summary><span>${r}</span>${svg(IC.down,16)}</summary>${G.abs.length?noms(G.abs):''}${G.rien.length?`<small>Sans activité encodée</small>${noms(G.rien)}`:''}</details>`:'')}
+function avMaj(el){const b=el?.querySelector('[data-avj]'),a=myAgent();if(!b||!a)return;const s=b.dataset.avs,dj=avDj(s);
+  el.querySelectorAll('[data-avj]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.avj===dj));el.querySelector('.avp').innerHTML=avPan(a,s,dj);
+  const t=el.closest('.aja')?.querySelector('summary>span');if(t)t.textContent=avRes(avListe(a,s,dj),s)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-avj]');if(b){ui.avm={s:b.dataset.avs,dj:b.dataset.avj};avMaj(b.closest('.jte'));return}
+  const n=e.target.closest('.avn');if(n)ui.day=n.dataset.avs});
+document.addEventListener('toggle',e=>{if(e.target.matches?.('.avd'))ui.avo=e.target.open},true);
+/* à 13 h, le bloc passe tout seul à l'après-midi, sauf si on a choisi soi-même */
+setInterval(()=>{const b=document.querySelector('.jte [data-avj][aria-pressed=true]');if(b&&b.dataset.avj!==avDj(b.dataset.avs))avMaj(b.closest('.jte'))},30000);
+function mjTeam(a,s){
   if(!isWork(s))return `<section class="jc jte"><h2>Avec moi</h2><p class="muted">${esc(FER[s]||'Jour non ouvré')}.</p></section>`;
-  const sur=e=>!e.ab&&!e.pI&&e.x.length&&e.lieu!=='TAD'&&(String(e.lieu).toUpperCase()==='CDM'||e.lieu===(e.a?.lieu||''));
-  const grp=(t,H,n)=>n?`<div class="jg"><div class="jgh"><span>${t}</span><b>${n}</b></div><div class="jgl">${H}</div></div>`:'';
-  const half=(dj,t)=>{const L=E.filter(z=>sur(z[dj]));return grp(t+' · aussi au bureau',L.map(z=>chip(z.o,'',z[dj].x.map(x=>x.code).join(' + '))).join(''),L.length)};
-  const flag=(t,f,ti)=>{const L=E.filter(z=>f(z.M)||f(z.A));return grp(t,L.map(z=>chip(z.o,f(z.M)&&f(z.A)?'':f(z.M)?' · matin':' · après-midi',ti?[...new Set([z.M,z.A].filter(f).map(ti))].join(', '):'')).join(''),L.length)};
-  const h=half('M','Matin')+half('A','Après-midi')+flag('En télétravail',e=>!e.ab&&!e.pI&&e.lieu==='TAD')+flag('Ailleurs',e=>!e.ab&&!e.pI&&e.x.length&&e.lieu!=='TAD'&&!sur(e),e=>e.lieu)+flag('Absents',e=>(e.ab||e.pI),e=>e.pI?pIl(e):e.x[0]?.code||'');
-  return `<section class="jc jte"><div class="jch"><h2>Avec moi ${s===TODAY?'aujourd’hui':esc(fmt(s,{weekday:'long'}))}</h2><a class="btn sm" href="#aujourdhui" data-mjdsp="${s}">Qui fait quoi</a></div>${h||'<p class="muted">Rien d’encodé pour tes collègues ce jour-là.</p>'}</section>`}
+  const dj=avDj(s),h=`<div class="avs" role="group" aria-label="Moment de la journée">${[['M','Matin'],['A','Après-midi']].map(([k,t])=>`<button type="button" data-avj="${k}" data-avs="${s}" aria-pressed="${k===dj}">${t}</button>`).join('')}</div><div class="avp" aria-live="polite">${avPan(a,s,dj)}</div>`;
+  return `<section class="jc jte"><div class="jch"><h2>Avec moi ${s===TODAY?'aujourd’hui':esc(fmt(s,{weekday:'long'}))}</h2><a class="btn sm" href="#aujourdhui" data-mjdsp="${s}">Qui fait quoi</a></div>${h}</section>`}
 function mjNx(a,s){const d=nextWork(s,1);
   return `<section class="jc jnx"><h2>${esc(capF(fmt(d,{weekday:'long',day:'numeric',month:'long'})))}</h2>${['M','A'].map(dj=>{const {e,abs}=mjEt(a,d,dj),L=hSort(e.x,dj).map(o=>o.x),tad=!abs&&e.lieu==='TAD',l=dj==='M'?'Matin':'Après-midi';
     return `<div class="jnh${tad?' tad':abs?' hach':L.length?'':' vide'}" style="${tad||abs||!L.length?'':bgs(L[0].code)}"><small>${l}${abs?'':' · '+esc(lieuNom(e.lieu))}</small><b>${esc(abs||L.map(x=>x.code).join(' + ')||'Rien d’encodé')}</b>${abs||!L.length?'':`<small>${esc(hTxt(hSpan(e,dj)))}</small>${L.length===1&&info(L[0].code)?.lib!==L[0].code?`<span>${esc(info(L[0].code)?.lib||'')}</span>`:''}`}</div>`}).join('')}<button type="button" class="btn sm" data-mjd="${d}">Voir ce jour</button></section>`}
@@ -587,9 +606,9 @@ function mjCg(a){const c=congOf(a.id),q=quotaOf(a),r=q-c.cp-c.cf,rc=c.rp+c.rf,w=
 V.majournee=()=>{const a=myAgent();
   if(!a)return `<div class="jw"><div class="empty">Ton compte n’est relié à aucun agent du planning. ${canA?'Indique ton e-mail dans <a href="#parametres">Paramètres → Agents → « E-mail du compte »</a>.':'Demande à l’administrateur de relier ton compte.'}<br><br><a class="btn" href="#aujourdhui">Voir le planning du jour</a></div></div>`;
   const s=ui.mj||defDay();
-  const wk=monday(s),dj=s===TODAY?tvNow():'M',O=isWork(s)?agAt(s).filter(o=>o.id!==a.id):[],nb=f=>O.filter(o=>f(o,s,dj)).length,nBu=nb(surPlace),nTad=nb(enTad),V1=mjVenir(a,s)[0],c=congOf(a.id),r=quotaOf(a)-c.cp-c.cf,tr=covKeys().length?covIssues([0,1,2,3,4].map(i=>addD(wk,i)).filter(d=>d>=TODAY)).length:0,tw=tadWeek(a,wk);
+  const wk=monday(s),V1=mjVenir(a,s)[0],c=congOf(a.id),r=quotaOf(a)-c.cp-c.cf,tr=covKeys().length?covIssues([0,1,2,3,4].map(i=>addD(wk,i)).filter(d=>d>=TODAY)).length:0,tw=tadWeek(a,wk);
   return `<div class="jw"><div class="ajg"><div class="ajm">${mjAuj(a,s)}${mjBan(a,s)}${ajAcc('sem',ICO.semaine,'Ma semaine',esc(wkTxt(wk).replace(/^semaine du /,'').replace(/ \d{4}$/,''))+(tw?` · ${nf(tw)} j en télétravail`:''),mjWeek(a,s))}</div>
-   <aside class="ajs" aria-label="Le reste">${ajAcc('venir',IC.cal,'À venir',V1?`${esc(V1.wait||V1.abs?V1.code:info(V1.code)?.lib||V1.code)}, ${esc(jUn(fmt(V1.d,{day:'numeric',month:'short'})))}`:'rien de prévu',mjSoon(a,s))}${ajAcc('cong',IC.sun,`Mes congés ${cfg.annee}`,r<0?'solde dépassé':`${nf(r)} ${r<2?'jour':'jours'} à prendre`,mjCg(a))}${ajAcc('surv',IC.alert,'À surveiller',tr?plur(tr,'besoin à couvrir','besoins à couvrir'):'tout est couvert',mjGaps(s))}${ajAcc('avec',IC.equipe,`Avec moi${s===TODAY?'':' '+esc(fmt(s,{weekday:'long'}))}`,isWork(s)?`${nBu} au bureau${nTad?`, ${nTad} en télétravail`:''}`:'',mjTeam(a,s))}
+   <aside class="ajs" aria-label="Le reste">${ajAcc('venir',IC.cal,'À venir',V1?`${esc(V1.wait||V1.abs?V1.code:info(V1.code)?.lib||V1.code)}, ${esc(jUn(fmt(V1.d,{day:'numeric',month:'short'})))}`:'rien de prévu',mjSoon(a,s))}${ajAcc('cong',IC.sun,`Mes congés ${cfg.annee}`,r<0?'solde dépassé':`${nf(r)} ${r<2?'jour':'jours'} à prendre`,mjCg(a))}${ajAcc('surv',IC.alert,'À surveiller',tr?plur(tr,'besoin à couvrir','besoins à couvrir'):'tout est couvert',mjGaps(s))}${ajAcc('avec',IC.equipe,`Avec moi${s===TODAY?'':' '+esc(fmt(s,{weekday:'long'}))}`,isWork(s)?avRes(avListe(a,s,avDj(s)),s):'',mjTeam(a,s))}
    <div class="ajf">${PREF.tour?.[me.role]?'':`<button type="button" class="btn sm jvis" data-tour>${svg(IC.play,13)} Première fois ? Visite d’une minute</button>`}<a class="btn sm" href="#mapage">${svg(ICO.mapage,15)} Ma page : mes widgets</a></div></aside></div>${icoRap()}</div>`};
 /* le reste de la page se déplie ; ouvert ou fermé, c'est retenu sur l'appareil */
 const ajOuv=k=>PREF.aja?.[k]??(!narrow()&&(k==='sem'||k==='avec'));
