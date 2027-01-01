@@ -83,10 +83,25 @@ const mkA=(c,i,h)=>h?[c,i||'',h]:[c,i||''];
 const RDV=/^\d{1,2} ?h ?\d{0,2} ?: ?\S/i,infL=s=>String(s||'').split(' · ').filter(Boolean);
 const sansRdv=s=>infL(s).filter(x=>!RDV.test(x)).join(' · ');
 const sansNom=s=>infL(s).map(x=>RDV.test(x)?'rendez-vous à '+x.split(/ ?: ?/)[0].replace(/\s/g,'').replace(/^0(?=\d)/,''):x).join(' · ');
-const infH=s=>infL(s).map(x=>RDV.test(x)?`<span class="rdv">${esc(x)}</span>`:`<span class="rdx">${esc(x)}</span>`).join('');
-const infC=s=>{const L=infL(s),n=L.filter(x=>RDV.test(x)).length;return [sansRdv(s)&&`<span class="rdx">${esc(sansRdv(s))}</span>`,n&&`<span class="rdv">${n} rdv</span>`].filter(Boolean).join(' ')};
+/* la même précision écrite deux fois, même avec d'autres petits mots, un pluriel ou une faute de frappe (« métier pénurie » et « Les métiers en pénurie et accessibles ») :
+   seule la plus complète reste. Nombres, noms propres et négations ne se confondent pas ; les rendez-vous ne sont jamais touchés */
+const INFV=new Set('le la les un une des de du en et à au aux pour avec sur dans par chez'.split(' ')),INFN=new Set('pas non sans sauf ni aucun aucune'.split(' '));
+/* les mots importants d'un texte : t le mot simplifié, n un nombre ou une heure, p à comparer strictement (nombre, majuscule) */
+const infM=s=>(s.normalize('NFC').replace(/(^|[^\p{L}\p{N}])(?:[ldjmnstc]|qu)['’]/giu,'$1 ').match(/[\p{L}\p{N}]+/gu)||[]).filter(m=>!INFV.has(m.toLowerCase())).map(m=>{const t=norm(m),n=/\d/.test(t);return {n,p:n||m!==m.toLowerCase(),t:n?t.replace(/^0+(?=\d)/,'').replace(/h0+$/,'h'):t.length>4?t.replace(/[sx]$/,''):t}});
+/* une seule lettre ajoutée, oubliée, changée ou deux inversées, jamais à la fin du mot (Martin et Martine restent différents) */
+const inf1=(a,b)=>{let i=0,j=0;while(i<a.length&&a[i]===b[i])i++;while(j<a.length-i&&j<b.length-i&&a[a.length-1-j]===b[b.length-1-j])j++;const p=a.slice(i,a.length-j),q=b.slice(i,b.length-j);return i>2&&j>0&&(p.length<2&&q.length<2||p.length===2&&q===p[1]+p[0])};
+const infQ=(a,b)=>a.t===b.t||!a.p&&!b.p&&Math.min(a.t.length,b.t.length)>5&&inf1(a.t,b.t);
+/* tous les mots de A sont-ils dans B ? D'affilée, ou dans le désordre si B ne parle pas d'un autre nombre */
+const infI=(A,B)=>{let P=null;for(let y=0;!P&&y+A.length<=B.length;y++)if(A.every((a,x)=>infQ(a,B[y+x])))P=A.map((a,x)=>y+x);
+  if(!P){P=[];for(const a of A){const y=B.findIndex((b,k)=>!P.includes(k)&&infQ(a,b));if(y<0)return false;P.push(y)}if(A.some(a=>a.n)&&B.some((b,k)=>b.n&&!P.includes(k)))return false}
+  const f=Math.max(...P);return !B.some((b,k)=>k<f&&!P.includes(k)&&INFN.has(b.t))};
+const infD=L=>{if(L.length<2)return L;const W=L.map(x=>RDV.test(x)?null:infM(x)),K=[];
+  L.map((x,i)=>i).filter(i=>W[i]).sort((i,j)=>W[j].length-W[i].length||L[j].length-L[i].length||i-j).forEach(i=>{if(!K.some(k=>W[i].length?infI(W[i],W[k]):L[i]===L[k]))K.push(i)});
+  return L.filter((x,i)=>!W[i]||K.includes(i))};
+const infH=s=>infHL(infD(infL(s))),infHL=L=>L.map(x=>RDV.test(x)?`<span class="rdv">${esc(x)}</span>`:`<span class="rdx">${esc(x)}</span>`).join('');
+const infC=s=>{const L=infL(s),n=L.filter(x=>RDV.test(x)).length;const T=infD(L.filter(x=>!RDV.test(x))).join(' · ');return [T&&`<span class="rdx">${esc(T)}</span>`,n&&`<span class="rdv">${n} rdv</span>`].filter(Boolean).join(' ')};
 /* dans une case étroite : le nom seul si l'heure est déjà celle de l'activité */
-const infK=(x,dj)=>infL(x.info).map(s=>{const m=RDV.test(s)&&/^(\d{1,2}) ?h ?(\d{0,2}) ?: ?(.+)$/i.exec(s);if(!m)return `<span class="rdx">${esc(s)}</span>`;const h=pad(+m[1])+':'+(m[2]||'00').padEnd(2,'0');return `<span class="rdv">${esc(hOf(x,dj)?.[0]===h?m[3]:s)}</span>`}).join('');
+const infK=(x,dj)=>infD(infL(x.info)).map(s=>{const m=RDV.test(s)&&/^(\d{1,2}) ?h ?(\d{0,2}) ?: ?(.+)$/i.exec(s);if(!m)return `<span class="rdx">${esc(s)}</span>`;const h=pad(+m[1])+':'+(m[2]||'00').padEnd(2,'0');return `<span class="rdv">${esc(hOf(x,dj)?.[0]===h?m[3]:s)}</span>`}).join('');
 const cpA=x=>mkA(x?.[0]||'',x?.[1],x?.[0]?x?.[2]:'');
 /* ---------- où une activité peut se faire : à la CDM, en télétravail (TAD), ou les deux (Paramètres → Activités) ---------- */
 const siteDef=(code,fam)=>{const c=String(code||'').toUpperCase(),dist=/-D\d?(-HPE)?$|À DISTANCE|^WEB/.test(c);return {cdm:true,tad:dist||!(fam==='Accueil & permanences'&&!isTel(code)&&!isMiti(code)||/^ANI\.SCOL\.?$/.test(c)||/^AT-(ORI )?SANT/.test(c))}};
@@ -275,7 +290,7 @@ function grpX(x){const m=[];for(const a of x){const g=m.find(z=>z.code===a.code)
 const chipG=(g,cls='chip',extra='')=>`<span class="${cls}" data-code="${esc(g.code)}" style="${bgs(g.code)}" title="${esc(g.code+' — '+(info(g.code)?.lib||'Code inconnu')+(g.n>1?' ×'+g.n:'')+(g.hs?.length?' — '+[...new Set(g.hs)].join(' et '):'')+(g.infos.length?' — '+g.infos.join(' · '):''))}"${extra}>${cls==='c1'&&g.n>1?`<b class="xn">${g.n}×</b>`:''}${esc(g.code)}${cls!=='c1'&&g.n>1?`<b class="xn">×${g.n}</b>`:''}${cls!=='c1'&&g.sp?.length?`<small class="hh1">${[...new Set(g.sp)].join('<br>')}</small>`:''}</span>`;
 function chips(e,noL){
   const rv=e.x.some(x=>x.code!==e.x[0].code||infL(x.info).some(s=>RDV.test(s)));/* avec plusieurs activités ou un rendez-vous, chaque info va juste sous son activité */
-  let h=grpX(e.x).map(g=>{const i=rv?e.x.filter(x=>x.code===g.code&&x.info).map(x=>infK(x)).join(''):'';return chipG(g)+(i?`<span class="inf">${i}</span>`:'')}).join('');
+  let h=grpX(e.x).map(g=>{const i=rv?[...new Set(e.x.filter(x=>x.code===g.code&&x.info).map(x=>infK(x)))].join(''):'';return chipG(g)+(i?`<span class="inf">${i}</span>`:'')}).join('');
   if(e.pI)h+=pIc(e);
   if(!noL&&e.lieu&&e.lieu!==e.a.lieu)h+=` <span class="lieu${e.lieuV?' virt':''}" style="background:${lieuBg(e.lieu)}" title="${e.lieuV?'Horaire type':'Lieu encodé'}">${lieuIco(e.lieu)}${esc(e.lieu)}</span>`;
   const inf=rv?'':[...new Set(e.x.filter(x=>x.info).map(x=>infK(x)))].join('');
@@ -4608,13 +4623,13 @@ const imNGet=(B,ag,s,dj)=>{const x=B?.n?.[ag]?.[s.slice(5,7)]||'',k=s.slice(8)+d
 function imNPack(L){const n={};for(const [ag,s,dj,r] of L)if(r){const a=n[ag]=n[ag]||{},m=s.slice(5,7);a[m]=(a[m]||'')+s.slice(8)+dj+r.join('')}return n}
 /* ajoute à l'info de l'app ce que dit l'Excel ; un rendez-vous à la même heure est remplacé, le reste de l'info est gardé */
 const imHr=x=>RDV.test(x)?x.split(/ ?: ?/)[0].replace(/\D/g,'').padStart(4,'0'):'';
-function imFus(cur,neu){const N=infL(neu),h=new Set(N.map(imHr).filter(Boolean));return [...infL(cur).filter(x=>!N.includes(x)&&!h.has(imHr(x))),...N].join(' · ')}
+function imFus(cur,neu){const N=infL(neu),h=new Set(N.map(imHr).filter(Boolean));return infD([...infL(cur).filter(x=>!N.includes(x)&&!h.has(imHr(x))),...N]).join(' · ')}
 /* le commentaire d'une demi-journée face à l'app : null si rien à faire. t : info par activité ; q : textes à placer ; conf : l'app et l'Excel se contredisent */
 function imCom(x,e,r){const sg=x.sg||'',A=acts(e.c);x.nr=r;x.nf=r;if(x.u||!sg&&!r||r&&r[0]===sg)return null;
   const seul=!!r&&r[1]!=='----'&&r[1]===imSig(e.c),t={},cur={},q=[];let conf=false;
   if(!sg){for(const z of A)if(z.info){const n=seul?'':sansRdv(z.info);if(n!==z.info){t[z.code]=n;cur[z.code]=z.info;if(!seul)conf=true}}}
   else{const n={...x.n};if(seul)for(const z of A)if(z.info&&!(z.code in n))n[z.code]='';
-    for(const c in n){const z=A.find(y=>y.code===c),i=z?.info||'',v=seul?n[c]:imFus(i,n[c]);if(z&&infL(n[c]).every(y=>infL(i).includes(y))&&(!seul||v===i))continue;
+    for(const c in n){const z=A.find(y=>y.code===c),i=z?.info||'',v=seul?n[c]:imFus(i,n[c]);if(z&&(v===i||!seul&&infL(n[c]).every(y=>infL(i).includes(y))))continue;
       cur[c]=i;t[c]=v;if(!seul&&infL(i).some(y=>imHr(y)&&!infL(v).includes(y)))conf=true}
     const la=A.flatMap(z=>infL(z.info));for(const y of x.q||[])if(!infL(y).every(k=>la.includes(k)))q.push({t:y,c:null})}
   if(!Object.keys(t).length&&!q.length){x.nf=imNf(x,e.c,q);return null}
@@ -4711,7 +4726,7 @@ function imListe(k){const M=IMP,L=M[k],n=M.lim[k],t=r=>`<span class="imj"><b>${e
     :`<label class="imr"><input type="checkbox" data-imk="${k}" data-imi="${i}" ${r.on?'checked':''}>${t(r)}<span class="imv">${imApp(r.e)}${k==='A'?'<i aria-label="devient">→</i>':'<small class="muted">Excel :</small>'}${imXls(r.v)}</span></label>`).join('')+imPlus(k)}
 const imPlus=k=>{const n=IMP.lim[k],L=IMP[k].length;return L>n?`<button type="button" class="btn sm implus" data-implus="${k}">Voir ${nf(Math.min(IM_PAS,L-n))} de plus (${nf(L-n)} non affichées)</button>`:''};
 /* une ligne de commentaires : l'activité et son info, avant (barrée si elle change) et après */
-const imTx=s=>s?`<span class="imtx">${infH(s)}</span>`:'<span class="muted">sans info</span>';
+const imTx=s=>s?`<span class="imtx">${infHL(infL(s))}</span>`:'<span class="muted">sans info</span>';
 const imLK=(r,i,t)=>`<label class="imr"><input type="checkbox" data-imk="K" data-imi="${i}" ${r.on?'checked':''}>${t(r)}<span class="imv">${Object.keys(r.t).map(c=>`${ch(c)}${r.cur[c]?imTx(r.cur[c])+'<i aria-label="devient">→</i>':''}${imTx(r.t[c])}`).join('')}</span></label>`;
 const imLP=(r,i)=>`<fieldset class="imr imq"><legend><b>${esc(r.nom)}</b> ${esc(imJour(r))}</legend>${r.conf?`<label><input type="radio" name="imp${i}" data-imp="${i}" value="a" ${r.pick==='a'?'checked':''}><span>App</span>${Object.keys(r.t).map(c=>ch(c)+imTx(r.cur[c])).join('')}</label><label><input type="radio" name="imp${i}" data-imp="${i}" value="x" ${r.pick==='x'?'checked':''}><span>Excel</span>${Object.keys(r.t).map(c=>ch(c)+imTx(r.t[c])).join('')}</label>`:''}${!r.conf&&Object.keys(r.t).length?`<div class="impl">${Object.keys(r.t).filter(c=>r.t[c]).map(c=>ch(c)+imTx(r.t[c])).join('')}<small class="muted">repris d’office</small></div>`:''}${r.q.map((y,j)=>`<div class="impl" role="group" aria-label="Activités pour ce commentaire">${imTx(y.t)}<div class="imos">${imP(r.v).c.map(c=>`<button type="button" class="imo" data-impl="${i}|${j}" data-c="${esc(c)}" aria-pressed="${!!y.c?.includes(c)}">${ch(c)}</button>`).join('')}<button type="button" class="imo" data-impl="${i}|${j}" data-c="" aria-pressed="${!!y.c&&!y.c.length}">Ne pas reprendre</button></div></div>`).join('')}</fieldset>`;
 const imChoix=M=>[...M.A.filter(r=>r.on),...M.Q.filter(r=>r.pick==='x'),...M.C.filter(r=>r.on)];
@@ -4971,7 +4986,7 @@ function openEd(ag,s,dj){
   $('#eLieu').value=$('#eLq').querySelector('input:checked').value;
   $('#eXw').hidden=!p;$('#eX').checked=!!c?.x;$('#eXh').textContent=p==='I'?'(l\'agent travaille exceptionnellement ; encoder une activité suffit aussi)':'(l\'agent reste à son lieu habituel)';
   const x=c?.a||[];let n=1;x.forEach((r,i)=>{if(r&&(r[0]||r[1]))n=Math.max(n,i+1)});
-  $('#eRows').innerHTML=[0,1,2,3].map(i=>eRowHtml(i,x[i]?.[0]||'',x[i]?.[1]||'',i<n)).join('');
+  $('#eRows').innerHTML=[0,1,2,3].map(i=>eRowHtml(i,x[i]?.[0]||'',infD(infL(x[i]?.[1])).join(' · '),i<n)).join('');
   [0,1,2,3].forEach(i=>{eHeure(i,x[i]?.[2]);eLook(i)});
   const F=canW?favCodes().filter(f=>canDo(ag,f,s)&&!offH(f,dj)).slice(0,12):[];
   $('#eFav').innerHTML=F.length?`<span class="efl">Favoris</span>${F.map(f=>`<button type="button" class="efc" data-efav="${esc(f)}" title="${esc(info(f)?.lib||'')}" style="--ec:${bg(f)}">${esc(f)}</button>`).join('')}`:'';
