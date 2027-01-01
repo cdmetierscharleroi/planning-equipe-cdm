@@ -2397,3 +2397,7 @@ body[data-rt=mapage] #view{overflow:visible}
 }
 /* le champ « Info » de la fenêtre d'encodage, dès qu'il est rempli */
 .ec .eci:not(:placeholder-shown){background:#ffe34d;border:2px solid #f39008;color:#14233a;font-size:16px;font-weight:800}
+/* ===== Bienvenue : la phrase personnelle, un peu plus petite que « Bonjour » car plus longue ===== */
+@keyframes cite-dit{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#cite .accroche h1{min-height:1.08em;font-size:clamp(28px,min(4.3vw,6.6vh),58px);text-wrap:balance}
+#cite .accroche h1.dit{animation:cite-dit .6s ease both}

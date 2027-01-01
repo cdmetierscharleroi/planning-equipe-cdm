@@ -5756,16 +5756,70 @@ function ctDecor(F){const C=$('#cite'),petit=matchMedia('(max-width:760px)').mat
 /* ce qui tombe s'arrête au pied des bâtiments */
 function ctSol(){const C=$('#cite'),t=C.querySelector('.tombe'),d=C.querySelector('.dessin');if(t&&d)t.style.setProperty('--sol',Math.round(d.getBoundingClientRect().bottom-C.getBoundingClientRect().top)+'px')}
 addEventListener('resize',()=>{if(CT.ouverte){ctDecor(ctFete(TODAY));ctSol()}});
+/* ---------- la phrase d'accueil parle à la personne : sa journée, ses visites, le calendrier ; {n} = son prénom ----------
+   L'humour reste léger, et jamais sur une absence autre qu'un congé ou une récup : dans ce cas, la phrase reste simplement gentille. */
+const MOT={matin:['Un café et c’est parti, {n} ?','On s’y met, {n} ?','Belle journée en vue, {n}','Quoi de neuf, {n} ?','Le café d’abord, {n} ?'],midi:['On continue, {n} ?','Un deuxième café, {n} ?','Tout roule, {n} ?','Plus que l’après-midi, {n} !'],repas:['Bon appétit, {n} !','C’est l’heure de la pause, {n} !'],
+  soir:['Belle fin de journée, {n}','Un dernier coup d’œil, {n} ?','La journée a été bonne, {n} ?'],tard:['Encore là, {n} ?','Le planning ne va pas s’envoler, {n}','Il se fait tard, {n}…'],nuit:['Même le café dort encore, {n}','Déjà debout, {n} ?'],
+  re:['Te revoilà, {n} !','Encore toi, {n} ? Tant mieux !','Rebonjour, {n}','On ne se quitte plus, {n}'],lundi:['Bonne semaine, {n}','C’est reparti pour une semaine, {n} !','Lundi, {n}… double café ?'],mercredi:['Déjà mi-chemin, {n} !'],vendredi:['C’est vendredi, {n} !','Le week-end se rapproche, {n}'],
+  ferie:['Le planning peut attendre, {n}','Même un jour férié, {n} ?'],sobre:['Ça fait plaisir de te voir, {n}']};
+/* clin d'œil à une date (mois-jour) */
+const MOT_J={'02-02':'C’est la Chandeleur, {n} : des crêpes ?','02-29':'Un 29 février, {n} : ça se fête !','03-20':'C’est le printemps, {n} !','04-01':'Promis, {n} : ton planning est vrai','06-21':'C’est l’été, {n} !','09-23':'C’est l’automne, {n}','10-31':'Même pas peur du planning, {n} ?','12-06':'Saint-Nicolas est passé, {n} ?','12-22':'C’est l’hiver, {n} : gants et café'};
+const MOT_F={nouvelan:['Première page de {an}, {n}'],paques:['As-tu trouvé tous les œufs, {n} ?'],mai:['Fête du Travail, {n}… donc repos !'],noel:['Le père Noël est bien passé, {n} ?']};
+/* 'c' = congé ou récup, 'x' = toute autre absence, 'i' = jour non presté, '' = au travail */
+function ctEtat(a,s,dj){const e=eff(a.id,s,dj);return e.cg||e.ab&&/^(conges?|recup\w*)( (annuels?|legal|legaux|payes?))?$/.test(norm(e.x[0]?.code||'').trim())?'c':e.ab&&e.x.length?'x':e.pI?'i':''}
+const ctJour=(a,s)=>{const m=ctEtat(a,s,'M'),p=ctEtat(a,s,'A');return !m||!p?'':m==='x'||p==='x'?'x':m==='c'||p==='c'?'c':'i'};
+/* combien de jours ouvrables d'absence juste avant aujourd'hui ; les jours non prestés ne comptent pas */
+function ctRetour(a){let n=0,c=true;for(let d=nextWork(TODAY,-1),g=0;g++<40;d=nextWork(d,-1)){const e=ctJour(a,d);if(!e)break;if(e==='i')continue;n++;if(e!=='c')c=false}return n<3?'':c?'c':'x'}
+/* v = visite précédente, n = combientième visite du jour, neuf = jamais venu sur cet appareil. [les phrases du moment fort, les autres avec leur poids] */
+function ctMots({m,h,ouvre,F,a,v,n,neuf}){const j=pd(TODAY).getDay(),md=TODAY.slice(5),an=TODAY.slice(0,4),fete=feteDu(TODAY),G=[],add=(p,L)=>G.push([p,L]),we=j===0||j===6,nx=nextWork(TODAY,1),dj=m==='midi'?'A':'M',q=dj==='A'?'cet après-midi':'ce matin',voeu=/!$/.test(F?.voeu||'')?F.voeu.replace(/\s*!$/,'')+', {n} !':'';
+  const su=!!(ready&&cfg&&a),e0=su?ctEtat(a,TODAY,m==='soir'?'A':dj):'',jour=su?ctJour(a,TODAY):'',nais=su&&a.annivOk!==false&&a.anniv&&!hpAg(a,TODAY)?an+'-'+a.anniv:'';let fort=null;const f=(c,...L)=>{if(c&&!fort)fort=L};
+  f(nais===TODAY,'Joyeux anniversaire, {n} !');f(su&&bdOn(a,TODAY),'Joyeux anniversaire en avance, {n} !');if(nais===TODAY)add(6,['C’est toujours ta journée, {n} !','Il reste du gâteau, {n} ?']);
+  /* Toussaint, Armistice : rien de léger */
+  if(fete==='toussaint'||fete==='armistice'){f(true,'Jour férié aujourd’hui, {n}');if(!G.length)add(1,[...MOT.sobre,'Jour férié aujourd’hui, {n}']);return [fort,G]}
+  if(fete){f(voeu,voeu);if(!ouvre)add(4,[...MOT.ferie,...(MOT_F[fete]||[]).map(x=>x.replace('{an}',an))])}
+  if(jour==='x'||jour==='i'||su&&['M','A'].some(d=>ctEtat(a,TODAY,d)==='x')){f(!fete,...MOT.sobre);if(!G.length)add(1,MOT.sobre);return [fort,G]}
+  f(md<='01-15'&&v&&v<an+'-01-01','Bonne année, {n} !');
+  if(jour==='c'){const L=['Le planning tiendra sans toi, {n}','Psst, {n} : tu es en congé !','Et ce congé, {n} ?'];f(true,...L);add(6,L);return [fort,G]}
+  f(neuf&&su&&a.du&&a.du<=TODAY&&a.du>=addD(TODAY,-21),'Bienvenue dans l’équipe, {n} !');f(neuf,'Bienvenue, {n} !');
+  const ret=su&&ouvre?ctRetour(a):'';f(ret,'Ça fait plaisir de te revoir, {n}',...(ret==='c'?['Déjà de retour, {n} ?']:[]));f(v&&v<=addD(TODAY,-10),'Ça faisait longtemps, {n} !','Tu as manqué au planning, {n}');
+  if(su&&ouvre&&ctJour(a,nx)==='c'){const t=(nx===addD(TODAY,1)?'Demain':capF(fmt(nx,{weekday:'long'})))+', c’est congé, {n} !';f(true,t);add(4,[t,'Dernière ligne droite, {n} !'])}
+  if(MOT_J[md]){f(true,MOT_J[md]);add(3,[MOT_J[md]])}
+  if(n>1)add(3,MOT.re);if(!fete&&voeu)add(2,[voeu]);
+  if(h<6){add(6,MOT.nuit);return [fort,G]}
+  if(!ouvre){if(!fete)add(5,we?m==='soir'&&j===0?['Bonne fin de week-end, {n}',...(nx===addD(TODAY,1)?['Demain, on s’y remet, {n} ?']:[])]:['Bon week-end, {n}',`Un ${fmt(TODAY,{weekday:'long'})}, {n} ? Quelle motivation !`,'Le planning aussi se repose, {n}']:['C’est fermé, {n} : profites-en !']);return [fort,G]}
+  if(m==='soir'){add(5,nx>addD(TODAY,1)&&j===5?['Bon week-end, {n} !','Vive le week-end, {n} !']:h>=20?MOT.tard:MOT.soir);return [fort,G]}
+  /* la journée elle-même */
+  if(su&&e0==='c')add(8,['À toi le congé, {n} !']);
+  else if(su){const e=eff(a.id,TODAY,dj),t=e.x.map(x=>norm((info(x.code)?.fam||'')+' '+(info(x.code)?.lib||x.code))),a1=r=>t.some(x=>r.test(x)),nb=e.x.length+eff(a.id,TODAY,dj==='M'?'A':'M').x.length,tad=enTad(a,TODAY,dj);
+    if(dj==='M'&&ctEtat(a,TODAY,'A')==='c')add(8,['Une matinée, et c’est congé, {n} !']);
+    if(tad)add(5,['Bon télétravail, {n}','En pantoufles, {n} ?','Le café est meilleur chez toi, {n} ?']);
+    if(nb>=5)add(4,['Grosse journée, {n} : on respire !']);
+    if(a1(/reunion/))add(4,[`Réunion ${q}, {n} : des biscuits ?`]);else if(a1(/telephon/))add(4,['Le téléphone n’attend que toi, {n}']);else if(a1(/permanence|accueil/))add(4,[tad?'Bonne permanence, {n}':'Un sourire à l’accueil, {n} !']);
+    else if(a1(/atelier|seance|collecti/))add(4,['Place au groupe, {n} !',`Ton public t’attend, {n}`]);else if(a1(/entretien/))add(4,[`Bons entretiens, {n}`,'Oreilles grandes ouvertes, {n} ?']);else if(a1(/^formation/))add(4,['Bonne formation, {n}']);else if(t.length&&e.x.every(x=>isBO(x.code)))add(4,['Back-office, {n} : au calme… en théorie']);
+    const la=agAt(TODAY).filter(o=>surPlace(o,TODAY,dj));if(la.length===1&&la[0].id===a.id)add(4,['Le bureau est à toi, {n} !']);
+    if(agAt(TODAY).some(o=>o.id!==a.id&&bdOn(o,TODAY)))add(5,['Il y a du gâteau dans l’air, {n}'])}
+  if(ready&&canA&&nPend())add(1.5,['On t’attendait pour trancher, {n}','Un café, puis les décisions, {n} ?']);
+  if(j===1&&m==='matin')add(4,MOT.lundi);if(j===3)add(1,MOT.mercredi);if(j===5)add(3,MOT.vendredi);
+  if(h>=11.8&&h<13.3)add(5,MOT.repas);add(G.length?1:3,MOT[m]);return [fort,G]}
+/* ce que cet appareil retient, par personne : jour de la dernière visite, visites du jour, empreinte des dernières phrases */
+function ctVisite(id){const t=Date.now();let J={};try{J=JSON.parse(localStorage.getItem('cdm-accueil')||'{}')||{}}catch{}const x=J[id]||{},neuf=!x.j&&!CT.vu;
+  if(x.j!==TODAY)Object.assign(x,{v:x.j||CT.vu||'',j:TODAY,n:1,neuf});else if(t-(x.t||0)>12e5)x.n++;x.t=t;J[id]=x;return {id,x,garde(){try{localStorage.setItem('cdm-accueil',JSON.stringify(J))}catch{}}}}
+/* une phrase par ouverture (et par moment de la journée) : elle ne change pas sous les yeux, et évite les dernières déjà lues */
+function ctPhrase(m,ouvre,F,a){const cle=[TODAY,m,ouvre].join(),id=a?.id||'x';if(CT.dit?.cle===cle)return CT.dit.p;
+  const d=new Date(),M=CT.mem?.id===id?CT.mem:CT.mem=ctVisite(id),{x}=M,[fort,G]=ctMots({m,h:d.getHours()+d.getMinutes()/60,ouvre,F,a,v:x.v,n:x.n,neuf:!!x.neuf}),sig=s=>{let h=0;for(const c of s)h=h*31+c.charCodeAt(0)|0;return h},vus=x.p||[],hasard=L=>L[Math.floor(Math.random()*L.length)];let p='';
+  if(fort&&x.n===1)p=hasard(fort);
+  else{const N=G.map(([w,L])=>[w,L.filter(s=>!vus.includes(sig(s)))]).filter(g=>g[1].length),R=N.length?N:G;let r=Math.random()*R.reduce((s,g)=>s+g[0],0);p=hasard((R.find(g=>(r-=g[0])<0)||R[0])[1])}
+  x.p=[sig(p),...vus.filter(k=>k!==sig(p))].slice(0,6);M.garde();CT.dit={cle,p};return p}
 function citeOpen(){const C=$('#cite');document.body.classList.remove('boot');
   if(CT.ouverte)return citeMaj();CT.ouverte=true;
   const D=window.CITE_DESSIN||{zones:{},scene:'',allume:3.4},porte=k=>{const z=D.zones[k]||[0,15,0];return `<a class="porte p-${k}" data-ctp="${k}" style="left:${z[0]}%;width:${z[1]}%" hidden><span class="enseigne" style="animation-delay:${z[2]}s"><b></b><span></span></span></a>`};
   C.innerHTML=`<header class="haut"><span class="marque"><img src="${$('.sbrand img').src}" alt="La Cité des Métiers de Charleroi"><span>Planning<br>d’équipe</span></span>
    <button type="button" class="bouton" id="ctMv" ${ctCalme()?'hidden':''}></button><button type="button" class="bouton" id="ctOut" title="Déconnexion" aria-label="Déconnexion">${svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',16)}<span>Déconnexion</span></button><a class="bouton plein" id="ctGo" href="#majournee"><span><span class="ctlg2">Aller à </span>Ma journée</span> ${svg(IC.right,16)}</a></header>
-   <div class="accroche"><p class="sur" id="ctD"></p><h1 tabindex="-1"><span id="ctS"></span> <b id="ctN"></b></h1><p class="voeu" id="ctV" hidden></p><p class="moment" id="ctM"></p><div class="faits" id="ctF"></div></div>
+   <div class="accroche"><p class="sur" id="ctD"></p><h1 tabindex="-1"><span id="ctS"></span><b id="ctN"></b><span id="ctE"></span></h1><p class="voeu" id="ctV" hidden></p><p class="moment" id="ctM"></p><div class="faits" id="ctF"></div></div>
    <main class="milieu-page" aria-label="Les portes de la Cité des Métiers de Charleroi"><div class="scene"><div class="dessin">${D.scene}</div><div class="rang"></div>${Object.keys(D.zones).map(porte).join('')}</div></main>
    <footer class="pied"><span class="aide" id="ctL"></span></footer>`;
   C.hidden=false;document.body.classList.add('cite-on');
-  let vu='';try{vu=localStorage.getItem('cdm-cite')||''}catch{}
+  let vu='';try{vu=localStorage.getItem('cdm-cite')||''}catch{}CT.vu=vu;CT.mem=CT.dit=null;CT.t0=Date.now();setTimeout(citeMaj,4100);
   if(CT.calme||ctCalme()||vu===TODAY)citeFige();else citeJoue();
   CT.calme=false;try{localStorage.setItem('cdm-cite',TODAY)}catch{}
   citeMaj();scrollTo(0,0)}
@@ -5780,7 +5834,10 @@ function citeMaj(){if(!CT.ouverte)return;const C=$('#cite'),m=ctMoment(),ouvre=c
   const avant=new Date().getHours()<6,s=soir&&!(avant&&ouvre)?nx:TODAY,dj=soir?'M':m==='midi'?'A':'M',quand=soir?(s===TODAY?'ce matin':dem+' matin'):m==='midi'?'cet après-midi':'ce matin';
   C.className='cite ciel-'+(soir?'soir':m)+(C.classList.contains('calme')?' calme':'')+(document.documentElement.dataset.theme==='dark'||!document.documentElement.dataset.theme&&mqD.matches?' nuit':'');
   const T=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t},a=cfg?myAgent():null,mail=me.email.split('@')[0].split(/[._-]+/)[0]||'';
-  const F=ctFete(TODAY);T('#ctD',capF(fmt(TODAY,{weekday:'long',day:'numeric',month:'long'})).replace(/ 1 /,' 1er ')+(F?.nom?' · '+F.nom:''));T('#ctV',F?.voeu||'');$('#ctV').hidden=!F?.voeu;ctDecor(F);T('#ctS',m==='soir'&&!avant?'Bonsoir':'Bonjour');T('#ctN',a?String(a.nom).split(/\s+/)[0]:capF(mail));
+  const F=ctFete(TODAY);T('#ctD',capF(fmt(TODAY,{weekday:'long',day:'numeric',month:'long'})).replace(/ 1 /,' 1er ')+(F?.nom?' · '+F.nom:''));ctDecor(F);
+  /* la phrase attend le planning (4 s au plus), pour ne pas changer juste après l'ouverture */
+  let vo=F?.voeu||'';if(ready&&cfg||Date.now()-CT.t0>4000){const nom=a?pren(a):capF(mail),p=ctPhrase(m,ouvre,F,a),[p1,p2]=(nom?p:p.replace(/,? ?\{n\}/,'')).split('{n}'),i=s=>String(s||'').replace(/ ([?!:])/g,'\u00a0$1');
+    T('#ctS',i(p1));T('#ctN',p2===undefined?'':nom);T('#ctE',i(p2));C.querySelector('h1').classList.add('dit');if(vo&&p.startsWith(vo.replace(/\s*!$/,'')))vo=''}T('#ctV',vo);$('#ctV').hidden=!vo;
   const su=ready&&cfg,qui=f=>su&&!soir?agAt(s).filter(o=>f(o,s,dj)):[],ici=qui(surPlace),loin=qui(enTad),n=ici.length,tl=loin.length,
     /* personne au bureau, mais des collègues au travail : on le dit, plutôt que « 0 personne » */
     nb=n?`${plur(n,'personne','personnes')} au bureau ${quand}`:tl?`${plur(tl,'personne','personnes')} en télétravail ${quand}`:'Personne au bureau '+quand;
