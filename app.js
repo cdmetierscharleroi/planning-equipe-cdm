@@ -35,7 +35,8 @@ const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const pd=s=>new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));
 const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
-const fmt=(s,o={weekday:'long',day:'numeric',month:'long'})=>pd(s).toLocaleDateString('fr-BE',o);
+/* « 1er janvier », et non « 1 janvier », dès que le mois est écrit en toutes lettres */
+const j1er=t=>t.replace(/(^| )1 (?=[a-zéû]{3,}(?: |$))/,'$11er '),fmt=(s,o={weekday:'long',day:'numeric',month:'long'})=>{const t=pd(s).toLocaleDateString('fr-BE',o);return o.day&&o.month==='long'?j1er(t):t};
 const nf=n=>(Math.round(n*10)/10).toLocaleString('fr-BE');
 const TODAY=iso(new Date());
 
@@ -2120,7 +2121,7 @@ V.historique=()=>{if(DEMO)return '<div class="empty">L\'historique n\'est pas te
   const F=ui.hi,rows=JR.rows.filter(r=>(!F.ag||r.agent===F.ag)&&(!F.who||r.email===F.who));
   if(!rows.length)return `<div class="empty">Aucune modification ${F.ag||F.who?'pour ce filtre ':''}sur les ${JR.days} derniers jours.</div>`;
   let h='',day='';
-  for(const r of rows.slice(0,300)){const d=r.at.slice(0,10);if(d!==day){day=d;h+=`<h4 class="hid">${esc(capF(new Date(r.at).toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long'})))}${canW?` <button type="button" class="hsday" data-hsday="${d}">Sélectionner ce jour</button>`:''}</h4>`}
+  for(const r of rows.slice(0,300)){const d=r.at.slice(0,10);if(d!==day){day=d;h+=`<h4 class="hid">${esc(capF(j1er(new Date(r.at).toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long'}))))}${canW?` <button type="button" class="hsday" data-hsday="${d}">Sélectionner ce jour</button>`:''}</h4>`}
     const K=Object.keys(r.changes||{}).sort(djOrd);const a=AG[r.agent];
     h+=`<div class="hie${HS.has(String(r.id))?' hsel':''}"><div class="hih">${canW?`<input type="checkbox" class="hsc" data-hsel="${r.id}" data-hday="${d}" ${HS.has(String(r.id))?'checked':''} aria-label="Sélectionner cette modification">`:''}<span class="hit2">${esc(new Date(r.at).toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit'}))}</span>${a?av(a.id):''}<span class="hiw">${r.email===me.email?'<b>Tu</b> as modifié':`<b>${esc(whoName(r.email))}</b> a modifié`} le planning de <b>${esc(a?.nom||r.agent)}</b> <span class="muted">(${K.length} demi-journée${K.length>1?'s':''})</span></span>${canW?`<span class="hibt"><button type="button" class="btn sm" data-hrest="${r.id}" title="Remettre ces demi-journées comme avant ce changement">${svg(IC.undo,15)} Rétablir</button>${a&&a.id!==myAgent()?.id?`<button type="button" class="btn sm" data-htell="${r.id}" title="Préparer un message pour cette personne">${svg(IC.mail,15)} Prévenir</button>`:''}</span>`:''}</div>
     <ul>${K.slice(0,8).map(k=>{const c=r.changes[k],s=r.mois+'-'+k.slice(0,2);return `<li><span class="hidt">${esc(fmt(s,{weekday:'short',day:'numeric',month:'short'}))} ${k[2]==='M'?'matin':'après-midi'}</span><span class="chgo">${cellChips(c.o)}</span><span class="muted">→</span>${cellChips(c.n)}</li>`}).join('')}${K.length>8?`<li class="muted">… et ${K.length-8} autre(s)</li>`:''}</ul></div>`}
@@ -2194,7 +2195,7 @@ function hrConfirm(r,patch,conf){return new Promise(ok=>{
   let d=$('#hrDlg');if(!d){d=document.createElement('dialog');d.id='hrDlg';d.className='hrdlg';document.body.append(d)}
   const K=Object.keys(patch).sort((x,y)=>x.slice(0,2)!==y.slice(0,2)?(x<y?-1:1):(x[2]==='M'?-1:1)),a=AG[r.agent],cur=k=>plan.get(docId(r.agent,r.mois))?.cells?.[k]||null;
   d.innerHTML=`<h3>Rétablir ce changement ?</h3>
-   <p>Le planning de <b>${esc(a?.nom||r.agent)}</b> va revenir à son état d'avant la modification faite par <b>${esc(whoName(r.email))}</b> le ${esc(new Date(r.at).toLocaleString('fr-BE',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))}.</p>
+   <p>Le planning de <b>${esc(a?.nom||r.agent)}</b> va revenir à son état d'avant la modification faite par <b>${esc(whoName(r.email))}</b> le ${esc(j1er(new Date(r.at).toLocaleString('fr-BE',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})))}.</p>
    ${K.length>1?`<label class="hrall"><input type="checkbox" data-hrall checked> Tout (${K.length})</label>`:''}
    <ul class="hrl">${K.map(k=>{const s=r.mois+'-'+k.slice(0,2);return `<li><label><input type="checkbox" data-hrk="${esc(k)}" checked><span class="hidt">${esc(fmt(s,{weekday:'short',day:'numeric',month:'short'}))} ${dji(k[2],12)} ${k[2]==='M'?'matin':'après-midi'}</span><span class="hrn">${cellChips(cur(k))||'<span class="muted">vide</span>'}</span><span class="muted">deviendra</span><span>${cellChips(patch[k])||'<span class="muted">vide</span>'}</span></label></li>`}).join('')}</ul>
    ${K.length>1?'<p class="muted" style="font-size:13px;margin:0">Décoche les demi-journées à laisser telles quelles.</p>':''}
@@ -5863,7 +5864,7 @@ const ch=(code,txt)=>`<span class="chip" style="${bgs(code)}">${esc(txt||code)}<
 const lieuEx=l=>`<span class="lieu" style="background:${lieuBg(l)}">${lieuIco(l)}${esc(l)}</span>`;
 const TAGC={lecteur:'#68c8f1',encodeur:'#5fc59e',admin:'#f39008'};
 const tag=r=>`<span class="tag" style="background:${TAGC[r]}">${r==='lecteur'?'Tout le monde':r==='encodeur'?'Contributeurs et administrateurs':'Administrateurs'}</span>`;
-const GUIDES={lecteur:['tutos/guide-lecteur-5cf9c5fede08.pdf','Guide Lecteur','41 pages'],encodeur:['tutos/guide-contributeur-40c41cb3bc3d.pdf','Guide Contributeur','60 pages'],admin:['tutos/guide-administrateur-05e6aeead8b3.pdf','Guide Administrateur','94 pages']};
+const GUIDES={lecteur:['tutos/guide-lecteur-8779f6cc8345.pdf','Guide Lecteur','41 pages'],encodeur:['tutos/guide-contributeur-af55c6305b3e.pdf','Guide Contributeur','60 pages'],admin:['tutos/guide-administrateur-097ebfa3e833.pdf','Guide Administrateur','94 pages']};
 /* vidéos de formation, un programme par rôle : [épisode, titre, durée en secondes, empreinte du fichier, chapitres] */
 /*VIDS*/const VIDS={lecteur:[
  ["depart","Premiers pas dans l’app",184,"c7eaf333bc",[[14,"Se connecter"],[37,"La page de bienvenue"],[81,"Se repérer dans les pages"],[115,"Ton compte, tes réglages"],[152,"À toi de jouer"]]],
