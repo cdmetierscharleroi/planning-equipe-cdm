@@ -2088,10 +2088,13 @@ const whoName=em=>{if(!em)return 'inconnu';if(em===me.email)return 'toi';const a
 const cellTxt=c=>{if(!c)return '';const x=acts(c);return (x.map(z=>z.code).join(' + ')||'')+(c.l?(x.length?' · ':'')+c.l:'')};
 const cellHs=c=>acts(c).some(x=>x.h)?` <small class="muted">${esc(acts(c).filter(x=>x.h).map(x=>x.code+' '+(x.h==='-'?'sans heure':hCourt(x.h.split('-')))).join(', '))}</small>`:'';
 const cellChips=c=>{if(!c||(!acts(c).length&&!c.l))return '<span class="muted">vide</span>';return grpX(acts(c)).map(g=>chipG(g)).join('')+(c.l?` <span class="lieu" style="background:${lieuBg(c.l)}">${lieuIco(c.l)}${esc(c.l)}</span>`:'')+cellHs(c)};
+/* un lecteur passe par journal_lu : la base retire la raison des absences des collègues. Sans cette fonction, la table, comme avant. */
+async function jrLire(since){if(me.role==='lecteur'){const r=await sb.rpc('journal_lu',{p_depuis:since});if(!r.error||!vuAbs(r.error))return r}
+  return sb.from('journal').select('*').gte('at',since).order('at',{ascending:false}).limit(3000)}
 async function jrLoad(){if(!sb||JR.loading)return;JR.loading=true;
   const since=new Date(Date.now()-JR.days*864e5).toISOString();
   if(DEMO){JR.ok=true;JR.err='';JR.rows=[];JR.loading=false;return}
-  try{const [{data,error}]=await Promise.all([sb.from('journal').select('*').gte('at',since).order('at',{ascending:false}).limit(3000),vuLoad()]);
+  try{const [{data,error}]=await Promise.all([jrLire(since),vuLoad()]);
     if(error)throw error;JR.ok=true;JR.err='';JR.rows=(data||[]).sort((a,b)=>a.at<b.at?1:-1)}
   catch(e){JR.ok=false;JR.err=e?.message||String(e)}
   JR.loading=false;chgIndex();if(['historique','majournee'].includes(route))body();else if(route==='mapage')pgMaj();else chgApply()}
@@ -5598,9 +5601,13 @@ async function loadAcc(){if(DEMO){const el=$('#acc');if(el)el.innerHTML='Dans l\
   const opt=v=>Object.entries(ROLES).map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${t}</option>`).join('');
   el.innerHTML=`<div class="wrap" style="max-height:none"><table class="t pt"><thead><tr><th>E-mail</th><th>Rôle</th><th></th></tr></thead><tbody>${r.data.map(x=>`<tr class="accr r-${esc(x.role)}"><td>${esc(x.email)}${isOwn(x)?' <span class="accown" title="Ne peut être modifiée ou retirée par aucun autre administrateur">★ Administratrice principale</span>':''}</td><td><select class="accsel r-${esc(x.role)}" data-acc="${esc(x.email)}" ${lock(x)?'disabled':''}>${opt(x.role)}</select></td><td>${!lock(x)?`<button class="btn" data-accdel="${esc(x.email)}">Retirer</button>`:isOwn(x)&&x.email!==me.email?'<span class="muted" style="font-size:12px">protégée</span>':''}</td></tr>`).join('')}
   ${canA?`<tr><td><input id="accMail" type="email" placeholder="prenom.nom@cdmetiers.be"></td><td><select id="accRole" class="accsel r-lecteur">${opt('lecteur')}</select></td><td><button class="btn pri" id="accAdd">Ajouter</button></td></tr>`:''}</tbody></table></div>
-  <fieldset class="dval"><legend>Valideurs des demandes d'absence</legend>${r.data.filter(x=>x.role==='admin').map(x=>`<label><input type="checkbox" data-valck="${esc(x.email)}" ${valList(draft||cfg).includes(x.email.toLowerCase())?'checked':''} ${canA&&draft?'':'disabled'}> ${esc(x.email)}</label>`).join('')}<small class="muted">Seuls les administrateurs cochés voient « Demandes de l’équipe » dans À régler (aucun coché = tous). Enregistre les paramètres après le choix.</small></fieldset>`;
+  <fieldset class="dval"><legend>Valideurs des demandes d'absence</legend>${r.data.filter(x=>x.role==='admin').map(x=>`<label><input type="checkbox" data-valck="${esc(x.email)}" ${valList(draft||cfg).includes(x.email.toLowerCase())?'checked':''} ${canA&&draft?'':'disabled'}> ${esc(x.email)}</label>`).join('')}<small class="muted">Seuls les administrateurs cochés voient « Demandes de l’équipe » dans À régler (aucun coché = tous). Enregistre les paramètres après le choix.</small></fieldset>${canA?'<p class="prx" id="accPrx" role="status"></p>':''}`;
+  if(canA)accPrx();
 }
-const RT={lost:false,t:0};
+/* la raison des absences : gardée par la base, ou seulement cachée à l'écran ? */
+async function accPrx(){let r;try{r=await sb.rpc('raisons_protegees')}catch{return}const p=$('#accPrx');if(!p||r.error&&!vuAbs(r.error))return;const ok=r.data===true;p.classList.toggle('on',ok);
+  p.innerHTML=`${svg(ok?IC.check:IC.alert,17)}<span>${ok?'<b>Raisons d’absence protégées.</b> Un lecteur reçoit « Absent » pour ses collègues, jamais la raison.':'<b>Raisons d’absence cachées à l’écran seulement.</b> Pour les protéger aussi dans la base, lance le script « raisons-absence » dans Supabase.'}</span>`}
+const RT={lost:false,t:0,off:new Set()};
 function mkShim(){
   const snap=(id,data)=>({id,exists:!!data,data:()=>data||undefined,metadata:{fromCache:false,hasPendingWrites:false}});
   const E=e=>({code:e?.code==='42501'||/row-level|permission/i.test(e?.message||'')?'invalid_argument':'unavailable',message:e?.message||String(e)});
@@ -5610,11 +5617,24 @@ function mkShim(){
   /* une fiche changée ; pendant une lecture complète, elle est aussi gardée de côté : la réponse de la lecture peut être plus ancienne */
   const put=(id,r)=>{r?P.rows.set(id,r):P.rows.delete(id);P.mod?.set(id,r)};
   /* le serveur ne renvoie que 1000 lignes à la fois ; un compte rond plus petit peut être une limite plus basse : on demande la suite */
-  const lire=async fl=>{const L=[];for(let n=0;;){let x=sb.from('planning').select('id,agent,mois,cells');for(const [f,o,v] of fl)x=o==='>='?x.gte(f,v):x.lte(f,v);const R=chk(await x.order('id').range(n,n+999))||[];L.push(...R);n+=R.length;if(!R.length||R.length<1000&&R.length%100)return L}};
-  const tout=async fl=>{const M=P.mod=new Map(),k=P.tour=(P.tour||0)+1,L=await lire(fl);if(k!==P.tour)return;P.rows=new Map(L.map(r=>[r.id,r]));for(const [id,r] of M)r?P.rows.set(id,r):P.rows.delete(id);P.mod=null;P.ok=true;emit()};
+  const lireT=async(t,fl)=>{const L=[];for(let n=0;;){let x=sb.from(t).select('id,agent,mois,cells');for(const [f,o,v] of fl)x=o==='>='?x.gte(f,v):x.lte(f,v);const R=chk(await x.order('id').range(n,n+999))||[];L.push(...R);n+=R.length;if(!R.length||R.length<1000&&R.length%100)return L}};
+  /* la raison des absences est protégée par la base : un lecteur reçoit sa propre fiche de « planning », et toutes les autres de « planning_vue »,
+     où la raison est remplacée par « Absent ». Tant que cette table n'existe pas, « planning » lui donne tout, comme avant. */
+  const VUE=me.role==='lecteur'?{moi:new Set(),ch:null}:null;
+  const lire=async fl=>{if(!VUE)return lireT('planning',fl);
+    const [A,B]=await Promise.all([lireT('planning',fl),lireT('planning_vue',fl).then(L=>{vueDirect();return L},e=>{if(vuAbs(e))return [];throw e})]),M=new Map(B.map(r=>[r.id,r]));
+    A.forEach(r=>M.set(r.id,r));const L=[...M.values()];L.moi=new Set(A.map(r=>r.id));return L};
+  const tout=async fl=>{const M=P.mod=new Map(),k=P.tour=(P.tour||0)+1,L=await lire(fl);if(k!==P.tour)return;if(VUE)VUE.moi=L.moi;P.rows=new Map(L.map(r=>[r.id,r]));for(const [id,r] of M)r?P.rows.set(id,r):P.rows.delete(id);P.mod=null;P.ok=true;emit()};
+  /* la mémoire du dernier import Excel (impX) contient des absences : la base la range à part, pour les administrateurs seulement.
+     PRV : ce qu'elle contient ; null tant que cette table n'existe pas ou n'a pas pu être lue. */
+  let PRV=null;const prvLire=async()=>{if(me.role!=='admin')return;try{const r=await sb.from('config_prive').select('data').eq('id','impX').maybeSingle();PRV=r.error?vuAbs(r.error)?null:PRV:r.data?.data||{}}catch{}};
+  const avecPrv=d=>PRV&&d&&!d.impX&&Object.keys(PRV).length?{...d,impX:PRV}:d;
+  const cfgLire=async()=>{const [r]=await Promise.all([sb.from('config').select('data').eq('id','main').maybeSingle(),prvLire()]);if(r.data?.data)r.data.data=avecPrv(r.data.data);return r};
   const cfgDoc={
-    onSnapshot(next,onErr){cfgSubs.push(next);sb.from('config').select('data').eq('id','main').maybeSingle().then(r=>r.error?onErr?.(E(r.error)):next(snap('main',r.data?.data||null)));return()=>{}},
-    async set(d){chk(await sb.from('config').upsert({id:'main',data:d,updated_at:new Date().toISOString()}));cfgSubs.forEach(f=>f(snap('main',d)))}
+    onSnapshot(next,onErr){cfgSubs.push(next);cfgLire().then(r=>r.error?onErr?.(E(r.error)):next(snap('main',r.data?.data||null)));return()=>{}},
+    /* la mémoire de l'import n'est renvoyée que si elle a changé : sinon, un écran ouvert depuis longtemps remettrait l'ancienne */
+    async set(d){let x=d;if(PRV){const {impX,...r}=d,I=impX||{};x=JSON.stringify(I)===JSON.stringify(PRV)?r:{...r,impX:I}}
+      chk(await sb.from('config').upsert({id:'main',data:x,updated_at:new Date().toISOString()}));if(PRV&&x.impX)PRV=x.impX;cfgSubs.forEach(f=>f(snap('main',d)))}
   };
   const pdoc=id=>({
     async set(d){const row={id,agent:d.agent,mois:d.mois,cells:d.cells||{}};chk(await sb.from('planning').upsert({...row,updated_at:new Date().toISOString()}));put(id,row);emit()},
@@ -5628,14 +5648,18 @@ function mkShim(){
       tout(fl).catch(e=>onErr?.(e));return()=>{P.subs=[]}},
     doc:pdoc
   });
+  const direct=nom=>st=>{
+      if(st==='SUBSCRIBED'){RT.off.delete(nom);if(RT.lost&&!RT.off.size){RT.lost=false;alertHide('rt');alertShow('ok','Connexion en direct rétablie.',{auto:4000,kind:'ok'});resync()}return}
+      if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){RT.off.add(nom);if(!RT.lost&&loggedIn){RT.lost=true;clearTimeout(RT.t);RT.t=setTimeout(()=>{if(RT.lost)alertShow('rt','Connexion en direct au serveur interrompue : les changements des collègues n\'apparaissent plus automatiquement. Nouvelle tentative en cours…',{reload:true})},8000)}}
+    };
   sb.channel('planning-cdm')
-    .on('postgres_changes',{event:'*',schema:'public',table:'planning'},p=>{if(p.eventType==='DELETE')put(p.old?.id,null);else if(p.new?.id)put(p.new.id,p.new);emit()})
-    .on('postgres_changes',{event:'*',schema:'public',table:'config'},p=>{if(p.new?.data)cfgSubs.forEach(f=>f(snap('main',p.new.data)))})
-    .subscribe(st=>{
-      if(st==='SUBSCRIBED'){if(RT.lost){RT.lost=false;alertHide('rt');alertShow('ok','Connexion en direct rétablie.',{auto:4000,kind:'ok'});resync()}return}
-      if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){if(!RT.lost&&loggedIn){RT.lost=true;clearTimeout(RT.t);RT.t=setTimeout(()=>{if(RT.lost)alertShow('rt','Connexion en direct au serveur interrompue : les changements des collègues n\'apparaissent plus automatiquement. Nouvelle tentative en cours…',{reload:true})},8000)}}
-    });
-  const resyncFn=async()=>{try{const r=await sb.from('config').select('data').eq('id','main').maybeSingle();if(!r.error&&r.data?.data)cfgSubs.forEach(f=>f(snap('main',r.data.data)));
+    .on('postgres_changes',{event:'*',schema:'public',table:'planning'},p=>{if(p.eventType==='DELETE')put(p.old?.id,null);else if(p.new?.id){VUE?.moi.add(p.new.id);put(p.new.id,p.new)}emit()})
+    .on('postgres_changes',{event:'*',schema:'public',table:'config'},p=>{const d=p.new?.data;if(d)prvLire().then(()=>cfgSubs.forEach(f=>f(snap('main',avecPrv(d)))))})
+    .subscribe(direct('planning-cdm'));
+  /* les changements des collègues, pour un lecteur : par la copie sans les raisons ; sa propre fiche vient toujours de « planning » */
+  function vueDirect(){if(!VUE||VUE.ch)return;VUE.ch=sb.channel('planning-vue').on('postgres_changes',{event:'*',schema:'public',table:'planning_vue'},p=>{
+      if(p.eventType==='DELETE')put(p.old?.id,null);else if(p.new?.id&&!VUE.moi.has(p.new.id))put(p.new.id,p.new);else return;emit()}).subscribe(direct('planning-vue'))}
+  const resyncFn=async()=>{try{const r=await cfgLire();if(!r.error&&r.data?.data)cfgSubs.forEach(f=>f(snap('main',r.data.data)));
       if(P.subs.length){const [lo,hi]=P.range||['','~'];await tout([['mois','>=',lo],['mois','<=',hi]])}
     }catch(e){alertShow('net','Le serveur ne répond pas : '+humanErr(e?.message||'erreur')+'.',{reload:true})}};
   return{doc:p=>cfgDoc,collection:()=>q([]),resync:resyncFn};
@@ -6447,6 +6471,7 @@ render(true);
   if(DEMO&&me.role==='lecteur')me.role='encodeur';
   db=DEMO?mkDemo():mkShim();user={canEdit:async()=>me.role==='admin',can:async()=>['encodeur','admin'].includes(me.role)};demoBar();
   me.view=me.role;canA=me.role==='admin';canW=canA||me.role==='encodeur';
+  if(!DEMO&&me.role!=='admin'){const d=dGet(DKC());if(d?.impX){delete d.impX;dPut(DKC(),d)}}/* une ancienne démo gardait aussi cette mémoire sur l'appareil */
   const tm=setTimeout(()=>{if(!cfgLoaded)flash('Les paramètres ne répondent pas encore…',true)},10000);
   db.doc('config/main').onSnapshot(s=>{
     if(!s.exists&&s.metadata.fromCache)return;

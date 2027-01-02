@@ -2491,3 +2491,5 @@ body[data-rt=mapage] #view{overflow:visible}
 .rgl:has([data-rz=ask],[data-rz=rep]) .rgb{max-width:430px}
 @media(min-width:1240px) and (max-width:1500px){.rgl:has([data-rz=ask],[data-rz=rep]) .rgb{max-width:310px}}
 #qeDlg .mdf,#prepDlg .mdf{position:sticky;bottom:-20px;z-index:1;margin:0 -20px -20px;padding:12px 20px 16px;background:var(--panel);border-top:1px solid var(--line)}
+/* Accès : la raison des absences est-elle gardée par la base ? */
+.prx{display:none}.prx:not(:empty){display:flex;align-items:flex-start;gap:9px;margin:12px 0 0;max-width:520px;padding:10px 12px;border-radius:10px;background:var(--wa-b);color:var(--wa-t);font-size:13px;line-height:1.45}.prx.on:not(:empty){background:var(--ok-b);color:var(--ok-t)}.prx svg{flex:none;margin-top:1px}
