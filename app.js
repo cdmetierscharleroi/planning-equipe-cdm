@@ -540,10 +540,14 @@ setInterval(()=>{if(route!=='majournee'&&route!=='mapage')return;const a=myAgent
 /* ce que je peux faire d'ici, selon mon rôle */
 function mjDo(){const nr=canA?nPend():0,G=canW&&!canA?(GL.quinze=gapList()):[],P=n=>n?`<span class="pill ko">${n}</span>`:'';
   const x=phEx();return `<nav class="jc jdo" aria-label="Que veux-tu faire ?"><b>Que veux-tu faire ?</b>${x.length?`<button type="button" class="phf" data-ph="ouvre">${svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',18)}<span>${canW?'Écris ce qui change':'Pose ta question'} : <em>« ${esc(x[0][0])} »</em></span></button>`:''}${canA?`<a class="btn${nr?' pri':''}" href="#atraiter">${svg(IC.check,17)} À régler${P(nr)}</a>`:canW?`<button type="button" class="btn" data-do="gaps" title="Les trous des trois prochaines semaines">${svg(IC.alert,17)} Combler les trous${P(G.length)}</button>`:''}${canW?`<button type="button" class="btn" data-rem="">${svg(IC.swap,17)} Quelqu’un est absent</button>`:''}${canA?`<button type="button" class="btn" data-do="prep">${svg(IC.cal,17)} Préparer la semaine</button>`:''}<a class="btn${nr?'':' pri'}" href="#demandes">${svg(IC.calplus,17)} Demander un congé</a>${PREF.tour?.[me.role]?'':`<button type="button" class="btn sm jvis" data-tour>${svg(IC.play,13)} Première fois ? Visite d’une minute</button>`}</nav>`}
-function mjBan(a,s){const B=[],b=(cls,ico,h,btn)=>B.push(`<section class="jb ${cls}">${svg(ico,22)}<div>${h}</div>${btn||''}</section>`);
+/* ce qui a changé dans mon planning : tout en haut, avant la journée */
+function mjChg(a){const B=[],b=(cls,ico,h,btn)=>B.push(`<section class="jb ${cls}">${svg(ico,22)}<div>${h}</div>${btn||''}</section>`);
   const C=JR.ok?[...CHG.values()].filter(c=>c.ag===a.id).sort((x,y)=>x.s<y.s?-1:x.s>y.s?1:x.dj<y.dj?1:-1):[],o=JR.ok?CHG.size-C.length:0;
   const li=c=>`<p><button type="button" class="lnk" data-mjd="${c.s}">${esc(fmt(c.s,{weekday:'short',day:'numeric',month:'short'}))} ${djT(c.dj)}</button> : <s>${esc(cellTxt(c.o)||'vide')}</s> → ${esc(cellTxt(c.n)||'vide')} · par ${esc(whoName(c.email))}</p>`;
-  if(C.length)b('wa',IC.alert,`<b>Depuis ta dernière visite</b>${C.slice(0,2).map(li).join('')}${C.length>2?`<details><summary>${C.length-2} autre${C.length>3?'s':''}</summary>${C.slice(2,14).map(li).join('')}</details>`:''}${!C.length?'<p>Rien n’a changé dans ton planning.</p>':''}${o&&canW?`<p><a href="#historique">${plur(o,'autre changement','autres changements')} dans l’équipe</a></p>`:''}`,'<button type="button" class="btn sm" data-chgseen>J’ai vu</button>');
+  if(C.length)b('wa',IC.alert,`<b>Depuis ta dernière visite</b>${C.slice(0,2).map(li).join('')}${C.length>2?`<details><summary>${C.length-2} autre${C.length>3?'s':''}</summary>${C.slice(2,14).map(li).join('')}</details>`:''}${!C.length?'<p>Rien n’a changé dans ton planning.</p>':''}${o&&canW?`<p><a href="#historique">${plur(o,'autre changement','autres changements')} dans l’équipe</a></p>`:''}${VU.ok?'<p class="jbn">« J’ai vu » le dit aussi à ceux qui font le planning.</p>':''}`,'<button type="button" class="btn sm" data-chgseen>J’ai vu</button>');
+  return B.length?`<div class="jbs jbh">${B.join('')}</div>`:''}
+function mjBan(a,s){const B=[],b=(cls,ico,h,btn)=>B.push(`<section class="jb ${cls}">${svg(ico,22)}<div>${h}</div>${btn||''}</section>`);
+  const carte=mcX()?.r.id,P=demNeuves().filter(r=>r.id!==carte);/* celle que la carte montre déjà n'est pas répétée */if(P.length)b('wa',IC.calplus,`<b>${P.length>1?`${P.length} demandes attendent ta réponse`:'Une demande attend ta réponse'}</b>${P.slice(0,3).map(r=>`<p>${esc(rgQui(r))} : ${esc(DTQ[r.type]||dqNom(r.type).toLowerCase())}, ${esc(rgDate(r).toLowerCase())}</p>`).join('')}${P.length>3?`<p>… et ${plur(P.length-3,'autre','autres')}</p>`:''}`,'<a class="btn sm jbr" href="#atraiter">Répondre</a>');
   if(!NW.list||NW.for!==a.id)newsLoad(a);else if(NW.list.length){const N=NW.list,ok=N.every(x=>x.ok);b(ok?'ok':'wa',ok?IC.check:IC.alert,`<b>${N.length>1?plur(N.length,'','réponses à tes demandes'):N[0].t}</b>${N.slice(0,3).map(x=>`<p>${N.length>1?x.t+' · ':''}${x.sub}</p>`).join('')}${N.length>3?`<p><a href="#demandes">… et ${N.length-3} autre${N.length>4?'s':''}</a></p>`:''}`,'<button type="button" class="btn sm" id="nwOk">C’est vu</button>')}
   const R=[],when=d=>d===s?(s===TODAY?'Aujourd’hui':'Ce jour-là'):d===addD(s,1)&&s===TODAY?'Demain':capF(fmt(d,{weekday:'long',day:'numeric'}));
   if(bdOn(a,s))R.push(`Joyeux anniversaire, ${esc(pren(a))} !`);for(let i=0;i<=7;i++){const d=addD(s,i),L=agAt(d).filter(x=>x.id!==a.id&&bdOn(x,d)).map(x=>esc(pren(x)));if(L.length)R.push(`${when(d)}, on fête ${etL(L)}`)}
@@ -607,8 +611,8 @@ V.majournee=()=>{const a=myAgent();
   if(!a)return `<div class="jw"><div class="empty">Ton compte n’est relié à aucun agent du planning. ${canA?'Indique ton e-mail dans <a href="#parametres">Paramètres → Agents → « E-mail du compte »</a>.':'Demande à l’administrateur de relier ton compte.'}<br><br><a class="btn" href="#aujourdhui">Voir le planning du jour</a></div></div>`;
   const s=ui.mj||defDay();
   const wk=monday(s),V1=mjVenir(a,s)[0],c=congOf(a.id),r=quotaOf(a)-c.cp-c.cf,tr=covKeys().length?covIssues([0,1,2,3,4].map(i=>addD(wk,i)).filter(d=>d>=TODAY)).length:0,tw=tadWeek(a,wk);
-  return `<div class="jw"><div class="ajg"><div class="ajm">${mjAuj(a,s)}${mjBan(a,s)}${ajAcc('sem',ICO.semaine,'Ma semaine',esc(wkTxt(wk).replace(/^semaine du /,'').replace(/ \d{4}$/,''))+(tw?` · ${nf(tw)} j en télétravail`:''),mjWeek(a,s))}</div>
-   <aside class="ajs" aria-label="Le reste">${ajAcc('venir',IC.cal,'À venir',V1?`${esc(V1.wait||V1.abs?V1.code:info(V1.code)?.lib||V1.code)}, ${esc(jUn(fmt(V1.d,{day:'numeric',month:'short'})))}`:'rien de prévu',mjSoon(a,s))}${ajAcc('cong',IC.sun,`Mes congés ${cfg.annee}`,r<0?'solde dépassé':`${nf(r)} ${r<2?'jour':'jours'} à prendre`,mjCg(a))}${ajAcc('surv',IC.alert,'À surveiller',tr?plur(tr,'besoin à couvrir','besoins à couvrir'):'tout est couvert',mjGaps(s))}${ajAcc('avec',IC.equipe,`Avec moi${s===TODAY?'':' '+esc(fmt(s,{weekday:'long'}))}`,isWork(s)?avRes(avListe(a,s,avDj(s)),s):'',mjTeam(a,s))}
+  return `<div class="jw"><div class="ajg"><div class="ajm">${mjChg(a)}${mjAuj(a,s)}${mjBan(a,s)}${ajAcc('sem',ICO.semaine,'Ma semaine',esc(wkTxt(wk).replace(/^semaine du /,'').replace(/ \d{4}$/,''))+(tw?` · ${nf(tw)} j en télétravail`:''),mjWeek(a,s))}</div>
+   <aside class="ajs" aria-label="Le reste">${ajAcc('venir',IC.cal,'À venir',V1?`${esc(V1.wait||V1.abs?V1.code:info(V1.code)?.lib||V1.code)}, ${esc(jUn(fmt(V1.d,{day:'numeric',month:'short'})))}`:'rien de prévu',mjSoon(a,s))}${ajAcc('cong',IC.sun,`Mes congés ${cfg.annee}`,r<0?'solde dépassé':`${nf(r)} ${r<2?'jour':'jours'} à prendre`,mjCg(a))}${ajAcc('surv',IC.alert,'À surveiller',tr?plur(tr,'besoin à couvrir','besoins à couvrir'):'tout est couvert',mjGaps(s))}${vuAcc()}${ajAcc('avec',IC.equipe,`Avec moi${s===TODAY?'':' '+esc(fmt(s,{weekday:'long'}))}`,isWork(s)?avRes(avListe(a,s,avDj(s)),s):'',mjTeam(a,s))}
    <div class="ajf">${PREF.tour?.[me.role]?'':`<button type="button" class="btn sm jvis" data-tour>${svg(IC.play,13)} Première fois ? Visite d’une minute</button>`}<a class="btn sm" href="#mapage">${svg(ICO.mapage,15)} Ma page : mes widgets</a></div></aside></div>${icoRap()}</div>`};
 /* le reste de la page se déplie ; ouvert ou fermé, c'est retenu sur l'appareil */
 const ajOuv=k=>PREF.aja?.[k]??(!narrow()&&(k==='sem'||k==='avec'));
@@ -641,7 +645,7 @@ function mjAuj(a,s){const auj=s===TODAY,now=new Date(),hm=pad(now.getHours())+':
 let AJV='';setInterval(()=>{const el=route==='majournee'&&$('#ajH'),a=el&&myAgent();if(!a||el.contains(document.activeElement))return;const h=mjAuj(a,ui.mj||defDay());if(AJV&&AJV!==h)el.outerHTML=h;AJV=h},30000);
 /* « + Demander » : quatre choix, le reste dans « Mes demandes » */
 const ajPlus=()=>dlg('plusDlg','Que veux-tu demander ?',`<div class="ajk">${[['conge','Un congé','tu choisis les jours'],['tad','Du télétravail','un jour en plus, ou changé'],['medical','Je suis malade','aujourd’hui, à prolonger si besoin'],['echange','Un échange','une activité contre une autre, avec un collègue']].map(([k,t,x])=>`<button type="button" data-ajk="${k}">${dqIc(k,22)}<span><b>${t}</b><small>${x}</small></span>${svg(IC.right,16)}</button>`).join('')}</div><button type="button" class="btn" data-ajk="recup">Récup, dispense, formation, temps partiel…</button>`,430);
-document.addEventListener('click',e=>{if(e.target.closest('[data-ajplus]')){ajPlus();return}const b=e.target.closest('[data-ajk]');if(!b)return;const F=dqF(),k=b.dataset.ajk;F.t=k;if(k==='medical'&&!F.d1&&isWork(TODAY)){F.d1=F.d2=TODAY;F.dj='J'}document.getElementById('plusDlg')?.close();if(route==='demandes')render(true);else location.hash='demandes'});
+document.addEventListener('click',e=>{if(e.target.closest('[data-ajplus]')){ajPlus();return}const b=e.target.closest('[data-ajk]');if(!b)return;const F=dqF(),k=b.dataset.ajk;if(k==='medical'&&!b.dataset.ajd){document.getElementById('plusDlg')?.close();return malOpen()}F.t=k;document.getElementById('plusDlg')?.close();document.getElementById('malDlg')?.close();if(route==='demandes')render(true);else location.hash='demandes'});
 V.majournee.ctl=()=>`<div class="grp"><button class="btn" data-mjn="-1" aria-label="Jour précédent">‹</button>${dnb('mj')}<button class="btn" data-mjn="1" aria-label="Jour suivant">›</button></div>`;
 document.addEventListener('click',e=>{const p=e.target.closest('[data-mjdsp]');if(p){ui.day=p.dataset.mjdsp;ui.af=''}const g=e.target.closest('[data-mjgrid]');if(g){ui.eq='w';ui.week=monday(g.dataset.mjgrid)}
   const d=e.target.closest('[data-do]');if(!d)return;const k=d.dataset.do;if(k==='gaps'){GL.quinze=gapList();gapOpen(GL.quinze[0],GL.quinze)}if(k==='gapw')gapOpen(GL.sem[0],GL.sem);if(k==='gapg')gapOpen(GL.grille[0],GL.grille);if(k==='prep')prepOpen()});
@@ -2027,17 +2031,17 @@ const cellChips=c=>{if(!c||(!acts(c).length&&!c.l))return '<span class="muted">v
 async function jrLoad(){if(!sb||JR.loading)return;JR.loading=true;
   const since=new Date(Date.now()-JR.days*864e5).toISOString();
   if(DEMO){JR.ok=true;JR.err='';JR.rows=[];JR.loading=false;return}
-  try{const {data,error}=await sb.from('journal').select('*').gte('at',since).order('at',{ascending:false}).limit(3000);
+  try{const [{data,error}]=await Promise.all([sb.from('journal').select('*').gte('at',since).order('at',{ascending:false}).limit(3000),vuLoad()]);
     if(error)throw error;JR.ok=true;JR.err='';JR.rows=(data||[]).sort((a,b)=>a.at<b.at?1:-1)}
   catch(e){JR.ok=false;JR.err=e?.message||String(e)}
   JR.loading=false;chgIndex();if(['historique','majournee'].includes(route))body();else if(route==='mapage')pgMaj();else chgApply()}
 let jrT=0;const jrSoon=()=>{clearTimeout(jrT);jrT=setTimeout(jrLoad,2500)};
 /* changements depuis la dernière visite */
 let CHG=new Map();
-function chgIndex(){CHG=new Map();if(!JR.ok)return;const since=SEEN||new Date(Date.now()-7*864e5).toISOString();
+function chgIndex(){CHG=new Map();if(!JR.ok)return titMaj();const since=SEEN||new Date(Date.now()-7*864e5).toISOString();
   for(const r of JR.rows){if(r.at<=since||r.email===me.email)continue;
-    for(const k in r.changes||{}){const s=r.mois+'-'+k.slice(0,2),dj=k[2],key=r.agent+'|'+s+'|'+dj;if(!CHG.has(key))CHG.set(key,{at:r.at,email:r.email,...r.changes[k],ag:r.agent,s,dj})}}}
-function chgSeen(){SEEN=new Date().toISOString();try{localStorage.setItem('cdm-seen',SEEN)}catch{}chgIndex();if(route==='majournee'||route==='mapage')body();else{document.querySelectorAll('.chg').forEach(x=>x.classList.remove('chg'));$('#chgBar')?.remove()}}
+    for(const k in r.changes||{}){const s=r.mois+'-'+k.slice(0,2),dj=k[2],key=r.agent+'|'+s+'|'+dj;if(!CHG.has(key))CHG.set(key,{at:r.at,email:r.email,...r.changes[k],ag:r.agent,s,dj})}}titMaj()}
+function chgSeen(){vuDire();SEEN=new Date().toISOString();try{localStorage.setItem('cdm-seen',SEEN)}catch{}chgIndex();if(route==='majournee'||route==='mapage')body();else{document.querySelectorAll('.chg').forEach(x=>x.classList.remove('chg'));$('#chgBar')?.remove()}}
 function chgApply(){const b=$('#body');if(!b||!CHG.size||!['aujourdhui','equipe','agenda'].includes(route))return;
   let n=0;b.querySelectorAll('[data-ag][data-d][data-dj]').forEach(td=>{const c=CHG.get(td.dataset.ag+'|'+td.dataset.d+'|'+td.dataset.dj);if(c){td.classList.add('chg');td.title=`Modifié par ${whoName(c.email)} le ${new Date(c.at).toLocaleString('fr-BE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} (avant : ${cellVu(td.dataset.ag,c.o)||'vide'})`;n++}});
   b.querySelectorAll('[data-agc]').forEach(h=>{const c=CHG.get(h.dataset.agc);if(c){h.classList.add('chg');n++}});
@@ -4124,8 +4128,83 @@ async function newsLoad(a){if(NW.loading||NW.for===a.id&&NW.list)return;NW.loadi
     {const ok=r.statut==='acceptee';L.push({at:r.maj,ok,t:`Ta demande « ${esc(DT[r.type]?.t.replace(/ \(.*$/,'').replace(/ en plus ou changée?$/,'')||r.type)} » est ${ok?'acceptée':'refusée'}`,sub:esc(dPer(r))+(r.motif?' · '+esc(r.motif):'')})}
   NW.list=L.sort((x,y)=>(y.at||'')<(x.at||'')?-1:1);NW.loading=false;if(route==='majournee')render(true);else if(route==='mapage')pgMaj();newsDot()}
 const whoNm=e=>{e=String(e||'').toLowerCase();const a=(cfg?.agents||[]).find(x=>String(x.email||'').toLowerCase()===e);return a?a.nom:e.split('@')[0]||'?'};
-function newsDot(){const a=document.querySelector('#nav a[data-sec="journee"]');if(!a)return;a.querySelector('.dbadge')?.remove();const n=NW.list?.length||0;if(n){const b=document.createElement('span');b.className='dbadge nwdot';b.textContent=n;b.title=n+' nouveauté(s)';a.append(b)}}
+function newsDot(){const a=document.querySelector('#nav a[data-sec="journee"]');if(!a)return;a.querySelector('.dbadge')?.remove();const n=NW.list?.length||0;if(n){const b=document.createElement('span');b.className='dbadge nwdot';b.textContent=n;b.title=n+' nouveauté(s)';a.append(b)}titMaj()}
 document.addEventListener('click',e=>{if(e.target.id!=='nwOk')return;try{localStorage.setItem(seenK(),new Date().toISOString())}catch{}NW.list=[];newsDot();render(true)});
+/* ================= CE QUI CHANGE SE VOIT EN OUVRANT L'APP ================= */
+/* ---------- le nombre de nouveautés dans le titre de l'onglet : demandes sans réponse, réponses reçues, planning modifié ---------- */
+const TIT0=document.title.replace(/^DEMO · /,'');
+const demNeuves=()=>isVal()&&DEMok?DEM.filter(r=>r.statut==='attente'&&r.agent!==myAgent()?.id&&AG[r.agent]).sort((x,y)=>x.d1<y.d1?-1:1):[];
+function titN(){if(!loggedIn||!cfg)return 0;const a=myAgent();return demNeuves().length+(a?(NW.for===a.id&&NW.list?.length||0)+([...CHG.values()].some(c=>c.ag===a.id)?1:0):0)}
+function titMaj(){if(DEMO)return;const n=titN(),t=(n?`(${n}) `:'')+TIT0;if(document.title!==t)document.title=t}
+/* ---------- qui a vu les changements : une ligne par « J'ai vu » dans la table « vus » ; tant qu'elle n'existe pas, rien ne s'affiche ---------- */
+const VU={ok:null,L:[],non:false};const vuMail=a=>String(a?.email||'').trim().toLowerCase(),vuK=()=>'cdm-lu-'+String(me.email||'').toLowerCase(),vuAbs=e=>/relation|does not exist|schema cache|could not find|PGRST20|42P01|42883/i.test([e?.code,e?.message].join(' '));
+async function vuLoad(){if(!sb||DEMO||VU.ok===false)return;
+  try{const r=await sb.from('vus').select('email,at,jusqua').gte('at',new Date(Date.now()-21*864e5).toISOString()).order('at',{ascending:false}).limit(1000);if(r.error)throw r.error;VU.L=(r.data||[]).filter(v=>v.jusqua);VU.ok=true}
+  catch(e){if(vuAbs(e))VU.ok=false;return}
+  /* lu sur un autre appareil : lu ici aussi */
+  const m=Math.max(0,...VU.L.filter(v=>v.email===me.email).map(v=>+new Date(v.jusqua)));if(m&&m>+new Date(SEEN||0)){SEEN=new Date(m).toISOString();try{localStorage.setItem('cdm-seen',SEEN)}catch{}}
+  vuEnvoi()}
+/* « J'ai vu » note jusqu'où la personne a lu : un changement fait juste après reste « pas encore vu » ; sans réseau, c'est redit plus tard */
+function vuDire(){const a=myAgent(),z=JR.rows[0]?.at;if(!sb||DEMO||!a||!z||![...CHG.values()].some(c=>c.ag===a.id))return;try{localStorage.setItem(vuK(),z)}catch{}vuEnvoi()}
+async function vuEnvoi(){let z='';try{z=localStorage.getItem(vuK())||''}catch{}if(!z||VU.non)return;VU.non=true;
+  try{const r=await sb.rpc('marquer_vu',{p_jusqua:z});if(!r.error){VU.non=false;try{if(localStorage.getItem(vuK())===z)localStorage.removeItem(vuK())}catch{}}else if(!vuAbs(r.error))VU.non=false}catch{VU.non=false}}
+/* par collègue : les demi-journées à venir changées par quelqu'un d'autre depuis deux semaines, et si elles ont été vues */
+function vuListe(){if(!canW||!JR.ok||!VU.ok||!cfg)return [];const M=new Map(),G=new Map(),lim=Date.now()-14*864e5,moi=myAgent()?.id,fin=addD(TODAY,27),cle=c=>JSON.stringify([c?.l||'',(c?.a||[]).filter(x=>x?.[0])]);
+  const lu=(m,at)=>VU.L.filter(v=>v.email===m&&+new Date(v.jusqua)>=+new Date(at)).map(v=>v.at).sort()[0]||'';
+  for(const r of JR.rows){if(+new Date(r.at)<lim)break;const a=AG[r.agent];if(!a||a.id===moi)continue;const m=vuMail(a);
+    for(const k in r.changes||{}){const s=r.mois+'-'+k.slice(0,2),dj=k[2];if(s<TODAY||s>fin||s===TODAY&&dj==='M'&&tvNow()==='A'||cfg.publie&&s>cfg.publie)continue;const q=a.id+'|'+s+dj,x=M.get(q);
+      if(x===null||x?.stop)continue;if(m&&r.email===m){if(x)x.stop=true;else M.set(q,null);continue}/* la personne l'a changé elle-même : elle sait */
+      if(!x)M.set(q,{a,s,dj,at:r.at,lu:m?lu(m,r.at):'',n:r.changes[k].n,o:r.changes[k].o});else if(!x.lu&&m&&lu(m,r.at))x.stop=true;else x.o=r.changes[k].o}}
+  const su=x=>info(acts(x.n)[0]?.code)?.abs||DEM.some(r=>r.statut==='acceptee'&&r.agent===x.a.id&&r.d1<=x.s&&x.s<=r.d2&&(r.dj==='J'||r.dj===x.dj));/* une absence, ou ce que la personne a demandé elle-même : elle le sait déjà */
+  for(const x of M.values()){if(!x||su(x)||!x.lu&&cle(x.o)===cle(x.n))continue;if(!G.has(x.a.id))G.set(x.a.id,{a:x.a,X:[],non:[]});const g=G.get(x.a.id);g.X.push(x);if(!x.lu)g.non.push(x)}
+  const tri=(x,y)=>x.s<y.s?-1:x.s>y.s?1:x.dj===y.dj?0:x.dj==='M'?-1:1;
+  return [...G.values()].map(g=>{g.X.sort(tri);g.non.sort(tri);g.lu=g.non.length?'':g.X.map(x=>x.lu).sort().pop();return g}).sort((x,y)=>!x.non.length-!y.non.length||tri((x.non[0]||x.X[0]),(y.non[0]||y.X[0]))||x.a.nom.localeCompare(y.a.nom,'fr'))}
+const vuQuand=at=>{const d=new Date(at),s=iso(d);return s===TODAY?'à '+d.getHours()+'h'+pad(d.getMinutes()):s===addD(TODAY,-1)?'hier':'le '+jUn(fmt(s,{day:'numeric',month:'long'}))};
+const vuRes=L=>{const n=L.filter(g=>g.non.length).length;return n?`${n} pas encore vu${n>1?'s':''}`:'tout est vu'};
+function vuHtml(L=vuListe()){const quoi=g=>{const X=g.non.length?g.non:g.X,x=X[0],c=z=>cellVu(x.a.id,z)||'vide';return X.length===1?`${capF(rgJr(x.s,x.dj))} : ${c(x.o)} → ${c(x.n)}`:`${X.length} demi-journées, ${x.s===TODAY?'dès aujourd’hui':'à partir du '+jUn(fmt(x.s,{weekday:'long',day:'numeric'}))}`};
+  const li=g=>`<li class="${g.non.length?'non':''}">${av(g.a.id,'s')}<div><b>${esc(g.a.nom)}</b>${g.non.length?`<em>${vuMail(g.a)?'pas encore vu':'pas de compte'}</em>`:`<i>vu ${esc(vuQuand(g.lu))}</i>`}<small>${esc(quoi(g))}</small></div>${g.non.length?`<button type="button" class="btn sm" data-vumsg="${esc(g.a.id)}" aria-label="Préparer un message pour ${esc(g.a.nom)}">Message</button>`:''}</li>`,N=L.filter(g=>g.non.length),V1=L.filter(g=>!g.non.length);
+  return `${N.length?`<ul class="vul">${N.map(li).join('')}</ul>`:'<p class="muted">Chacun a vu ce qui change pour lui.</p>'}${V1.length?`<details class="avd vud" ${ui.vuo?'open':''}><summary><span>${plur(V1.length,'collègue a vu','collègues ont vu')}</span>${svg(IC.down,16)}</summary><ul class="vul">${V1.map(li).join('')}</ul></details>`:''}`}
+function vuAcc(){const L=vuListe();return L.length?ajAcc('vus',IC.check,'Changements',vuRes(L),`<section class="jc"><h2>Qui a vu les changements ?</h2>${vuHtml(L)}</section>`):''}
+document.addEventListener('toggle',e=>{if(e.target.matches?.('.vud'))ui.vuo=e.target.open},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vumsg]');if(!b)return;const g=vuListe().find(x=>x.a.id===b.dataset.vumsg);if(!g?.non.length)return;const P=new Map();for(const x of g.non){const m=x.s.slice(0,7);if(!P.has(m))P.set(m,{});P.get(m)[x.s.slice(8)+x.dj]={o:x.o,n:x.n}}
+  msgOpen(g.a.id,`Le message reprend ce que ${pren(g.a)} n’a pas encore vu.`,[...P].sort((x,y)=>x[0]<y[0]?-1:1).map(([mois,changes])=>msgChg({agent:g.a.id,mois,changes})).join('\n'),`${g.non.length>1?'voici des changements':'petit changement'} dans ton planning :\n`)});
+/* ceux qui font le planning voient les « vu » arriver, sans recharger */
+setInterval(()=>{if(!canW||!VU.ok||document.hidden||!['majournee','atraiter'].includes(route))return;const k=VU.L.length+(VU.L[0]?.at||'');vuLoad().then(()=>{if(k!==VU.L.length+(VU.L[0]?.at||''))vuMaj()})},6e4);
+function vuMaj(){const L=vuListe(),d=document.querySelector('[data-aja="vus"],[data-atk="vus"]');if(!d||!L.length)return;d.querySelector('summary>span').textContent=vuRes(L);const u=d.querySelector('.vub')||d.querySelector('section');if(u)u.innerHTML=(u.matches('section')?'<h2>Qui a vu les changements ?</h2>':'')+vuHtml(L)}
+/* ---------- « Je suis malade » : on choisit jusque quand, on envoie, sans changer de page ---------- */
+const MAL={L:[],i:0,id:''};
+function malOpen(){if(!myAgent())return;const h=new Date().getHours(),t=isWork(TODAY)&&h<17,d=t?TODAY:nextWork(TODAY,1),d2=nextWork(d,1),N=x=>x===TODAY?'aujourd’hui':x===addD(TODAY,1)?'demain':fmt(x,{weekday:'long'}),j=x=>jUn(fmt(x,{weekday:'long',day:'numeric',month:'long'}));
+  MAL.L=[...(t&&h>=12?[[d,d,'A','Cet après-midi',j(d)]]:[]),[d,d,'J',capF(N(d)),t&&h>=12?'toute la journée':j(d)],[d,d2,'J',`${capF(N(d))} et ${N(d2)}`,`jusqu’au ${j(d2)}`]];MAL.i=0;MAL.id='';malDlg()}
+function malDlg(err=''){dlg('malDlg','Je suis malade',`<div class="ajk malk" role="group" aria-label="Jusque quand ?">${MAL.L.map(([,,,t,x],i)=>`<button type="button" data-mali="${i}" aria-pressed="${i===MAL.i}"><i class="malr" aria-hidden="true"></i><span><b>${esc(t)}</b><small>${esc(x)}</small></span></button>`).join('')}</div>${err?`<p class="malw" role="alert">${esc(err)}</p>`:''}<button type="button" class="btn pri malgo" data-malgo>${svg(IC.check,17)} Envoyer</button><button type="button" class="btn" data-ajk="medical" data-ajd="1">Choisir d’autres dates</button>`,430)}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-mali],[data-malgo],[data-malno]');if(!b)return;if(b.dataset.mali!==undefined){MAL.i=+b.dataset.mali;document.querySelectorAll('[data-mali]').forEach((x,i)=>x.setAttribute('aria-pressed',i===MAL.i));return}
+  if(b.dataset.malno!==undefined){b.disabled=true;const x=await dbDem().delete().eq('id',MAL.id);b.disabled=false;if(x.error)return flash('Annulation refusée : '+x.error.message,true);DEM=DEM.filter(r=>r.id!==MAL.id);document.getElementById('malDlg')?.close();flash('C’est annulé.');demBadge();if(route==='majournee'||route==='mapage')body();return}
+  const a=myAgent(),[d1,d2,dj]=MAL.L[MAL.i]||[];if(!a||!d1)return;const r={id:newId(),agent:a.id,email:String(me.email||'').toLowerCase(),type:'medical',d1,d2,dj,note:'',statut:'attente',source:'app',cree:new Date().toISOString()};
+  if(!demHalf(r).length)return malDlg('Tu ne travailles pas à ce moment-là : rien à signaler.');
+  const H=demHalf(r),deja=DEM.find(x=>x.agent===a.id&&x.type==='medical'&&x.statut!=='refusee'&&H.every(([s,q])=>x.d1<=s&&s<=x.d2&&(x.dj==='J'||x.dj===q)));if(deja)return malDlg('C’est déjà signalé pour ce moment-là.');
+  b.disabled=true;let x;try{x=await dbDem().insert(r)}catch(z){x={error:z}}b.disabled=false;if(x?.error)return malDlg('Pas envoyé : '+humanErr(x.error.message||'erreur')+'. Préviens par téléphone.');
+  DEM.push(r);RG.v++;MAL.id=r.id;demBadge();
+  const c=dlg('malDlg','C’est envoyé',`<div class="msg ok" role="status">${svg(IC.check,16)}<span>${esc(dqQuand(r))}</span></div><p class="malt">La personne qui valide voit ta demande dès qu’elle ouvre l’appli.</p><p class="malt"><b>Si c’est pour tout de suite, appelle aussi :</b> l’appli n’envoie pas d’alerte.</p><p class="malt">Soigne-toi bien.</p><div class="mdf"><button type="button" class="btn" data-malno>Annuler la demande</button><button type="button" class="btn pri" data-mdx>Fermer</button></div>`,430);void c;if(route==='majournee'||route==='mapage')body()});
+/* ---------- un collègue malade aujourd'hui ou demain : une carte sur l'écran de ceux qui valident, avec les remplaçants déjà trouvés ---------- */
+const MCA={tard:new Set(),fait:null,t:0};
+function mcX(){if(!loggedIn||!cfg||!ready||!DEMok||!isVal())return null;const fin=nextWork(TODAY,1);try{return rgListe().find(x=>x.t==='dem'&&x.r.type==='medical'&&!x.mien&&x.r.d1<=fin&&x.r.d2>=TODAY&&!MCA.tard.has(x.r.id))||null}catch{return null}}
+const mcQ=z=>z.s===TODAY?z.dj==='M'?'ce matin':'cet après-midi':rgJr(z.s,z.dj);
+const mcTit=r=>`${rgQui(r)} est malade ${r.d1<=TODAY?r.dj==='A'&&r.d1===r.d2?'cet après-midi':'aujourd’hui':r.d1===addD(TODAY,1)?'demain':fmt(r.d1,{weekday:'long'})}${r.d2>r.d1&&r.d2>TODAY?', jusqu’au '+jUn(fmt(r.d2,{weekday:'long',day:'numeric'})):''}`;
+function mcMaj(){let c=document.getElementById('malC');const x=mcX(),f=MCA.fait,on=(x||f)&&!['atraiter','ecran','bienvenue',''].includes(route);if(!on){c?.remove();return}
+  if(!c){c=document.createElement('section');c.id='malC';c.setAttribute('role','status');document.body.append(c)}
+  const x0=(t,k)=>`<button type="button" class="alrt-x" data-mc="${k}" aria-label="${t}">×</button>`;let h='';
+  if(f)h=`<div class="mct">${svg(IC.check,22)}<div><b>${esc(f.t)}</b><small>${esc(f.d)}</small></div>${x0('Fermer','fin')}</div><div class="mcb">${f.msg?`<button type="button" class="btn pri" data-mc="msg">Préparer les messages</button>`:''}<button type="button" class="btn" data-mc="ann">Annuler</button></div>`;
+  else{const F=x.F.filter(z=>z.rep),n=F.length,at=x.r.cree?new Date(x.r.cree):null;
+    h=`<div class="mct">${av(x.r.agent)}<div><b>${esc(mcTit(x.r))}</b><small>${[at&&iso(at)===TODAY?`signalé à ${at.getHours()}h${pad(at.getMinutes())}`:'',n?plur(new Set(F.map(z=>z.rep)).size,'remplaçant trouvé','remplaçants trouvés'):x.man.length?'':'rien à remplacer'].filter(Boolean).join(' · ')}</small></div>${x0('Plus tard','tard')}</div>
+     ${n?`<ul class="mcl">${F.slice(0,4).map(z=>`<li><span>${rgCh(z.code)} ${esc(mcQ(z))}</span><b>${esc(AG[z.rep].nom)}</b></li>`).join('')}${n>4?`<li><span>… et ${plur(n-4,'autre','autres')}</span></li>`:''}</ul>`:''}${x.man.length?`<p class="mcw">Personne de libre pour ${esc(etL(x.man.slice(0,3).map(z=>`${z.code} ${mcQ(z)}`)))} : ce sera dans « À régler ».</p>`:''}
+     <div class="mcb"><button type="button" class="btn pri" data-mc="ok" ${RG.busy||RG.faire?'disabled':''}>Valider</button><button type="button" class="btn" data-mc="voir">Changer</button></div>`}
+  c.classList.toggle('fait',!!f);if(c._h!==h){c._h=h;c.innerHTML=h}}
+async function mcOk(){const x=mcX();if(!x||RG.busy||RG.faire)return;RG.busy=x.id;mcMaj();let e=null;try{e=await rgFait(x)}catch(z){flash('Pas enregistré : '+(z?.message||z),true)}RG.busy='';RG.v++;
+  if(e){const N=[...new Set(x.F.filter(z=>z.rep).map(z=>pren(AG[z.rep])))];MCA.fait={id:e.id,t:'C’est réglé',d:N.length?`${etL(N)} ${N.length>1?'le verront':'le verra'} en haut de ${N.length>1?'leur':'sa'} journée`:'L’absence est dans le planning',msg:rgMsgs(e.id).length>0};clearTimeout(MCA.t);MCA.t=setTimeout(()=>{MCA.fait=null;mcMaj()},45e3)}
+  atBadge();if(route==='majournee')body()}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-mc]');if(!b)return;const k=b.dataset.mc,f=MCA.fait;
+  if(k==='ok')return mcOk();if(k==='tard'){const x=mcX();if(x)MCA.tard.add(x.r.id);mcMaj();if(route==='majournee')body();return}if(k==='fin'){MCA.fait=null;return mcMaj()}
+  if(k==='msg')return rgPrev(f?.id);if(k==='ann'){b.disabled=true;if(await rgAnnule(f?.id))MCA.fait=null;atBadge();mcMaj();return}
+  if(k==='voir'){const x=mcX();if(!x)return;location.hash='atraiter';setTimeout(()=>rgVoir(x.id),350)}});
 /* ================= LA SEMAINE PROPOSÉE D'UN COUP : en pointillés dans la grille, rien n'est enregistré avant l'accord ================= */
 const SP={w:'',M:new Map(),seed:0,bo:false,busy:false,vu:false,fait:null,vide:0,reste:0};
 const spK=(ag,s,dj)=>ag+'|'+s+'|'+dj;
@@ -4321,7 +4400,7 @@ V.atraiter=()=>{if(!canW)return '<div class="empty">Réservé aux contributeurs 
   ${DEMerr&&DEMerr!=='nosql'?`<p class="note">Les demandes n’ont pas pu être lues : ${esc(DEMerr)}.</p>`:''}
   ${G.map(g=>`<section class="rgg" id="rg-${esc(g.k)}"><h3>${esc(g.t)}${g.s?` <small>${esc(g.s)}</small>`:''}${g.k==='dem'&&ag.length>3?`<select id="dqAg" aria-label="Montrer les demandes de"><option value="">Toute l’équipe</option>${ag.map(i=>AG[i]).filter(Boolean).sort((x,y)=>x.nom.localeCompare(y.nom,'fr')).map(a=>`<option value="${esc(a.id)}" ${DQ.ag===a.id?'selected':''}>${esc(a.nom)}</option>`).join('')}</select>`:''}${RG.grp[g.k]?`<button type="button" class="btn sm" data-rzg="${esc(g.k)}" ${RG.busy||RG.faire?'disabled':''} aria-label="Tout est bon ainsi : ${esc(g.t)}">Tout est bon ainsi</button>`:''}</h3>${lim(g,g.X)}</section>`).join('')}
   ${fait?`<section class="rgg" id="rg-fait"><h3>Déjà réglé${msgs&&L.length?` <button type="button" class="btn sm" data-rzm="">${svg(IC.mail,15)} Prévenir ${msgs>1?msgs+' collègues':'un collègue'}</button>`:''}</h3><ul class="rgu">${(RG.plus.has('fait')?RG.done:RG.done.slice(0,5)).map(rgFini).join('')}</ul>${fait>5&&!RG.plus.has('fait')?`<button type="button" class="btn sm rgplus" data-rzplus="fait">Voir les ${fait-5} autres</button>`:''}</section>`:''}
-  <div class="rgx">${nb?acc('bon','C’est bon ainsi',plur(nb,'besoin laissé ainsi','besoins laissés ainsi'),rgBons):''}${canA?rgOeil(D):''}${acc('vabs','Calendrier des absences','qui est absent, mois par mois',demCal)}${isVal()?acc('vdone','Demandes traitées','les 60 dernières réponses',demFaites):''}</div></div>
+  <div class="rgx">${(VL=>VL.length?`<details class="atfull" data-atk="vus" ${ATO.has('vus')?'open':''}><summary><h3>Qui a vu les changements</h3><span class="muted atsum">${vuRes(VL)}</span></summary><div class="vub">${vuHtml(VL)}</div></details>`:'')(vuListe())}${nb?acc('bon','C’est bon ainsi',plur(nb,'besoin laissé ainsi','besoins laissés ainsi'),rgBons):''}${canA?rgOeil(D):''}${acc('vabs','Calendrier des absences','qui est absent, mois par mois',demCal)}${isVal()?acc('vdone','Demandes traitées','les 60 dernières réponses',demFaites):''}</div></div>
   <aside class="rga" aria-label="La semaine et les outils"><section class="crd rgc"><h3>${cw===monday(TODAY)?'Cette semaine':esc(capF(wkNom(cw)))}</h3>${rgSem(cw)}</section>
    ${nx!==cw?`<section class="crd rgc"><h3>${esc(capF(wkNom(nx)))}</h3><p>${tn||v?`${tn?plur(tn,'besoin à couvrir','besoins à couvrir'):'Tous les besoins sont couverts'}${v?` · ${plur(v,'demi-journée vide','demi-journées vides')}`:''}`:'Tout est rempli et couvert.'}</p>${tn||v?`<button type="button" class="btn pri" data-sem="${nx}">${svg(ICO.equipe,17)} Voir la proposition</button>`:''}${canA?`<button type="button" class="btn" data-do="prep">${svg(IC.cal,17)} Préparer et publier</button>`:''}</section>`:''}
    <section class="crd rgc"><h3>Un collègue est absent ?</h3><button type="button" class="btn" data-rem="">${svg(IC.swap,17)} Dire qui et quand</button></section>
@@ -4387,7 +4466,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#cpPrev,#c
 /* le menu annonce le nombre de décisions de la page « À régler », ni plus ni moins */
 const nPend=()=>{if(!cfg||!canW||!ready)return 0;try{return rgListe().length}catch(e){return 0}};
 function badge(a,n,t){if(!a)return;a.querySelector('.dbadge')?.remove();if(!n)return;const b=document.createElement('span');b.className='dbadge';b.textContent=n;b.title=t;a.append(b)}
-function atBadge(){if(!cfg)return;const n=nPend();badge(document.querySelector('#nav a[data-sec="traiter"]'),n,plur(n,'décision à prendre','décisions à prendre'));badge(document.querySelector('#bnav a[href="#atraiter"]'),n,plur(n,'décision à prendre','décisions à prendre'));if(route==='bienvenue')citeMaj()}
+function atBadge(){if(!cfg)return;const n=nPend();badge(document.querySelector('#nav a[data-sec="traiter"]'),n,plur(n,'décision à prendre','décisions à prendre'));badge(document.querySelector('#bnav a[href="#atraiter"]'),n,plur(n,'décision à prendre','décisions à prendre'));titMaj();mcMaj();if(route==='bienvenue')citeMaj()}
 /* ================= DEMANDES D'ABSENCE ET DE CHANGEMENT ================= */
 let DEM=[],DEMok=false,DEMerr='';const DQ={open:null,todoOpen:null,mois:null,view:'cal',day:null};
 const absN=(re,d)=>(cfg.absences||[]).find(a=>re.test(norm(String(a.nom))))?.nom||d;
@@ -4404,12 +4483,18 @@ function demBadge(){try{atBadge()}catch{}}
 /* une demande envoyée par un collègue, ou une réponse, arrive sans recharger la page : relue chaque minute tant que la page est visible, et au retour sur l'onglet */
 const DSV={at:0,enc:false,tard:false};
 const demSig=L=>L.map(r=>[r.id,r.statut,r.d1,r.d2,r.dj,r.type,r.motif||'',(r.decision?.todo||[]).length].join('|')).sort().join('\n');
+const demEmp=L=>L.map(r=>r.id+r.statut+(+new Date(r.maj||0))).sort().join();
 const demLibre=()=>!document.querySelector('dialog[open]')&&!document.activeElement?.matches?.('#body input,#body select,#body textarea');
-async function demSuivi(){if(DSV.enc||!sb||DEMO||!loggedIn||!cfg||!DEMok||DEMerr==='nosql'||document.hidden||RG.busy||RG.faire||Date.now()-DSV.at<15e3)return;DSV.enc=true;DSV.at=Date.now();const ref=DEM,n=DEM.length,v=RG.v;
-  try{const r=await sb.from('demandes').select('*').order('d1');if(r.error)throw r.error;
+async function demSuivi(){if(DSV.enc||!sb||DEMO||!loggedIn||!cfg||!DEMok||DEMerr==='nosql'||RG.busy||RG.faire||Date.now()-DSV.at<(document.hidden?11e4:15e3))return;DSV.enc=true;DSV.at=Date.now();const ref=DEM,n=DEM.length,v=RG.v;
+  /* onglet caché : toutes les deux minutes, pour le nombre dans le titre. D'abord une lecture courte ; la liste entière seulement si quelque chose a bougé */
+  try{const c=await sb.from('demandes').select('id,statut,maj');if(c.error)throw c.error;
+    const r=!DEMerr&&demEmp(c.data||[])===demEmp(DEM)?{data:DEM}:await sb.from('demandes').select('*').order('d1');if(r.error)throw r.error;
+    if(r.data!==DEM){const m=new Map((r.data||[]).map(x=>[x.id,x.maj]));for(const x of DEM)if(m.has(x.id))x.maj=m.get(x.id)}
     /* une réponse donnée ici pendant la lecture est plus récente que ce qui vient d'être lu */
-    if(!RG.busy&&!RG.faire&&DEM===ref&&DEM.length===n&&RG.v===v&&(DEMerr||demSig(r.data||[])!==demSig(DEM))){DEM=r.data||[];DEMerr='';RG.v++;DSV.tard=true;NW.list=null;const a=myAgent();if(a)newsLoad(a);demBadge()}
+    if(!RG.busy&&!RG.faire&&DEM===ref&&DEM.length===n&&RG.v===v&&(DEMerr||demSig(r.data||[])!==demSig(DEM))){const av0=new Set(DEM.map(x=>x.id)),N=(r.data||[]).filter(x=>!av0.has(x.id)&&x.statut==='attente'&&x.agent!==myAgent()?.id&&AG[x.agent]&&x.type!=='medical');DEM=r.data||[];
+      if(isVal()&&N.length&&route!=='atraiter')alertShow('dem',N.length>1?`${N.length} nouvelles demandes`:`${rgQui(N[0])} demande ${DTQ[N[0].type]||dqNom(N[0].type).toLowerCase()} : ${rgDate(N[0]).toLowerCase()}`,{kind:'ok',act:['Voir','data-demvoir'],auto:2e4});DEMerr='';RG.v++;DSV.tard=true;NW.list=null;const a=myAgent();if(a)newsLoad(a);demBadge()}
   }catch{}DSV.enc=false;if(DSV.tard&&demLibre()){DSV.tard=false;if(route==='atraiter'||route==='demandes')body()}}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-demvoir]'))return;alertHide('dem');RG.vers='dem';if(route==='atraiter')render(true);else location.hash='atraiter'});
 setInterval(demSuivi,6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)demSuivi()});addEventListener('focus',()=>demSuivi());
 /* demi-journées ouvrées d'une demande, sans celles où l'opérateur donne déjà congé */
 /* demi-journées demandées où l'opérateur donne déjà congé : elles ne comptent pas dans la demande */
@@ -5965,12 +6050,25 @@ function ctPhrase(m,ouvre,F,a){const cle=[TODAY,m,ouvre].join(),id=a?.id||'x';if
   if(fort&&x.n===1)p=hasard(fort);
   else{const N=G.map(([w,L])=>[w,L.filter(s=>!vus.includes(sig(s)))]).filter(g=>g[1].length),R=N.length?N:G;let r=Math.random()*R.reduce((s,g)=>s+g[0],0);p=hasard((R.find(g=>(r-=g[0])<0)||R[0])[1])}
   x.p=[sig(p),...vus.filter(k=>k!==sig(p))].slice(0,6);M.garde();CT.dit={cle,p};return p}
+/* ---------- le point du matin : qui prend le téléphone, qui accueille, qui n'est pas là ; un message complet à coller où on veut ---------- */
+function ptDemi(s,dj){const o={tel:[],acc:[],tad:[],abs:[]},d=k=>DCAT.find(c=>c.k===k).m;for(const a of agAt(s)){const e=eff(a.id,s,dj);if(e.ab||e.pI){o.abs.push(a.nom);continue}if(String(e.lieu||'').trim().toUpperCase()==='TAD')o.tad.push(a.nom);
+    if(e.x.some(x=>isTel(x.code)))o.tel.push(a.nom);if(e.x.some(x=>d('acc')(x.code)))o.acc.push(a.nom)}
+  for(const k in o)o[k].sort((x,y)=>x.localeCompare(y,'fr'));return o}
+const ptCourt=L=>L.length>4?[...L.slice(0,3),plur(L.length-3,'autre','autres')]:L;
+const ptTrous=s=>covKeys().length?covIssues([s]).filter(x=>s!==TODAY||x.dj==='A'||tvNow()==='M'):[];
+function ptTexte(s){const J=s===TODAY&&tvNow()==='A'?['A']:['M','A'],D=J.map(dj=>ptDemi(s,dj)),l=(t,L)=>`• ${t} : ${L.length?L.join(', '):'personne'}`,T=[`Le point du ${jUn(fmt(s,{weekday:'long',day:'numeric',month:'long'}))}`];
+  J.forEach((dj,i)=>T.push('',dj==='M'?'Matin':'Après-midi',l('Téléphone',D[i].tel),l('Accueil sur place',D[i].acc)));
+  const duo=k=>{if(J.length<2)return D[0][k];const [m,p]=D.map(x=>x[k]);return [...new Set([...m,...p])].sort((x,y)=>x.localeCompare(y,'fr')).map(n=>m.includes(n)&&p.includes(n)?n:`${n} (${m.includes(n)?'matin':'après-midi'})`)},tad=duo('tad'),abs=duo('abs'),I=ptTrous(s);
+  T.push('');if(tad.length)T.push('Télétravail : '+tad.join(', '));T.push(abs.length?'Absents : '+abs.join(', '):'Personne n’est absent');if(I.length)T.push('À couvrir : '+I.map(x=>`${covWord(x.k)} (${djT(x.dj)})`).join(', '));return T.join('\n')}
+function ptHtml(s,dj){const D=ptDemi(s,dj),I=ptTrous(s),p=(ico,t,L,c='')=>`<a class="fait${c}" href="#aujourdhui">${svg(ico,16)}<span>${t} : <b>${esc(L.length?etL(ptCourt(L)):'personne')}</b></span></a>`;
+  return '<div class="faits">'+p(DCAT[0].ico,'Téléphone',D.tel,D.tel.length?'':' vide')+p(IC.pin,'Accueil',D.acc,D.acc.length?'':' vide')+(D.abs.length?p(IC.cal,D.abs.length>1?'Absents':'Absent',D.abs):'')+'</div><div class="faits">'+(I.length?`<a class="fait vide" href="${canW?'#atraiter':'#aujourdhui'}">${svg(IC.alert,16)}<span>À couvrir : <b>${esc(I.length>2?plur(I.length,'besoin','besoins')+' aujourd’hui':etL(I.map(x=>covWord(x.k)+(x.dj===dj?'':', '+djT(x.dj)))))}</b></span></a>`:'')}
+document.addEventListener('click',async e=>{const b=e.target.closest('#ctPt');if(!b)return;const t=ptTexte(TODAY);try{await navigator.clipboard.writeText(t);b.querySelector('span').textContent='Copié : colle-le où tu veux'}catch{dlg('ptDlg','Le point du jour',`<label class="msg"><span>Sélectionne le texte pour le copier</span><textarea rows="14">${esc(t)}</textarea></label>`,520)}});
 function citeOpen(){const C=$('#cite');document.body.classList.remove('boot');
   if(CT.ouverte)return citeMaj();CT.ouverte=true;
   const D=window.CITE_DESSIN||{zones:{},scene:'',allume:3.4},porte=k=>{const z=D.zones[k]||[0,15,0];return `<a class="porte p-${k}" data-ctp="${k}" style="left:${z[0]}%;width:${z[1]}%" hidden><span class="enseigne" style="animation-delay:${z[2]}s"><b></b><span></span></span></a>`};
   C.innerHTML=`<header class="haut"><span class="marque"><img src="${$('.sbrand img').src}" alt="La Cité des Métiers de Charleroi"><span>Planning<br>d’équipe</span></span>
    <button type="button" class="bouton" id="ctMv" ${ctCalme()?'hidden':''}></button><button type="button" class="bouton" id="ctOut" title="Déconnexion" aria-label="Déconnexion">${svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',16)}<span>Déconnexion</span></button><a class="bouton plein" id="ctGo" href="#majournee"><span><span class="ctlg2">Aller à </span>Ma journée</span> ${svg(IC.right,16)}</a></header>
-   <div class="accroche"><p class="sur" id="ctD"></p><h1 tabindex="-1"><span id="ctS"></span><b id="ctN"></b><span id="ctE"></span></h1><p class="voeu" id="ctV" hidden></p><p class="moment" id="ctM"></p><div class="faits" id="ctF"></div></div>
+   <div class="accroche"><p class="sur" id="ctD"></p><h1 tabindex="-1"><span id="ctS"></span><b id="ctN"></b><span id="ctE"></span></h1><p class="voeu" id="ctV" hidden></p><p class="moment" id="ctM"></p><div class="faits" id="ctF"></div><div class="ptm" id="ctP" hidden></div></div>
    <main class="milieu-page" aria-label="Les portes de la Cité des Métiers de Charleroi"><div class="scene"><div class="dessin">${D.scene}</div><div class="rang"></div>${Object.keys(D.zones).map(porte).join('')}</div></main>
    <footer class="pied"><span class="aide" id="ctL"></span></footer>`;
   C.hidden=false;document.body.classList.add('cite-on');
@@ -5999,6 +6097,8 @@ function citeMaj(){if(!CT.ouverte)return;const C=$('#cite'),m=ctMoment(),ouvre=c
   T('#ctM',!ouvre?`La Cité des Métiers de Charleroi est fermée aujourd’hui. À\u00a0${dem}.`:avant?'La Cité des Métiers de Charleroi dort encore.':m==='soir'?`La Cité des Métiers de Charleroi ferme ses portes. À\u00a0${dem}.`:!n&&tl?'La Cité des Métiers de Charleroi travaille à distance.':m==='midi'?'La Cité des Métiers de Charleroi bat son plein.':'La Cité des Métiers de Charleroi s’éveille.');
   T('#ctL','Chaque bâtiment est une porte. '+(soir?'La Cité des Métiers de Charleroi est fermée : ses fenêtres passent au bleu nuit.':su&&!n?`Personne au bureau ${quand} : les fenêtres de la Cité des Métiers de Charleroi restent éteintes.`:'À la Cité des Métiers de Charleroi, une fenêtre allumée = une personne présente.'));
   $('#ctF').innerHTML=(su&&!soir?`<a class="fait" href="#aujourdhui">${svg(!n&&tl?IC.home:IC.equipe,16)}<span>${esc(nb)}</span></a>${n&&tl?`<a class="fait" href="#aujourdhui">${svg(IC.home,16)}<span>${tl} en télétravail</span></a>`:''}`:'')+(su?ctFetes():[]).map(t=>`<span class="fait">${svg(IC.cake,16)}<span>${esc(t)}</span></span>`).join('');
+  {const P0=$('#ctP'),mx=mcX(),h=su&&!soir?ptHtml(s,dj)+`<button type="button" class="fait" id="ctPt">${svg(IC.copy,16)}<span>${m==='midi'?'Copier le point de l’après-midi':'Copier le point du matin'}</span></button></div>`:'';P0.hidden=!h;if(P0._h!==h){P0._h=h;P0.innerHTML=h}
+    if(mx)$('#ctF').insertAdjacentHTML('afterbegin',`<a class="fait mal" href="#majournee"><span>${esc(mcTit(mx.r))}</span><em>voir</em></a>`)}
   const V0=C.querySelector('.vitres'),N=su?agAt(s).length:10,sig=N+'';if(V0.dataset.n!==sig){V0.dataset.n=sig;V0.innerHTML=ctVitres(N)}
   const W=[...V0.children],C0=window.CITE_DESSIN.baies.x.length-1,R0=window.CITE_DESSIN.baies.y.length,k=W.length/(C0*R0),ordre=i=>((i/k|0)%C0)*R0+((i/k|0)/C0|0)+(i%k)/k;
   /* les fenêtres s'allument une à une, de gauche à droite, quand le trait a fini le bâtiment ; elles sont réparties sur les étages, comme dans la réalité */
